@@ -1,0 +1,1511 @@
+=== PAGE 1 ===
+A short-term residential load forecasting framework based on dynamic 
+spatio-temporal graph neural networks
+Wei Shi a,b
+ , Yufeng Wang a,*
+ , Ting Wang b
+a School of Communication and Information Engineering, Nanjing University of Posts and Telecommunications, Nanjing 210023, China
+b Jiangsu Police Institute, Nanjing 210031, China
+ARTICLE INFO
+Keywords:
+Residential load forecasting
+Graph neural networks
+Dynamic graph learning
+Spatio-temporal prediction
+ABSTRACT
+Accurate residential load forecasting (RLF) is essential for energy management. With the proliferation of smart 
+meters and advances in deep learning, graph neural networks that capture spatio-temporal patterns have gained 
+attention. However, existing single static spatio-temporal graph methods cannot adequately model the dynamic 
+nature of spatial correlations in the data. Moreover, different levels of spatial interaction patterns exist simul-
+taneously: stable spatial correlations from a macro perspective and varying spatial associations caused by users’ 
+random and individualized behaviors from a micro perspective. To address these limitations, we propose a novel 
+RLF framework based on Dynamic Spatio-Temporal Graph Neural Networks (DSTGNN). Our approach simul-
+taneously learns static and dynamic graph structures to capture hierarchical spatial correlations. At the macro- 
+level, we exploit node embeddings to derive graph structures that capture persistent long-term correlations of 
+electricity consumption among households. At the micro-level, we construct dynamic graph structures from 
+temporal data while utilizing the macro-level stable correlations as inductive bias to maintain the locality of 
+dynamic variations. The proposed framework employs a stacked architecture integrating graph convolutional 
+modules and temporal self-attention modules to respectively capture spatial and temporal dependencies, while 
+optimizing graph topologies and model parameters in an end-to-end manner. Experiments on two datasets 
+demonstrate that DSTGNN achieves significant performance improvements over state-of-the-art forecasting 
+models, with 4.13 % reduction in RMSE and 30.31 % reduction in MAE compared to AGCRN on the UMass 
+Smart* dataset, and 6.30 % reduction in RMSE and 3.31 % reduction in MAE compared to MTGNN on the TMY3 
+dataset.
+1. Introduction
+Effective residential energy management requires accurate load 
+forecasting to optimize electricity consumption [1] and enable residents 
+to enhance household electricity efficiency while reducing electricity 
+bills [2]. Short-term load forecasting (STLF) with high temporal reso-
+lution is particularly crucial for smart home systems as it enables precise 
+appliance control and demand response strategies that leverage time- 
+varying electricity pricing to achieve substantial energy cost savings 
+[4]. However, residential STLF presents unique challenges due to high 
+volatility and stochasticity of individual household consumption pat-
+terns, requiring models to contend with irregular usage behaviors, 
+diverse appliance ownership, and significant sensitivity to external 
+factors such as weather conditions and occupancy patterns [3].
+Current residential load forecasting (RLF) approaches predominantly 
+utilize temporal information from historical data, with deep learning 
+methods including recurrent neural networks (RNNs) [5], temporal 
+convolutional networks (TCNs) [6], and Transformer-based architec-
+tures [7] demonstrating significant efficacy due to their capacity for 
+automatic feature extraction and modeling complex nonlinear re-
+lationships. Recently, spatio-temporal graph neural networks (STGNNs) 
+have gained attention for simultaneously leveraging temporal and 
+spatial dimensions, yielding improved prediction accuracy across en-
+ergy generation and traffic prediction domains [8]. For RLF, STGNNs 
+capture spatial dependencies among households through correlational 
+patterns arising from shared sociodemographic characteristics, 
+geographic proximity, lifestyle patterns, and responses to external fac-
+tors like weather and pricing schedules [9,10]. Graph structures effi-
+ciently model these correlations with households as nodes and 
+interdependencies as edges, enabling context-rich predictions that 
+* Corresponding author.
+E-mail address: wfwang@njupt.edu.cn (Y. Wang). 
+Contents lists available at ScienceDirect
+Energy & Buildings
+journal homepage: www.elsevier.com/locate/enb
+https://doi.org/10.1016/j.enbuild.2025.116311
+Received 3 June 2025; Received in revised form 2 August 2025; Accepted 15 August 2025  
+Energy & Buildings 347 (2025) 116311 
+Available online 19 August 2025 
+0378-7788/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies. 
+
+=== PAGE 2 ===
+significantly outperform traditional methods disregarding spatial re-
+lationships [11].
+STGNN implementation for RLF requires appropriate graph structure 
+construction to represent inter-household relationships for effective in-
+formation propagation. Graph construction methods can be classified 
+into predefined graphs and learnable graphs. Predefined approaches 
+establish network topologies by quantifying similarities between 
+household electrical load time series using statistical measures including 
+maximal information coefficient [12], Pearson correlation coefficient 
+[13], and transfer entropy [14], or data mining algorithms such as k- 
+nearest neighbors [15] and k-shapes time series clustering [16]. Learn-
+able graph approaches incorporate graph structure parameters directly 
+as trainable parameters into model optimization, enabling end-to-end 
+learning from data, with notable examples including adaptive Graph 
+WaveNet [17], multivariate time graph neural network (MTGNN) [18], 
+and adaptive graph convolutional recurrent network (AGCRN) [19].
+However, the construction of graph structures for RLF encounters 
+two fundamental challenges. The first challenge arises from the multi- 
+level correlation patterns observed in residential electricity consump-
+tion across different temporal scales. At macroscopic temporal scales (e. 
+g., daily or longer), inter-household electricity correlations demonstrate 
+relative stability, primarily governed by sociodemographic de-
+terminants including household income levels, occupant age distribu-
+tions [20], and residential occupancy patterns [10]. Conversely, at 
+microscopic temporal resolutions (hourly/minute-level observations), 
+load profiles exhibit different correlation structures that reflect transient 
+interactions among households with distinct behavioral characteristics. 
+Households that appear similar at the macro-level may exhibit sub-
+stantially different micro-level correlation patterns due to varying life-
+style preferences, appliance usage habits, and consumption behaviors. 
+This intrinsic multi-scale heterogeneity fundamentally challenges con-
+ventional graph construction paradigms, as monolithic graph architec-
+tures inherently lack the representational capacity to concurrently 
+capture both the macro-level relationships and micro-level interaction 
+patterns. Even with multiple static graphs representing different scales, 
+traditional approaches fail to integrate these distinct correlation levels 
+into a cohesive framework capable of reflecting the hierarchical nature 
+of residential load dependencies. The second challenge involves 
+capturing the dynamic nature of inter-household load correlations. At 
+the data level, inter-household load correlations exhibit dynamic prop-
+erties that fluctuate in response to stochastic consumer behaviors and 
+external environmental disturbances. For instance, during rapid tem-
+perature decreases, households with historically similar consumption 
+patterns may exhibit divergent responses, such as some immediately 
+activating high-energy electric heating systems while others adopt 
+energy-conservation strategies, thereby instantaneously altering the 
+correlation structure among loads [33]. Importantly, these dynamic 
+fluctuations are not entirely random but are constrained by persistent 
+underlying relationships determined by geographical proximity, socio-
+economic status, and shared sociocultural backgrounds. At the model 
+level, conventional methodologies predominantly utilize predefined or 
+learned static graph structures that remain fixed during prediction, 
+thereby failing to capture this data-inherent dynamism in inter- 
+household associations. This limitation necessitates the development 
+of dynamic graph structures that can adaptively adjust topology based 
+on current temporal inputs during the prediction phase, enabling models 
+to accommodate the time-varying correlation patterns observed in inter- 
+household load relationships. Therefore, effective modelling frame-
+works must implement dynamic graph learning mechanisms that can 
+reconfigure network topology according to time-varying data, thereby 
+responding to these temporal variations in residential load data.
+To address these challenges, this paper proposes a novel Dynamic 
+Spatio-temporal Graph Neural Network (DSTGNN) framework for RLF. 
+First, we design a dual-graph structure to comprehensively represent 
+dependencies among households. The macro-level graph, constructed 
+via node embedding, captures stable associations dominated by long- 
+term sociodemographic factors such as household income and occu-
+pancy patterns. The micro-level graph, employing a time-varying adja-
+cency matrix, models short-term fluctuations in spatio-temporal 
+dependencies caused by stochastic factors including weather variations 
+and individual electricity consumption preferences. These complemen-
+tary graph structures effectively characterize the features of residential 
+electricity consumption data across multiple temporal scales. Second, 
+we propose a novel approach for micro-level dynamic graph construc-
+tion that leverages macro-level stable patterns as guidance, ensuring 
+that dynamic association evolution remains implicitly influenced by 
+long-term stable patterns. Additionally, our method employs the Gated 
+Information Integration module to dynamically aggregate node em-
+beddings and temporal inputs, facilitating adaptive cross-scale infor-
+mation exchange. Finally, we integrate macro- and micro-level graph 
+learning modules with spatio-temporal graph neural networks into a 
+unified end-to-end framework following the “time-then-graph” para-
+digm, which has been demonstrated to be more expressive and 
+computationally efficient than traditional “time-and-graph” approaches 
+[30]. In our implementation, residential historical load sequences 
+describing temporal evolution of node attributes are first processed 
+through a temporal self-attention module, and then these temporal 
+representations are fed into two specialized graph convolution modules 
+designed for macro-level and micro-level graphs. Through the stacking 
+of these spatio-temporal layers, the framework achieves hierarchical 
+spatio-temporal feature extraction in combination with multi-scale de-
+pendency modeling. This sequential processing strategy not only en-
+hances the model’s ability to distinguish complex temporal patterns but 
+also improves its capability to capture the hierarchical spatial correla-
+tions among households. The main contributions of this study are as 
+follows: 
+• A dual-graph architecture is presented that differentiates between 
+macro-level stable patterns and micro-level dynamic fluctuations in 
+inter-household load dependencies, enabling more accurate repre-
+sentation of spatio-temporal relationships.
+• A micro-level dynamic graph construction approach is developed 
+that adaptively adjusts inter-household associations based on current 
+temporal inputs. The macro-level correlation is employed as an 
+inductive bias during this construction process, ensuring that dy-
+namic associations evolve within the constraints of stable long-term 
+spatio-temporal dependencies.
+• An integrated end-to-end framework is developed that combines 
+macro- and micro-level graph learning with spatio-temporal graph 
+neural networks, effectively leveraging hierarchical dependencies 
+for enhanced residential load forecasting performance.
+• The proposed DSTGNN framework demonstrates superior perfor-
+mance over state-of-the-art models in comprehensive experiments, 
+with ablation studies validating the contribution of each architec-
+tural component.
+The remainder of this paper is organized as follows: Section 2 re-
+views related studies on RLF, covering both deep learning approaches 
+and graph formulations in STGNN-based models. Section 3 details the 
+structure and components of the proposed DSTGNN framework. 
+Experimental configurations and performance evaluations are presented 
+in Section 4, followed by conclusions and future research directions in 
+Section 5.
+2. Related work
+2.1. Residential load forecasting using deep learning methods
+Deep learning has become dominant in RLF through autonomous 
+pattern identification and handling complex dependencies. Early ap-
+proaches relied on temporal modeling using RNNs [5] and long short- 
+term memory (LSTM) [21] for sequential dependencies. TCNs [6] 
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+2 
+
+=== PAGE 3 ===
+improved long-range pattern identification through dilated convolu-
+tions. Transformer-based models [7] enhanced global temporal de-
+pendency capture while avoiding vanishing gradient limitations in RNN- 
+based processing. Spatial dependencies between households can 
+enhance RLF accuracy [22]. Hybrid architectures model both spatial and 
+temporal dependencies using Convolutional Neural Network (CNN) 
+modules, including CNN-LSTM [23] and CNN-Sequence-to-Sequence 
+[24]. However, CNNs are optimized for regular grid structures, while 
+residential load dependencies exhibit non-Euclidean characteristics, 
+constraining their ability to capture complex spatial correlations among 
+households.
+STGNNs address spatial correlations through graph-based methods, 
+modeling households as nodes with edges representing correlations. 
+Arastehfar et al. [15] proposed using Graph Convolutional Network 
+(GCN) as spatial processing units within Gated Recurrent Unit (GRU) 
+cells. Huang et al. [12] developed gated networks updating node fea-
+tures via 2-layer GCN before GRU processing. Lin et al. [11] used tem-
+poral convolutional layers followed by graph convolutional layers, 
+capturing multi-scale patterns through stacked units. Despite these 
+frameworks extracting both temporal and spatial information, con-
+structing graph topologies that authentically represent inter-household 
+correlations remains challenging, as these structures fundamentally 
+govern information propagation capabilities.
+2.2. Graph formulation in STGNN-based models for RLF
+RLF faces unique graph construction challenges differing from traffic 
+or renewable energy domains. While these domains rely on physical 
+topologies or meteorological patterns, residential loads exhibit complex 
+spatio-temporal characteristics. Dependencies are embedded in 
+nonlinear relationships between user behaviors, building attributes, and 
+external variables (e.g., weekends, holidays, weather events). Conse-
+quently, RLF requires sophisticated graph structures capturing implicit, 
+multidimensional relationships characterizing residential correlation 
+patterns.
+Graph formation methods include predefined and learnable graph 
+approaches. Predefined graphs maintain fixed topologies, establishing 
+edges through similarity metrics like information coefficient [12], 
+Pearson correlation [13], and dynamic time warping [25], or functional 
+dependence via transfer entropy [14] and Granger causality [26]. While 
+partially capturing inter-household relationships, they fail to represent 
+complex multidimensional associations due to single-perspective con-
+straints and task-agnostic nature, lacking explicit RLF optimization. 
+Learning-based approaches address these limitations by optimizing 
+graph structures end-to-end with downstream tasks. Lin et al. [11] 
+implemented adaptive Graph WaveNet [17] using self-adaptive adja-
+cency matrices from learnable node embeddings. Bai et al. [19] devel-
+oped AGCRN with similar embedding-based graph learning. MTGNN 
+[18] incorporates mechanisms for unidirectional relationships, creating 
+asymmetric adjacency matrices with sparsification strategies selecting 
+top-k neighbors, more accurately representing real-world relationships.
+To address data missing scenarios in multivariate time series fore-
+casting, Xu et al. [47] proposed the Spatiotemporal Ego-Graph Domain 
+Adaptation framework for effective prediction with 10 %-40 % missing 
+data. For scalability challenges, Jiang et al. [48] developed the Scalable 
+Adaptive Graph Diffusion Forecasting Network to achieve linear 
+complexity on datasets with thousands of nodes. Similarly, Han et al. 
+[49] introduced a linear complexity spatio-temporal graph neural 
+network that can scale to road networks with up to one hundred thou-
+sand nodes.
+Despite advances in graph formulation methods for RLF, current 
+approaches remain limited in addressing the complex spatio-temporal 
+interactions inherent in electricity consumption patterns. The key limi-
+tations of existing methods can be summarized as follows: (1) Single 
+static graph structures that inadequately capture multi-scale in-
+terdependencies and fail to model the concurrent existence of stable 
+macroscopic relationships and transient microscopic interactions; (2) 
+Lack of dynamic adaptation capabilities, as static graph architectures 
+inherently cannot capture the time-evolving nature of household de-
+pendencies driven by stochastic user activities and environmental fluc-
+tuations; (3) Insufficient hierarchical integration frameworks, where 
+conventional approaches cannot simultaneously represent and cohe-
+sively integrate both persistent long-term patterns governed by socio-
+demographic factors and short-term fluctuations caused by varying 
+conditions into a unified spatio-temporal modeling framework.
+To address these fundamental limitations, we propose the DSTGNN 
+framework with the following key innovations: (1) Dual-graph archi-
+tecture that differentiates between macro-level stable patterns and 
+micro-level dynamic fluctuations in inter-household load dependencies, 
+enabling more accurate representation of spatio-temporal relationships; 
+(2) Adaptive dynamic graph construction that adjusts inter-household 
+associations based on current temporal inputs while employing macro- 
+level correlation as inductive bias to ensure dynamic associations 
+evolve within constraints of stable long-term dependencies; (3) Inte-
+grated end-to-end framework that combines macro- and micro-level 
+graph learning with spatio-temporal graph neural networks, effec-
+tively leveraging hierarchical dependencies for enhanced residential 
+load forecasting performance. This integrated approach enables 
+comprehensive modeling of the multi-scale, time-varying spatial de-
+pendencies characteristic of residential load patterns.
+3. The proposed DSTGNN framework and its components
+This section begins by presenting the problem statement and intro-
+ducing the notation used throughout the paper. It then provides a 
+detailed description of the proposed DSTGNN model framework, as 
+illustrated in Fig. 1. The DSTGNN framework comprises two key com-
+ponents: dynamic adaptive graph structure learning and dual-graph 
+STGNN-based RLF.
+The framework employs dual-level graph learning: macro-level for 
+persistent correlations and micro-level for dynamic interactions. The 
+macro-level graph serves as a structural prior encoding the stable inter- 
+household relationships, whereas the micro-level implementation en-
+ables context-sensitive adaptation through temporal-aware graph to-
+pology evolution.
+The dual-graph STGNN-based RLF component utilizes a hierarchical 
+architecture of spatio-temporal layers that effectively integrate both 
+macro- and micro-level graph representations to improve residential 
+load forecasting performance. Each spatio-temporal layer consists of a 
+temporal self-attention (TSA) module that captures complex sequential 
+dependencies in time series data, and two graph convolution (GC) 
+modules that simultaneously model macro-level persistent spatial cor-
+relations among households alongside micro-level transient interactions 
+that emerge under varying conditions.
+3.1. Preliminary
+Given historical load records from N residential households, the 
+residential load forecasting task predicts future loads by modeling 
+households as a graph G=(v, ε, A) with adjacency matrix A∈ RN×N. We 
+extend this to incorporate dual structural levels through macro-level 
+AMa∈ RN×N capturing stable long-term relationships and micro-level 
+AMi∈ RN×N representing dynamic short-term relationships. The resi-
+dential load forecasting problem learns a function f to predict T future 
+signals Y∈ RN×T from L historical observations X∈ RN×L: 
+̂Y= f(X, AMa, AMi) (1) 
+where the function f utilizes multiple graph structures to simultaneously 
+capture hierarchical spatio-temporal dependencies in residential load 
+forecasting.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+3 
+
+=== PAGE 4 ===
+3.2. Dynamic adaptive graph structure learning
+To overcome the limitations of conventional graph formulation 
+methods, we propose a dynamic adaptive graph structure learning 
+approach. This approach incorporates a macro-level graph learning 
+module to capture persistent spatial correlations through node embed-
+dings and a micro-level graph learning module that integrates both node 
+embeddings and temporal inputs to model dynamic spatio-temporal 
+dependencies.
+3.2.1. Macro-level graph structure learning
+Given the node embedding dictionaries M1, M2∈ RN×d (d denotes 
+the embedding dimension) and historical load data X∈ RN×L, the 
+macro-level graph structure learning module outputs the macro-level 
+adjacency matrix AMa∈ RN×N and graph regularization loss L GL.
+We initialize two learnable node embedding dictionaries M1 and M2, 
+which represent source and target node embeddings, respectively. The 
+macro-level adjacency matrix captures stable inter-household relation-
+ships through: 
+AMa = SoftMax
+ 
+ReLU
+ 
+M1MT 2 )) (2) 
+where the ReLU activation ensures non-negative edge weights, and the 
+row-wise SoftMax operation normalizes the adjacency matrix to main-
+tain numerical stability. This formulation learns persistent spatial cor-
+relations driven by sociodemographic factors.
+To regulate the smoothness and sparsity of the acquired macro-level 
+graph, we incorporate a graph regularization loss [27] to ensure the 
+quality of the resulting graph. Given input X=[x1, x2, ⋯, xN]∈ RN×L 
+and AMa, the graph regularization loss L GL is formulated as follows: 
+L GL =
+∑N
+i,j=1
+‖xi  xj‖2 2AMaij+ γ‖AMa‖2 F (3) 
+where γ is a hyperparameter.
+The graph regularization loss L GL consists of two terms. The first 
+term guides the graph learning process to ensure that the static macro- 
+level graph captures long-term dependencies among variables, while 
+the second term imposes sparsity constraints on the learned graph 
+structure. The minimization of the first term promotes feature similarity 
+between connected nodes, ensuring smooth transitions across the graph. 
+The second term penalizes dense connections in the adjacency matrix, 
+thereby promoting sparsity in the graph structure. This regularization 
+not only reduces overfitting but also ensures that the learned graph re-
+mains structurally meaningful and computationally tractable. The 
+hyperparameter γ balances the trade-off between the smoothness and 
+sparsity of the macro-level graph.
+3.2.2. Micro-level graph structure learning
+The micro-level spatial correlations between residential units 
+demonstrate pronounced temporal dynamics that cannot be adequately 
+captured through static representations. These fine-grained interaction 
+patterns emerge from the complex interplay of instantaneous household 
+behaviors and environmental variables, creating transient but signifi-
+cant dependency structures. Although constrained by underlying macro- 
+level associations, these ephemeral correlations manifest distinctively in 
+response to real-time events such as abrupt meteorological shifts or 
+spontaneous consumer activities. The conventional graph formulations 
+fail to effectively characterize this dual-scale phenomenon where tem-
+porary fluctuations are superimposed upon persistent sociodemographic 
+determinant. To overcome this methodological limitation, we introduce 
+a micro-level graph learning approach that adaptively reconstructs 
+temporal network topologies while maintaining coherence with stable 
+long-term structures. This innovative mechanism facilitates the detec-
+tion of nuanced, time-varying interdependencies by synthesizing tem-
+poral inputs with established household characteristic embeddings, 
+thereby enabling precise modeling of both consistent relationship pat-
+terns and their momentary deviations. 
+1) Gated information integration module
+To integrate node-specific temporal inputs with learned embeddings 
+for micro-level graph learning, we implement a Gated Information 
+Integration module. This module employs multiplicative gates to 
+selectively filter information, enabling adaptive emphasis on structural 
+patterns or temporal dynamics.
+Prior to the gating operations, we apply an attention mechanism to 
+fuse source and target node embeddings M1 and M2, creating a unified 
+node representation that effectively captures the complementary infor-
+mation from both embedding spaces, which can be formulated as: 
+α= SoftMax(W[M1‖M2])
+M= α1M1+ α2M2 (4) 
+where [M1‖M2] denotes the concatenation of the embedding matrices, W 
+Fig. 1. Framework of the proposed DSTGNN approach. The framework comprises two main components: (1) Dynamic adaptive graph structure learning that 
+constructs both macro-level static graphs and micro-level dynamic graphs to capture hierarchical spatial correlations, and (2) Dual-graph STGNN-based residential 
+load forecasting that integrates temporal self-attention modules with graph convolution modules for spatio-temporal feature extraction and prediction generation.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+4 
+
+=== PAGE 5 ===
+is a learnable weight matrix, α=[α1, α2]T represents the attention scores 
+that determine the contribution of each embedding type, and M is the 
+resulting fused node embedding.
+Given the fused node embedding M and dynamic input X, we use a 
+multi-layer perceptron (MLP) layer to transform X to ̃X. The gated in-
+formation integration module takes the fused node embedding M∈
+RN×d and transformed temporal input ̃X∈ RN×d as inputs, and produces 
+the integrated information matrix H∈ RN×d.
+The gated information integration is defined as follows: 
+r= Sigmoid
+(
+WrM+ Ur̃X
+)
+z= Sigmoid
+(
+WzM+ Uz̃X
+)
+̂H= Tanh
+(
+Wh̃X+ Uh(r⊙ M)
+)
+H=(J  z)⊙ M+ z⊙̂H (5) 
+where Wr, Ur, Wz, Uz, Wh and Uh are weight matrices that require 
+updating. r represents the output of the reset gate. z represents the 
+output of the update gate. ⊙ denotes the Hadamard product. ̂H denotes 
+the candidate state. J is a matrix with all elements set to 1, and H is the 
+result of the gated information integration. 
+2) Micro-level graph learning module
+The micro-level graph structure is constructed entirely through data- 
+driven methods. Fig. 2 illustrates the architecture of the micro-level 
+graph learning module. As depicted in Fig. 2(a), the micro-level graph 
+learning module processes the integrated information H∈ RN×d and the 
+macro-level adjacency matrix AMa∈ RN×N to generates the micro-level 
+adjacency matrix AMi∈ RN×N that captures the dynamic dependencies 
+between residential households. To enhance learning stability and 
+effectively model these time-varying dependencies, we implement a 
+multi-view adjacency learning mechanism, shown in Fig. 2(b). This 
+mechanism employs multiple representation perspectives to construct a 
+more robust and comprehensive adjacency matrix, thereby improving 
+the model’s ability to capture complex spatio-temporal relationships in 
+residential load data.
+As shown in Fig. 2(b), the integrated information H undergoes Layer 
+Normalization [28] to stabilize the feature distribution, facilitating more 
+efficient model training. The multi-view adjacency learning mechanism 
+leverages multi-view weight matrices to project normalized integrated 
+information into h independent latent spaces, or “views”. The goal of this 
+projection is to capture diverse semantic dimensions of node relation-
+ships, such as appliance usage patterns and responsiveness to weather 
+conditions, thereby enriching the expressiveness of the dynamic graph 
+structure.
+The core computation is performed using the scaled inner-product 
+mechanism, as shown in Eq. (6): 
+̃A (h) ij =
+〈
+LayerNorm(Hi)Q(h) m , LayerNorm   Hj ) K(h) m 〉 ̅̅̅̅̅dk √ (6) 
+where LayerNorm denotes Layer Normalization, 〈•,•〉 denotes the inner- 
+product, Q(h) m , K(h) m ∈ Rd×dk represent multi-view weight matrices in h-th 
+latent space, dk is the size of the latent space dimension, ̃A (h) ∈ RN×N 
+denotes the associations learned in the h-th latent space.
+The scaled dot-product mechanism includes a scaling factor 
+̅̅̅̅̅
+dk
+√
+to 
+adjust the magnitude of the dot-product values. This scaling prevents 
+gradient vanishing or explosion during training, thereby stabilizing the 
+learning process. The computed inner-product quantifies the association 
+strength between nodes i and j in the h-th view, where larger values 
+indicate higher similarity in electricity consumption patterns within 
+specific behavioral contexts.
+The multi-view adjacency learning mechanism incorporates dropout 
+regularization to enhance generalization capabilities. As mathematically 
+formulated in Eq. (7), we aggregate the learned associations from h 
+Fig. 2. Architecture of the micro-level graph learning module. (a) Overall framework showing the integration of macro-level adjacency matrix and integrated in-
+formation to generate micro-level adjacency matrix. (b) Multi-view adjacency learning mechanism that projects integrated information into multiple latent spaces to 
+capture diverse semantic dimensions of household relationships.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+5 
+
+=== PAGE 6 ===
+latent spaces to obtain the comprehensive adjacency matrix C∈ RN×N: 
+C=
+∑h
+i=1
+WiDropout ( ̃A (i)) +̃A (i) (7) 
+where Wi denotes trainable weights associated with each processed 
+adjacency matrix ̃A (i) after dropout application.
+This multi-view architecture enables effective capture of intricate 
+time-varying dependencies in residential load profiles. Through parallel 
+learning in distinct latent spaces, the model achieves robust represen-
+tation of spatio-temporal relationships.
+To address the potential issue that matrix C may degrade into a low- 
+rank matrix [29], we introduce a 2-layer MLP with nonlinear trans-
+formations to enhance its rank, thereby improving the model’s capa-
+bility for modeling complex spatio-temporal dependencies. The MLP 
+processes layer-normalized matrix C through two fully connected layers 
+with ReLU activations to produce the enhanced output ̂C.
+To mitigate gradient vanishing issues and preserve the informational 
+integrity of the comprehensive adjacency matrix C, we incorporate skip 
+connections around the 2-layer MLP. Specifically, the original C is 
+additively combined with the output of the MLP, followed by layer 
+normalization to produce the refined adjacency matrix R, as formalized 
+in Eq. (8): 
+R= LayerNorm(C+̂C) (8) 
+To effectively capture localized variations in short-term spatio-tem-
+poral patterns, we integrate the macro-level adjacency matrix AMa as an 
+inductive bias into the micro-level graph learning process. This inte-
+gration ensures that dynamic associations evolve within constraints 
+defined by stable long-term dependencies while retaining adaptability to 
+real-time changes. The micro-level adjacency matrix AMi is derived 
+through the following operations: 
+AMi = SoftMax(ReLU(LayerNorm(AMa+ Dropout(R)))) (9) 
+The combined term AMa+Dropout(R) integrates macro-level struc-
+tural priors (learned from stable sociodemographic factors) with sto-
+chastically masked transient interactions to mitigate overfitting. Layer 
+normalization stabilizes the distribution of adjacency weights, followed 
+by ReLU activation to eliminate nonessential correlations. Row-wise 
+SoftMax normalization ensures numerical stability of the adjacency 
+matrix. The proposed formulation effectively preserves persistent spatial 
+dependencies (e.g., household patterns driven by income levels) while 
+adapting to short-term fluctuations (e.g., load variations induced by 
+weather dynamics), achieving a hierarchical balance between stability 
+and adaptability in spatio-temporal modeling.
+3.3. Residential load forecasting based on STGNN
+Existing STGNNs for RLF predominantly adopt two frameworks: 
+Time-and-Graph and Time-then-Graph. The Time-and-Graph approach 
+integrates GNNs and sequence models at each time step, where recurrent 
+cells process both current input features and historical states through 
+GNNs. While enabling joint modeling, this intertwined architecture in-
+troduces computational complexity and limits interpretability.
+We adopt the Time-then-Graph framework, which first encodes 
+temporal dynamics using a TSA module, then performs spatial aggre-
+gation through GNN-based operations. Theoretical analysis [30] dem-
+onstrates that such architectures exhibit superior expressiveness due to 
+their sequential design, which mitigates gradient instability while 
+enabling independent optimization of temporal and spatial extractors.
+As shown in Fig. 1 (right), our architecture comprises stacked spatio- 
+temporal layers and an output module. Each layer sequentially in-
+tegrates a TSA module for modeling temporal dependencies and dual 
+graph convolution modules for hierarchical spatial aggregation. The 
+TSA module processes historical load sequences to extract temporal 
+features, while the GC modules propagate spatial dependencies through 
+two graph structures: a static macro-level graph encoding stable corre-
+lations and a dynamic micro-level graph capturing transient in-
+teractions. This hierarchical design progressively refines spatio- 
+temporal representations for final prediction generation.
+3.3.1. Temporal self-attention module
+The TSA module serves as the primary component for extracting 
+complex temporal dependencies from historical load sequences. Unlike 
+traditional recurrent neural networks that process sequential data 
+through recursive state updates, the self-attention mechanism enables 
+direct modeling of global temporal relationships by computing attention 
+weights between all timesteps. For each household i, the TSA module 
+processes the historical load sequence Xi∈ RL×1 and outputs temporal 
+feature representations Zi∈ RL×dTSA , resulting in the complete tensor 
+Z∈ RN×L×dTSA .
+The TSA module first transforms the input through a linear projec-
+tion with learnable weight matrix and bias to obtain a feature repre-
+sentation Xe with appropriate dimensionality dTSA. To incorporate 
+temporal positional information, sinusoidal positional encodings are 
+added to the feature representations. The positional encoding uses sine 
+functions for even dimensions and cosine functions for odd dimensions, 
+with hand-crafted frequencies for different feature dimensions, pro-
+ducing the positional encoding result ̃Xe.
+The multi-head self-attention mechanism transforms the positionally 
+encoded sequence ̃Xe into query Q∈ RdTSA×q, key K∈ RdTSA×q, and value 
+V∈ RdTSA×v representations through separate linear transformations 
+using learnable projection matrices. For each attention head, the scaled 
+dot-product attention is computed as: 
+Headi = Attentioni(Qi, Ki, Vi)= SoftMax
+(QiKi T
+̅̅̅q√
+)
+Vi (10) 
+where ̅̅̅q√ is the scaling factor.
+The outputs from multiple attention heads are concatenated and 
+linearly projected through a learnable projection matrix to form the 
+multi-head attention output. The multi-head design enables the model to 
+jointly attend to information from different representation subspaces 
+and at different positions.
+Following the attention operation, a position-wise feed-forward 
+network (FFN) with two linear transformations and ReLU activation is 
+applied. Both the multi-head attention and FFN incorporate residual 
+connections followed by layer normalization to mitigate the vanishing 
+gradient problem and facilitate training of deep networks. The final 
+temporal feature representations Z∈ RN×L×dTSA are obtained through 
+these sequential operations.
+3.3.2. Graph convolution module
+To capture both the macro-level relationships and micro-level 
+interaction patterns among households effectively, we employ two 
+graph convolution modules following the TSA module in each spatio- 
+temporal layer. The GC module accepts temporal features Z∈
+RN×L×dTSA from the TSA module along with both adjacency matrices AMa,
+AMi∈ RN×N, and outputs the spatially-aggregated representation 
+ZGC∈ RN×L×dTSA .
+Specifically, the first GC module operates on a fixed macro-level 
+graph structure AMa that encodes stable long-term relationships gov-
+erned by sociodemographic factors, while the second GC module utilizes 
+a dynamic micro-level graph structure AMi that adapts to temporal 
+variations. This dual-graph architecture enables accurate modeling of 
+short-term fluctuations within the context of persistent long-term trends, 
+thereby capturing the hierarchical nature of spatial correlations in res-
+idential load data. The outputs of the two GC modules are aggregated 
+through weighted summation to produce the graph representation ZGC, 
+which is defined in Eq. (11): 
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+6 
+
+=== PAGE 7 ===
+ZGC =
+∑S  1
+i=0
+θi,1(AMa)iZ+ ∑S  1
+i=0
+θi,2(AMi)iZ (11) 
+where θi,1 and θi,2 denote the learnable parameters that control the 
+contribution of each graph representation at the i-th graph convolu-
+tional layer, and S is the number of graph convolutional layers in each 
+GC module.
+Each spatio-temporal layer incorporates residual connections. The 
+output of the k-th spatio-temporal layer, Zk ST, is defined in Eq. (12). 
+Zk ST = Zk GC+ Zk  1 ST 
+Z0 ST = X (12) 
+where Zk GC represents the output of the graph convolution module in the 
+k-th spatio-temporal layer.
+3.3.3. Output module and optimization objective
+To enhance spatio-temporal pattern representation, we implement a 
+stacked architecture with multiple spatio-temporal modules connected 
+through skip connections, where the output layer concatenates features 
+and projects them through two 1× 1 convolution layers and a fully 
+connected layer for final forecasting. The network is jointly optimized 
+through a combination of prediction loss and graph regularization, with 
+the total loss function described in Eq. (13). 
+L = L forecast(Y,̂Y)+ λL GL (13) 
+where L forecast represents the prediction loss, and λ is a hyperparameter 
+that controls the trade-off between prediction accuracy on training set 
+and graph structure optimization. The graph regularization loss L GL, as 
+defined in Eq. (4), guides the learning process to discover meaningful 
+graph structures reflecting underlying household relationships while 
+avoiding overly complex connections. This dual-objective optimization 
+enables simultaneous achievement of high prediction accuracy and 
+interpretable spatial dependencies in learned graph structures.
+Mean absolute error (MAE) is adopted as the prediction loss L forecast, 
+with optimal λ determined through validation experiments. The 
+comprehensive DSTGNN framework algorithm (detailed in Algorithm 1 
+in Appendix A1).
+While the DSTGNN framework follows the established time-then- 
+graph sequential paradigm, it introduces several fundamental in-
+novations that substantially differentiate it from existing approaches. A 
+dual-graph architecture is developed that explicitly differentiates be-
+tween macro-level stable patterns and micro-level dynamic fluctuations 
+in inter-household load dependencies, unlike existing single-graph ap-
+proaches that use either predefined static structures or purely adaptive 
+learning. Our method systematically models both stable 
+sociodemographic-driven correlations and time-varying behavioral- 
+driven interactions. Additionally, a constraint-guided dynamic graph 
+construction approach is proposed where macro-level stable correlations 
+serve as inductive bias for micro-level graph evolution, differing from 
+existing dynamic graph methods that allow unconstrained adaptation, 
+as our approach ensures dynamic associations evolve within structurally 
+meaningful boundaries defined by long-term dependency patterns. An 
+integrated hierarchical learning framework combines macro- and micro- 
+level graph learning with spatio-temporal neural networks in an end-to- 
+end optimization process. While existing methods typically employ 
+single-scale graph representations, our framework systematically in-
+tegrates multi-scale spatial dependencies to capture the hierarchical 
+nature of residential load correlations.
+4. Experiments
+To evaluate the effectiveness of the proposed DSTGNN framework, 
+comprehensive experiments are conducted using two residential 
+electricity consumption datasets. The experiments aim to validate our 
+dual-graph architecture’s capacity to capture hierarchical spatio- 
+temporal dependencies and assess its performance against state-of-the- 
+art baseline methods.
+4.1. Datasets and statistical analysis
+Two distinct residential electricity consumption datasets are used to 
+evaluate framework effectiveness and generalizability. From the UMass 
+Smart* Dataset-2017, 20 households with 1-minute sampling intervals 
+over 7 days are selected for high-resolution temporal analysis. From the 
+TMY3 Residential Load Dataset, 100 households with 1-hour sampling 
+intervals spanning one year are selected for scalability assessment.
+4.1.1. UMass Smart* Dataset-2017
+The UMass Smart* Dataset-2017 comprises minute-level electricity 
+consumption data collected from 114 independent units within an 
+apartment complex in Amherst, Massachusetts, USA. This dataset con-
+tains smart meter recordings from individual residential units between 
+2014 and 2016 and is publicly available through the UMass Trace Re-
+pository (Smart*Data Set for Sustainability, https://traces.cs.umass. 
+edu/docs/traces/smartstar/).
+We randomly selected 20 residential households for our load fore-
+casting experiments. The analysis focuses on load profiles recorded from 
+00:00 on July 1, 2016, to 23:59 on July 7, 2016 (spanning seven 
+consecutive days). The temporal data was split chronologically into a 
+training set (60 %), a validation set (20 %), and a test set (20 %).
+4.1.2. TMY3 residential load dataset
+The TMY3 Residential Load dataset provides electricity consumption 
+measurements from residential households across various locations in 
+the United States, recorded at hourly intervals for a typical meteoro-
+logical year. The data was collected and provided by the National 
+Renewable Energy Laboratory and the Department of Energy in the USA 
+as part of the Typical Meteorological Year 3 (TMY3) project. The dataset 
+is accessible via the Open Energy Data Initiative (OEDI) (https://data. 
+openei.org/submissions/153).
+We selected 100 households from California and Washington States 
+to evaluate model scalability and long-term generalizability, focusing on 
+the complete annual hourly load data comprising 8,760 data points per 
+household. These states were selected due to their similar electricity 
+consumption patterns and moderate climate conditions, providing a 
+representative sample for analysis. The dataset was organized using a 
+chronological division: 60 % for model training, 20 % for validation, and 
+the remaining 20 % for performance testing.
+4.1.3. Statistical characteristics
+Table 1 summarizes the statistical properties of the two experimental 
+datasets. The residential load distributions in Fig. 3 exhibit typical right- 
+skewed patterns where most observations concentrate in low power 
+ranges, reflecting the natural predominance of standby and basic oper-
+ational states in household electricity usage. The long-tail characteristics 
+indicate that high-power consumption events are naturally infrequent, 
+corresponding to simultaneous operation of energy-intensive appli-
+ances. Despite significant differences in geographical location, temporal 
+resolution, scale, and duration between the datasets, both demonstrate 
+consistent distributional patterns, validating that such distributions are 
+fundamental properties of residential load data [34].
+4.1.4. Experimental setup
+To evaluate the forecasting performance of the proposed DSTGNN 
+framework across different temporal resolutions, we configure specific 
+experimental settings for each dataset.
+For the UMass Smart* Dataset-2017, we use the past 10 min of his-
+torical load data to predict the next 1 min of future consumption. This 
+configuration enables evaluation of high-frequency short-term 
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+7 
+
+=== PAGE 8 ===
+forecasting capabilities essential for real-time demand response and 
+smart home applications.
+For the TMY3 Residential Load Dataset, we utilize the past 24 h of 
+historical load observations to forecast the subsequent 6 h of electricity 
+consumption. This setting allows assessment of the model’s ability to 
+capture daily consumption patterns for short-term residential load 
+forecasting.
+These experimental configurations enable comprehensive evaluation 
+of the DSTGNN framework’s performance across different temporal 
+scales while maintaining focus on short-term residential load prediction 
+scenarios. All hyperparameters of the DSTGNN framework are deter-
+mined through grid search optimization on the validation set to ensure 
+optimal model performance.
+4.2. Baseline models for comparison
+To comprehensively evaluate the effectiveness of the proposed 
+DSTGNN framework, we compare it against 20 baseline models 
+encompassing traditional statistical approaches and state-of-the-art 
+deep learning methods, with 11 representative models presented in 
+the main text and the complete comparison provided in Appendix A. The 
+baseline models include: ARIMA [31], a classical statistical method 
+modeling temporal dependencies through autoregressive, differencing, 
+and moving average components; DRNN [5], a deep recurrent neural 
+network with stacked LSTM layers employing pooling mechanisms to 
+aggregate multi-household load profiles; ITCN [6], an enhanced tem-
+poral modeling approach integrating TCNs with DenseNet architecture 
+for complex dependency extraction; Autoformer [7], an advanced 
+transformer-based framework with additional MLP layers for enhanced 
+feature extraction; PatchTST [35], a transformer architecture seg-
+menting time series into patches processed through self-attention 
+mechanisms with channel-independence design; CNN-LSTM [23], a 
+hybrid architecture leveraging CNNs for spatial feature extraction and 
+LSTM networks for temporal dependency modeling; WPD-CNN-LSTM 
+[36], a hybrid framework employing Wavelet Packet Decomposition 
+with CNN and CNN-LSTM networks for multi-frequency forecasting; 
+SGCN [32], a graph-based approach utilizing two-layer GCN applied to 
+Pearson correlation coefficient-based graph structures; RLF-MGNN 
+[14], a multi-graph neural network constructing synchronization and 
+causality graphs integrated with LSTM networks; MTGNN [18], a 
+unified framework incorporating graph learning modules to discover 
+latent spatial dependencies without predefined structures; and AGCRN 
+[19], an adaptive graph convolutional recurrent network capturing 
+spatio-temporal correlations through node-adaptive parameter learning 
+and data-adaptive graph generation mechanisms.
+Additional state-of-the-art models, including advanced Transformer 
+architectures (Crossformer [37], FEDformer [38], iTransformer [39], 
+Non-stationary Transformer [40], Informer [41]), neural network ar-
+chitectures (TimesNet [42], TimeMixer [43], LightTS [44]), and linear 
+decomposition methods (DLinear [45]), are evaluated in supplementary 
+experiments (Appendix A.2).
+The temporal models capture time-dependent patterns but lack 
+spatial relationship modeling capabilities. While CNN-LSTM and WPD- 
+CNN-LSTM incorporate spatial feature extraction through convolu-
+tional layers, they are constrained to regular Euclidean structures. 
+Graph-based approaches utilize static representations that remain fixed 
+during prediction, limiting their ability to capture dynamic spatial cor-
+relations in residential load patterns—a key limitation that our proposed 
+DSTGNN framework addresses through dynamic graph learning 
+mechanisms.
+4.3. Evaluation metrics
+To evaluate model performance, four standard metrics were 
+employed: Root Mean Square Error (RMSE), Mean Absolute Error 
+(MAE), R-Squared (R2), and Explained Variance Score (EVS), as defined 
+in Eq. (14): 
+RMSE=
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+1
+MNT
+∑M
+m=1
+∑N
+i=1
+∑T
+t=1
+(
+x(i,t) m   ̂x (i,t) m
+)2
+√√√√ MAE
+= 1 MNT ∑M m=1 ∑N i=1 ∑T t=1 ⃒⃒x(i,t) m   ̂x (i,t) m ⃒⃒
+R2 = 1 
+∑M
+m=1
+∑N
+i=1
+∑T
+t=1
+ 
+x(i,t) m   ̂x (i,t) m )2
+∑M
+m=1
+∑N
+i=1
+∑T
+t=1
+(
+x(i,t) m   x )2 EVS= 1  Var{x  ̂x} Var{x} (14) 
+where M is the size of the test set, N is the number of residential 
+households, and T is the number of timesteps in forecasting output. The 
+Table 1 
+Statistical characteristics of experimental datasets.
+Dataset Mean load 
+(kW)
+Median load 
+(kW)
+Overall 
+variance
+Minimum load 
+(kW)
+Maximum load 
+(kW)
+25th percentile 
+(kW)
+75th percentile 
+(kW)
+UMass Smart* Dataset-2017 0.527 0.135 1.172 0 12.234 0.059 0.474
+TMY3 Residential Load 
+Dataset
+1.494 1.164 0.861 0.509 7.317 0.903 1.832
+Fig. 3. Residential load distribution comparison between experimental datasets. The histograms show the probability density distributions of electricity consumption 
+for (a) UMass Smart* Dataset-2017 with 20 households over 7 days at 1-minute resolution, and (b) TMY3 Residential Load Dataset with 100 households over 365 
+days at 1-hour resolution.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+8 
+
+=== PAGE 9 ===
+variables x(i,t) m and ̂x(i,t) m represent the real and predicted values, respec-
+tively, for the t-th timestep of the i-th household for the m-th sample. x 
+represents the mean of x over all samples, across all nodes, and 
+throughout all time steps. Var{x} denotes the variance of x.
+Lower RMSE and MAE values indicate superior forecasting accuracy, 
+while higher R2 and EVS values demonstrate better explanatory power 
+and variance capture capability, respectively. These complementary 
+metrics provide a comprehensive assessment of model performance 
+across multiple dimensions.
+4.4. Experimental results
+4.4.1. Overall performance of all models
+For comprehensive evaluation, we compare DSTGNN against 20 
+state-of-the-art baseline models, with each experiment repeated 10 
+times using identical hyperparameters to ensure statistical reliability. 
+The performance comparison with 11 primary representative models is 
+presented in Figs. 4 and 5. The complete experimental results including 
+additional 9 advanced baseline models (Crossformer, FEDformer, 
+iTransformer, Non-stationary Transformer, Informer, TimesNet, Time-
+Mixer, LightTS, and DLinear) are provided in Appendix A.2 to demon-
+strate the comprehensive nature of our evaluation.
+The experimental results on the UMass Smart* Dataset-2017 shown 
+in Fig. 4 demonstrate distinct performance patterns across model cate-
+gories. ARIMA exhibits poorest performance (RMSE: 0.5085, MAE: 
+0.2598), while advanced Transformer architectures achieve competitive 
+results, with PatchTST showing notable performance (RMSE: 0.4113, 
+MAE: 0.1006). Graph-based models demonstrate the most competitive 
+baseline performance, with adaptive learning approaches out-
+performing static methods: MTGNN (RMSE: 0.4080, MAE: 0.1458) and 
+AGCRN (RMSE: 0.3872, MAE: 0.1369) validate data-driven graph 
+structure learning effectiveness. The proposed DSTGNN framework 
+achieves superior performance (RMSE: 0.3712, MAE: 0.0954, R2: 
+0.8953, EVS: 0.8953), demonstrating 4.13 % RMSE and 30.31 % MAE 
+improvements over the best baseline AGCRN.
+The TMY3 Residential Load Dataset evaluation, as shown in Fig. 5, 
+reveals important scalability characteristics. The larger-scale dataset 
+enhances Transformer performance, with PatchTST achieving RMSE of 
+0.1153, while MTGNN achieves the best baseline performance (RMSE: 
+0.1016, MAE: 0.0605). DSTGNN demonstrates excellent scalability, 
+maintaining superior performance (RMSE: 0.0952, MAE: 0.0585, R2: 
+0.9739, EVS: 0.9746) with 6.30 % RMSE and 3.31 % MAE improvements 
+compared to MTGNN. The consistent superior performance across both 
+datasets demonstrates the robustness and generalizability of the dual- 
+graph architecture for residential load forecasting.
+4.4.2. Statistical significance analysis
+To rigorously assess the statistical significance of DSTGNN’s per-
+formance improvements, we employ the Diebold-Mariano (DM) test 
+[46], which determines whether observed performance differences are 
+statistically significant rather than attributable to random variation.
+As shown in Table 2 for the UMass Smart* Dataset-2017 and 
+Table A3 in Appendix A.3 for the TMY3 Residential Load Dataset, 
+DSTGNN demonstrates statistically significant improvements over all 
+top-performing baseline models across both datasets. The results reveal 
+substantial advantages over state-of-the-art adaptive graph methods 
+(AGCRN, MTGNN) and advanced Transformer architectures (PatchTST, 
+Autoformer), with all comparisons yielding significant p-values. The 
+consistent statistical significance across both datasets confirms the 
+robustness and generalizability of the proposed approach.
+4.4.3. Training process visualization
+To evaluate the training stability and convergence behavior of the 
+proposed DSTGNN framework, we visualize the training and validation 
+loss curves for both datasets in Fig. 6. For the UMass Smart* Dataset- 
+2017, both training and validation losses decrease rapidly in the 
+initial epochs and converge smoothly after approximately 20 epochs. 
+The optimal model performance is achieved at epoch 133, with minimal 
+divergence between training and validation losses, indicating effective 
+learning without overfitting. For the TMY3 Residential Load Dataset, the 
+model reaches optimal performance at epoch 45. The training process 
+exhibits a two-stage convergence pattern: an initial rapid decline in the 
+first few epochs, followed by a secondary optimization phase around 
+epochs 20–30 where the loss experiences another significant reduction 
+before final stabilization.
+The close alignment between training and validation loss curves 
+Fig. 4. Performance comparison of residential load forecasting on UMass Smart* Dataset-2017.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+9 
+
+=== PAGE 10 ===
+across both datasets demonstrates that DSTGNN achieves strong 
+generalization capabilities and maintains training stability. The consis-
+tent convergence patterns validate the robustness of the proposed dual- 
+graph architecture and confirm the effectiveness of the regularization 
+mechanisms in preventing overfitting during optimization.
+4.4.4. Ablation study
+To systematically evaluate the contribution of key components in the 
+proposed DSTGNN framework, we conducted comprehensive ablation 
+studies on the UMass Smart* Dataset-2017, examining 7 essential 
+architectural variants. Each variant is designed by systematically 
+removing or modifying a specific component of the full DSTGNN ar-
+chitecture to assess its individual impact on model performance. The 
+experimental configurations of these variants are summarized in Ap-
+pendix A.4 Table A4. DSTGNN-S uses only static macro-level graph 
+learning without the dynamic micro-level graph component to evaluate 
+the contribution of dynamic adaptation capabilities. DSTGNN-M 
+removes the multi-view adjacency learning mechanism from the micro- 
+level graph construction, using only a single projection space instead of 
+Fig. 5. Performance comparison of residential load forecasting on TMY3 Residential Load Dataset.
+Table 2 
+Diebold-Mariano test results for key model comparisons on UMass Smart* 
+Dataset-2017.
+Model MAE (DM 
+Statistic)
+MAE (p- 
+value)
+RMSE (DM 
+Statistic)
+RMSE (p- 
+value)
+AGCRN   57.563 < 2.23×
+10  308***
+  5.732 7.785×
+10  8***
+MTGNN   60.501 < 2.23×
+10  308***
+  10.945 7.034×
+10  28***
+PatchTST   3.608 3.084×
+10  4***
+  11.091 1.381×
+10  28***
+Autoformer   88.016 < 2.23×
+10  308***
+  17.905 1.072×
+10  71***
+WPD-CNN- 
+LSTM
+  108.763 < 2.23×
+10  308***
+–22.994 5.39×
+10  117***
+Note: Negative DM statistics indicate DSTGNN superiority. Significance: *** p <
+0.001, ** p < 0.01, * p < 0.05.
+Fig. 6. Training and validation loss curves.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+10 
+
+=== PAGE 11 ===
+multiple latent representations. DSTGNN-G eliminates the gated infor-
+mation integration module, replacing it with simple concatenation of 
+node embeddings and temporal inputs. DSTGNN-B removes the macro- 
+level inductive bias from micro-level graph construction, allowing the 
+dynamic graph to evolve without guidance from stable patterns. 
+DSTGNN-T replaces the TSA module with TCN to examine the effec-
+tiveness of the attention mechanism versus convolutional approaches 
+for temporal feature extraction. DSTGNN-A substitutes the GC modules 
+with Graph Attention Network (GAT) [22] modules to evaluate the 
+impact of attention-based spatial aggregation versus the diffusion-based 
+approaches. DSTGNN-L eliminates the graph regularization loss from 
+the optimization objective to assess the contribution of structural con-
+straints in graph learning.
+Experimental results from the ablation study are presented in Fig. 7, 
+which evaluates the contribution of each key component in the DSTGNN 
+framework using four performance metrics: RMSE, MAE, R2, and EVS. 
+The complete DSTGNN model demonstrates superior performance 
+across all metrics (RMSE = 0.3712, MAE = 0.0954, R2 = 0.8953, EVS =
+0.8953), consistently outperforming its ablated variants.
+The DSTGNN-S variant, eliminating dynamic micro-level graph 
+structures, exhibits the most performance degradation (RMSE = 0.3880, 
+MAE = 0.1190), with a 24.74 % increase in MAE compared to the full 
+model, underscoring the critical importance of dynamic adaptation for 
+capturing time-evolving spatial dependencies. The DSTGNN-M variant, 
+omitting multi-view adjacency learning, shows moderate degradation 
+(RMSE = 0.3785, MAE = 0.1061, 11.22 % MAE increase), confirming 
+the effectiveness of multiple representation perspectives for adjacency 
+matrix construction. The DSTGNN-G variant, replacing gated informa-
+tion integration with simple concatenation, demonstrates 13.31 % MAE 
+increase (RMSE = 0.3739, MAE = 0.1081), indicating the superiority of 
+adaptive gating mechanisms for information modulation.
+The DSTGNN-B variant, eliminating macro-level inductive bias, 
+shows substantial deterioration (RMSE = 0.3824, MAE = 0.1098, 15.09 
+% MAE increase), validating that dynamic associations should evolve 
+within stable long-term dependency constraints. The DSTGNN-T 
+variant, substituting TSA with TCN, exhibits notable degradation 
+(RMSE = 0.3798, MAE = 0.1125), demonstrating self-attention’s supe-
+riority over convolutional approaches for capturing global temporal 
+relationships. The DSTGNN-A variant, replacing GC modules with GAT, 
+shows moderate performance decline (RMSE = 0.3756, MAE = 0.1089), 
+suggesting attention mechanism redundancy given the existing 
+attention-based dynamic graph construction. The DSTGNN-L variant, 
+removing graph regularization loss, demonstrates significant decline 
+(RMSE = 0.3821, MAE = 0.1134), confirming the importance of struc-
+tural constraints for meaningful spatial relationships.
+These results validate that the dual-graph architecture significantly 
+outperforms single-graph approaches, with dynamic micro-level com-
+ponents being most critical, while hierarchical integration of macro- 
+level patterns as inductive bias provides substantial benefits for 
+residential load forecasting performance.
+4.4.5. Parameter sensitivity analysis
+To assess the robustness and stability of the proposed DSTGNN 
+framework, a comprehensive sensitivity analysis is conducted on the 
+UMass Smart* Dataset-2017 to investigate the influence of eight critical 
+hyperparameters on model performance: (1) the number of stacked 
+spatio-temporal layers, (2) the number of attention heads in the TSA 
+module, (3) node embedding dimension, (4) dropout rate in the micro- 
+graph learning module, (5) graph regularization weight λ, (6) number of 
+views in multi-view adjacency learning, (7) number of graph convolu-
+tional layers, and (8) learning rate. The analysis systematically evaluates 
+model sensitivity across multiple evaluation metrics (RMSE, MAE, R2, 
+and EVS), as illustrated in Fig. 8.
+The hyperparameter analysis reveals optimal configurations for the 
+DSTGNN framework. For stacked spatio-temporal layers, performance 
+peaks at 4 layers, with RMSE fluctuating within 0.2 % even at deeper 
+configurations due to residual connections mitigating vanishing gradi-
+ents. The TSA module achieves optimal performance with 16 attention 
+heads, balancing representational capacity and model parsimony for 
+capturing multi-dimensional temporal dynamics in residential load 
+data. Node embedding dimensionality performs optimally at 16 di-
+mensions with minimal degradation at 8 dimensions, effectively 
+capturing essential household characteristics without unnecessary 
+complexity. The dropout rate of 0.2 yields optimal performance, pre-
+venting overfitting while maintaining expressiveness, as excessive 
+dropout (≥0.3) impedes learning while insufficient dropout (≤0.1) al-
+lows overfitting.
+The graph regularization weight λ = 0.1 optimally balances predic-
+tion accuracy and graph structure quality. Lower values (≤0.05) pro-
+duce overly dense, noisy graphs, while higher values (≥0.5) create 
+excessively sparse structures missing important correlations. Multi-view 
+adjacency learning achieves optimal performance with 4 views, 
+adequately capturing diverse behavioral patterns without redundancy. 
+Both macro- and micro-level graph convolution modules perform opti-
+mally with 2 layers, balancing spatial aggregation with feature preser-
+vation while avoiding over-smoothing. The learning rate of 0.001 
+ensures stable convergence for the complex dual-graph architecture, 
+avoiding oscillatory behavior from higher rates and slow convergence 
+from lower rates. Overall, the framework demonstrates robust perfor-
+mance stability across parameter variations, with RMSE fluctuations 
+within 3.88 % (0.3712–0.3856), confirming reliability for residential 
+load forecasting applications.
+5. Conclusion
+To fully model the multi-scale and time-evolving characteristics of 
+spatial dependencies among households, this paper proposes a novel 
+dual-graph structure learning framework DSTGNN that simultaneously 
+Fig. 7. Illustration of ablation experiments on DSTGNN.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+11 
+
+=== PAGE 12 ===
+models macro-level stable patterns governed by sociodemographic fac-
+tors and micro-level dynamic fluctuations driven by stochastic behaviors 
+and environmental variations. The framework integrates a constraint- 
+guided dynamic graph construction approach, where macro-level sta-
+ble correlations serve as inductive bias for micro-level graph evolution, 
+ensuring meaningful structural boundaries while maintaining adapt-
+ability. Comprehensive experiments on two real-world datasets 
+demonstrate significant performance improvements over state-of-the-art 
+methods, with 4.13 % reduction in RMSE and 30.31 % reduction in MAE 
+compared to AGCRN on the UMass Smart* dataset, and 6.30 % reduction 
+in RMSE and 3.31 % reduction in MAE compared to MTGNN on the 
+TMY3 dataset. The systematic ablation studies and parameter sensitivity 
+analyses confirm the effectiveness and robustness of each architectural 
+component.
+Future research should focus on three critical directions to enhance 
+practical deployment capabilities: (1) developing scalable graph 
+learning algorithms capable of handling utility-scale networks with tens 
+of thousands of residential nodes while maintaining computational ef-
+ficiency, (2) designing robust training methodologies for data-scarce 
+scenarios such as newly developed residential areas or regions with 
+limited historical consumption data, and (3) establishing comprehensive 
+frameworks that address real-world deployment constraints including 
+cybersecurity requirements, regulatory compliance, and operational 
+integration with existing utility control systems in critical energy 
+Fig. 8. Performance comparison with different parameters of DSTGNN.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+12 
+
+=== PAGE 13 ===
+infrastructure.
+CRediT authorship contribution statement
+Wei Shi: Writing – review & editing, Writing – original draft, Visu-
+alization, Software, Methodology, Conceptualization. Yufeng Wang: 
+Writing – review & editing, Supervision, Methodology, Conceptualiza-
+tion. Ting Wang: Visualization, Validation, Funding acquisition.
+Declaration of competing interest
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper.
+Acknowledgements
+The research is sponsored by the Natural Science Foundation of 
+Jiangsu Province of China (Grant No. BK20211304), and Graduate 
+Research and Innovation Projects of Jiangsu Province (Grant No. 
+KYCX19_0893).
+Appendix A 
+A.1. General framework of DSTGNN
+Algorithm 1. General framework of DSTGNN
+Input: dataset O
+Parameters: source node embedding M1, target node embedding M2, number of timesteps in input historical loads L, 
+number of timesteps in forecasting output T, number of stacked spatio-temporal modules K, number of iterations iter, 
+batch size B, number of epochs epoch
+Output: predicted future load matrix of households ̂Y
+1. Initialize M1 and M2
+2. for r in 1 : epoch do
+3. for i in 1 : iter do
+4. Sample X∈ RB×N×L, Y∈ RB×N×T from O
+5. AMa←{M1, M2} using Eq. (2) {get the macro-level graph matrix}
+6. L GL←{AMa, X} using Eq. (3) {get the graph regularization loss}
+7. M←{M1, M2} using Eq. (4) {get the fused node embedding}
+8. H←{M, X} using Eq. (5) {get the integrated information}
+9. ̃A←{H} using Eq. (6) {get the multi-view adjacent matrices}
+10. R←
+{
+̃A (h)} using Eq. (7) and Eq. (8) {aggregate the multi-view adjacent matrices}
+11. AMi←{R, AMa} using Eq. (9) {get micro-level graph matrix}
+12. for j in 1 : K do
+13. Zj←{X} using TSA module {extract temporal features}
+14. Zj GC← { Zj, AMa, AMi } using GC modules based on multi-graphs {aggregate spatial information}
+15. Zj ST← { Zj GC, X } using Eq. (12)
+16. X←Zj ST and j←j+ 1
+17. end for
+18. ̂Y← { Z1 ST, Z2 ST, ⋯, ZK ST } using output module {get predicted future load}
+19. L ←{Y,̂Y, L GL} using Eq. (13) {get total loss}
+20. update model parameters by back-propagating L
+21. i←i+ 1
+22. end for
+23. r←r+ 1
+24. end for
+A.2. Comprehensive baseline model evaluation
+To provide a thorough evaluation of the proposed DSTGNN framework, we extend our comparison beyond the 11 primary baseline models 
+presented in the main text to include 9 additional state-of-the-art approaches. These supplementary models encompass the latest developments in time 
+series forecasting across different architectural paradigms, ensuring comprehensive coverage of current methodological advances in the field. 
+• Crossformer [37]: A Transformer architecture that exploits cross-dimension dependency for multivariate time series forecasting through a two- 
+stage attention mechanism that captures both cross-time and cross-dimension dependencies.
+• FEDformer [38]: A frequency-enhanced decomposed Transformer that integrates seasonal-trend decomposition with Fourier transforms to cap-
+ture global temporal patterns while maintaining computational efficiency for long-term series forecasting.
+• iTransformer [39]: An inverted Transformer architecture that treats each variate as a token rather than each time point, enabling more effective 
+modeling of inter-variable correlations in multivariate time series.
+• Non-stationary Transformer [40]: A Transformer architecture that addresses non-stationarity through adaptive normalization mechanisms, 
+effectively handling distribution shifts in time series data over extended periods.
+• Informer [41]: An efficient Transformer model that introduces ProbSparse self-attention to reduce computational complexity for long sequence 
+time series forecasting.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+13 
+
+=== PAGE 14 ===
+• TimesNet [42]: A framework that transforms one-dimensional time series into two-dimensional tensors through period-based modeling, enabling 
+the application of convolutional neural networks to capture intraperiod and interperiod variations.
+• TimeMixer [43]: A decomposable multiscale mixing architecture that separately processes past and future information through distinct mixing 
+strategies for efficient temporal pattern extraction.
+• LightTS [44]: A lightweight multivariate time series forecasting model that employs sampling-oriented MLP structures to achieve efficient pre-
+dictions with reduced computational overhead.
+• DLinear [45]: A simple linear model that decomposes time series into trend and seasonal components, applying separate linear layers to each 
+component for multivariate time series forecasting.
+The comprehensive evaluation against these 20 baseline models (11 primary + 9 supplementary) demonstrates the robustness and superiority of 
+our proposed DSTGNN framework across diverse architectural approaches. The complete experimental results for all 20 models on both datasets are 
+presented in Tables A1 and A2, providing detailed performance comparisons across all evaluation metrics.
+Table A1 
+Comprehensive performance comparison of all baseline models on UMass Smart* Dataset-2017.
+Model MAE RMSE R2 EVS
+ARIMA 0.2598 0.5085 0.7562 0.7838
+DRNN 0.2167 ± 0.0065 0.4615 ± 0.0110 0.8196 ± 0.0130 0.8217 ± 0.0110
+ITCN 0.2175 ± 0.0144 0.4550 ± 0.0155 0.8280 ± 0.0142 0.8325 ± 0.0102
+Autoformer 0.2030 ± 0.0157 0.4520 ± 0.0100 0.8294 ± 0.0124 0.8371 ± 0.0090
+PatchTST 0.1006 ± 0.0020 0.4113 ± 0.0009 0.8563 ± 0.0007 0.8563 ± 0.0007
+CNN-LSTM 0.2013 ± 0.0060 0.4324 ± 0.0095 0.8332 ± 0.0110 0.8335 ± 0.0090
+WPD-CNN-LSTM 0.1919 ± 0.0020 0.4270 ± 0.0018 0.8422 ± 0.0035 0.8473 ± 0.0032
+SGCN 0.2393 ± 0.0085 0.4852 ± 0.0130 0.7851 ± 0.0140 0.8078 ± 0.0115
+RLF-MGNN 0.1886 ± 0.0070 0.4187 ± 0.0105 0.8557 ± 0.0120 0.8559 ± 0.0105
+MTGNN 0.1458 ± 0.0062 0.4080 ± 0.0005 0.8746 ± 0.0006 0.8746 ± 0.0006
+AGCRN 0.1369 ± 0.0066 0.3872 ± 0.0064 0.8867 ± 0.0003 0.8868 ± 0.0003
+DSTGNN 0.0954 ± 0.0055 0.3712 ± 0.0060 0.8953 ± 0.0002 0.8953 ± 0.0002
+Crossformer 0.1503 ± 0.0121 0.4170 ± 0.0070 0.8529 ± 0.0058 0.8539 ± 0.0012
+FEDformer 0.2393 ± 0.0089 0.6062 ± 0.0126 0.5823 ± 0.0479 0.5908 ± 0.0490
+iTransformer 0.1015 ± 0.0008 0.4103 ± 0.0003 0.8583 ± 0.0005 0.8596 ± 0.0005
+Non-stationary Transformer 0.1201 ± 0.0007 0.4447 ± 0.0014 0.8317 ± 0.0041 0.8324 ± 0.0041
+Informer 0.3070 ± 0.0150 0.5727 ± 0.0157 0.6706 ± 0.0215 0.7472 ± 0.0062
+TimesNet 0.1413 ± 0.0021 0.4778 ± 0.0048 0.7852 ± 0.0083 0.7863 ± 0.0083
+TimeMixer 0.1022 ± 0.0001 0.4119 ± 0.0001 0.8568 ± 0.0001 0.8572 ± 0.0001
+LightTS 0.1329 ± 0.0055 0.4074 ± 0.0049 0.8704 ± 0.0038 0.8734 ± 0.0033
+DLinear 0.1259 ± 0.0021 0.4096 ± 0.0012 0.8576 ± 0.0004 0.8586 ± 0.0002
+Table A2 
+Comprehensive performance comparison of all baseline models on TMY3 Residential Load Dataset.
+Model MAE RMSE R2 EVS
+ARIMA 0.2157 0.2859 0.7857 0.8052
+DRNN 0.1520 ± 0.0080 0.2280 ± 0.0100 0.8580 ± 0.0120 0.8780 ± 0.0110
+ITCN 0.1506 ± 0.0076 0.2201 ± 0.0103 0.8599 ± 0.0127 0.8799 ± 0.0096
+Autoformer 0.0811 ± 0.0024 0.1411 ± 0.0026 0.9426 ± 0.0022 0.9455 ± 0.0018
+PatchTST 0.0760 ± 0.0012 0.1153 ± 0.0012 0.9617 ± 0.0008 0.9619 ± 0.0008
+CNN-LSTM 0.1250 ± 0.0054 0.1905 ± 0.0075 0.8942 ± 0.0083 0.9004 ± 0.0076
+WPD-CNN-LSTM 0.1158 ± 0.0070 0.1873 ± 0.0131 0.8982 ± 0.0143 0.9075 ± 0.0101
+SGCN 0.1800 ± 0.0110 0.2450 ± 0.0130 0.8250 ± 0.0150 0.8400 ± 0.0140
+RLF-MGNN 0.0800 ± 0.0035 0.1380 ± 0.0040 0.9450 ± 0.0025 0.9480 ± 0.0022
+MTGNN 0.0605 ± 0.0023 0.1016 ± 0.0025 0.9692 ± 0.0007 0.9707 ± 0.0007
+AGCRN 0.0660 ± 0.0013 0.1039 ± 0.0016 0.9679 ± 0.0018 0.9682 ± 0.0017
+DSTGNN 0.0585 ± 0.0012 0.0952 ± 0.0015 0.9739 ± 0.0008 0.9746 ± 0.0008
+Crossformer 0.1156 ± 0.0097 0.167 ± 0.0127 0.9180 ± 0.0141 0.9387 ± 0.0062
+FEDformer 0.3490 ± 0.0062 0.4506 ± 0.0039 0.3901 ± 0.0101 0.3943 ± 0.0110
+iTransformer 0.0847 ± 0.0015 0.1225 ± 0.0020 0.9549 ± 0.0015 0.9551 ± 0.0015
+Non-stationary Transformer 0.1203 ± 0.0161 0.1683 ± 0.0165 0.9164 ± 0.0159 0.9375 ± 0.0086
+Informer 0.2831 ± 0.0611 0.4182 ± 0.0899 0.4890 ± 0.2189 0.8135 ± 0.0429
+TimesNet 0.1578 ± 0.0230 0.2078 ± 0.0301 0.8699 ± 0.0372 0.8815 ± 0.0404
+TimeMixer 0.0991 ± 0.0023 0.1436 ± 0.0030 0.9380 ± 0.0032 0.9389 ± 0.0032
+LightTS 0.0880 ± 0.0070 0.1307 ± 0.0073 0.9495 ± 0.0056 0.9578 ± 0.0056
+DLinear 0.0720 ± 0.0022 0.1134 ± 0.0019 0.9618 ± 0.0012 0.9668 ± 0.0003
+A.3. Statistical significance analysis on TMY3 residential load dataset
+.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+14 
+
+=== PAGE 15 ===
+Table A3 
+Diebold-Mariano test results for key model comparisons on TMY3 Residential Load Dataset.
+Model MAE (DM Statistic) MAE (p-value) RMSE (DM Statistic) RMSE (p-value)
+AGCRN   92.847 < 2.23× 10  308***   41.265 < 2.23× 10  308***
+MTGNN   86.316 < 2.23× 10  308***   34.903 < 2.23× 10  308***
+PatchTST   98.521 < 2.23× 10  308***   43.892 < 2.23× 10  308***
+Autoformer   125.638 < 2.23× 10  308***   67.214 < 2.23× 10  308***
+WPD-CNN-LSTM   156.742 < 2.23× 10  308***   89.357 < 2.23× 10  308***
+Note: Negative DM statistics indicate DSTGNN superiority. Significance: *** p < 0.001, ** p < 0.01, * p < 0.05.
+A.4. The variants in ablation study
+.
+Table A4 
+The structural components of different model variants in ablation study.
+Model Variant Micro-level 
+Graph
+Multi-view Adjacency 
+Learning
+Gated Information 
+Integration
+Macro-level Inductive 
+Bias
+TSA 
+Module
+GC Module Graph 
+Loss
+DSTGNN 
+(Full)
+√ √ √ √ √ √ √
+DSTGNN-S × × × × √ √ √
+DSTGNN-M √ × √ √ √ √ √
+DSTGNN-G √ √ × √ √ √ √
+DSTGNN-B √ √ √ × √ √ √
+DSTGNN-T √ √ √ √ TCN 
+instead
+√ √
+DSTGNN-A √ √ √ √ √ GAT 
+instead
+√
+DSTGNN-L √ √ √ √ √ √ ×
+A.5. Nomenclature
+AGCRN Adaptive Graph Convolutional Recurrent Network
+ARIMA AutoRegressive Integrated Moving Average
+CNN Convolutional Neural Network
+DM Diebold-Mariano
+DSTGNN Dynamic Spatio-Temporal Graph Neural Networks
+EVS Explained Variance Score
+FFN Feed-Forward Network
+GAT Graph Attention Network
+GC Graph Convolution
+GCN Graph Convolutional Network
+GRU Gated Recurrent Unit
+GNN Graph Neural Network
+LSTM Long Short-Term Memory
+MAE Mean Absolute Error
+MLP Multi-Layer Perceptron
+MTGNN Multivariate Time Graph Neural Network
+R2 R-Squared
+RLF Residential Load Forecasting
+RMSE Root Mean Square Error
+RNN Recurrent Neural Network
+STGNN Spatio-Temporal Graph Neural Network
+STLF Short-Term Load Forecasting
+TCN Temporal Convolutional Network
+TMY3 Typical Meteorological Year 3
+TSA Temporal Self-Attention
+C further nomenclature continues down the page inside the text box
+Data availability
+Data will be made available on request.
+References
+[1] A. Irankhah, M.H. Yaghmaee, S. Ershadi-Nasab, Optimized short-term load 
+forecasting in residential buildings based on deep learning methods for different 
+time horizons, J. Build. Eng. 84 (2024) 108505, https://doi.org/10.1016/j. 
+jobe.2024.108505.
+[2] C. Li, J. Shi, A novel CNN-LSTM-based forecasting model for household electricity 
+load by merging mode decomposition, self-attention and autoencoder, Energy 330 
+(2025) 136883, https://doi.org/10.1016/j.energy.2025.136883.
+[3] M. Hasan, Z. Mifta, S.J. Papiya, P. Roy, P. Dey, N.A. Salsabil, N.U.R. Chowdhury, 
+O. Farrok, A state-of-the-art comparative review of load forecasting methods: 
+characteristics, perspectives, and applications, Energ. Convers. Man-X 26 (2025), 
+https://doi.org/10.1016/j.ecmx.2025.100922.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+15 
+
+=== PAGE 16 ===
+[4] S. Zhao, S.Z. Chen, T.R. Alsenani, B. Alotaibi, M. Abuhussain, Residential energy 
+consumption and price forecasting in smart homes based on the internet of energy, 
+Sustain. Energy Technol. 73 (2025) 104081, https://doi.org/10.1016/j. 
+seta.2024.104081.
+[5] H. Shi, M. Xu, R. Li, Deep learning for household load forecasting—a novel pooling 
+deep RNN, IEEE Trans. Smart Grid 9 (5) (2018) 5271–5280, https://doi.org/ 
+10.1109/TSG.2017.2686012.
+[6] M. Liu, H. Qin, R. Cao, S. Deng, Short-term load forecasting based on improved 
+TCN and DenseNet, IEEE Access 10 (2022) 115945–115957, https://doi.org/ 
+10.1109/ACCESS.2022.3218374.
+[7] Y. Jiang, T. Gao, Y. Dai, R. Si, J. Hao, J. Zhang, D.W. Gao, Very short-term 
+residential load forecasting based on deep-autoformer, Appl. Energy 328 (2022) 
+120120, https://doi.org/10.1016/j.apenergy. 2022.120120.
+[8] Z.L. Li, G.W. Zhang, J. Yu, L.Y. Xu, Dynamic graph structure learning for 
+multivariate time series forecasting, Pattern Recogn. 138 (2023) 109423, https:// 
+doi.org/10.1016/j.patcog.2023.109423.
+[9] S. Vosoughkhosravi, S. Sheikh, E. Kamel, A. Jafari, Analyzing energy performance 
+in American low income households: a DataDriven approach with machine 
+learning insights, J. Build. Eng. 89 (2024) 109305, https://doi.org/10.1016/j. 
+jobe.2024.109305.
+[10] Y. Ji, Q. Lu, M. Niu, N. Zhang, J. Xie, Research on the characteristics and influence 
+factors of residential building energy usage patterns: a case study in Beijing, Energy 
+Sustain. Dev. 85 (2025) 101654, https://doi.org/10.1016/j.esd.2025.101654.
+[11] W. Lin, D. Wu, B. Boulet, Spatial-temporal residential short-term load forecasting 
+via graph neural networks, IEEE Trans. Smart Grid 12 (6) (2021) 5373–5384, 
+https://doi.org/10.1109/TSG.2021.3093515.
+[12] N. Huang, S. Wang, R. Wang, G. Cai, Y. Liu, Q. Dai, Gated spatial-temporal graph 
+neural network based short-term load forecasting for wide-area multiple buses, Int. 
+J. Elec. Power 145 (2023) 108651, https://doi.org/10.1016/j.ijepes.2022.108651.
+[13] J.D. Fern´andez, S.P. Menci, C.M. Lee, A. Rieger, G. Fridgen, Privacy-preserving 
+federated learning for residential short-term load forecasting, Appl. Energy 326 
+(2022) 119915, https://doi.org/10.1016/j.apenergy.2022.119915.
+[14] Y. Wang, L. Rui, J. Ma, Q. Jin, A short-term residential load forecasting scheme 
+based on the multiple correlation-temporal graph neural networks, Appl. Soft 
+Comput. 146 (2023), https://doi.org/10.1016/j.asoc.2023.110629.
+[15] S. Arastehfar, M. Matinkia, M.R. Jabbarpour, Short-term residential load 
+forecasting using graph convolutional recurrent neural networks, Eng. Appl. Artif. 
+Intel. 116 (2022) 105358, https://doi.org/10.1016/j.engappai.2022.105358.
+[16] Z. Wu, Y. Mu, S. Deng, Y. Li, Spatial–temporal short-term load forecasting 
+framework via K-shape time series clustering method and graph convolutional 
+networks, Energy Rep. 8 (2022) 8752–8766, https://doi.org/10.1016/j. 
+egyr.2022.06.122.
+[17] Z. Wu, S. Pan, G. Long, J. Jiang, C. Zhang, Graph wavenet for deep spatial-temporal 
+graph modeling, Arxiv Prepr. Arxiv 1906 (2019) 0121, https://doi.org/10.48550/ 
+arXiv.1906.00121.
+[18] Z. Wu, S. Pan, G. Long, J. Jiang, X. Chang, C. Zhang, Connecting the dots: 
+multivariate time series forecasting with graph neural networks, in: Proc. 26th 
+ACM SIGKDD Int. Conf. Knowl, Discov. Data Min, 2020, pp. 753–763. https://doi. 
+org/10.1145/3394486.3403118.
+[19] L. Bai, L. Yao, C. Li, X. Wang, C. Wang, Adaptive graph convolutional recurrent 
+network for traffic forecasting, Adv. Neural Inf. Process. Syst. 33 (2020) 
+17804–17815, https://doi.org/10.48550/arXiv.2007.02842.
+[20] S.J. Lee, S.Y. Song, Determinants of residential end-use energy: Effects of buildings, 
+sociodemographics, and household appliances, Energy Build. 257 (2022) 111782, 
+https://doi.org/10.1016/j.enbuild.2021. 111782.
+[21] K. Aurangzeb, S.I. Haider, M. Alhussein, Individual household load forecasting 
+using bi-directional LSTM network with time-based embedding, Energy Rep. 11 
+(2024) 3963–3975, https://doi.org/10.1016/j.egyr.2024.03.028.
+[22] P. Zhao, W. Hu, D. Cao, Z. Zhang, W. Liao, Z. Chen, Q. Huang, Enhancing 
+multivariate, multi-step residential load forecasting with spatio-temporal graph 
+attention-enabled transformer, Int. J. Elec. Power 160 (2024) 110074, https://doi. 
+org/10.1016/j.ijepes. 2024.110074.
+[23] T.Y. Kim, S.B. Cho, Predicting residential energy consumption using CNN-LSTM 
+neural networks, Energy 182 (2019) 72–81, https://doi.org/10.1016/j. 
+energy.2019.05.230.
+[24] M. Aouad, H. Hajj, K. Shaban, R.A. Jabr, W. El-Hajj, A CNN-Sequence-to-Sequence 
+network with attention for residential short-term load forecasting, Elec. Power 
+Syst. Res. 211 (2022) 108152, https://doi.org/10.1016/j.epsr.2022.108152.
+[25] X. Dong, Y. Luo, S. Yuan, Z. Tian, L. Zhang, X. Wu, B. Liu, Building electricity load 
+forecasting based on spatio-temporal correlation and electricity consumption 
+behavior information, Appl. Energy 377 (Part B) (2025) 124580, https://doi.org/ 
+10.1016/j.apenergy.2024.124580.
+[26] Z. Zhang, L. Wu, Graph neural network-based bearing fault diagnosis using 
+Granger causality test, Expert Syst. Appl. 242 (2024) 122827, https://doi.org/ 
+10.1016/j.eswa.2023.122827.
+[27] W. Ju, Z. Fang, Y. Gu, Z. Liu, Q. Long, Z. Qiao, Y. Qin, et al. A comprehensive 
+survey on deep graph representation learning, 173 (2024) 106207. https://doi. 
+org/10.1016/j.neunet.2024.106207.
+[28] R. Xiong, Y. Yang, D. He, K. Zheng, S. Zheng, C. Xing, H. Zhang, Y. Lan, L. Wang, 
+T. Liu, On layer normalization in the transformer architecture, in: Proc. 37th Int. 
+Conf. Machine Learning, PMLR, 2020, pp. 10524–10533.
+[29] Y. Dong, J.B. Cordonnier, A. Loukas, Attention is not all you need: pure attention 
+loses rank doubly exponentially with depth, in: Proc. 38th Int. Conf. Machine 
+Learning, PMLR, 2021, pp. 2793–2803, https://doi.org/10.48550/ 
+arXiv.2103.03404.
+[30] J. Gao, B. Ribeiro, On the equivalence between temporal and static graph 
+representations for observational predictions, Arxiv Prepr. Arxiv2103 (2021) 7016, 
+https://doi.org/10.48550/arXiv.2103.07016.
+[31] C. Tarmanini, N. Sarma, C. Gezegin, O. Ozgonenel, Short term load forecasting 
+based on ARIMA and ANN approaches, Energy Rep. 9 (Supplement 3) (2023) 
+550–557, https://doi.org/10.1016/j.egyr.2023. 01.060.
+[32] O. Boyaci, A. Umunnakwe, A. Sahu, M.R. Narimani, M. Ismail, K.R. Davis, 
+E. Serpedin, Graph neural networks based detection of stealth false data injection 
+attacks in smart grids, IEEE Syst. J. 16 (2) (2022) 2946–2957, https://doi.org/ 
+10.1109/JSYST.2021.3109082.
+[33] M. Zhang, Y. Chen, W. Hu, N. Deng, W. He, Exploring the impact of temperature 
+change on residential electricity consumption in China: the ‘crowding-out’ effect of 
+income growth, Energy Build. 245 (2021) 111040, https://doi.org/10.1016/j. 
+enbuild.2021.111040.
+[34] Y.W. Su, Residential electricity demand in Taiwan: consumption behavior and 
+rebound effect, Energ. Policy 124 (2019) 36–45, https://doi.org/10.1016/j. 
+enpol.2018.09.009.
+[35] Y. Nie, N.H. Nguyen, P. Sinthong, J. Kalagnanam, A time series is worth 64 words: 
+Long-term forecasting with transformers, ArXiv prepr ArXiv2211 (2022) 14730, 
+https://doi.org/10.48550/arXiv.2211.14730.
+[36] H. Liu, X. Mi, Y. Li, Smart deep learning based wind speed prediction model using 
+wavelet packet decomposition, convolutional neural network and convolutional 
+long short term memory network, Energ. Convers. Manage. 166 (2018) 120–131, 
+https://doi.org/10.1016/j.enconman.2018.04.021.
+[37] Y. Zhang, J. Yan, Crossformer: Transformer utilizing cross-dimension dependency 
+for multivariate time series forecasting, in: Proc. 11th Int. Conf. Learning 
+Representations (ICLR), 2023.
+[38] T. Zhou, Z. Ma, Q. Wen, X. Wang, L. Sun, R. Jin, FEDformer: frequency enhanced 
+decomposed transformer for long-term series forecasting, in: Proc. 39th Int. Conf. 
+Machine Learning, PMLR, 2022, pp. 27268–27286, https://doi.org/10.48550/ 
+arXiv.2201.12740.
+[39] Y. Liu, T. Hu, H. Zhang, H. Wu, S. Wang, L. Ma, M. Long, iTransformer: inverted 
+transformers are effective for time series forecasting, ArXiv prepr ArXiv2310 
+(2023) 06625, https://doi.org/10.48550/arXiv.2310.06625.
+[40] Y. Liu, H. Wu, J. Wang, M. Long, Non-stationary Transformers: exploring the 
+stationarity in time series forecasting, Adv. Neural Inf. Process Syst. 35 (2022) 
+9881–9893. https://doi.org/10.48550/arXiv.2205.14415.
+[41] H. Zhou, S. Zhang, J. Peng, S. Zhang, J. Li, H. Xiong, W. Zhang, Informer: beyond 
+efficient transformer for long sequence time-series forecasting, Proc. AAAI Conf. 
+Artif. Intell. 35 (2021) 11106–11115, https://doi.org/10.1609/aaai.v35i12.17325.
+[42] H. Wu, T. Hu, Y. Liu, H. Zhou, J. Wang, M. Long, TimesNet: temporal 2D-variation 
+modeling for general time series analysis, ArXiv prepr ArXiv2210 (2022) 02186. 
+https://doi.org/10.48550/arXiv.2210.02186.
+[43] S. Wang, H. Wu, X. Shi, T. Hu, H. Luo, L. Ma, J.Y. Zhang, J. Zhou, TimeMixer: 
+decomposable multiscale mixing for time series forecasting, ArXiv prepr 
+ArXiv2405 (2024) 14616. https://doi.org/10.48550/arXiv.2405.14616.
+[44] T. Zhang, Y. Zhang, W. Cao, J. Bian, X. Yi, S. Zheng, J. Li, Less Is More: Fast 
+multivariate time series forecasting with light sampling-oriented MLP structures, 
+ArXiv prepr ArXiv2207 (2022) 01186. https://doi.org/10.48550/ 
+arXiv.2207.01186.
+[45] A. Zeng, M. Chen, L. Zhang, Q. Xu, Are transformers effective for time series 
+forecasting? Proc. AAAI Conf. Artif. Intell. 37 (2023) 11121–11128, https://doi. 
+org/10.1609/aaai.v37i9.26317.
+[46] F.X. Diebold, R. Mariano, Comparing predictive accuracy, J. Bus. Econ. Stat. 13 
+(1995) 253–265, https://doi.org/10.3386/t0169.
+[47] C. Xu, Q. Wang, W. Zhang, C. Sun, Spatiotemporal Ego-Graph domain adaptation 
+for traffic prediction with data missing, IEEE Trans. Intell. Transp. Syst. 25 (12) 
+(2024) 20804–20819, https://doi.org/10.1109/TITS.2024.3447549.
+[48] Y. Jiang, X. Li, Y. Chen, S. Liu, W. Kong, A.F. Lentzakis, G. Cong, SAGDFN: a 
+scalable adaptive graph diffusion forecasting network for multivariate time series 
+forecasting, ArXiv prepr ArXiv2406 (2024) 12282, https://doi.org/10.48550/ 
+arXiv.2406.12282.
+[49] J. Han, W. Zhang, H. Liu, T. Tao, N. Tan, H. Xiong, BigST: Linear complexity spatio- 
+temporal graph neural network for traffic forecasting on large-scale road networks, 
+Proc. VLDB Endow. 17 (5) (2024) 1081–1090, https://doi.org/10.14778/ 
+3641204.3641217.
+W. Shi et al.                                                                                                                                                                                                                                      Energy & Buildings 347 (2025) 116311 
+16 

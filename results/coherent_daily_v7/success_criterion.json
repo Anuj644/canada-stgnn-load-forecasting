@@ -1,0 +1,124 @@
+{
+  "criterion": "PRIMARY: one v7 config beats the architecture control arch_control by >=10 MW on BOTH Canada test periods at level D (seed-mean raw-MW MAE), paired 95% CI entirely below zero, and does not lose in Brazil beyond seed noise (not worse than arch_control by more than +3 MW in either Brazil test period at level D). SECONDARY: a v7 config beats v5_arch on BOTH Canada test periods at level D (seed-mean), paired 95% CI entirely below zero, without losing in Brazil beyond +3 MW vs v5_arch. ONTARIO EVENING: a v7 config beats arch_control on Ontario hours 15-19 in at least one Canada test period (seed-mean MAE, level D) WITHOUT losing overall vs v5_arch on that period (overall Canada test MAE, seed-mean, level D, not worse than v5_arch). Judged in report_coherent_benchmark_v7.py from the stage-B test predictions. If no config meets any of these, report the best found with exact margins; do not lower the bar.",
+  "verdicts": [
+    {
+      "candidate": "dyn_gcn_intertie",
+      "canada_test2024_D_vs_arch_control_mw": -13.674729573627758,
+      "canada_test2024_D_vs_arch_control_ci": [
+        -22.085820756022457,
+        -6.580972282097218
+      ],
+      "canada_test2025_D_vs_arch_control_mw": -21.926738485197312,
+      "canada_test2025_D_vs_arch_control_ci": [
+        -30.04005464582578,
+        -14.452930615005682
+      ],
+      "canada_test2024_D_vs_v5_arch_mw": -9.34620993994647,
+      "canada_test2024_D_vs_v5_arch_ci": [
+        -14.560028034544857,
+        -4.491378848471605
+      ],
+      "canada_test2025_D_vs_v5_arch_mw": -8.906909929620111,
+      "canada_test2025_D_vs_v5_arch_ci": [
+        -13.941775745994647,
+        -4.083448621722107
+      ],
+      "brazil_test2019_D_vs_arch_control_mw": -2.469063152331568,
+      "brazil_test2020_D_vs_arch_control_mw": -12.968307881621358,
+      "brazil_test2019_D_vs_v5_arch_mw": 1.3416348893081638,
+      "brazil_test2020_D_vs_v5_arch_mw": -5.083505669789233,
+      "ontario_15_19_test2024_mae": 550.3985484085325,
+      "ontario_15_19_test2024_arch_control_mae": 573.5767890886503,
+      "ontario_15_19_test2025_mae": 647.7897011482346,
+      "ontario_15_19_test2025_arch_control_mae": 664.54709399653,
+      "primary_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_met": true,
+      "brazil_guardrail_vs_v5_arch_met": true,
+      "ontario_evening_periods": [
+        "test2024",
+        "test2025"
+      ],
+      "ontario_evening_criterion_met": true
+    },
+    {
+      "candidate": "dyn_gcn_geo_trainedenc",
+      "canada_test2024_D_vs_arch_control_mw": -11.751499825198554,
+      "canada_test2024_D_vs_arch_control_ci": [
+        -19.69377425931705,
+        -4.925513192526484
+      ],
+      "canada_test2025_D_vs_arch_control_mw": -17.790394342481804,
+      "canada_test2025_D_vs_arch_control_ci": [
+        -24.570848986355593,
+        -11.548540124904934
+      ],
+      "canada_test2024_D_vs_v5_arch_mw": -7.422980191517264,
+      "canada_test2024_D_vs_v5_arch_ci": [
+        -11.841844842338467,
+        -3.704604523270341
+      ],
+      "canada_test2025_D_vs_v5_arch_mw": -4.770565786904609,
+      "canada_test2025_D_vs_v5_arch_ci": [
+        -8.677886365778035,
+        -0.9176897831188859
+      ],
+      "brazil_test2019_D_vs_arch_control_mw": -2.6806464990659604,
+      "brazil_test2020_D_vs_arch_control_mw": -12.384469926813809,
+      "brazil_test2019_D_vs_v5_arch_mw": 1.1300515425737718,
+      "brazil_test2020_D_vs_v5_arch_mw": -4.499667714981677,
+      "ontario_15_19_test2024_mae": 557.9184125668811,
+      "ontario_15_19_test2024_arch_control_mae": 573.5767890886503,
+      "ontario_15_19_test2025_mae": 649.5879761880537,
+      "ontario_15_19_test2025_arch_control_mae": 664.54709399653,
+      "primary_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_met": true,
+      "brazil_guardrail_vs_v5_arch_met": true,
+      "ontario_evening_periods": [
+        "test2024",
+        "test2025"
+      ],
+      "ontario_evening_criterion_met": true
+    },
+    {
+      "candidate": "learned_emb",
+      "canada_test2024_D_vs_arch_control_mw": -6.576694434013603,
+      "canada_test2024_D_vs_arch_control_ci": [
+        -12.250443407050998,
+        -1.0017132291019792
+      ],
+      "canada_test2025_D_vs_arch_control_mw": -10.993538503583155,
+      "canada_test2025_D_vs_arch_control_ci": [
+        -15.440742431948756,
+        -6.6020074324775635
+      ],
+      "canada_test2024_D_vs_v5_arch_mw": -2.2481748003323134,
+      "canada_test2024_D_vs_v5_arch_ci": [
+        -4.75332190330794,
+        0.07346191653228577
+      ],
+      "canada_test2025_D_vs_v5_arch_mw": 2.02629005199404,
+      "canada_test2025_D_vs_v5_arch_ci": [
+        -0.6197659713605013,
+        4.742679723750476
+      ],
+      "brazil_test2019_D_vs_arch_control_mw": -4.009925052797991,
+      "brazil_test2020_D_vs_arch_control_mw": -9.41365176098999,
+      "brazil_test2019_D_vs_v5_arch_mw": -0.19922701115825797,
+      "brazil_test2020_D_vs_v5_arch_mw": -1.5288495491578624,
+      "ontario_15_19_test2024_mae": 572.5838633415486,
+      "ontario_15_19_test2024_arch_control_mae": 573.5767890886503,
+      "ontario_15_19_test2025_mae": 649.0920932199646,
+      "ontario_15_19_test2025_arch_control_mae": 664.54709399653,
+      "primary_criterion_met": false,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_met": false,
+      "brazil_guardrail_vs_v5_arch_met": true,
+      "ontario_evening_periods": [
+        "test2024"
+      ],
+      "ontario_evening_criterion_met": true
+    }
+  ]
+}

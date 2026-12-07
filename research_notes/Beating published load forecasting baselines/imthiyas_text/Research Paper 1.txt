@@ -1,0 +1,482 @@
+=== PAGE 1 ===
+Energy-STGNN: A Dynamic Forecasting Approach
+For Energy Consumption Prediction
+Xiaojun Shen*
+State Grid Zhejiang Electric
+Power Corporation Information
+& Telecommunication Branch
+Hangzhou, China
+shen xiaojun@zj.sgcc.com.cn
+Lei Zhao
+State Grid Zhejiang Electric
+Power Corporation Information
+& Telecommunication Branch
+Hangzhou, China
+Zhao lei@zj.sgcc.com.cn
+Chao Ji
+State Grid Zhejiang Electric
+Power Corporation Information
+& Telecommunication Branch
+Hangzhou, China
+jichao392736190@126.com
+Shouyi Jiang
+Hangzhou Sinuokai Technology Co., Ltd.
+Hangzhou, China
+jiang shouyi@outlook.com
+Xiaohan Lai
+State Grid Zhejiang Electric
+Power Corporation Information
+& Telecommunication Branch
+Hangzhou, China
+xiaohanlai@126.com
+Abstract—In recent years, driven by the rapid expansion of
+Internet services, there has been a substantial increase in the
+energy consumption of data centers. To address this challenge,
+dynamic power allocation, achieved through predicting server
+energy consumption, has emerged as a viable solution. In this
+paper, we propose Energy-STGNN, which considers the temporal
+characteristics and spatial relationships in energy consumption
+data more comprehensively than its traditional counterparts. We
+construct a relevant relationship graph and extensively optimize
+the STGNN model, fully harnessing spatiotemporal correlations
+in multidimensional server energy consumption data. Through
+extensive validation on 3 real-world datasets, we demonstrate that
+the Energy-STGNN’s predictive performance an improvement
+of 22.7-73.7% compared to LSTM networks and 11.2-49.5%
+compared to ARIMA and also effectively accelerates the model’s
+convergence speed.
+Index Terms —Energy consumption forecast, Data center
+server, STGNN
+I. I NTRODUCTION
+With the increasing integration of information technology
+[1] [2]and widespread adoption of internet applications [3] [4],
+the rapid growth of power-related digital applications based
+on cloud computing is evident [5]. Concerns about the energy
+consumption of data centers supporting cloud computing are
+shared in academic and industrial domains. Predicting average
+server energy consumption over a future period, based on
+historical data and performance indicators like CPU and mem-
+ory usage [6] [7], poses a multivariate time series prediction
+challenge [8]. The primary objective is to assist users in
+This work was supported by State Grid Zhejiang Electric Power Corporation
+Information & Telecommunication Branch under grant No. 5211XT230004
+(Research on Load Perceived Energy Saving Elastic Regulation Technology
+for Digital Power Resources).
+developing effective energy scheduling strategies, promoting
+judicious use of resources, and reducing energy waste and en-
+vironmental impact for sustainability. Traditional methods for
+energy consumption prediction often overlook spatio-temporal
+correlations, resulting in an incomplete consideration of their
+impact. Therefore, improving the accuracy and stability of
+energy consumption prediction models has become a new focal
+point.
+In the realm of energy consumption prediction research,
+common methods include Recurrent Neural Networks (RNN)
+[9], Long Short-Term Memory Networks (LSTM) [10], Con-
+volutional Neural Networks (CNN) [11], and Generative Ad-
+versarial Networks (GAN) [12]. RNN handle time series data
+but struggle with long-term dependencies. LSTM address these
+issues but require complex training and tuning. CNN offer
+advantages in parameter sharing and local connections but face
+challenges with variable-length sequences. GAN learn features
+through adversarial training but face issues of instability and
+prolonged training times.
+To overcome challenges, we enhance the current Spatio-
+Temporal Graph Neural Network (STGNN) [13] by integrating
+a graph construction module. Originally crafted to handle
+spatial and temporal dependencies in Spatio-Temporal data
+modeling, this method excels in capturing intricate relation-
+ships. We propose a STGNN-based predictive model that
+considers the temporal and spatial dependencies of variables,
+integrates a graph construction module to capture nonlinear
+relationships and complex dependencies, and thus accelerates
+the model’s convergence speed. We evaluate Energy-STGNN
+with operational data from two devices and compare it with
+widely adopted prediction models, conﬁrming its superiority.
+75
+2024 IEEE 10th International Conference on Intelligent Data and Security (IDS)
+979-8-3503-8948-7/24/$31.00 ©2024 IEEE
+DOI 10.1109/IDS62739.2024.00022
+2024 IEEE 10th International Conference on Intelligent Data and Security (IDS) | 979-8-3503-8948-7/24/$31.00 ©2024 IEEE | DOI: 10.1109/IDS62739.2024.00022
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:10:27 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+II. R ELATED WORK
+Traditional energy consumption prediction predominantly
+relies on statistical methods, obtaining the energy consumption
+variation function through linear regression. This approach
+represents a prevailing trend in current energy consumption
+prediction research. Statistical methods primarily employ time
+series models, regression models, and grey models for energy
+consumption prediction [14]. In terms of predictive perfor-
+mance, diverse methods applied to the same dataset can
+yield notable differences. Chou et al. [15] propose the JS-
+LSSVR system, which integrates linear time series models
+with nonlinear machine learning models. In contrast to con-
+ventional linear, nonlinear, and hybrid models, this approach is
+more adept at accurately accomplishing energy consumption
+prediction tasks. Xiao et al. [16] establish a novel NGBM(1,1)
+optimization model with constraints. This method utilizes spe-
+ciﬁc power functions to represent the nonlinear characteristics
+of energy consumption data, thereby enhancing the accuracy
+of the predictive model.
+A conventional energy consumption prediction method in-
+volves modeling features impacting server energy consumption
+at a granular level to obtain a model for server energy con-
+sumption. This approach includes collecting energy consump-
+tion data and feature parameters, selecting relevant features,
+and using appropriate modeling methods for training to acquire
+an energy consumption prediction model. Addressing the high
+energy consumption issue in Distributed Green Cloud (DGC)
+systems. Yuan et al. [17] propose a simulated annealing
+based bee algorithm (SBA). They formulated and solved a
+single-objective constrained optimizsation problem, achieving
+optimal task allocation and reducing energy costs during server
+operation.
+In the ﬁeld of energy consumption prediction, machine
+learning methods [18] [19] are the mainstream approach today.
+This method involves preprocessing the dataset, selecting
+appropriate models for training, evaluating and adjusting the
+models, and ultimately making predictions and validation.
+Somu et al. [20] introduced a deep learning framework called
+CNN-LSTM, showcasing its ability to provide accurate energy
+consumption predictions through performance comparisons
+with other advanced energy consumption prediction models
+based on K-means variants. Peng et al. [21] applied a com-
+prehensive method combining empirical wavelet transform and
+long short-term memory to energy consumption prediction,
+achieving high-accuracy predictions.
+III. E NERGY -STGNN
+We propose Energy-STGNN, an energy consumption pre-
+diction model based on Spatio-Temporal Graph Neural Net-
+works. The architecture of the Energy-STGNN model is
+grounded in Spatio-Temporal Graph Neural Networks, inte-
+grating causal feature selection and introducing a monitoring
+mechanism for prediction metrics.
+A. Overall pipeline
+Energy-STGNN consists of ﬁve key modules: feature pa-
+rameter selection, graph construction, graph convolution, tem-
+poral prediction, and prediction metric monitoring mechanism,
+as shown in Fig.1. The model uses LSTM to analyze server
+runtime information, selects key features for the current task,
+and constructs a graph structure that represents the relation-
+ships among feature parameters. The graph structure shows
+the relationships among key feature parameters through an
+adjacency matrix, which serves as the input for the graph
+convolution module. The module uses graph convolution to
+capture spatio-temporal dependencies among variables based
+on recent server runtime data, predicts the server energy con-
+sumption for the next time point, and provides the prediction
+results.
+The prediction metric monitoring module continuously as-
+sesses the model’s predictive performance. If a decline in
+performance is detected, it sends a message to the graph
+construction module, initiating a retraining of the model.
+B. Build Graph
+We employ the single-layer LSTM to analyze time-series
+data and construct the graph of feature parameter relationships.
+The core concept of the LSTM network involves introducing a
+cell state to store and update information, coupled with gating
+mechanisms to control the ﬂow and selection of information
+[22]. We leverage this distinctive feature to unveil temporal
+relationships within the data.
+In the LSTM architecture, the memory unit comprises a cell
+state and a hidden state. The cell state serves as the information
+transmission channel in the network, facilitating the transfer
+of information across different time steps. Simultaneously, the
+hidden state acts as the network’s output, computed based
+on the current time step’s input and the hidden state from
+the previous time step. The pivotal components of the LSTM
+network encompass three gating units [23]: the forget gate
+generates a control variable (denoted as gf in Formula (1)),
+the input gate acquires new memory input through Formula
+(2), and the output gate selectively produces output based on
+Formula (3). These gating units, regulated by speciﬁc weights
+and biases, govern the information ﬂow and generate the
+adjacency matrix for the graph.
+gf = σ(wf [ht−1,x t]+ bf) (1)
+ct = gic′ t +gfct−1 (2)
+ht = g0 tanh(ct) (3)
+C. Graph Convolution
+Our-graph convolution module is built upon an enhanced
+Spatio-Temporal Graph Neural Network (STGNN). The com-
+ponents of STGNN encompass Data Processing Module,
+Spatio-Temporal Graph Convolutional Layer, and Task-aware
+76
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:10:27 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+Fig. 1. The pipeline of Energy-STGNN
+Prediction Module [24]. The Data Processing Module is re-
+sponsible for data handling and analysis. In the preceding
+section, we leveraged an LSTM network to unveil inter-
+parameter relationships, serving as the input graph for graph
+convolution. The Spatio-Temporal Graph Convolutional Layer
+comprises a graph convolutional layer, a residual connection
+layer, and a linear layer. In the graph convolution of Energy-
+STGNN, we deepen the graph convolution layer and share
+convolutional kernel parameters.
+Graph convolution module primarily consists of three com-
+ponents, including graph convolutional layers, activation lay-
+ers, and fully connected layers. As illustrated in Fig.2, this
+model utilizes three overlaid graph convolutional layers during
+construction. It progressively aggregates relevant information
+layer by layer, providing a more in-depth modeling of node
+representations to improve the model’s expressive capability.
+If only ﬁrst-order neighbor information is considered, a node
+is inﬂuenced solely by its immediate neighbors. To account for
+the impact of more distant neighbor nodes, we employ three
+stacked graph convolutional layers, enabling distant neighbors
+to have a signiﬁcant inﬂuence. The aggregation function is
+expressed in Formula (4), where, A ˆ=A+I N denotes the
+adjacency matrix augmented with a self-connection matrix for
+an undirected graph, forming a self-loop network. This self-
+loop network can be utilized to retain the node’s intrinsic
+features. ˆD is the degree matrix of Aˆ; H(l) is the node
+vector, H(l+1) is the node feature obtained by multiplying the
+normalized degree matrix and the parameter matrix W(l) and
+activated by the nonlinear function σ.
+H(l+1) = σ ( ˆD− 1 2 ˆAˆD− 1 2 H(l)W (l) ) (4)
+During the operation process, GCN uses a certain method to
+describe the nodes and update the status of the nodes to form a
+new topological structure [25]. Formula (5) represents its node
+status update method, and uses the formula in Formula (6) to
+output the updated node status, where,f() is the local transfor-
+mation function;g() is the local output function; Ovrepresents
+Fig. 2. Structure of graph convolution module Prediction
+TABLE I
+THE PARAMETERS OF ESPOL D ATASET
+Parameters Description Units
+voltaje V oltage V
+corriente Current A
+potencia Power W
+frecuencia Frecuency Hz
+energia Active Energy KWh
+fp Power factor 1
+ESP32 temp ESP32 temperature °C
+WORKSTATION CPU CPU consumption %
+WORKSTATION CPU POWER CPU power consumption %
+WORKSTATION CPU TEMP CPU temperature °C
+WORKSTATION GPU GPU consumption %
+WORKSTATION GPU POWER GPU power consumption %
+WORKSTATION GPU TEMP GPU temperature °C
+WORKSTATION RAM RAM memory consump-
+tion
+%
+WORKSTATION RAM POWER RAM memory power con-
+sumption
+%
+the output result;hvrepresents the current embedding result of
+the node;hvrepresents the status of node v before update;Xv
+represents the characteristics of node V′S neighbor nodes.
+hv = f
+(
+Xv,X CO [v],h ne[v],X ne[v]
+)
+(5)
+ov = g(hv,X v) (6)
+The activation layer uses the ReLU activation function,
+deﬁned in Formula (7). ReLU is linear when is positive,
+and 0 when is negative or zero. This introduces nonlinearity,
+enabling the model to learn nonlinear patterns. It also sets
+some input signals to 0, achieving sparse representation of
+features.
+f(x)=m a x ( 0,x) (7)
+The fully connected layer linearly transforms input features
+and passes them to the next layer. Each input feature is
+multiplied by a weight, added by a bias, and then nonlinearly
+transformed by an activation function. The output dimension
+of the fully connected layer is determined by the number of
+columns in the weight matrix. In Energy-STGNN, several fully
+connected layers and activation layers are used to linearly
+transform input features and pass them to the subsequent layer
+for further processing and prediction.
+77
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:10:27 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+IV . EXPERIMENTS
+A. Datasets
+We use three datasets from two experimental environments.
+The energy consumption data are from servers in ESPOL’s
+CTI. The data collection equipment was based on ESP32
+hardware used in ESPOL’s FIEC’s Electronics Prototyping
+Development course. The data collection process lasted 245
+days (35 weeks) on an HP Z440 workstation, with a sampling
+frequency of once per second. The feature data of the dataset
+are in Table 1, and two subsets were extracted, focusing
+on high CPU load and high GPU load(later referred to as
+HCLE dataset and HGLE dataset). We also used operational
+monitoring data from a multi-CPU server(later referred to as
+M-C dataset). The feature sampling frequency was once per
+second, and the feature data were similar to those of the
+ESPOL dataset. We preprocess the datasets, including handling
+missing values, detecting anomalies, and normalizing data,
+ensuring the model training’s robustness and reliability.
+B. Experimental Setup
+1) Evaluation metrics: Due to the temporal correlations
+and trend patterns inherent in the server runtime data, we
+opt for matrics capable of assessing predictive accuracy to
+evaluate the performance of Energy-STGNN. We use three
+metrics to evaluate proposed method, including mean square
+error (MSE), mean absolute error (MAE) and coefﬁcient of
+determination (R2). These metrics provide researchers with
+comprehensive information, revealing the model’s prediction
+accuracy for server power consumption from different perspec-
+tives.
+Mean square error (MSE), which measures the squared
+mean of the difference between model predictions and actual
+observations, and is calculated as shown in Formula (8).
+MSE = 1 n
+n∑
+i=1
+(yi − ˆyi)2 (8)
+Mean absolute error (MAE), which measures the average
+absolute error of the model, and is calculated as shown
+in Formula (9). For practical applications of server power
+consumption, low MSE value and low MAE indicate that the
+model is more accurate in predicting each observation point.
+MAE = 1 n
+n∑
+i=1
+|yi − ˆyi| (9)
+The coefﬁcient of determination ( R2) assesses the degree
+of ﬁt of the model to the data, with a range between 0 and
+1. Its calculation method is as shown in Formula (10), (11)
+and (12). The closer R2 is to 1, the better the model ﬁts the
+observed data.
+R2 =1 − Σn i=1 (yi − ˆyi)2
+Σn i=1 (ˆyi − ¯y)2 (10)
+Fig. 3. Predicting the loss and coefﬁcient of determination for three sets of
+datausing the Energy-STGNN, LSTM, and ARIMA
+2) Implementation details: Initially, we develop the
+Energy-STGNN model and conducted training using three
+datasets. During the training phase, the graph construction
+module was utilized to acquire the correlation matrix of time-
+series data, serving as the adjacency matrix for constructing
+the graph illustrating parameter relationships. The dataset
+was subsequently fed into the model for training with graph
+convolution. Predictions were generated using the test set.
+Fig. 4. MSE loss with Energy-STGNN and LSTM
+C. Experimental Results and Analysis
+1) Comparison with State-of-the-Art Approaches: The
+model’s performance metrics are shown in Fig.3. Experimental
+results show that Energy-STGNN achieved superior predic-
+tion accuracy on multiple datasets. Compared to LSTM and
+ARIMA, the MAE and MSE loss decrease by 11.2-73.7%,
+and the coefﬁcient of determination is close to 1. We compare
+the training processes of Energy-STGNN and LSTM. The
+MSE loss curve over 50 training iterations shows that Energy-
+STGNN converged faster than LSTM, as shown in Fig.4. The
+experimental results shows that the Energy-STGNN excels
+in capturing spatio-temporal relationships among feature pa-
+rameters. The proposed network leads to improved prediction
+accuracy and faster convergence when compared to the LSTM
+network. The LSTM network necessitates a gradual learning
+of parameter relationships during the training process, leading
+to a slower convergence speed compared to Energy-STGNN.
+2) Ablation Study: In ablation experiments on the valida-
+tion dataset (Fig. 5), we analyze MSE Loss, MAE Loss, R-
+squared, and convergence speed. Ablation involves removing
+the graph construction module and setting the edge weights of
+78
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:10:27 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 5 ===
+TABLE II
+PREDICTION RESULTS WITH GRAPH CONSTRUCTION AND 2 V ARIANTS
+WITHOUT THE GRAPH CONSTRUCTION .
+Metrics Edge weight 0 Edge weight 1 Gragh building
+MSE loss 25.8 13.4 11.8
+MAE loss 4.28 2.83 2.61
+R2 0.995 0.997 0.997
+Fig. 5. MSE loss between Energy-STGNN and 2 variants without the graph
+construction module
+the graph network to 0 or 1. Training on the ESPOL dataset,
+we compare results and iterations with the graph network
+constructed by the graph construction module (Table 2). Com-
+pared to the model with the graph construction module, the
+model with manually set parameters for the graph network
+experienced a substantial increase in loss and a decrease
+in the coefﬁcient of determination. The loss trend during
+model iterations (Fig. 5) reveals reduced convergence speed,
+underscoring the signiﬁcance of the graph construction module
+in improving training effectiveness.
+V. C ONCLUSION
+In this paper, we proposed a Energy-STGNN model to
+address the limitation of existing models in leveraging spatio-
+temporal dependencies. In contrast to traditional approaches,
+Energy-STGNN incorporates a graph construction module,
+facilitating a more effective capture of relationships among
+feature parameters and achieving precise power consumption
+predictions. Experimental results demonstrated the model’s
+superiority and practical potential, offering signiﬁcant impli-
+cations for data center and server management.
+REFERENCES
+[1] H. Huang, V . Chaturvedi, et al., ”Throughput maximization for periodic
+real-time systems under the maximal temperature constraint”, ACM
+TECS, 13 (2s), 1-22, 2014.
+[2] M. Qiu, M. Guo, et al., ”Loop scheduling and bank type assignment for
+heterogeneous multi-bank memory”, JPDC, 69 (6), 546-558, 2009.
+[3] Y . Song, Y . Li, et al., Retraining strategy-based domain adaption network
+for intelligent fault diagnosis, IEEE TII, 16 (9), 6163-6171, 2019.
+[4] M. Qiu, K. Zhang, M. Huang, Usability in mobile interface browsing,
+Web Intell. and Agent Systems: An Intl. J. 4 (1), 43-59, 2006.
+[5] Aman S, Simmhan Y , Prasanna V K. Energy management systems: state
+of the art and emerging trends[J]. IEEE Comm. Magazine, 2013, 51(1):
+114-119.
+[6] M. Qiu, Z. Ming, et al., Phase-change memory optimization for green
+cloud with genetic algorithm, IEEE TC, 64 (12), 3528-3540, 2015.
+[7] M. Qiu, E. Sha, Cost minimization while satisfying hard/soft timing
+constraints for heterogeneous embedded systems, ACM TODAES, 14
+(2),2009.
+[8] Eldan R, Shamir O. The power of depth for feedforward neural net-
+works[C]//Conf. on learning theory. PMLR, 2016: 907-940.
+[9] Cho K, Van Merri ¨enboer B, Gulcehre C, et al. Learning phrase represen-
+tations using RNN encoder-decoder for statistical machine translation[J].
+arXiv preprint arXiv:1406.1078, 2014.
+[10] Gers F A, Schmidhuber J, Cummins F. Learning to forget: Continual
+prediction with LSTM[J]. Neural compu., 2000, 12(10): 2451-2471.
+[11] Alzubaidi L, Zhang J, Humaidi A J, et al. Review of deep learning: Con-
+cepts, CNN architectures, challenges, applications, future directions[J].
+J. of big Data, 2021, 8:1-74.
+[12] Creswell A, White T, Dumoulin V , et al. Generative adversarial net-
+works: An overview[J]. IEEE signal processing mag., 2018, 35(1): 53-
+65.
+[13] Kapoor A, Ben X, Liu L, et al. Examining covid-19 forecast-
+ing using spatiotemporal graph neural networks[J]. arXiv preprint
+arXiv:2007.03113, 2020.
+[14] Wei N, Li C, Peng X, et al. Conventional models and artiﬁcial
+intelligence-based models for energy consumption forecasting: A re-
+view[J]. J. of Petroleum Science and Eng., 2019, 181: 106187.
+[15] Chou J S, Truong D N. Multistep energy consumption forecasting by
+metaheuristic optimization of time-series analysis and machine learn-
+ing[J]. Intl. J. of Energy Res., 2021, 45(3): 4581-4612.
+[16] Xiao Q, Shan M, Gao M, et al. Parameter optimization for nonlinear grey
+Bernoulli model on biomass energy consumption prediction[J]. Applied
+Soft Compu., 2020, 95: 106538.
+[17] Yuan H, Zhou M C, Liu Q, et al. Fine-grained resource provisioning
+and task scheduling for heterogeneous applications in distributed green
+clouds. IEEE/CAA J. of Automatica Sinica, 2020, 7(5): 1380-1393.
+[18] Y . Zhang, M. Qiu, and H. Gao, Communication-Efﬁcient Stochastic
+Gradient Descent Ascent with Momentum Algorithms, IJCAI 2023.11.
+[19] C. Ling, J. Jiang, et al., Deep Graph Representation Learning and
+Optimization for Inﬂuence Maximization, ICML 2023.
+[20] Somu N, MR G R, Ramamritham K. A deep learning framework for
+building energy consumption forecast[J]. Renewable and Susta. Energy
+Reviews, 2021, 137:110591.
+[21] Peng L, Wang L, et al. Effective energy consumption forecasting using
+empirical wavelet transform and long short-term memory[J]. Energy,
+2022, 238: 121756.
+[22] Yu Y , Si X, Hu C, et al. A review of recurrent neural networks: LSTM
+cells and network architectures[J]. Neural computation, 2019, 31(7):
+1235-1270.
+[23] Yao K, Cohn T, Vylomova K, et al. Depth-gated LSTM[J]. arXiv preprint
+arXiv:1508.03790, 2015.
+[24] Kipf T N, Welling M. Semi-supervised classiﬁcation with graph convo-
+lutional networks[J]. arXiv preprint arXiv:1609.02907, 2016.
+[25] Ali A, Zhu Y , Zakarya M. Exploiting dynamic spatio-temporal graph
+convolutional neural networks for citywide trafﬁc ﬂows prediction.
+Neural net., 2022, 145: 233-247.
+79
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:10:27 UTC from IEEE Xplore.  Restrictions apply. 

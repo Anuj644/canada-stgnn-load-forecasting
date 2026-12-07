@@ -1,0 +1,9 @@
+{
+  "start": "2026-10-01",
+  "end": "2026-11-30",
+  "excluded_dates": [
+    "2026-11-15"
+  ],
+  "reason": "Out-of-period check using existing frozen weights; excludes the documented earlier live-forecast date for every province",
+  "scope": "Not an assertion that all prior human inspection is reconstructable; upstream as-of publication latency remains assumed"
+}

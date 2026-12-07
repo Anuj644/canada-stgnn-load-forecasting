@@ -1,0 +1,21 @@
+dataset,period,model,before,after,addition,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,dyn_gcn_intertie,B,D,Weather given calendars,-0.1664940129358536,-0.6737400572031483,0.37311122302168637,118584,False,Inconclusive
+brazil,test2019,dyn_gcn_geo_trainedenc,B,D,Weather given calendars,-0.581703232719076,-1.0154386468410317,-0.12720830594611554,118584,True,Exploratory support
+brazil,test2019,learned_emb,B,D,Weather given calendars,-0.7298376022006506,-1.3997817574183324,-0.05611577825713955,118584,False,Inconclusive
+brazil,test2019,arch_control,B,D,Weather given calendars,-0.5888155135762657,-1.170304557671522,0.0035691823422613848,118584,True,Inconclusive
+brazil,test2019,v5_arch,B,D,Weather given calendars,0.03544854191985686,-0.3030534473329679,0.3912547384724191,118584,False,Inconclusive
+brazil,test2020,dyn_gcn_intertie,B,D,Weather given calendars,0.020884497099518645,-0.28628231813126814,0.32695640681893057,237168,False,Inconclusive
+brazil,test2020,dyn_gcn_geo_trainedenc,B,D,Weather given calendars,0.6200768634499776,0.27615677300312236,0.9568866152560817,237168,False,Not supported
+brazil,test2020,learned_emb,B,D,Weather given calendars,-2.402501454252439,-2.8760915508476783,-1.9258451292854706,237168,True,Exploratory support
+brazil,test2020,arch_control,B,D,Weather given calendars,0.550976610194787,0.07496370134589946,1.0099090956731998,237168,False,Not supported
+brazil,test2020,v5_arch,B,D,Weather given calendars,-0.4101751912964027,-0.8890213089733966,0.02093856344100634,237168,False,Inconclusive
+canada,test2024,dyn_gcn_intertie,B,D,Weather given calendars,-14.637436993631242,-24.124258800680238,-7.108783932484935,30408,True,Exploratory support
+canada,test2024,dyn_gcn_geo_trainedenc,B,D,Weather given calendars,-5.383870462784645,-12.45900478617869,0.7524891322066691,30408,True,Inconclusive
+canada,test2024,learned_emb,B,D,Weather given calendars,-13.39298382183405,-20.465691616340735,-7.337478589862771,30408,True,Exploratory support
+canada,test2024,arch_control,B,D,Weather given calendars,-23.54814929267875,-30.644955824200707,-17.31457489609842,30408,True,Exploratory support
+canada,test2024,v5_arch,B,D,Weather given calendars,-13.45305140339952,-19.805900470466252,-8.133447483894425,30408,True,Exploratory support
+canada,test2025,dyn_gcn_intertie,B,D,Weather given calendars,-18.371699410449665,-25.43433213658863,-11.95865656717835,56088,True,Exploratory support
+canada,test2025,dyn_gcn_geo_trainedenc,B,D,Weather given calendars,-7.8652587658016815,-14.128805285510962,-2.005440098298851,56088,True,Exploratory support
+canada,test2025,learned_emb,B,D,Weather given calendars,-18.681490728927812,-23.988793075943278,-13.490181321046208,56088,True,Exploratory support
+canada,test2025,arch_control,B,D,Weather given calendars,-25.603731210668148,-30.117371547017306,-21.101790264426985,56088,True,Exploratory support
+canada,test2025,v5_arch,B,D,Weather given calendars,-17.096554990066466,-22.419130306167308,-12.171943735198315,56088,True,Exploratory support

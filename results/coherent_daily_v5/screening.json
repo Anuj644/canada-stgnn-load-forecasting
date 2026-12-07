@@ -1,0 +1,100 @@
+{
+  "rows": [
+    {
+      "config": "mae_trained_enc",
+      "canada_D_validation_mae_seed42": 203.11246980676327,
+      "best_epoch": 57,
+      "seconds": 97.5,
+      "brazil_D_validation_mae_seed42": 42.287581447187925
+    },
+    {
+      "config": "mae_eve_interact",
+      "canada_D_validation_mae_seed42": 207.12584541062802,
+      "best_epoch": 62,
+      "seconds": 104.9539999999979,
+      "brazil_D_validation_mae_seed42": 41.88592678326474
+    },
+    {
+      "config": "mae_dil1248",
+      "canada_D_validation_mae_seed42": 210.83602053140098,
+      "best_epoch": 42,
+      "seconds": 86.04699999999139,
+      "brazil_D_validation_mae_seed42": 42.4434670781893
+    },
+    {
+      "config": "mae_gru2_blocks",
+      "canada_D_validation_mae_seed42": 211.0554649758454,
+      "best_epoch": 79,
+      "seconds": 200.875,
+      "brazil_D_validation_mae_seed42": 41.495871913580245
+    },
+    {
+      "config": "mae_eve",
+      "canada_D_validation_mae_seed42": 211.75929951690821,
+      "best_epoch": 42,
+      "seconds": 70.8289999999979,
+      "brazil_D_validation_mae_seed42": 42.25438528806584
+    },
+    {
+      "config": "mae_loss",
+      "canada_D_validation_mae_seed42": 212.09835446859904,
+      "best_epoch": 44,
+      "seconds": 76.04699999999139,
+      "brazil_D_validation_mae_seed42": 42.45015432098766
+    },
+    {
+      "config": "mae_blocks",
+      "canada_D_validation_mae_seed42": 212.23857185990337,
+      "best_epoch": 42,
+      "seconds": 106.26500000001397
+    },
+    {
+      "config": "mae_wide",
+      "canada_D_validation_mae_seed42": 212.4516606280193,
+      "best_epoch": 42,
+      "seconds": 89.45300000000861
+    },
+    {
+      "config": "mae_gru2",
+      "canada_D_validation_mae_seed42": 213.9744263285024,
+      "best_epoch": 51,
+      "seconds": 96.21899999998277
+    },
+    {
+      "config": "mae_lstm",
+      "canada_D_validation_mae_seed42": 214.97195048309177,
+      "best_epoch": 44,
+      "seconds": 78.28099999998813
+    },
+    {
+      "config": "mae_tcn",
+      "canada_D_validation_mae_seed42": 217.67644927536233,
+      "best_epoch": 29,
+      "seconds": 62.828000000008615
+    },
+    {
+      "config": "mae_fuse_late",
+      "canada_D_validation_mae_seed42": 218.8463466183575,
+      "best_epoch": 31,
+      "seconds": 58.35899999999674
+    },
+    {
+      "config": "mae_fuse_gated",
+      "canada_D_validation_mae_seed42": 219.8282306763285,
+      "best_epoch": 42,
+      "seconds": 78.71899999998277
+    },
+    {
+      "config": "mae_lstm2",
+      "canada_D_validation_mae_seed42": 225.30804649758454,
+      "best_epoch": 25,
+      "seconds": 57.405999999988126
+    }
+  ],
+  "finalists": [
+    "mae_trained_enc",
+    "mae_eve_interact",
+    "mae_dil1248"
+  ],
+  "rule": "Top 3 by Canada level D validation MAE, seed 42, chosen mechanically"
+}

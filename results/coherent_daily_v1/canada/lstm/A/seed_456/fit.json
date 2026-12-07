@@ -1,0 +1,30 @@
+{
+  "model": "lstm",
+  "level": "A",
+  "seed": 456,
+  "best_epoch": 42,
+  "epochs": 52,
+  "validation_mae": 271.7909118357488,
+  "input_features": [
+    "demand_mw",
+    "demand_mw_observed"
+  ],
+  "future_calendar": false,
+  "parameters": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE",
+    "learning_rate": 0.000142,
+    "weight_decay": 5.76e-05,
+    "temporal_hidden": 64,
+    "layers": 1,
+    "graph": "None"
+  },
+  "trainable_parameters": 21016,
+  "seconds": 6.7960000000020955
+}

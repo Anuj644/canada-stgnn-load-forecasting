@@ -1,0 +1,26 @@
+{
+  "residual_gen5_geographic": {
+    "mae": 192.187931510998,
+    "rmse": 409.2167749933311,
+    "mape": 3.078072882476445,
+    "mape_n_excluded": 0,
+    "n_obs": 30923
+  },
+  "residual_gen5_identity": {
+    "mae": 192.42487276646443,
+    "rmse": 409.63586279696943,
+    "mape": 3.0836301397556007,
+    "mape_n_excluded": 0,
+    "n_obs": 30923
+  },
+  "residual_gen5_pbc": {
+    "mae": 192.55254828693288,
+    "rmse": 410.14560606571376,
+    "mape": 3.0864796657939655,
+    "mape_n_excluded": 0,
+    "n_obs": 30923,
+    "coverage_80": 0.7263,
+    "crps_pbc": 144.62,
+    "crps_empirical": 146.16
+  }
+}

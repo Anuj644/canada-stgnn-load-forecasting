@@ -1,0 +1,8 @@
+{
+  "status": "superseded_by_scheduler_correction",
+  "reason": "PyTorch 2.6 ReduceLROnPlateau replaced the tensor LR read by captured kernels; intended reductions did not reach replayed steps.",
+  "unaffected_models": ["residual_identity"],
+  "affected_models": ["grid_aware_lstm", "grid_aware_gru", "seasonal_identity", "seasonal_grid_aware"],
+  "replacement": "results/grid_aware_confirm_v3",
+  "do_not_claim_confirmed_reference_improvement_from_this_run": true
+}

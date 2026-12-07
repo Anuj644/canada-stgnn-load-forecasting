@@ -1,0 +1,813 @@
+=== PAGE 1 ===
+Spatiotemporal Graph Neural Networks for
+Short-Term Load Forecasting: Does a graph inferred
+from smart meter data help?
+Quoc Viet NGUYEN
+Interdisciplinary Centre for
+Security, Reliability and Trust - SnT
+University of Luxembourg
+Luxembourg
+quocviet.nguyen@uni.lu
+Joaquin DELGADO FERNANDEZ
+Interdisciplinary Centre for
+Security, Reliability and Trust - SnT
+University of Luxembourg
+Luxembourg
+joaquin.delgadofernandez@uni.lu
+Sergio POTENCIANO MENCI
+Interdisciplinary Centre for
+Security, Reliability and Trust - SnT
+University of Luxembourg
+Luxembourg
+sergio.potenciano-menci@uni.lu
+Abstract—Short-term Load Forecasting (STLF) plays an im-
+portant role in traditional and modern power systems. Most
+STLF models predominantly exploit temporal dependencies from
+historical data to predict future consumption. Nowadays, with the
+widespread deployment of smart meters, their data can contain
+spatiotemporal dependencies. In particular, their consumption
+data is not only correlated to historical values but also to the
+values of ’neighboring’ smart meters. This new characteristic
+motivates researchers to explore and experiment with new models
+that can effectively integrate spatiotemporal interrelations to
+increase forecasting performance. Spatiotemporal Graph Neural
+Networks (STGNNs) can leverage such interrelations by modeling
+relationships between smart meters as a graph and using these
+relationships as additional features to predict future energy
+consumption. While extensively studied in other spatiotemporal
+forecasting domains such as traffic, environments, or renewable
+energy generation, their application to load forecasting remains
+relatively unexplored, particularly in scenarios where the graph
+structure is not inherently available. This paper overviews the
+current literature focusing on STGNNs with application in STLF.
+Additionally, from a technical perspective, it also benchmarks se-
+lected STGNN models for STLF at the residential and aggregate
+levels. The results indicate that incorporating graph features can
+improve forecasting accuracy at the residential level; however,
+this effect is not reflected at the aggregate level.
+Index Terms—Benchmark, Short-term Load Forecasting,
+graph neural network, spatiotemporal forecasting.
+I. I NTRODUCTION
+Short-term Load Forecasting (STLF) plays a vital role
+in power systems by supporting grid and market operations
+and, consequently, helping with the reliability of traditional
+and modern power systems [2]. Its importance grows as
+power systems become more complex and decentralized [3].
+This research was funded in part by the Luxembourg National
+Research Fund (FNR) and PayPal, PEARL grant reference
+13342933/Gilbert Fridgen and by FNR grant reference HPC
+BRIDGES/2022 Phase2/17886330/DELPHI. For the purpose of open
+access and in fulfillment of pen access and fulfilling the obligations arising
+from the grant agreement, the author has applied a Creative Commons
+Attribution 4.0 International (CC BY 4.0) license to any Author Accepted
+Manuscript version arising from this submission.
+The experiments presented in this paper were carried out using the HPC
+facilities of the University of Luxembourg [1]– see hpc.uni.lu
+In particular, modern power systems require better forecasts
+to deal with the increasing grid (e.g. dispatch, reconfigura-
+tion) and market operations (e.g. portfolio balancing) caused
+by dynamic fluctuations in generation and consumption [3].
+Tackling the dynamic fluctuations appropriately beforehand
+also has a significant economic impact affecting all power
+system players. For instance, a one-percent increase in forecast
+accuracy could save up to £10 million annually in the UK [4].
+In general, most STLF models emerge from statistical
+or machine learning models [5]. Statistical models usually
+assume the property of time series such as stationarity or
+invertibility [4], which might be unsuitable to model volatile
+energy consumption data down at the residential level [6].
+The alternative is to shift to data-driven approaches, such as
+machine learning and especially deep learning, to effectively
+model the expanding space of available data, mainly caused
+by the introduction of smart meters. Currently, most STLF
+models rely solely on the temporal dependency of historical
+data for forecasting. However, since consumption data can
+be collected from multiple smart meters at the household
+level, the interrelation between different households can also
+be discovered and used [7]. Incorporating information from
+’neighboring’ households with strong interconnections could
+potentially improve forecasting accuracy for a specific house-
+hold. Consequently, forecasting models should integrate both
+temporal and spatial dependencies to effectively capture the
+data’s dynamics.
+A solution to capture these dependencies is to use Spa-
+tiotemporal Graph Neural Network (STGNN) because, in ad-
+dition to processing data in temporal order, STGNN accounts
+for spatial dependencies through a graph-based approach. This
+deep learning-based method has been the subject of substantial
+research in fields such as traffic prediction, environmental
+studies, and energy generation, where spatio-temporal char-
+acteristics are evident [8]. Recently, more energy research
+has applied this architecture to forecast energy consumption
+at the residential level [4], [9]. Although graphs in other
+problems such as traffic or energy generation can be derived
+2025 IEEE Kiel PowerTech | 979-8-3315-4397-6/25/$31.00 ©2025 IEEE | DOI: 10.1109/PowerTech59965.2025.11180479
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+from geographic locations, spatial proximity does not fully
+reflect the similarity in energy consumption patterns. This
+is because consumption behaviors at the residential level are
+stochastic, and the similarity between usage patterns lies on
+sociodemographic factors rather than spatial proximity [10].
+To represent the relationship between households, many STLF
+studies have directly extracted the similarity of signals among
+them [11]. Another, more flexible way is to model graph struc-
+ture as learnable parameters and optimize it during training
+to produce the best forecast [9], [12]. These strategies add
+the spatial notion in the energy consumption data as a graph
+and make the application of STGNNs on the STLF problem
+feasible. However, the absence of an inherent graph structure
+in energy consumption behaviors necessitates constructing one
+from historical data. This raises an important question: Does a
+temporally informed graph model predict load more effectively
+than a model based solely on temporal features?
+Existing research in this area tends to propose end-to-
+end STGNN models for load forecasting [9], [12], typically
+omitting thorough analysis of how individual components
+contribute to performance. Therefore, our goal is to summarize
+the current literature on STLF using STGNNs and to identify
+the key components that influence the performance of the
+models by:
+• Evaluating the performance of representative STGNN
+models in residential-level STLF.
+• Identifying relevant factors in the construction of
+STGNNs that affect performance in STLF.
+The remainder of the paper is structured as follows. Section
+II gives a brief overview of the existing STGNN architectures
+and models for spatiotemporal forecasting in general and load
+forecasting in particular. In Section III, we design experiments
+to validate and compare the performance of STGNN on
+STLF in different time scales. Building upon these results,
+we provide insight and explanations of the results specific to
+load forecasting. The study concludes with a summary and
+future directions in Section V.
+II. O VERVIEW OF STGNN FOR STLF
+STGNNs are models designed to handle time series data
+collected from various locations [13]. In the context of STLF,
+we consider a dataset collected from N consumers (e.g. house-
+holds). In the simplest case, we assume for each consumer,
+data only contain historical energy consumption from smart
+meters. Let xi t ∈ R be the energy consumption of consumer
+i at time step t; each time series {xi t}t:t+T is the energy
+consumption of consumer i in period t → t+T . Consequently,
+by stacking all consumers, the matrix Xt:t+T ∈ RN ×T
+represents the consumption records of N consumers in the
+period t → t+T . Given the consumption data Xt−W :t from W
+previous steps , STGNN models forecast consumption ˆXt:t+H
+in H next steps for all consumers.
+In doing so, STGNN represents consumers and their rela-
+tionships by a graph structure. A graph G = (V, E) consists
+of a set of nodes V = {v1, v2, ..., vN } and a set of edges
+E ⊆ V × V, where (vi, vj) ∈ E if node vi connects to
+node vj. This connectivity is compactly represented by an
+adjacency matrix A, where an entry aij > 0 signifies the
+edge weight between nodes vi and vj. In the context of
+residential STLF, each household is assigned to one node
+and its features contain time series of its historical energy
+consumption. Respectively, the edges can be derived based on
+the patterns between residential load profiles [14].
+In what follows, we first describe how graph structures are
+usually constructed, then detail the components of STGNN
+and how those components interact with each other. Finally,
+we present some representative models in the literature.
+A. Graph Formation
+To capture the spatial dependency between different nodes,
+it is necessary to provide a spatial structure in the form of
+a graph. The topology of the graph dictates how the features
+are aggregated between the nodes. Based on how the graph is
+constructed, the graph formation methods in the literature can
+be classified as follows [11]:
+• Predefined graph : The topology of the graph is fixed
+during training. The edge of the graph may be established
+using supplementary information and by assessing the
+similarity between time series. The similarity measure
+can be based on Pearson coefficient [15], Euclidean
+distance, DTW distance [16], or correntropy [17]. An
+edge is considered to exist when the similarity surpasses
+a defined threshold value [11].
+• Learnable graph: Some models integrate graph formation
+into the learning process. This technique does not require
+a graph from the dataset before training but self-organizes
+the graph during training so that it can facilitate the flow
+of information for graph neural network [18]. We identify
+some learning algorithms that incorporate graph structure
+learning for downstream tasks (i.e., forecasting) later in
+section II-D.
+B. Temporal and Spatial Processing Unit as components of
+STGNN
+To model spatiotemporal data as in load forecasting, one
+must process information in temporal and spatial dimensions.
+The most popular deep learning models to process temporal in-
+formation are through Recurrent Neural Network (RNN) [19],
+Convolutional Neural Network (CNN) models, or Multilayer
+Perceptron (MLP) [20].
+Respectively, the most dominant method to propagate infor-
+mation along the graph is through the Message Passing (MS)
+paradigm [13] which involves 2 steps:
+1) Message Aggregation: Each node collects information
+(or ”messages”) from its neighboring nodes. This step
+captures the local structure and features of the graph by
+pooling or combining the attributes of connected nodes.
+2) Feature Update: After aggregation, each node updates
+its own representation by combining the aggregated
+information with its existing attributes. This step refines
+the node’s state, embedding its local and neighboring
+information into a new feature representation.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+One of the most representative examples of this paradigm
+is Graph Convolutional Network (GCN) [21], which appears
+in many STGNNs within our study.
+C. STGNN architecture
+We refer to the structure of STGNNs in the literature. The
+most prominent architectures of STGNN are Time-then-Space
+(TTS), Time-and-Space (T&S) [22].
+1) Time-then-Space (TTS) architecture: In TTS architec-
+ture, the models encode information in the temporal dimension
+first, as depicted by the solid arrow in Fig. 1. The abstract
+representation of each node is now broadcast (dashed arrow in
+Fig. 1) to their neighbors through the spatial unit to incorporate
+useful information in the spatial dimension.
+2) Time-and-Space (T&S) architecture: Alternatively, the
+T&S architecture integrates the processing of temporal and
+spatial features more cohesively. At each time step, the features
+of individual nodes are propagated and abstracted through a
+spatial processing unit, updating the node representations in
+the spatial dimension (dashed arrow in Fig. 2). Then, the node
+representation is processed using a recurrent unit, producing
+a hidden state at that time step. Subsequently, this internal
+hidden state is combined with the upcoming observation to
+produce the hidden state in the next step (as illustrated by the
+curved arrow in Fig. 2). It is worth noting that a recurrent
+model is employed as the temporal processing unit in this
+context [22].
+Xt1
+Xt2
+XtN …
+Xt+11
+Xt+12
+Xt+1N
+…
+…
+…
+…
+Xt+T-11
+Xt+T-12
+Xt+T-1N
+…
+Fig. 1. TTS architecture.
+Xt1
+Xt2
+XtN …
+Xt+11
+Xt+12
+Xt+1N
+…
+…
+…
+…
+Xt+T-11
+Xt+T-12
+Xt+T-1N
+… Fig. 2. T&S architecture.
+D. Examples of STGNN models
+Given the different architectures of STGNN models, we
+review existing models that are representatives of the described
+architectures. We present and compare the similarity between
+models based on the components and architectures in Section
+II-B and II-C.
+a) GRUGCN [22]: This model is of type TTS. It uses the
+Gated Recurrent Unit (GRU) (a variant of RNN) as a temporal
+processing unit to represent temporal characteristics of each
+node and then applies GCN on top of the encoded features to
+account for spatial dependencies.
+b) GCGRU [4]: This model uses T&S architecture. In
+particular, it uses GCN as the spatial processing unit to capture
+the spatial dependency at time step t. This unit acts as a cell in
+the GRU model, which recursively calculates the hidden state
+of the entire graph. Note that for a more consistent comparison,
+we replace the Long Short-Term Memory (LSTM) model in
+[4] by GRU as in other models.
+c) T-GCN [23]: This model updates node features by
+a 2-layer GCN before processing them by GRU model. It is
+similar to GCGRU but updates only node features through the
+GCN, not the hidden state.
+d) AGCRN [24]: This model is similar to GCGRU in
+terms of encoding both spatial and temporal dimensions.
+However, to model the relationships between nodes more
+flexibly, this approach introduces a learnable embedding for
+each node. Consequently, the feature in each node is not only
+determined by the historical data but also by the embedding.
+This allows the model to determine the optimal embeddings
+that maximize the forecast performance.
+e) GraphWavenet [25]: Similar to AGCRN, this model
+assigns each node a learnable embedding. In terms of fore-
+casting, it employs a temporal convolutional layer to encode
+historical data of each consumer, followed by a graph convolu-
+tional layer to incorporate features in the spatial dimension. By
+stacking multiple layers of this unit with different parameters,
+the model can capture various patterns at different temporal
+and spatial scales. As described, it is of type TTS.
+f) Fully-Connected Graph Neural Network (FC-
+GNN) [26]: This model presumes that every node is
+interconnected, resulting in a complete graph. However, in the
+Message Aggregation step, based on each input at the forecast
+moment, the weight of each ”message” from neighbors will
+be adjusted via the attention mechanism, allowing a more
+adaptable importance of neighbor nodes, even though the
+topology of the graph does not reflect the relation between
+nodes. In terms of forecasting, it follows the TTS architecture
+with MLP as a temporal processing unit and the attention
+mechanism in the spatial processing unit.
+g) Bipartite-Graph Neural Network (BP-GNN) [26]:
+This model is a variant of the FC-GNN model. However,
+instead of full connectivity, it defines virtual nodes that connect
+to all original nodes, forming a bipartite graph. These nodes
+act as hubs, aggregating, updating, and relaying information
+between original nodes.
+The selected models are arranged in Table I, following the
+structure outlined in Sections II-A and II-B.
+TABLE I
+SUMMARY OF THE MODELS IN THE DESCRIBED FRAMEWORK
+Models Graph formation Architecture Predefined graph Learnable graph TTS T&S
+GRUGCN ✓ ✓
+GCGRU ✓ ✓
+T-GCN ✓ ✓
+AGCRN ✓ ✓
+GraphWavenet ✓ ✓
+FC-GNN ✓ ✓
+Bipartite ✓ ✓
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+III. E XPERIMENTS
+A. Dataset and data partition
+We used an open dataset to train and evaluate the perfor-
+mance of STGNN. The dataset is Low Carbon London (LCL)
+dataset [27], containing historical smart-meter data from 5,567
+households over 2013 with a 30-minute resolution. We selected
+228 load profiles from one specific sociodemographic group
+within the dataset (Acorn - D [28]). We selected consumers of
+the same sociodemographic group so that the pairwise relation-
+ship is solely based on the historical data. The selected dataset
+also has no missing values and zero values, which enables the
+use of MAPE metrics (Section III-C). As all algorithms are
+designed to operate solely with past consumption data [4], we
+use only historical data as input for all models, as outlined in
+Section II. For data partitioning, to avoid information leakage
+between training and testing, our proposed train-validation-test
+split is indicated in Fig. 3.
+Jul Aug Sep NovOct DecJunJan
+Data
+Train Evaluation Test
+Split 1
+Split 2
+Split 3
+Fig. 3. Train-validation-test split settings.
+Specifically, the training periods for splits 1, 2, and 3 span
+from January 1, 2013, to the day before July 1, September
+1, and November 1, respectively. The validation and testing
+periods of each split cover the month immediately after the
+training period. The partition aims to see if the performance
+comparison is consistent with different time scales.
+B. Model training
+For all models, we do hyperparameter tuning in learning
+rate, batch size, training window W (Section II). The other
+hyperparameter is fixed for each experiment.
+For training, we use MAE as the loss function.
+MAE =
+NX
+n=1
+WX
+t=1
+|xi − ˆxi| (1)
+with xi being the measured energy consumption and ˆxi
+being the predicted consumption of consumers i at time t.
+The maximum epoch for training is 300 with early stopping
+options. To facilitate the implementation of the code, we build
+the experiment from the tsl package [29]. The details of
+the implementation of each model can be found in specified
+Github repository 1. All the training is carried out in the IRIS
+cluster of the high-performance computer (HPC) facilities of
+the University of Luxembourg [1].
+C. Model benchmark
+To validate the performance of the STGNN models, we
+compare them with several benchmark models widely used
+in time series forecasting.
+• Seasonal Naive : This simple baseline model uses the
+value of the same hour on the previous day to predict
+the corresponding hour on the next day.
+• Vector Autoregressive (V AR): The Vector Autoregres-
+sive (V AR) model is a statistical approach that extends
+the univariate autoregression (AR) model to multivariate
+time series.
+• GRU: Recurrent Neural Networks (RNNs) are exten-
+sively used in the literature to model sequential data
+because of their ability to capture temporal dependencies.
+In this study, we use a variant of RNN, the Gated
+Recurrent Unit (GRU). This architecture is also used in
+many STGNN models in our research.
+• Transformer: Transformer models [30] represent a
+paradigm shift in sequence modeling by using self-
+attention mechanisms to compute pairwise dependencies
+between elements in a sequence. This architecture has
+been increasingly applied to STLF [31].
+Each of these benchmark models offers unique characteris-
+tics, allowing us to comprehensively assess the performance
+of STGNN against a diverse set of approaches that vary in
+complexity, interpretability, and scalability. Note that all the
+models above only take into account the temporal dependency
+in the sequence. The training configuration for these models
+is the same as STGNN models.
+The error metrics to evaluate the performance of each model
+are:
+MAE = 1 N T
+NX
+n=1
+TX
+t=1
+|xi − ˆxi| (2)
+MAPE = 1 N T
+NX
+n=1
+TX
+t=1
+ xi − ˆxi xi  (3)
+RMSE =
+vuut 1
+N T
+NX
+n=1
+TX
+t=1
+(xi − ˆxi)2 (4)
+where N is the number of households and T is the time
+steps of the testing period.
+IV. R ESULTS AND DISCUSSION
+In each experiment, we perform the procedure 5 times using
+identical parameters to calculate the statistics of the exper-
+iment. The results will be displayed as the mean, followed
+by the standard deviation from the 5 trials. To enhance the
+presentation of the results, we use bold font to highlight
+instances where the performance of STGNN models surpasses
+1https://github.com/Viet1004/Benchmark STGNN for STLF
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 5 ===
+all benchmark models, and underlining to indicate the best
+performance according to the error metrics.
+A. Comparison between graph formation methods
+Methods for graph formation can produce various topologies
+that facilitate the aggregation of information. This section
+aims to explore whether creating graphs based on different
+types of similarities between time series impacts forecasting
+performance. The focus is exclusively on the 3 first models in
+Table I which require signal-based predefined graphs.
+TABLE II
+PERFORMANCE OF MODELS WHICH REQUIRES PREDEFINED GRAPH
+(TABLE I) IN SPLIT 3.
+MetricsModel Graph formation MAE (Wh) MAPE (%) RMSE (Wh)
+Euclidean 149.7(0.1) 55.9(0.3) 295.6(0.6)
+DTW 149.8(0.3) 55.4(1.1) 295.8(1.0)
+Correntropy 149.8(0.4) 55.5(0.6) 295.7(0.7)GRUGCN
+Pearson 150.7(0.1) 56.2(0.4) 297.8(1.0)
+Euclidean 150.9(0.5) 56.5(0.5) 297.9(1.3)
+DTW 150.9(0.4) 57.1(1.0) 297.3(1.3)
+Correntropy 151.4(0.6) 56.8(0.6) 298.8(0.7)T-GCN
+Pearson 151.7(0.3) 57.2(0.5) 298.6(0.4)
+Euclidean 149.1(0.1) 55.7(0.4) 295.7(0.9)
+DTW 149.2(0.5) 56.2(0.6) 295.5(0.8)
+Correntropy 149.0(0.4) 55.0(0.4) 295.7(0.6)GCGRU
+Pearson 149.6(0.2) 56.4(0.2) 295.8(0.6)
+The results in Table II suggest that graph construction meth-
+ods do not significantly impact the effectiveness of learning,
+even though the resulting topologies may vary. STGNNs,
+as a data-focused method, adapts by learning with different
+topologies to achieve comparable outcomes. In the following
+section, for each predefined-graph model, we employ the graph
+formation technique that results in the minimal MAE.
+B. Model benchmark with different temporal scale at the
+residential level
+Compared to benchmark models that process only temporal
+features, the practice of adding relationships between house-
+holds in STGNN models increases forecasting performance.
+Especially, in contrast to GRU, which uses matrix multipli-
+cation as the unit cell of the recurrent network, GCGRU and
+T-GCN always achieve better performance by applying GCN
+as the unit cell. Similarly, GRUGCN also outperforms GRU by
+applying GCN on top of it to account for spatial dependency.
+It showcases the effective use of graph neural networks to
+model spatial relationships (see Table III).
+Moreover, although models with a learnable graph theo-
+retically offer more flexibility, this approach does not deliver
+promising outcomes; only AGCRN model performs compati-
+ble results with the best benchmark models (GRU). However,
+when comparing with GCGRU, which uses a predefined graph
+from signals, there is a downgrade in performance in some
+metrics. This is because the learnable graph offers a more
+flexible way to model the spatial relationship. However, it
+could make the forecasting task more susceptible to overfitting.
+When testing on a more distant future (one month after
+training, as outlined in Fig. 3), the model actually performs
+worse than the counterpart that uses a predefined graph.
+When testing with 3 splits, there is no absolute winner
+amongst STGNN models or architectures. However, the BP-
+GNN and FC-GNN models often perform better than their
+counterparts. These models presume the topology of the graph
+without relying on the data (fully connected or bipartite);
+instead, when aggregating information from neighbor nodes,
+the models utilize a weighted sum of neighboring information,
+where the weights are derived from the inputs. This makes the
+”message aggregation” step more adaptable to the inputs. This
+is especially suitable for STLF since the interrelation between
+the consumption patterns of households could change in time
+and by inferring the edge weights from historical consumption
+at the forecasting moments, these models can capture the
+dynamic correlations between households. Furthermore, an
+interesting case is the BP-GNN. Although it performs slightly
+worse than FC-GNN, it is more scalable since the interaction
+between the nodes of FC-GNN is N 2, while for the BP-GNN
+model, it is only 2KN with K being the number of virtual
+nodes. They also outperform other models most of the time.
+C. Model benchmark with different temporal scale at the
+aggregate level
+We investigate the performance of load forecasting at the
+aggregate level simply by aggregating all the forecasts at the
+residential level (see Table IV). At the aggregate level, the
+forecast results obtained through aggregation are inferior to
+those of the baseline model (SeasonalNaive). This behavior is
+also observed in other deep learning models such as GRU and
+Transformer. To explain this behavior, we visualize in Fig.4
+the histogram of the errors among all the households at peak
+hour (2013-12-23 19:00). The x-axis represents errors, the y-
+axis lists top-performing models (Table IV), and the z-axis
+shows frequency.
+2.0
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+Errors (kWh)
+SeasonalNaive
+VAR
+GRU
+BP-GNN
+FC-GNN
+AGCRN
+GCGRU
+Models
+0
+20
+40
+60
+80
+100
+Frequency
+SeasonalNaive
+VAR
+GRU
+BP-GNN
+FC-GNN
+AGCRN
+GCGRU
+Fig. 4. Distribution of differences between forecasts and ground truth.
+We observe that the baseline model, although predicting
+less accurately (errors are more scattered), has its tails more
+evenly distributed. The error of deep learning-based models
+(including STGNNs) is often more skewed on the left. An
+explanation is that these models tend to prioritize learning
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 6 ===
+TABLE III
+PERFORMANCE OF DIFFERENT STGNN MODELS AT THE RESIDENTIAL LEVEL .
+Group Models
+Metrics
+Split 1 Split 2 Split 3
+MAE (Wh) MAPE (%) RMSE (Wh) MAE (Wh) MAPE (%) RMSE (Wh) MAE (Wh) MAPE (%) RMSE (Wh)
+Benchmark
+SeasonalNaive 114.4(0.0) 66.4(0.0) 238.6(0.0) 156.4(0.0) 75.9(0.0) 304.1(0.0) 186.3(0.0) 81.1(0.0) 358.2(0.0)
+V AR 134.3(0.2) 109.5(0.5) 218.5(0.3) 167.6(0.1) 106.7(0.2) 283.9(0.4) 210.1(0.5) 134.7(0.5) 335.0(0.6)
+GRU 89.5(0.1) 44.7(0.3) 194.0(0.5) 126.5(0.2) 50.5(0.4) 254.7(0.4) 153.1(1.7) 56.9(2.2) 302.2(0.9)
+Transformer 90.2(0.3) 44.9(0.8) 194.5(0.4) 127.9(0.5) 52.1(0.4) 255.4(0.5) 154.1(0.1) 56.7(0.1) 303.4(0.4)
+STGNN
+GRUGCN 89.0(0.2) 43.0(1.1) 193.7(0.6) 125.3(0.2) 50.0(0.2) 251.4(0.5) 149.7(0.1) 55.9(0.3) 295.6(0.6)
+GCGRU 88.2(0.2) 43.6(0.4) 191.9(0.2) 124.6(0.2) 49.3(0.6) 251.9(0.4) 149.0(0.4) 55.0(0.4) 295.7(0.6)
+T-GCN 88.9(0.5) 43.8(0.1) 193.5(1.0) 125.0(0.5) 49.7(0.6) 253.7(1.1) 150.9(0.5) 56.5(0.5) 297.9(1.3)
+AGCRN 91.0(0.2) 49.1(0.4) 190.9(0.6) 123.8(0.3) 50.6(0.6) 248.7(0.6) 150.1(0.3) 58.8(0.2) 294.2(1.1)
+GraphWavenet 91.4(0.2) 48.1(0.8) 196.7(0.8) 128.4(0.3) 52.9(0.6) 256.7(1.0) 155.9(0.5) 60.1(0.5) 304.6(0.8)
+FC-GNN 88.6(0.1) 45.7(0.6) 189.0(0.3) 121.7(0.4) 49.5(0.6) 245.9(1.5) 146.9(0.1) 55.6(0.6) 290.3(1.0)
+BP-GNN 90.2(0.1) 48.8(0.5) 188.4(0.3) 121.6(0.1) 49.4(0.5) 246.0(0.8) 148.0(0.1) 54.7(0.5) 293.3(0.9)
+TABLE IV
+PERFORMANCE OF DIFFERENT STGNN MODELS AT THE AGGREGATE LEVEL .
+Group Models
+Metrics
+Split 1 Split 2 Split 3
+MAE (kWh) MAPE (%) RMSE (kWh) MAE (kWh) MAPE (%) RMSE (kWh) MAE (kWh) MAPE (%) RMSE (kWh)
+Benchmark
+SeasonalNaive 3.39(0.0) 6.8(0.0) 4.57(0.0) 5.48(0.0) 8.2(0.0) 7.96(0.0) 5.97(0.0) 7.6(0.0) 8.47(0.0)
+V AR 3.44(0.23) 7.1(0.05) 4.56(0.04) 13.73(0.25) 18.0(0.4) 18.67(0.27) 9.56(0.19) 11.5(0.2) 12.84(0.24)
+GRU 8.58(0.28) 16.9(0.6) 10.08(0.29) 13.49(0.17) 18.8(0.3) 16.97(0.17) 15.35(0.39) 18.2(0.7) 18.76(0.29)
+Transformer 8.83(0.37) 17.3(0.6) 10.34(0.43) 13.34(0.73) 18.6(0.2) 16.91(0.05) 15.72(0.17) 18.5(0.2) 19.30(0.12)
+STGNN
+GRUGCN 9.38(0.57) 18.2(1.2) 10.93(0.58) 12.71(0.31) 17.7(0.4) 16.17(0.4) 14.31(0.37) 16.7(0.3) 17.71(0.44)
+GCGRU 8.88(0.54) 17.1(1.1) 10.34(0.51) 13.17(0.54) 18.2(0.90) 16.87(0.53) 14.34(0.17) 16.9(0.3) 17.74(0.20)
+T-GCN 9.27(0.26) 18.1(0.5) 10.68(0.28) 13.93(0.33) 19.4(0.4) 17.58(0.41) 14.52(0.44) 17.4(0.4) 17.81(0.55)
+AGCRN 7.91(0.15) 15.2(0.3) 9.43(0.19) 13.26(0.35) 17.9(0.5) 17.34(0.34) 13.16(0.28) 15.3(0.2) 16.66(0.36)
+GraphWavenet 8.85(0.44) 17.4(1.0) 10.34(0.44) 13.91(0.47) 19.2(0.9) 17.61(0.43) 15.02(0.44) 18.1(0.5) 18.37(0.57)
+FC-GNN 8.22(0.32) 15.9(0.7) 9.80(0.27) 12.79(0.56) 16.9(0.7) 16.79(0.72) 13.61(0.2) 16.0(0.4) 16.60(0.14)
+BP-GNN 6.61(0.35) 13.1(0.8) 8.07(0.34) 12.77(0.39) 17.1(0.6) 16.56(0.42) 14.81(0.29) 16.9(0.5) 18.40(0.24)
+from ”easier” periods with consistent patterns while failing
+to adequately capture atypical events, such as consumption
+spikes [32] (see Fig. 4). This can lead to underestimation
+during abnormal periods. At the aggregate level, instead of
+centering predictions around the actual average consumption,
+the forecasts may consistently underestimate the consumption
+spikes, and hence the errors will not be balanced out. In
+STGNNs since it incorporates spatial learning, it can poten-
+tially propagate errors throughout the spatial dimension and
+therefore does not address this issue.
+V. C ONCLUSION
+In this paper, we provide an overview of the literature
+on STGNNs in short-term load forecasting and benchmark
+selected algorithms. Our findings show that at the residential
+level, integrating spatial relationships with temporal features
+improves forecasting accuracy for household energy con-
+sumption compared to models using only temporal features.
+Nevertheless, the best way to construct a graph from smart
+meter data to represent energy consumption proximity remains
+unclear. Furthermore, we find that by inferring the edge
+weights between nodes by the historical consumption at the
+forecasting moment to dynamically capture the interrelation
+between consumption patterns, even simpler graphs such as
+fully connected and bi-partite can outperform other STGNN
+models with fixed weights from similarity graphs. We also
+discuss how different components of STGNNs can affect
+the models’ performance. Lastly, we find that at the aggre-
+gate level, simple models such as SeasonalNaive outperform
+STGNN models.
+However, our research has its limitations; we acknowledge
+that, for instance, our forecasting scenarios focus on one
+forecasting horizon (day ahead), which may not provide a
+comprehensive comparison of the strengths and weaknesses
+of the models. Furthermore, we did not consider the incorpo-
+ration of exogenous variables into the STGNN models. Since
+energy consumption is significantly influenced by exogenous
+factors, such as weather or time indicators, the inclusion of
+these variables could improve model performance and provide
+deeper insight. In terms of efficiency, the analysis lacks insight
+into the computational cost of STGNNs compared to more
+popular models. Finally, given the growing scientific literature
+around STGNN for residential STLF, our selected models for
+benchmarking may not represent the entire research landscape
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 7 ===
+in this domain. We believe that this incompleteness can
+motivate future research to provide a broader overview of
+STGNN into the residential STLF problem.
+DECLARATION OF GENERATIVE AI AND AI- ASSISTED
+TECHNOLOGIES IN THE WRITING PROCESS
+Statement: During the preparation of this work, the author(s)
+used ChatGPT [33] to paraphrase and fix grammatical mis-
+takes. After using this tool/service, the author(s) reviewed and
+edited the content as needed and take(s) full responsibility for
+the content of the publication.
+REFERENCES
+[1] S. V ARRETTE, H. CARTIAUX, S. PETER, E. KIEFFER, T. V ALETTE,
+and A. OLLOH, “Management of an academic hpc research computing
+facility: The ulhpc experience 2.0,” in 6th High Performance Computing
+and Cluster Technologies Conference (HPCCT 2022) . Association for
+Computing Machinery (ACM), July 2022.
+[2] Y . Eren and ˙I. K¨uc ¸¨ukdemiral, “A comprehensive review on deep learning
+approaches for short-term load forecasting,” Renewable and Sustainable
+Energy Reviews, vol. 189, p. 114031, 2024.
+[3] Y . Zhang, T. Huang, and E. Bompard, “Big data analytics in smart grids:
+a review,” Energy Informatics, vol. 1, 08 2018.
+[4] S. Arastehfar, M. Matinkia, and M. R. Jabbarpour, “Short-term
+residential load forecasting using Graph Convolutional Recurrent
+Neural Networks,” Engineering Applications of Artificial Intelligence ,
+vol. 116, p. 105358, Nov. 2022. [Online]. Available: https://www.
+sciencedirect.com/science/article/pii/S0952197622003761
+[5] T. Hong and S. Fan, “Probabilistic electric load forecasting: A tutorial
+review,” International Journal of Forecasting , vol. 32, no. 3, pp.
+914–938, Jul. 2016. [Online]. Available: https://linkinghub.elsevier.com/
+retrieve/pii/S0169207015001508
+[6] I. Moustati, N. Gherabi, and M. Saadi, “Time-series forecasting models
+for smart meters data: An empirical comparison and analysis,” J. Eur.
+Syst. Autom., vol. 57, no. 05, pp. 1419–1427, Oct. 2024.
+[7] J. Wu, Z. Niu, X. Li, L. Huang, P. S. Nielsen, and X. Liu, “Understanding
+multi-scale spatiotemporal energy consumption data: A visual analysis
+approach,” Energy, vol. 263, p. 125939, 2023. [Online]. Available:
+https://www.sciencedirect.com/science/article/pii/S0360544222028250
+[8] K.-H. N. Bui, J. Cho, and H. Yi, “Spatial-temporal graph neural
+network for traffic forecasting: An overview and open research issues,”
+Applied Intelligence, vol. 52, no. 3, pp. 2763–2774, Feb. 2022. [Online].
+Available: https://doi.org/10.1007/s10489-021-02587-w
+[9] W. Lin and D. Wu, “Residential Electric Load Forecasting via
+Attentive Transfer of Graph Neural Networks,” in Proceedings of
+the Thirtieth International Joint Conference on Artificial Intelligence .
+Montreal, Canada: International Joint Conferences on Artificial
+Intelligence Organization, Aug. 2021, pp. 2716–2722. [Online].
+Available: https://www.ijcai.org/proceedings/2021/374
+[10] D. Feng, D. ao Li, Y . Zhou, J. Zhao, and K. Zhang, “Stgnet: Short-term
+residential load forecasting with spatial–temporal gated fusion network,”
+Energy Science & Engineering , vol. 12, pp. 541 – 560, 2023. [Online].
+Available: https://api.semanticscholar.org/CorpusID:266077492
+[11] S. Bloemheuvel, J. van den Hoogen, and M. Atzmueller, “Graph
+construction on complex spatiotemporal data for enhancing graph neural
+network-based approaches,” International Journal of Data Science and
+Analytics, vol. 18, no. 2, pp. 157–174, Aug. 2024. [Online]. Available:
+https://doi.org/10.1007/s41060-023-00452-2
+[12] C. Wei, D. Pi, M. Ping, and H. Zhang, “Short-term load forecasting
+using spatial-temporal embedding graph neural network,” Electric Power
+Systems Research, vol. 225, p. 109873, Dec. 2023. [Online]. Available:
+https://www.sciencedirect.com/science/article/pii/S0378779623007617
+[13] A. Cini, I. Marisca, D. Zambon, and C. Alippi, “Graph Deep Learning
+for Time Series Forecasting,” Oct. 2023, arXiv:2310.15978. [Online].
+Available: http://arxiv.org/abs/2310.15978
+[14] Y . Wang, L. Rui, J. Ma, and Q. jin, “A short-term residential
+load forecasting scheme based on the multiple correlation-temporal
+graph neural networks,” Applied Soft Computing , vol. 146, p. 110629,
+Oct. 2023. [Online]. Available: https://www.sciencedirect.com/science/
+article/pii/S1568494623006476
+[15] J. D. Fern ´andez, S. P. Menci, C. M. Lee, A. Rieger, and G. Fridgen,
+“Privacy-preserving federated learning for residential short-term load
+forecasting,” Applied Energy , vol. 326, p. 119915, Nov. 2022.
+[Online]. Available: https://www.sciencedirect.com/science/article/pii/
+S0306261922011722
+[16] J. D. Fernandez, S. P. Menci, and I. Pavic, “Towards a peer-to-peer
+residential short-term load forecasting with federated learning,” in 2023
+IEEE Belgrade PowerTech, 2023, pp. 1–6.
+[17] A. Cini, D. Mandic, and C. Alippi, “Graph-based Time Series Clustering
+for End-to-End Hierarchical Forecasting,” May 2023, arXiv:2305.19183
+[cs]. [Online]. Available: http://arxiv.org/abs/2305.19183
+[18] Z. Wu, S. Pan, G. Long, J. Jiang, and C. Zhang, “Graph WaveNet for
+Deep Spatial-Temporal Graph Modeling.”
+[19] I. Sutskever, O. Vinyals, and Q. V . Le, “Sequence to Sequence Learning
+with Neural Networks,” Dec. 2014, arXiv:1409.3215 [cs].
+[20] F. Rodrigues, C. Cardeira, J. M. F. Calado, and R. Melicio, “Short-
+Term Load Forecasting of Electricity Demand for the Residential
+Sector Based on Modelling Techniques: A Systematic Review,”
+Energies, vol. 16, no. 10, p. 4098, Jan. 2023, number: 10 Publisher:
+Multidisciplinary Digital Publishing Institute. [Online]. Available:
+https://www.mdpi.com/1996-1073/16/10/4098
+[21] H. Mansoor, M. Shabbir, M. Y . Ali, H. Rauf, M. Khalid, and
+N. Arshad, “Spatio-Temporal Short Term Load Forecasting Using
+Graph Neural Networks,” in 2023 12th International Conference on
+Renewable Energy Research and Applications (ICRERA) . Oshawa,
+ON, Canada: IEEE, Aug. 2023, pp. 320–323. [Online]. Available:
+https://ieeexplore.ieee.org/document/10269401/
+[22] J. Gao and B. Ribeiro, “On the Equivalence Between Temporal
+and Static Equivariant Graph Representations,” in Proceedings of
+the 39th International Conference on Machine Learning . PMLR,
+Jun. 2022, pp. 7052–7076, iSSN: 2640-3498. [Online]. Available:
+https://proceedings.mlr.press/v162/gao22e.html
+[23] N. Huang, S. Wang, R. Wang, G. Cai, Y . Liu, and Q. Dai, “Gated
+spatial-temporal graph neural network based short-term load forecasting
+for wide-area multiple buses,” International Journal of Electrical Power
+& Energy Systems, vol. 145, p. 108651, Feb. 2023. [Online]. Available:
+https://www.sciencedirect.com/science/article/pii/S0142061522006470
+[24] L. BAI, L. Yao, C. Li, X. Wang, and C. Wang,
+“Adaptive Graph Convolutional Recurrent Network for Traffic
+Forecasting,” in Advances in Neural Information Processing
+Systems, vol. 33. Curran Associates, Inc., 2020, pp. 17 804–
+17 815. [Online]. Available: https://proceedings.neurips.cc/paper/2020/
+hash/ce1aad92b939420fc17005e5461e6f48-Abstract.html
+[25] W. Lin, D. Wu, and B. Boulet, “Spatial-Temporal Residential Short-
+Term Load Forecasting via Graph Neural Networks,” IEEE Transactions
+on Smart Grid , vol. 12, no. 6, pp. 5373–5384, Nov. 2021, conference
+Name: IEEE Transactions on Smart Grid. [Online]. Available:
+https://ieeexplore.ieee.org/document/9468666/?arnumber=9468666
+[26] V . G. Satorras, S. S. Rangapuram, and T. Januschowski, “Multivariate
+Time Series Forecasting with Latent Graph Inference,” Mar. 2022,
+arXiv:2203.03423. [Online]. Available: http://arxiv.org/abs/2203.03423
+[27] G. Strbac, S. Tindemans, M. Woolf, M. Bilton, R. Carmichael, and
+J. R. Schofield, “Low Carbon London Project: Data from the Dynamic
+Time-of-Use Electricity Pricing Trial, 2013,” 2024. [Online]. Available:
+https://beta.ukdataservice.ac.uk/datacatalogue/doi/?id=7857#2
+[28] CACI, “The acorn user guide,” CACI, Tech. Rep., 2014.
+[29] A. Cini and I. Marisca, “Torch Spatiotemporal,” 3 2022. [Online].
+Available: https://github.com/TorchSpatiotemporal/tsl
+[30] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+L. Kaiser, and I. Polosukhin, “Attention Is All You Need,” Aug. 2023,
+arXiv:1706.03762. [Online]. Available: http://arxiv.org/abs/1706.03762
+[31] H. Zhao, Y . Wu, L. Ma, and S. Pan, “Spatial and Temporal
+Attention-Enabled Transformer Network for Multivariate Short-Term
+Residential Load Forecasting,” IEEE Transactions on Instrumentation
+and Measurement , vol. 72, pp. 1–11, 2023, conference Name: IEEE
+Transactions on Instrumentation and Measurement. [Online]. Available:
+https://ieeexplore.ieee.org/document/10220123/?arnumber=10220123
+[32] Z. Zhang, X. Wang, J. Xie, H. Zhang, and Y . Gu, “Unlocking
+the Potential of Deep Learning in Peak-Hour Series Forecasting,”
+in Proceedings of the 32nd ACM International Conference on
+Information and Knowledge Management , Oct. 2023, pp. 4415–4419,
+arXiv:2307.01597 [cs]. [Online]. Available: http://arxiv.org/abs/2307.
+01597
+[33] “ChatGPT,” https://chatgpt.com/.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:24:23 UTC from IEEE Xplore.  Restrictions apply. 

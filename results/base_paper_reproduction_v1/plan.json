@@ -1,0 +1,141 @@
+{
+  "paper_url": "https://repository.naturalis.nl/pub/801694/Orji-2025-Grid-aware-spatio-temporal-graph-A.pdf",
+  "doi": "10.1145/3777518.3777523",
+  "scope": "V2 controlled reimplementation of the two retained main recurrent references; not exact published-score replication",
+  "models": [
+    "grid_aware_lstm",
+    "grid_aware_gru"
+  ],
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "temporal_features": [
+    "load",
+    "pv_value",
+    "on_wind_value",
+    "off_wind_value",
+    "TOTAL HOURLY RAIN (mm)_mean",
+    "TOTAL HOURLY RAIN (mm)_std",
+    "ATMOSPHERIC PRESSURE AT STATION LEVEL (mB)_mean",
+    "ATMOSPHERIC PRESSURE AT STATION LEVEL (mB)_std",
+    "GLOBAL RADIATION (KJ/m\u00c2\u00b2)_mean",
+    "GLOBAL RADIATION (KJ/m\u00c2\u00b2)_std",
+    "AIR TEMPERATURE (\u00c2\u00b0C)_mean",
+    "AIR TEMPERATURE (\u00c2\u00b0C)_std",
+    "DEW POINT TEMPERATURE (\u00c2\u00b0C)_mean",
+    "DEW POINT TEMPERATURE (\u00c2\u00b0C)_std",
+    "MAXIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_mean",
+    "MAXIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_std",
+    "MINIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_mean",
+    "MINIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_std",
+    "REL HUMIDITY FOR THE LAST HOUR (%)_mean",
+    "REL HUMIDITY FOR THE LAST HOUR (%)_std",
+    "WIND DIRECTION (gr)_mean",
+    "WIND DIRECTION (gr)_std",
+    "WIND MAXIMUM GUST (m/s)_mean",
+    "WIND MAXIMUM GUST (m/s)_std",
+    "WIND SPEED (m/s)_mean",
+    "WIND SPEED (m/s)_std",
+    "year",
+    "month",
+    "day",
+    "hour",
+    "dayofweek",
+    "weekofyear",
+    "quarter",
+    "is_holiday",
+    "season",
+    "GDP (R$ billion)",
+    "GDP per capita (R$)",
+    "Population (millions)",
+    "plant_cap"
+  ],
+  "data_md5": {
+    "Updated_dynamic_data.csv": "f5003d072297deea746f63ff59ed4e47",
+    "static_data.csv": "8c0cbb9ceeb4fcf9754c5de11debf3be",
+    "grid_df.csv": "3ffab5b78e17a9a972236cc1a31817d8"
+  },
+  "splits": {
+    "train": [
+      "2017-01-01",
+      "2019-01-01"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2019-07-01"
+    ],
+    "test": [
+      "2019-07-01",
+      "2020-01-01"
+    ]
+  },
+  "lookback_hours": 24,
+  "horizons": [
+    1,
+    6,
+    24
+  ],
+  "batch_size_individual_state_examples": 32,
+  "max_epochs": 200,
+  "early_stopping_patience": 10,
+  "loss_and_checkpoint_selection": "Validation MSE, matching the paper; separate from future validation-MAE selection protocol",
+  "optimizer": "Adam",
+  "scheduler": "ReduceLROnPlateau factor 0.1 patience 5; LR tensor storage preserved under CUDA replay",
+  "settings": {
+    "grid_aware_lstm": {
+      "gat_channels": 64,
+      "gat_heads": 2,
+      "hidden": 256,
+      "layers": 1,
+      "lr": 0.000119,
+      "weight_decay": 3.21e-06
+    },
+    "grid_aware_gru": {
+      "gat_channels": 64,
+      "gat_heads": 2,
+      "hidden": 128,
+      "layers": 1,
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05
+    }
+  },
+  "cuda_graphs": true,
+  "capture_steps": 64,
+  "device": "cuda",
+  "paper_architectural_ablations": [
+    "Train GAT end-to-end",
+    "Remove edge attributes",
+    "One-hop GAT only",
+    "Late fusion"
+  ],
+  "paper_ablation_source": "Section 4.4, Table 4; four GAT_LSTM variants plus main model",
+  "paper_input_ablations": "No separate demand/weather/calendar removal study reported in Section 4.4",
+  "known_differences_and_ambiguities": [
+    "Use updated 2017\u20132020 V2 dynamic file; original downloadable V1 cannot provide paper's 2017\u20132018 training years.",
+    "Use paper's selected Table 2 hyperparameters; do not rerun 30-trial, three-fold Optuna search.",
+    "Correct unusable author indexing: cache one graph embedding per state; serialize cache with checkpoint; source snippets otherwise contain inconsistent indexes and missing helpers.",
+    "Cache frozen embeddings in evaluation mode with dropout disabled; author snippet computes its cache with dropout active. Paper does not fully specify this one-off stochastic choice.",
+    "Single-layer LSTM recurrent dropout is inactive under PyTorch semantics. Table 2 GRU dropout 0.1404 has no specified placement in the available GRU source; no extra output dropout is invented.",
+    "Reference-only windows start after 24h history rather than removing seven training days for unused residual seasonal lags.",
+    "Published dates include full last days; boundary histories/targets are kept strictly inside each nominal split.",
+    "Clip negative PV/onshore/offshore generation as in the existing loader; paper explicitly mentions PV and author source clips all three.",
+    "Curator's original weather missingness (~21%), interpolation, KNN and boundary-median steps are described in the paper but original missingness flags and fitted imputers are unavailable.",
+    "GPU sequential replay preserves individual batch-32 Adam updates; it is an execution optimization, not gradient accumulation. Hardware/runtime differ from the paper.",
+    "Previously inspected test2019 period remains descriptive for ongoing development; no new blinded confirmation is claimed."
+  ],
+  "environment": {
+    "torch": "2.6.0+cu124",
+    "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "source_sha256": {
+    "scripts/reproduce_base_paper.py": "f4f6301a8cf457543f16b98ce9531da8257748d197bc51dc753975064893f17b",
+    "scripts/confirm_grid_aware.py": "5c1eb4378c80177d2257b1280fcf104b0cc8d0716ce5a1b9c07c61f3f2450f9f",
+    "scripts/benchmark_grid_aware.py": "2388a96e2f9445c2aea56b76a724bc5b6070b31eca3182f986da72a0d60f71b1",
+    "src/models/stgnn/grid_aware.py": "098d5cf432fee883b45f38d852b901a261c71fef36653f0dcb71af94a104a1db",
+    "src/models/stgnn/cuda_training.py": "128cf6247ec0f60935bd27f074555a1a77b5aafbaca5b5d58e50b3b7f911cfbf",
+    "src/models/checkpoint_io.py": "d7e86e8368c1f1f15e86a48e0a6ab20c09745207d4bff9be5e39789aa8144dd8"
+  }
+}

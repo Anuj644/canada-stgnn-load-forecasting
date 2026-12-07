@@ -1,0 +1,158 @@
+[
+  {
+    "epoch": 1,
+    "train_mse_standardized": 0.2553444263792954,
+    "validation_mae": 304.1832729468599,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 2,
+    "train_mse_standardized": 0.10061531875317203,
+    "validation_mae": 297.27572463768115,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 3,
+    "train_mse_standardized": 0.09369718506681397,
+    "validation_mae": 295.0875301932367,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 4,
+    "train_mse_standardized": 0.0905168835161511,
+    "validation_mae": 278.28472222222223,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 5,
+    "train_mse_standardized": 0.08797121340743526,
+    "validation_mae": 269.40150966183575,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 6,
+    "train_mse_standardized": 0.08574075863181446,
+    "validation_mae": 271.05489130434785,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 7,
+    "train_mse_standardized": 0.08445138642282198,
+    "validation_mae": 264.54969806763285,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 8,
+    "train_mse_standardized": 0.0828924332073028,
+    "validation_mae": 269.5926026570048,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 9,
+    "train_mse_standardized": 0.08093171658953197,
+    "validation_mae": 270.3662137681159,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 10,
+    "train_mse_standardized": 0.07908073390538349,
+    "validation_mae": 267.10634057971015,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 11,
+    "train_mse_standardized": 0.07770455976740444,
+    "validation_mae": 251.51834239130434,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 12,
+    "train_mse_standardized": 0.0761400035027821,
+    "validation_mae": 246.51388888888889,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 13,
+    "train_mse_standardized": 0.07491960259186535,
+    "validation_mae": 256.92234299516906,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 14,
+    "train_mse_standardized": 0.07355242234500334,
+    "validation_mae": 257.91419082125606,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 15,
+    "train_mse_standardized": 0.07267372885371794,
+    "validation_mae": 242.8582427536232,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 16,
+    "train_mse_standardized": 0.0715092073267912,
+    "validation_mae": 241.54933574879226,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 17,
+    "train_mse_standardized": 0.07073530354672646,
+    "validation_mae": 246.89734299516908,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 18,
+    "train_mse_standardized": 0.0705929607135231,
+    "validation_mae": 257.2036835748792,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 19,
+    "train_mse_standardized": 0.06990417855214213,
+    "validation_mae": 263.6328502415459,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 20,
+    "train_mse_standardized": 0.06880552156251547,
+    "validation_mae": 251.06633454106282,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 21,
+    "train_mse_standardized": 0.06887139818837888,
+    "validation_mae": 247.1847675120773,
+    "lr": 0.00021100000594742596
+  },
+  {
+    "epoch": 22,
+    "train_mse_standardized": 0.0679048631516606,
+    "validation_mae": 256.2190217391304,
+    "lr": 2.1100000594742596e-05
+  },
+  {
+    "epoch": 23,
+    "train_mse_standardized": 0.06553235566835636,
+    "validation_mae": 246.28134057971013,
+    "lr": 2.1100000594742596e-05
+  },
+  {
+    "epoch": 24,
+    "train_mse_standardized": 0.06515548866228152,
+    "validation_mae": 242.88914553140097,
+    "lr": 2.1100000594742596e-05
+  },
+  {
+    "epoch": 25,
+    "train_mse_standardized": 0.06501026270672411,
+    "validation_mae": 243.79240640096617,
+    "lr": 2.1100000594742596e-05
+  },
+  {
+    "epoch": 26,
+    "train_mse_standardized": 0.06495947260789575,
+    "validation_mae": 242.81476449275362,
+    "lr": 2.1100000594742596e-05
+  }
+]

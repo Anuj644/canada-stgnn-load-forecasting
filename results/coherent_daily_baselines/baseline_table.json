@@ -1,0 +1,133 @@
+{
+  "rule": "Same inputs, same splits, same seeds as the v7 winner. LSTM: temporal-only, MAE loss, batch 32, Adam, early stop 10, checkpoint by validation raw-MW MAE. XGBoost: single model per dataset per seed, one row per (sample, target hour), v6 A_std hyperparameters (fixed, not tuned). Each baseline compared to dyn_gcn_intertie on the test periods (seed-mean MAE + paired 95% CI).",
+  "rows": [
+    {
+      "model": "lstm",
+      "dataset": "canada",
+      "period": "test2024",
+      "level": "D",
+      "baseline_mae": 193.77470949802955,
+      "baseline_mae_std": 2.7574203013095797,
+      "winner_mae": 175.4450951885169,
+      "baseline_minus_winner_mw": 18.329614309512664,
+      "paired_difference_mw": 18.329614309512696,
+      "paired_ci_95": [
+        11.993530447033596,
+        25.768409665177515
+      ],
+      "winner_beats_baseline": true
+    },
+    {
+      "model": "lstm",
+      "dataset": "canada",
+      "period": "test2025",
+      "level": "D",
+      "baseline_mae": 251.38957878067671,
+      "baseline_mae_std": 4.006296125656465,
+      "winner_mae": 227.69652428914935,
+      "baseline_minus_winner_mw": 23.693054491527363,
+      "paired_difference_mw": 23.69305449152733,
+      "paired_ci_95": [
+        18.437010695993852,
+        29.27875865952444
+      ],
+      "winner_beats_baseline": true
+    },
+    {
+      "model": "lstm",
+      "dataset": "brazil",
+      "period": "test2019",
+      "level": "D",
+      "baseline_mae": 41.85516096639194,
+      "baseline_mae_std": 1.3488235827236046,
+      "winner_mae": 40.85571748464096,
+      "baseline_minus_winner_mw": 0.9994434817509799,
+      "paired_difference_mw": 0.9994434817509802,
+      "paired_ci_95": [
+        -1.3569036172050295,
+        3.374591733118704
+      ],
+      "winner_beats_baseline": false
+    },
+    {
+      "model": "lstm",
+      "dataset": "brazil",
+      "period": "test2020",
+      "level": "D",
+      "baseline_mae": 57.15332458630966,
+      "baseline_mae_std": 0.1412898969733359,
+      "winner_mae": 58.78640152300485,
+      "baseline_minus_winner_mw": -1.6330769366951898,
+      "paired_difference_mw": -1.633076936695189,
+      "paired_ci_95": [
+        -3.249029547222091,
+        -0.06327226082145589
+      ],
+      "winner_beats_baseline": false
+    },
+    {
+      "model": "xgboost",
+      "dataset": "canada",
+      "period": "test2024",
+      "level": "D",
+      "baseline_mae": 219.7620623613245,
+      "baseline_mae_std": 0.5933046701510518,
+      "winner_mae": 175.4450951885169,
+      "baseline_minus_winner_mw": 44.31696717280761,
+      "paired_difference_mw": 44.31696717280759,
+      "paired_ci_95": [
+        34.92334461054864,
+        54.68253936397309
+      ],
+      "winner_beats_baseline": true
+    },
+    {
+      "model": "xgboost",
+      "dataset": "canada",
+      "period": "test2025",
+      "level": "D",
+      "baseline_mae": 278.6676422585925,
+      "baseline_mae_std": 0.7646006574819758,
+      "winner_mae": 227.69652428914935,
+      "baseline_minus_winner_mw": 50.97111796944313,
+      "paired_difference_mw": 50.97111796944304,
+      "paired_ci_95": [
+        42.15217535177717,
+        60.281438826494835
+      ],
+      "winner_beats_baseline": true
+    },
+    {
+      "model": "xgboost",
+      "dataset": "brazil",
+      "period": "test2019",
+      "level": "D",
+      "baseline_mae": 50.96540324192964,
+      "baseline_mae_std": 0.11304015126980238,
+      "winner_mae": 40.85571748464096,
+      "baseline_minus_winner_mw": 10.10968575728868,
+      "paired_difference_mw": 10.10968575728868,
+      "paired_ci_95": [
+        7.019086082009,
+        12.959435713444709
+      ],
+      "winner_beats_baseline": true
+    },
+    {
+      "model": "xgboost",
+      "dataset": "brazil",
+      "period": "test2020",
+      "level": "D",
+      "baseline_mae": 58.874945012106345,
+      "baseline_mae_std": 0.1174236453258863,
+      "winner_mae": 58.78640152300485,
+      "baseline_minus_winner_mw": 0.08854348910149668,
+      "paired_difference_mw": 0.08854348910150182,
+      "paired_ci_95": [
+        -3.193002816177126,
+        3.379549947826892
+      ],
+      "winner_beats_baseline": false
+    }
+  ]
+}

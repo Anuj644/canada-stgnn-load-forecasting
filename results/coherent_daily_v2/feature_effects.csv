@@ -1,0 +1,13 @@
+dataset,period,model,before,after,addition,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,base_stgnn,B,D,Weather given calendars,-0.8949190913005145,-1.266593640424783,-0.5392941855617016,118584,True,Exploratory support
+brazil,test2019,multiscale_stgnn,B,D,Weather given calendars,-0.801952234366895,-1.4617199258138083,-0.2804395935444999,118584,True,Exploratory support
+brazil,test2019,single_scale_stgnn,B,D,Weather given calendars,-0.30813191936717377,-0.8424246733413643,0.11446327703003718,118584,True,Inconclusive
+brazil,test2020,base_stgnn,B,D,Weather given calendars,-0.9956523911167834,-1.4885474802676235,-0.5188079905839731,237168,True,Exploratory support
+brazil,test2020,multiscale_stgnn,B,D,Weather given calendars,-1.9325646240446461,-2.505649958636834,-1.3001301661649052,237168,False,Inconclusive
+brazil,test2020,single_scale_stgnn,B,D,Weather given calendars,-0.13637172651222396,-0.5386328477986422,0.2802221817173436,237168,False,Inconclusive
+canada,test2024,base_stgnn,B,D,Weather given calendars,-5.284927439753569,-12.778144907678683,1.5184209530523622,30408,False,Inconclusive
+canada,test2024,multiscale_stgnn,B,D,Weather given calendars,-14.321541259143412,-20.801838620745713,-8.411795691785828,30408,True,Exploratory support
+canada,test2024,single_scale_stgnn,B,D,Weather given calendars,-14.088944590942985,-19.984304154809802,-8.9112387683725,30408,True,Exploratory support
+canada,test2025,base_stgnn,B,D,Weather given calendars,-7.66967869633657,-12.429391059725516,-2.932839828800431,56088,False,Inconclusive
+canada,test2025,multiscale_stgnn,B,D,Weather given calendars,-12.756554576540253,-17.984971872681356,-7.878545112896042,56088,True,Exploratory support
+canada,test2025,single_scale_stgnn,B,D,Weather given calendars,-14.643463859063102,-19.4946153049088,-9.908709982187428,56088,True,Exploratory support

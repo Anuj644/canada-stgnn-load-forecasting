@@ -1,0 +1,431 @@
+{
+  "model": "dyn_gcn_intertie",
+  "level": "D",
+  "dataset": "canada",
+  "period": "test2026full",
+  "reserved_period": {
+    "start": "2026-01-01",
+    "end": "2026-11-30",
+    "excluded_dates": [
+      "2026-11-15"
+    ],
+    "exclusion_reason": "2026-11-15 is a previously inspected live-forecast date (same rule as the Oct-Nov run)",
+    "requested_days_per_region": 333
+  },
+  "n_samples": 2273,
+  "n_observations": 54552,
+  "n_samples_jan_sep": 1889,
+  "n_samples_oct_nov": 384,
+  "coverage": [
+    {
+      "state": "AB",
+      "eligible_days": 310,
+      "requested_days": 333,
+      "observed_target_hours": 7440
+    },
+    {
+      "state": "BC",
+      "eligible_days": 242,
+      "requested_days": 333,
+      "observed_target_hours": 5808
+    },
+    {
+      "state": "NB",
+      "eligible_days": 313,
+      "requested_days": 333,
+      "observed_target_hours": 7512
+    },
+    {
+      "state": "NL",
+      "eligible_days": 303,
+      "requested_days": 333,
+      "observed_target_hours": 7272
+    },
+    {
+      "state": "NS",
+      "eligible_days": 144,
+      "requested_days": 333,
+      "observed_target_hours": 3456
+    },
+    {
+      "state": "ON",
+      "eligible_days": 331,
+      "requested_days": 333,
+      "observed_target_hours": 7944
+    },
+    {
+      "state": "PE",
+      "eligible_days": 304,
+      "requested_days": 333,
+      "observed_target_hours": 7296
+    },
+    {
+      "state": "QC",
+      "eligible_days": 326,
+      "requested_days": 333,
+      "observed_target_hours": 7824
+    }
+  ],
+  "failures": [],
+  "overlaps_sep29_30": {
+    "AB": {
+      "demand_overlap_hours": 364,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 25,
+      "weather_value_mismatches": 0
+    },
+    "BC": {
+      "demand_overlap_hours": 0,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 0,
+      "weather_value_mismatches": 0
+    },
+    "NB": {
+      "demand_overlap_hours": 439,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 25,
+      "weather_value_mismatches": 0
+    },
+    "NL": {
+      "demand_overlap_hours": 459,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 24,
+      "weather_value_mismatches": 0
+    },
+    "NS": {
+      "demand_overlap_hours": 200,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 25,
+      "weather_value_mismatches": 0
+    },
+    "ON": {
+      "demand_overlap_hours": 48,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 21,
+      "weather_value_mismatches": 0
+    },
+    "PE": {
+      "demand_overlap_hours": 188,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 25,
+      "weather_value_mismatches": 0
+    },
+    "QC": {
+      "demand_overlap_hours": 189,
+      "demand_value_mismatches": 0,
+      "weather_overlap_hours": 25,
+      "weather_value_mismatches": 0
+    }
+  },
+  "coverage_notes": {
+    "BC": "HFED demand exists 2026-01-01..2026-09-01 06:00 only; Oct-Nov 2026 probe returns 404 NoRecordsFound. BC contributes Jan-Aug targets only.",
+    "NS": "HFED LOAD series starts 2026-06-16 21:01; Jan and Mar 2026 probes return 404 NoRecordsFound. NS contributes ~Jun 18..Nov 30 only.",
+    "DST": "Mar 8 and Nov 1 2026 are daylight-saving transition days (23/25 hours); day_grid raises and the eligibility rule skips them, same as the Oct-Nov run.",
+    "BC_excluded_octnov": "BC has no Oct-Nov 2026 data (404); BC excluded for Oct-Nov, never manufactured."
+  },
+  "retraining": "NONE. Frozen Stage-B checkpoints loaded with load_state_dict only; no training, fine-tuning, or weight updates. Weights: results/coherent_daily_v7/canada/dyn_gcn_intertie/D/seed_42|123|456/best.pt.",
+  "config": {
+    "name": "dyn_gcn_intertie",
+    "dilations": [
+      1,
+      2,
+      4
+    ],
+    "kernel": 3,
+    "width": 64,
+    "gru_hidden": 128,
+    "gru_layers": 1,
+    "temporal": "gru",
+    "fusion": "early",
+    "attention": false,
+    "anchor_mode": "daily",
+    "weekly_lag": false,
+    "roll_stats": false,
+    "eve_interact": true,
+    "head": "shared",
+    "dropout": 0.0,
+    "graph": "frozen",
+    "embedding_source": "frozen",
+    "lr": 0.000211,
+    "weight_decay": 3.62e-05,
+    "loss": "mae",
+    "graph_mode": "dynamic",
+    "mp_layer": "gcn",
+    "mp_adj": "intertie",
+    "mp_layers": 1
+  },
+  "scaling": "v5 cache center/scale/weather_center/weather_scale (data/processed/coherent_daily_v5/canada); never recomputed on 2026.",
+  "sample_format_note": "make_request in src/data/coherent_forecast.py produces v1-format samples (20 dynamic cols, 12-col future). This script re-implements it with the v5 15-col calendar and extends dynamic to 28 cols (23-26 zero, col 27 = evening flag x standardized demand), matching the v5 training format. anchor_weekly = anchor (fallback, ignored by predict_dynamic).",
+  "data_sources": {
+    "jan_sep": "data/external/coherent_confirmation_2026_jansep/ (downloaded Dec 4 2026; HFED startPeriod=2025-12-31 endPeriod=2026-09-30; ECCC datetime 2025-12-31T00:00:00Z/2026-09-30T00:00:00Z)",
+    "oct_nov": "data/external/coherent_confirmation_2026/ (downloaded Dec 2 2026; unchanged)",
+    "holidays": "data/external/coherent_confirmation_2026/holidays.json (full-year 2026; Jan-Sep re-fetch hash-identical)",
+    "overlap_rule": "On the Sep 29-30 overlap the Oct-Nov files win (drop_duplicates keep first, Oct-Nov concatenated first), so Oct-Nov samples are bit-identical to the earlier run."
+  },
+  "per_seed": {
+    "42": {
+      "mae": 223.20464766295902,
+      "rmse": 466.82279225066867,
+      "checkpoint_sha256": "dac89947092284aeb254027316461bc77c043448c652a22c52cd2c071584c31b",
+      "best_epoch": 37,
+      "validation_mae": 200.58845108695652
+    },
+    "123": {
+      "mae": 227.16549333417868,
+      "rmse": 479.30979169901855,
+      "checkpoint_sha256": "91caf8441241dc1f9869b2803be2188a2118d5e80e2d2e8f63587e8963fb8531",
+      "best_epoch": 39,
+      "validation_mae": 203.88182367149759
+    },
+    "456": {
+      "mae": 228.99223453685545,
+      "rmse": 475.0287500464898,
+      "checkpoint_sha256": "396e015da8ca19dc05e0e3d02d3fd6654beef9e7ab386c858e0bfec6993d17cd",
+      "best_epoch": 55,
+      "validation_mae": 201.46997282608694
+    }
+  },
+  "winner_test2026full_mae_mean": 226.45412517799772,
+  "winner_test2026full_mae_std_ddof1": 2.958643936999819,
+  "winner_test2026full_rmse_mean": 473.7204446653923,
+  "winner_test2026full_rmse_std_ddof1": 6.345473665017368,
+  "naive_test2026full_mae": 370.91414052507605,
+  "naive_test2026full_rmse": 768.6847534179688,
+  "winner_jan_sep_mae_seedmean": 228.40203592342314,
+  "winner_jan_sep_mae_by_seed": {
+    "42": 225.40926324191025,
+    "123": 229.54584172134673,
+    "456": 230.25100280701244
+  },
+  "winner_oct_nov_mae_seedmean_reproduced": 216.8718246620898,
+  "winner_oct_nov_mae_by_seed_reproduced": {
+    "42": 212.3595465467121,
+    "123": 215.45591494001064,
+    "456": 222.80001249954674
+  },
+  "winner_oct_nov_mae_seedmean_dec2_run": 216.87182466208984,
+  "comparison": {
+    "winner_test2024_mae_seedmean": 175.45,
+    "winner_test2025_mae_seedmean": 227.7,
+    "winner_test2026_oct_nov_mae_seedmean": 216.87,
+    "winner_test2026full_jan_nov_mae_seedmean": 226.45412517799772,
+    "delta_full_vs_test2024": 51.004125177997736,
+    "delta_full_vs_test2025": -1.2458748220022642,
+    "delta_full_vs_oct_nov_2026": 9.58412517799772,
+    "naive_test2026full_mae": 370.91414052507605,
+    "winner_vs_naive_test2026full": -144.46001534707833
+  },
+  "per_region_mae_seedmean": {
+    "AB": 158.81200145552918,
+    "BC": 158.56590948114695,
+    "NB": 60.934081675265645,
+    "NL": 48.28735431815016,
+    "NS": 55.476265254982856,
+    "ON": 556.3989367025174,
+    "PE": 12.79209746872912,
+    "QC": 605.4499760289422
+  },
+  "per_region_mae_by_seed": {
+    "AB": {
+      "42": 164.63407251120955,
+      "123": 152.7529483434042,
+      "456": 159.04898351197377
+    },
+    "BC": {
+      "42": 156.16837829654185,
+      "123": 154.7932023280316,
+      "456": 164.73614781886735
+    },
+    "NB": {
+      "42": 59.115136441219526,
+      "123": 60.69391425554262,
+      "456": 62.99319432903481
+    },
+    "NL": {
+      "42": 47.06570457314519,
+      "123": 48.69130335969517,
+      "456": 49.1050550216101
+    },
+    "NS": {
+      "42": 55.03848812456562,
+      "123": 56.25112810222461,
+      "456": 55.139179538158345
+    },
+    "ON": {
+      "42": 543.6050321448258,
+      "123": 560.4061428890597,
+      "456": 565.1856350736666
+    },
+    "PE": {
+      "42": 12.667266072329328,
+      "123": 12.956115520495102,
+      "456": 12.752910813362927
+    },
+    "QC": {
+      "42": 595.2185616688348,
+      "123": 614.2634431213099,
+      "456": 606.8679232966814
+    }
+  },
+  "per_month_mae": {
+    "2026-01": {
+      "mae_seedmean": 274.31634004541496,
+      "mae_seed_std_ddof1": 9.331920965922778,
+      "naive_mae_seedmean": 515.3062503400699,
+      "n_samples": 215,
+      "mae_by_seed": {
+        "42": 263.65144881157056,
+        "123": 278.31468666228824,
+        "456": 280.98288466238597
+      }
+    },
+    "2026-02": {
+      "mae_seedmean": 241.31456043020907,
+      "mae_seed_std_ddof1": 6.30803032550115,
+      "naive_mae_seedmean": 419.7141684931568,
+      "n_samples": 195,
+      "mae_by_seed": {
+        "42": 234.78517458725761,
+        "123": 241.78343737547303,
+        "456": 247.37506932789657
+      }
+    },
+    "2026-03": {
+      "mae_seedmean": 354.01246674154214,
+      "mae_seed_std_ddof1": 6.144797083024582,
+      "naive_mae_seedmean": 581.5691459692266,
+      "n_samples": 209,
+      "mae_by_seed": {
+        "42": 348.3962048569598,
+        "123": 360.57582511028676,
+        "456": 353.0653702573799
+      }
+    },
+    "2026-04": {
+      "mae_seedmean": 266.7053742009416,
+      "mae_seed_std_ddof1": 3.922978032571088,
+      "naive_mae_seedmean": 411.99646185012097,
+      "n_samples": 210,
+      "mae_by_seed": {
+        "42": 263.36349809663335,
+        "123": 271.024642806789,
+        "456": 265.7279816994024
+      }
+    },
+    "2026-05": {
+      "mae_seedmean": 189.32107803058466,
+      "mae_seed_std_ddof1": 0.5593788624202541,
+      "naive_mae_seedmean": 313.6155784155733,
+      "n_samples": 217,
+      "mae_by_seed": {
+        "42": 189.35316186895318,
+        "123": 188.74634775264465,
+        "456": 189.86372447015623
+      }
+    },
+    "2026-06": {
+      "mae_seedmean": 167.52274267901728,
+      "mae_seed_std_ddof1": 2.4364970354072226,
+      "naive_mae_seedmean": 274.1083233374456,
+      "n_samples": 221,
+      "mae_by_seed": {
+        "42": 170.33582824829872,
+        "123": 166.15401508277446,
+        "456": 166.07838470597866
+      }
+    },
+    "2026-07": {
+      "mae_seedmean": 208.58222109287297,
+      "mae_seed_std_ddof1": 1.5111776459380337,
+      "naive_mae_seedmean": 313.096198342537,
+      "n_samples": 244,
+      "mae_by_seed": {
+        "42": 209.0411613759929,
+        "123": 206.8947769323469,
+        "456": 209.8107249702791
+      }
+    },
+    "2026-08": {
+      "mae_seedmean": 165.37285728889816,
+      "mae_seed_std_ddof1": 2.073461615989734,
+      "naive_mae_seedmean": 291.3980119121318,
+      "n_samples": 245,
+      "mae_by_seed": {
+        "42": 163.16233350131137,
+        "123": 165.6816070915294,
+        "456": 167.2746312738537
+      }
+    },
+    "2026-09": {
+      "mae_seedmean": 194.77253599526728,
+      "mae_seed_std_ddof1": 4.682350956731308,
+      "naive_mae_seedmean": 302.24390998878573,
+      "n_samples": 133,
+      "mae_by_seed": {
+        "42": 191.68509065840252,
+        "123": 192.4724101428931,
+        "456": 200.1601071845062
+      }
+    },
+    "2026-10": {
+      "mae_seedmean": 199.79394460799128,
+      "mae_seed_std_ddof1": 5.691935278868989,
+      "naive_mae_seedmean": 313.50821469934976,
+      "n_samples": 205,
+      "mae_by_seed": {
+        "42": 193.50298341740788,
+        "123": 201.2914013282242,
+        "456": 204.5874490783417
+      }
+    },
+    "2026-11": {
+      "mae_seedmean": 236.43029064583402,
+      "mae_seed_std_ddof1": 6.362074953216079,
+      "naive_mae_seedmean": 343.5608765834759,
+      "n_samples": 179,
+      "mae_by_seed": {
+        "42": 233.95505180652984,
+        "123": 231.67784393674938,
+        "456": 243.6579761942229
+      }
+    }
+  },
+  "source_sha256_jansep": {
+    "data/external/coherent_confirmation_2026_jansep/holidays.json": "e82b149f7949ecd4ccc07ed9879726905cfcc073e305fbf08470148a724031a4",
+    "data/external/coherent_confirmation_2026_jansep/AB_demand.csv": "065e2dbd0c4ad43ab5a7ac7c70c3f5ae13f6e773a27ebefdc5d4547b683d25db",
+    "data/external/coherent_confirmation_2026_jansep/AB_weather.csv": "9eb9db7258cfe492d87f5a3e6204caef186813752358523fdc5e8824fb432c2c",
+    "data/external/coherent_confirmation_2026_jansep/BC_demand.csv": "bbc06316b6ab2a50df5bdff6dac56673f12c94b7d1b697bf74003eed5e8cdbe1",
+    "data/external/coherent_confirmation_2026_jansep/BC_weather.csv": "5be6eac1b31497e5e6edde19fe5e84f5ada24c232b0ecb9e656751dbcf5cc718",
+    "data/external/coherent_confirmation_2026_jansep/NB_demand.csv": "19fe8b598a43159a632fddacd810e5ade3467924dd63205cd0ee06d88967ac7a",
+    "data/external/coherent_confirmation_2026_jansep/NB_weather.csv": "20e9213a270e88658e0bcb7eb80aa7523b110f84f43e56ae179369a9e314e621",
+    "data/external/coherent_confirmation_2026_jansep/NL_demand.csv": "3a2594ea69b1f9308f9875fafae91c1262315afdbff77e88c436276ec3b2947b",
+    "data/external/coherent_confirmation_2026_jansep/NL_weather.csv": "c3ff5cd409fff21c1440a20ebcddfd80cc12780af78f468899fb72a6504fa749",
+    "data/external/coherent_confirmation_2026_jansep/NS_demand.csv": "f07479ee4844e19ef89a599906273d79b29c9fd151d19367efffc331df76aa41",
+    "data/external/coherent_confirmation_2026_jansep/NS_weather.csv": "946ed50eb3072fb3d5be88af69336f905dcadd2daad32f82ce62268e44f86f57",
+    "data/external/coherent_confirmation_2026_jansep/ON_demand.csv": "3374133114745daa161b55b8c45d9af4a27ddef91fe6b8d5d07217039554fd80",
+    "data/external/coherent_confirmation_2026_jansep/ON_weather.csv": "451219fbf1b25c4d244bcd82672f8fcd11ea994061160d719e2542e2ed2411cf",
+    "data/external/coherent_confirmation_2026_jansep/PE_demand.csv": "143bdb56ab97f388cc15b73928a429937faa400ff8b386a06b762b25d36868d7",
+    "data/external/coherent_confirmation_2026_jansep/PE_weather.csv": "790662cc16f6f3b277ca90732417cb1b37085f22f64a6f65fa187c4a9154327f",
+    "data/external/coherent_confirmation_2026_jansep/QC_demand.csv": "39569de06cc399ca9c7af414c781dcfc8e76912d72b1cb9ca7b29c484d6e6de3",
+    "data/external/coherent_confirmation_2026_jansep/QC_weather.csv": "7153a6c3b306c38278685e43460132176838722255c044c4ecba59e410c8cdf6"
+  },
+  "source_sha256_octnov": {
+    "data/external/coherent_confirmation_2026/reserved_inputs.json": "f0a2f5690a4807a94c20b1c00b5a9677eb27f0ba1c70757acb70e2443f6459a4",
+    "data/external/coherent_confirmation_2026/holidays.json": "e82b149f7949ecd4ccc07ed9879726905cfcc073e305fbf08470148a724031a4",
+    "data/external/coherent_confirmation_2026/AB_demand.csv": "c54c55f1fd16055616bfed1f2d86938251cdec18c141b71e9ce179e62b60ac1b",
+    "data/external/coherent_confirmation_2026/AB_weather.csv": "a579c4fdf63b22c22c90ab8460473152ce80c552fbe9aeb55e631488c24ac388",
+    "data/external/coherent_confirmation_2026/NB_demand.csv": "d385fffd75ec753563cf4dfd342e7f64fb652af407b09bc779c8edd380e2baa2",
+    "data/external/coherent_confirmation_2026/NB_weather.csv": "eeb140e3aee0737cd9294cb67c8159125e384c05b6729ef62be71b55854cbedf",
+    "data/external/coherent_confirmation_2026/NL_demand.csv": "55068b93fd56d0246dc6055f481e7a609e040a8ab162f307e8aa8fdcb0342701",
+    "data/external/coherent_confirmation_2026/NL_weather.csv": "a3ddd869d9bec2f5847ea96452a0f0e91f1ef304a73a6119ea2f22f7c0c1432b",
+    "data/external/coherent_confirmation_2026/NS_demand.csv": "9e2a5c3eb756be41c9b85be5b2b434783dc20525383a4c3e801888344a9b0c3b",
+    "data/external/coherent_confirmation_2026/NS_weather.csv": "3948a32207d793fbf2f352b1f7d2bace6535d3d97d35510159c7dd15c5ff98c2",
+    "data/external/coherent_confirmation_2026/ON_demand.csv": "6cc85fc31415fb15a3cdaf46da2943e491e52eb16680869bf33dd5674e844176",
+    "data/external/coherent_confirmation_2026/ON_weather.csv": "9eb4b8607db15c0bf626c8600f391493c53b53268d66269d14952865cadc913b",
+    "data/external/coherent_confirmation_2026/PE_demand.csv": "b01bc056d469cadee903452e5e486c11ab609034175cb4bb0397aeb349b0c237",
+    "data/external/coherent_confirmation_2026/PE_weather.csv": "3dcfd76816c1573225609cafddf8953212b87372aa25000a5773545adea8d057",
+    "data/external/coherent_confirmation_2026/QC_demand.csv": "d75868590243645e1040d1b9254ab258ab192749c7a47f44e7b71496a041f4e4",
+    "data/external/coherent_confirmation_2026/QC_weather.csv": "1acee841bf470ad45fac4a9eb9d78b8467f272535866aba92ddf022045dbf690"
+  },
+  "device": "cuda"
+}

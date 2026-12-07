@@ -223,3 +223,20 @@ __marimo__/
 /data/
 # /models/ -- tracked (model weights)
 # /results/ -- tracked (evaluation outputs)
+
+# local editor backups
+*.bak
+
+
+# large trained model dumps (do not commit)
+**/xgboost/**/best.json
+
+
+fix_itec_push.ps1
+itec_commit_msg.txt
+
+*.pt
+*.parquet
+*.npz
+*.pkl
+*.ubj

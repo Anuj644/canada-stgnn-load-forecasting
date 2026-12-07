@@ -1,0 +1,120 @@
+{
+  "protocol": {
+    "version": 2,
+    "issue_hour": 23,
+    "history_hours": 24,
+    "target_hours": 24,
+    "availability": "Intervals [t,t+1h) must complete before issuance; newest start is 22:00 local",
+    "naive": "Copy previous-calendar-day matching hour inside the 24h history; if unavailable (including 23:00), use the latest observed input value",
+    "target_policy": "All 24 actual hours required for matched training/evaluation; no target imputation",
+    "history_policy": "At least 12/24 observed demand values; missing inputs are zero only after scaling and accompanied by masks",
+    "quality_policy": "Exclude negative/nonfinite demand; retain and audit zero/extreme readings rather than test-driven filtering",
+    "calendar": "hour sin/cos; annual sin/cos with denominator 366; weekday one-hot; holiday flag; day-before-holiday flag; day-after-holiday flag; evening flag (local hour 15-19)",
+    "v2_features": "Calendar block 12 -> 15 values. is_day_before_holiday / is_day_after_holiday derive from the same per-state holiday calendar as the holiday flag (known in advance; same causality class as the existing flag). Evening flag is 1 for local hours 15-19, the five highest-error hours in the v1 Canada test2025 per-hour breakdown (seed 42). Hourly sequence 20 -> 23 fields; future calendar 12 -> 15.",
+    "v2_matrix": "B and D only; base_stgnn, multiscale_stgnn, single_scale_stgnn; seeds 42/123/456; both datasets",
+    "brazil_clock": "Etc/GMT+3 (fixed UTC-03), inferred for curated load from documented upstream ONS/OBE load clock; not independently verified for the curator's weather/generation joins",
+    "brazil_clock_source": "https://www.nature.com/articles/s41597-023-01992-9",
+    "brazil_lineage": "Upstream state load is allocated from four regional ONS curves using annual EPE weights; states are not 27 independent metered load traces",
+    "canada_clock": "UTC storage, province IANA local-day targets; Newfoundland :30 UTC",
+    "weather_units": "Temperature degrees C, relative humidity %, wind m/s (ECCC km/h divided by 3.6)",
+    "E": "Brazil only: full author-declared historical dynamic features, separate from matched A-D and original three-endpoint reproduction",
+    "selection": "Per-run checkpoint by validation raw-MW MAE; seed mean for model/configuration comparison; no test-driven selection",
+    "metrics": "MAE/RMSE MW; MAPE excludes |actual| <10 MW equally on both datasets; original reproduction retains its published metric convention",
+    "evaluation_status": "2019/2020 Brazil and 2024/2025 HFED were previously inspected; further development is exploratory, not newly blinded confirmation"
+  },
+  "settings": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE",
+    "learning_rates": {
+      "lstm": 0.000142,
+      "base_stgnn": 0.000211,
+      "multiscale_stgnn": 0.000211,
+      "single_scale_stgnn": 0.000211
+    },
+    "weight_decay": {
+      "lstm": 5.76e-05,
+      "base_stgnn": 3.62e-05,
+      "multiscale_stgnn": 3.62e-05,
+      "single_scale_stgnn": 3.62e-05
+    },
+    "xgboost": {
+      "n_estimators": 500,
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "early_stopping_rounds": 50
+    }
+  },
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "models": [
+    "base_stgnn",
+    "multiscale_stgnn"
+  ],
+  "levels": {
+    "B": "Demand + calendar",
+    "D": "Demand + historical weather + calendar"
+  },
+  "v2_changes": {
+    "calendar": "12 -> 15 values: +day-before-holiday, +day-after-holiday, +evening flag (local hours 15-19)",
+    "matrix": "B and D only; base_stgnn, multiscale_stgnn, single_scale_stgnn; no xgboost/lstm/E in v2",
+    "target": "Ontario evening hours (15-19), where v1 multiscale lost to base by 12.1 MW (Canada test2025, level D, seed-mean)",
+    "v1_reference": "results/coherent_daily_v1 (untouched)"
+  },
+  "datasets": {
+    "brazil": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v2\\brazil",
+      "hash": "18fef4067cf7220be4dcea16e475887013835ae83162d153fe49cb5e8655d806",
+      "split_sizes": {
+        "train": 19629,
+        "validation": 4860,
+        "test2019": 4941,
+        "test2020": 9882
+      }
+    },
+    "canada": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v2\\canada",
+      "hash": "4dda86bc06721840439b52002033ba302702f837230bc05c50f2675261c23f36",
+      "split_sizes": {
+        "train": 10098,
+        "validation": 1380,
+        "test2024": 1267,
+        "test2025": 2337
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/run_coherent_benchmark_v2.py": "c70c559dea51b0844ba5e85120405e64358badcaf26a21fb7adc03a28d90878d",
+    "src/data/coherent_benchmark_v2.py": "6ac60ac68f6ea3cbfe783fabaed6ac3d21c5e8797ba4f8a8708357e5313e1c58",
+    "src/models/multiscale_stgnn.py": "a4cb2bdc5846ddc39265b6b7b86b3531cabb0be4c4000e14559dd7c8609b9a09",
+    "src/models/stgnn/grid_aware.py": "098d5cf432fee883b45f38d852b901a261c71fef36653f0dcb71af94a104a1db",
+    "src/models/stgnn/cuda_training.py": "128cf6247ec0f60935bd27f074555a1a77b5aafbaca5b5d58e50b3b7f911cfbf",
+    "src/data/dataset_study.py": "22d3aabd900e4b02d30c22996ca30998d9cd4d242594e93750dedf3c9223aa38",
+    "scripts/report_coherent_benchmark_v2.py": "3870177c4652a7d3c528f7e4833babe9d59b865a5b5a8d3d3088042331abef8b",
+    "src/evaluation/peak_time.py": "2ca18590f935dada5e7ff9a744906ab9fc330828102786b8105439a64e873dcf"
+  },
+  "device": "cuda",
+  "proposed_model": "Multi-Scale Temporal STGNN (v2 calendar: +day-before/day-after holiday flags, +evening 15-19 flag); fixed graph embedding, 1/2/4 temporal dilations, gated fusion, GRU and daily residual",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "controls": "Single-scale same-parameter STGNN at B and D; not another primary model family",
+  "selection": "Proposed architecture is predeclared, not chosen from test winners. Reference GRU selected in the preceding endpoint-validation experiment.",
+  "budget": "One fixed reported setting per baseline and predeclared extension; no claim of exhaustive or equal Optuna search",
+  "primary_architecture_comparison": "Matched B and D versus B and D, both countries; validation-first selection, then per-region (Ontario) and per-hour (15-19) breakdowns before any test claim",
+  "status": "Exploratory matched historical evaluation; new untouched confirmation still required"
+}

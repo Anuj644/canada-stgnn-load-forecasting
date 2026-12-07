@@ -1,0 +1,355 @@
+=== PAGE 1 ===
+STGNN-Based Forecasting Method for 
+Renewable Energy Cluster Output 
+Weijia Guo1 , Genzhu Li1 , Hanfu Wang1, Dunnan Liu1 
+1.School of Economics and Management,North China Electric Power University, Beijing, China 
+Corresponding Author:guoweijia197533@163.com 
+ 
+ 
+Abstract—With the continuous growth of renewable 
+installation capacity, power system operation is shifting 
+from single -station forecasting to cluster -level coordinated 
+forecasting. To address the limitation that conventional 
+temporal models cannot fully exploit inter -station spatio -
+temporal coupling, this paper proposes a spatio -temporal 
+graph neural network (STGNN) -based forecasting method 
+for hybrid wind -solar clusters. Multiple stations are 
+modeled as graph nodes. A fused adjacency matrix is 
+constructed by integrating statistical correlation and 
+station-type prior knowledge. Spatial dependencies are 
+extracted by graph diffusion, while temporal dynamics are 
+modeled by a GRU encoder, enabling multi -node multi -
+horizon joint forecasting. Using the public GEFCom2014 
+dataset, a 13 -node hybrid cluster (10 wind nodes and 3 PV 
+nodes) is built, and case studies are conducted in MATLAB 
+R2024a. Results show that for forecasting the next 4 hours 
+using the previous 24 hours, the proposed method 
+outperforms Persistence, LSTM, and GRU baselines on 
+MAE, RMSE, and R2. Specifically, MAE and RMSE are 
+0.1054 and 0.1482, reduced by 20.41% and 26.14% 
+compared with Persistence. Ablation analysis further 
+confirms the contribution of spatial graph modeling. The 
+method provides a reproducible technical route for rolling 
+renewable forecasting and dispatch support. 
+Keywords—renewable energy cluster; output forecastin
+g; spatio -temporal graph neural network; multi -station cor
+relation; rolling dispatch  
+I.  INTRODUCTION 
+Under high renewable penetration, system operation is 
+transitioning from controllable -unit-dominated balancing 
+to source -grid-load-storage coordinated balancing. Wind 
+and PV outputs are strongly affected by meteorological 
+uncertainty and exhibit significant nonstationary and 
+multi-scale volatility. For provincial and regional dispatch 
+centers, forecast errors at cluster level directly affect 
+reserve scheduling, power flow security checking, and 
+renewable accommodation strategies. 
+Existing forecasting studies can be broadly grouped 
+into statistical learning, deep temporal learning, and 
+spatio-temporal graph learning. Statistical models are 
+interpretable and easy to implement but limited in 
+nonlinear representation. LSTM and GRU models 
+improve single-station prediction, yet they usually cannot 
+explicitly model inter -station spatial relationships. Graph 
+neural networks can encode topological dependencies and 
+have shown advantages in multi-site forecasting tasks. 
+Despite recent progress, three engineering gaps remain. 
+First, graph construction often relies only on fixed 
+distance or empirical links, which cannot jointly represent 
+statistical dependence and operational priors. Second, 
+unified modeling for hybrid wind -solar clusters is still 
+limited. Third, some studies report model accuracy only, 
+without reproducible implementation workflows. 
+Therefore, this work focuses on interpretable graph 
+construction, spatio -temporal joint modeling, and 
+reproducible validation. 
+The major contributions are: 
+1. A unified STGNN framework for hybrid wind-solar 
+clusters is proposed for multi -station multi -horizon 
+forecasting.   
+2. A fused graph construction strategy combining 
+correlation and station -type prior is introduced, together 
+with graph diffusion for enhanced information 
+propagation.   
+3. A complete reproducible workflow is provided, 
+including data processing, model training, baseline 
+comparison, and ablation validation. 
+II. RESEARCH STATUS AND LITERATURE REVIEW 
+International competitions such as GEFCom have 
+significantly promoted standardized evaluation of 
+renewable forecasting and enabled transparent comparison 
+through public datasets. As installed capacity grows, 
+research targets have evolved from single -station 
+prediction to cluster -level collaborative forecasting, with 
+emphasis shifting from pure temporal fitting to spatio -
+temporal dependency modeling. 
+Methodologically, existing work can be categorized 
+into three lines. The first line includes statistical and 
+machine learning approaches such as ARIMA, SVR, and 
+random forest, which are practical for small to medium 
+problems but weak in representing complex spatio -
+temporal coupling. The second line includes deep 
+sequence models represented by LSTM and GRU, which 
+are effective in temporal feature extraction but typically 
+treat spatial interaction implicitly. The third line includes 
+spatio-temporal graph models such as STGCN and Graph 
+WaveNet, where graph operators explicitly model spatial 
+coupling and temporal modules capture dynamic 
+evolution. 
+1359
+2026 IEEE 5th International Conference on Information Technology, Big Data and Artificial Intelligence (ICIBA 2026)
+979-8-3315-7824-4/26/$31.00 ©2026 IEEE
+2026 IEEE 5th International Conference on Information Technology, Big Data and Artificial Intelligence (ICIBA) | 979-8-3315-7824-4/26/$31.00 ©2026 IEEE | DOI: 10.1109/ICIBA68339.2026.11651851
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:27:59 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+In renewable applications, multi -site wind and PV 
+studies have shown that graph structure improves peak -
+valley transition tracking and reduces aggregate error. 
+However, hybrid wind -solar clusters are intrinsically 
+heterogeneous, containing both strong same -type 
+correlations and cross -type complementary relationships. 
+Therefore, graph construction and feature fusion strategies 
+still require further refinement for engineering use. 
+Based on this analysis, this paper emphasizes two 
+aspects: interpretable and robust graph construction via 
+fusion of correlation and type priors, and engineering -
+oriented method description including sample 
+construction, training strategy, complexity, and 
+deployment considerations. 
+III. STGNN-BASED FORECASTING METHOD FOR 
+RENEWABLE CLUSTERS 
+A.  Problem Formulation and Symbols 
+Assume a renewable cluster with N stations. Let p_i^t 
+denote the normalized output of node i at time t. Given 
+historical window length L and prediction horizon H, the 
+forecasting task is: 
+ ( )1: 1: ,t t H t L tfA++ −+=YX
+               (1) 
+where
+1:t L t−+X in\mathbb{R}^{N\times L} is the input 
+matrix, 
+\hat{\mathbf{Y}}_{t+1:t+H}\in\mathbb{R}^{N\times H} 
+is the multi -step prediction, and 
+A\in\mathbb{R}^{N\times N} is the adjacency matrix. 
+B. Overall Architecture and Implementation Pipeline 
+The proposed workflow follows four stages: data 
+preprocessing, graph construction, spatio-temporal feature 
+extraction, and multi -horizon output. Wind/PV data are 
+first aligned, cleaned, normalized, and converted into 
+sliding-window samples. Then a fused station graph is 
+built from both data statistics and station-type priors. Next, 
+graph diffusion captures spatial dependence while GRU 
+models temporal dynamics. Finally, a fully connected 
+decoder outputs H-step forecasts. 
+ 
+Fig. 1. Overall framework of STGNN-based renewable cluster 
+forecasting 
+The framework has three advantages. First, inter -
+station relationships are represented by explicit topology 
+rather than hidden parameters only. Second, graph 
+diffusion spreads neighborhood information and 
+suppresses local noise. Third, the encoder -decoder design 
+supports direct multi-horizon output for rolling dispatch. 
+C. Multi-Station Spatio-Temporal Graph Construction 
+To balance data -driven dependence and engineering 
+prior knowledge, the initial adjacency matrix is defined as: 
+0 type| Corr( ) | (1 ) , [0,1]AA   = + − P
+        (2) 
+where \mathrm{Corr}(\mathbf{P}) is the correlation 
+matrix from training data, and A_{ \mathrm{type}} is the 
+type-prior matrix assigning stronger links to same -type 
+stations. K-nearest-neighbor pruning and symmetrization 
+are then applied, followed by normalization: 
+11
+22A D AD −− =
+
+               (3) 
+This process reduces weak noisy edges and improves 
+graph stability. 
+ 
+Fig. 2.  Spatio-temporal association graph construction 
+D. STGNN Model Formulation 
+For each time step, let \mathbf{x}^t\in\mathbb{R}
+^{N} be the node input vector. A second -order graph
+ diffusion feature is constructed as:  
+2[ , , ]t t t t AA=z x x x
+ 
+               (4) 
+The temporal sequence is encoded by GRU:  
+1GRU( , )t t t −=h z h
+               (5) 
+The decoder outputs future H steps. The training 
+objective is mean squared error:  
+
+2
+21
+1 M
+m m
+mMNH =
+=−  YY
+
+               (6) 
+where M is the number of samples.  
+E. Training Strategy and Engineering Implementation 
+The implementation process includes training, valid
+ation, and inference stages as shown below.  
+ 
+Fig. 3. Implementation workflow of training and inference 
+1360
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:27:59 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+Key settings are: 
+1. Input window and horizon: L=24 h, H=4 h.   
+2. Optimizer and learning rate: Adam, initial learning 
+rate 1\times10^{-3} (STGNN: 8\times10^{-4}).   
+3. Batch and epochs: batch size 256; maximum epochs 
+for LSTM/GRU/STGNN are 40/40/50.   
+4. Stabilization: validation -based early stopping, 
+gradient clipping, and fixed random seed. 
+In engineering deployment, graph construction is 
+decoupled from model training. The graph is generated 
+offline and updated periodically, while online inference 
+reuses the trained model for rolling scheduling support. 
+F. Complexity and Deployability Analysis 
+For a graph with N nodes, E edges, window length 
+L, and hidden dimension d, major complexity comes from 
+graph diffusion and GRU encoding. With sparse 
+adjacency, diffusion cost is approximately O(E) and 
+temporal encoding cost is approximately O(LNd) per 
+batch. For the 13 -node cluster in this study, both training 
+and inference satisfy hourly rolling operation 
+requirements. 
+The method is deployable because:   
+1. Data requirement is moderate and can run with 
+historical power output only.   
+2. Graph structure is interpretable and can be 
+reviewed with dispatch rules.   
+3. Offline training + online inference architecture 
+integrates well with existing EMS workflows. 
+IV. CASE STUDY AND MODEL VALIDATION 
+A. Data Source and Preprocessing 
+The public GEFCom2014 wind and solar datasets are 
+used to build a 13 -node hybrid cluster (W1 -W10 and S1-
+S3). The unified time range is from 2012 -04-01 01:00 to 
+2013-12-01 00:00, containing 14,616 hourly records. 
+Sliding-window construction yields 12,407/1,464/718 
+samples for training/validation/testing, respectively. 
+Time split is: 
+1. Training target start: 2012 -04-02 01:00 to 2013 -08-
+31 23:00.   
+2. Validation target start: 2013 -09-01 00:00 to 2013 -
+10-31 23:00.   
+3. Testing target start: 2013 -11-01 00:00 to 2013 -11-
+30 21:00. 
+Preprocessing includes missing -value interpolation, 
+min-max normalization based on training data, and cross -
+node timestamp alignment. 
+B. Baselines and Evaluation Metrics 
+Baselines include Persistence, LSTM, GRU, STGNN, 
+and STGNN -NoGraph (ablation). Evaluation metrics are 
+MAE, RMSE, MAPE, and R2: 
+1 ˆMAE | | yyn=− 
+               (7) 
+21 ˆRMSE ( ) yyn=− 
+               (8) 
+ˆ100%MAPE yy ny −= 
+               (9) 
+2
+2
+2
+ˆ()1 () yyR yy −=− −  
+               (10) 
+C. Forecast Results and Accuracy Comparison 
+Results indicate that STGNN achieves the best MAE, 
+RMSE, and R2 among all baselines. For better readability, 
+metric and time-series comparisons are visualized below. 
+ 
+Fig. 4. Performance metric comparison among models 
+ 
+Fig. 5. Forecast comparison for the first 240 h in the test set 
+Compared with LSTM, STGNN reduces MAE and 
+RMSE by 2.84% and 1.41%, respectively. Compared with 
+Persistence, reductions are 20.41% and 26.14%. In the 
+first 240 testing hours, STGNN provides more stable 
+tracking during peak-valley transitions. 
+D. Ablation Study and Discussion 
+The STGNN -NoGraph ablation confirms the effecti
+veness of spatial modeling. The full STGNN reduces 
+1361
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:27:59 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+MAE by about 0.25% and RMSE by about 0.12% co
+mpared with the ablation model.  
+ 
+Fig. 6. Relative improvement of STGNN over baselines 
+This is consistent with graph visualization findings:
+ explicit neighborhood aggregation improves robustnes
+s against local disturbances and benefits cluster -level 
+forecasting. 
+V. ACKNOWLEDGEMENTS 
+This work was supported by SGCC Science and 
+Technology Project "Cost  Analysis, Market Bidding 
+Mechanism Research and Validation of New Power  S
+ystem Transformation under a Diversified Value  Syste
+m" (1400 -202357380A-2-3-XG) 
+VI. CONCLUSION AND FUTURE WORK 
+This paper proposes an STGNN -based forecasting 
+method for hybrid renewable clusters and validates it on 
+public datasets with reproducible MATLAB 
+implementation. The method integrates interpretable 
+graph construction and temporal sequence modeling, and 
+demonstrates superior performance over mainstream 
+baselines. 
+Main conclusions are: 
+1. Spatio -temporal joint modeling effectively 
+improves cluster-level forecasting performance.   
+2. The fused graph strategy combining correlation and 
+type priors remains robust and interpretable without 
+precise geographic topology.   
+3. The proposed model achieves better MAE, RMSE, 
+and R2, and ablation verifies the contribution of spatial 
+graph modeling. 
+Future work includes: integrating high -resolution 
+meteorological fields and physical constraints, extending 
+from point forecasting to probabilistic forecasting, and 
+developing transfer/online learning mechanisms for long -
+term adaptation. 
+REFERENCES 
+[1] HONG T, PINSON P, FAN S, et al. Probabilistic energy 
+forecasting: Global Energy Forecasting Competition 2014 and 
+beyond[J]. International Journal of Forecasting, 2016, 32(3): 896 -
+913. DOI:10.1016/j.ijforecast.2016.02.001. 
+[2] ZHANG J, LIU D, LI Z, et al. Power prediction of a wind farm 
+cluster based on spatiotemporal correlations[J]. Applied Energy, 
+2021, 302: 117568. DOI:10.1016/j.apenergy.2021.117568. 
+[3] SIMEUNOVIĆ J, SCHUBNEL B, ALET P J, et al. Spatio -
+Temporal Graph Neural Networks for Multi -Site PV Power 
+Forecasting[J]. IEEE Transactions on Sustainable Energy, 2022, 
+13(2): 1210-1220. DOI:10.1109/TSTE.2021.3125200. 
+[4] SIMEUNOVIĆ J, SCHUBNEL B, ALET P J, et al. Interpretable 
+temporal-spatial graph attention network for multi -site PV power 
+forecasting[J]. Applied Energy, 2022, 327: 120127. 
+DOI:10.1016/j.apenergy.2022.120127. 
+[5] YANG Y, LIU Y, ZHANG Y, et al. DEST -GNN: A double -
+explored spatio-temporal graph neural network for multi-site intra-
+hour PV power forecasting[J]. Applied Energy, 2025, 378: 124744. 
+DOI:10.1016/j.apenergy.2024.124744. 
+[6] DAENENS S, VERSTRAETEN T, DAEMS P J, et al. Spatio -
+temporal graph neural networks for power prediction in offshore 
+wind farms using SCADA data[J]. Wind Energy Science, 2025, 
+10(6): 1137-1152. DOI:10.5194/wes-10-1137-2025. 
+[7] YU B, YIN H, ZHU Z. Spatio -Temporal Graph Convolutional 
+Networks: A Deep Learning Framework for Traffic 
+Forecasting[C]//Proceedings of the Twenty -Seventh International 
+Joint Conference on Artificial Intelligence. 2018: 3634 -3640. 
+DOI:10.24963/ijcai.2018/505. 
+[8] WU Z, PAN S, LONG G, et al. Graph WaveNet for Deep Spatial -
+Temporal Graph Modeling[C]//Proceedings of the Twenty -Eighth 
+International Joint Conference on Artificial Intelligence. 2019: 
+1907-1913. DOI:10.24963/ijcai.2019/264
+ 
+1362
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:27:59 UTC from IEEE Xplore.  Restrictions apply. 

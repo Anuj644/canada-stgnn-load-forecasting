@@ -1,0 +1,588 @@
+% MOCK READING DRAFT -- written by Muse, for reading only.
+% NOT for submission. The submitted Stage 4/5 write-up must be the
+% author's own words, per the no-GenAI-for-reports rule.
+% Scope: v1 to v7 (coherent daily protocol, Dec 2-4, 2026).
+% v7 Stage B is still running; its results are marked pending.
+% Compile with pdflatex (twice for references).
+
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{From Reproduction to Improvement: A Coherent Daily Protocol for Grid-Aware Spatio-Temporal Load Forecasting on Brazilian and Canadian Data}
+\author{MOCK DRAFT --- for reading only, not for submission}
+\date{December 2026}
+
+\begin{document}
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+
+\begin{center}
+\textbf{MOCK DRAFT --- written by Muse for reading only.}\\
+\textbf{Not for submission. The submitted Stage 4/5 write-up must be the author's own words.}
+\end{center}
+
+\begin{abstract}
+We reproduce the grid-aware spatio-temporal graph neural network (STGNN) of
+Orji et al.\ on its own Brazilian data (GRU, 24-hour-ahead MAE 64.97 MW
+against the paper's 63.70 MW) and then rebuild the evaluation as a coherent
+daily protocol applied identically to Brazilian and Canadian load data.
+Across five rounds of controlled experiments, the wins do not come from
+fancier architecture: a multiscale temporal block ties its single-scale
+control, and a frozen graph embedding is worth only a few megawatts.
+The gains come from the training loss (MAE instead of MSE), a daily residual
+anchor, and calendar features, above all an evening-interaction input.
+The best model improves on the paper model by about 11\% on both datasets
+and both test periods, and beats it on the Ontario evening peak for the
+first time. A signal audit and a residual hybrid put the honest ceiling
+without new data at about 1\% past that point. A seventh, architecture-only
+round tests whether a dynamic graph over real transmission interties can
+finally make the architecture itself win; its screening leader beats the
+control by 12.47 MW on validation, and confirmation is pending.
+\end{abstract}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+Day-ahead electricity load forecasting is a daily operational problem: a
+forecast issued at 23:00 must predict the next 24 hours of demand for every
+region in a grid. Errors cost money and, at the evening peak, strain the
+system. The recent literature applies spatio-temporal graph neural networks
+(STGNNs) to this task, using the transmission network as the graph and
+weather and calendar signals as the features. The strongest recent example
+is the grid-aware STGNN of Orji et al., which reports a 24-hour-ahead mean
+absolute error (MAE) of 63.70 MW on Brazilian state-level load.
+
+This paper asks a deliberately narrow question: can we reproduce that model,
+and can we then improve it, on our own data, with the improvement measured
+honestly? The work proceeds in two steps. First, we reproduce the base
+paper model on the paper's own dataset. Second, we rebuild the evaluation
+as a coherent daily protocol -- one sample per region per day, 24 hours of
+history predicting the next 24 hours, matched held-out keys, no target
+imputation -- and apply it identically to the Brazilian data and to Canadian
+data from the HFED pipeline. Every comparison in this paper is made inside
+that protocol, so that no number is ever compared across different
+evaluation sets.
+
+The comparison design is a two-by-two: two models (the paper's original
+STGNN and our improved STGNN) crossed with two datasets (their Brazil and
+our Canada). Our model only counts as a real improvement if it beats theirs
+on both. The headline result is that it does, by about 11\% on both datasets
+and both test periods -- but the route to that result is not the one we
+expected. The architecture itself is not the lever. The loss function, a
+daily anchor, and calendar features are. The paper's contributions are
+therefore as much negative as positive: we report, with measurements, the
+directions that did not work (multiscale dilation, a trained graph encoder,
+a residual graph, a residual hybrid) alongside the ones that did. The final
+round, still running at the time of writing, tests the one architectural
+idea that survives that audit: a dynamic graph that passes messages between
+regions at forecast time over real transmission interties.
+
+The remainder of the paper is organized as follows. Section 2 describes the
+paper model and corrects a common misreading of how its graph encoder is
+trained. Section 3 describes the data and the coherent protocol.
+Section 4 describes the models. Section 5 reports the results round by
+round. Section 6 discusses what the results mean and their limits.
+Section 7 concludes.
+
+\section{Background}
+\subsection{The paper model}
+Orji et al.\ propose a space-then-time STGNN for multi-horizon load
+forecasting on Brazilian data (27 states including the Federal District,
+hourly, 2017--2019). The model has four blocks. First, a multiscale graph
+attention (GAT) encoder with one-hop and two-hop branches; edge attributes
+(capacity, efficiency, length, carrier) are projected by a learnable matrix
+and the attention is GATv2. Second, an early fusion of the graph embedding
+with the temporal features. Third, a temporal model (LSTM, GRU, Transformer
+or TCN) whose final hidden state is kept. Fourth, a fully connected head
+predicting the next 24 hours. The paper's Table 3 reports, in MAE (MW):
+1-hour-ahead, GAT\_LSTM 31.79; 6-hour-ahead, GAT\_LSTM 48.95; 24-hour-ahead,
+GAT\_GRU 63.70 and GAT\_LSTM 64.44. Training the GAT\_LSTM takes 1662 seconds
+in the paper's setup.
+
+\subsection{A correction: the encoder is never trained}
+A point that matters for everything that follows, and that we initially got
+wrong ourselves, is how the paper's graph encoder is trained. It is not.
+The encoder is initialized once with Glorot/Xavier initialization and
+frozen throughout training -- an initialize-and-freeze design, inspired by
+work on untrained graph neural networks. The paper's only trained-encoder
+variant is the Table 4 end-to-end ablation, in which the encoder and the
+temporal model are trained jointly: 1-hour MAE 30.93 against 31.79 frozen,
+24-hour MAE 65.53 against 64.44 frozen, and 5643 seconds of training
+against 1662. In other words, training the encoder helps slightly at one
+hour, hurts slightly at 24 hours, and costs more than three times the
+training time. The public code confirms the design: its embedding
+precomputation ends with a detach, so no gradient ever reaches the encoder.
+Our implementation follows the same design: the graph embedding is a frozen,
+no-gradient buffer. This fact explains, as Section 5 shows, why the graph
+contributes so little in most of our experiments -- a frozen random
+embedding can say ``this is Ontario'' but cannot learn how regions interact.
+
+\section{Data and evaluation protocol}
+\subsection{Datasets}
+We use two datasets. The Brazilian data is the paper's data: hourly load
+for 27 states including the Federal District, 2017--2019, with weather
+features. The Canadian data comes from the HFED pipeline: hourly load for
+8 regions, with weather and generation features and calendar information.
+Two caveats about the Brazilian data must be stated plainly. First, the
+state loads are not independent metered traces: they are allocated from 4
+regional ONS curves using annual EPE weights. Any cross-state correlation
+in Brazil is therefore partly mechanical, and we do not treat it as
+discovered structure. Second, about 21\% of the weather data is missing and
+is imputed in the paper's pipeline; the paper explicitly states that
+robustness to missing inputs is not addressed.
+
+\subsection{The coherent daily protocol}
+All experiments from round v1 onward use one protocol, applied identically
+to both datasets. A forecast is issued at 23:00 local time. Each sample is
+one region on one day: exactly 24 completed input hours predict the next
+24 hours. Samples are matched by held-out keys, so that every model is
+evaluated on the same days, and splits are purged so that no information
+leaks across them. A sample requires at least 12 of the 24 input hours
+observed; missing hours are masked, never zero-filled. No target is ever
+imputed. Days with 23 or 25 hours (daylight-saving transitions) are
+excluded. The Canadian test periods are called test2024 and test2025, with
+validation on the first half of 2024; the Brazilian test periods are
+test2019 and test2020. The training sets contain 19,629 Brazil
+province-days and 10,098 Canada province-days.
+
+\subsection{Feature levels and metrics}
+Features are organized in levels. Level A is demand only. Level B adds
+calendar features. Level C adds weather. Level D adds weather and calendar.
+Level E is Brazil-only and contains the full paper input set. The primary
+metric is MAE in megawatts, reported as the mean over seeds 42, 123 and 456
+unless stated otherwise, with paired 95\% confidence intervals for
+differences between models. All intervals in this paper are descriptive and
+unadjusted; untouched confirmation data is still required before any claim
+here is treated as confirmatory. A second anomaly is recorded here rather
+than hidden: in round v1 the base model at level E scored far worse than
+expected (98.25 MW on test2019, 178.55 MW on test2020), and later checks
+confirmed that level-E subsets do not rescue level E, but the root cause
+was never isolated.
+
+\section{Models}
+\subsection{Base model}
+The base model is the paper's STGNN as reproduced: a multiscale GAT encoder
+(frozen after random initialization, as in Section 2.2), early fusion, and a
+temporal model. Our reproduction uses the GRU temporal variant, which the
+paper reports as its best at 24 hours.
+
+\subsection{Multiscale STGNN and its single-scale control}
+The multiscale STGNN used in rounds v1--v5 replaces the paper's temporal
+block with dilated one-dimensional convolutions at dilations 1, 2 and 4,
+combined by a learned per-timestep gate, followed by a GRU with 128 hidden
+units. The head predicts a correction to a daily residual anchor computed
+from the same 24 observed hours, rather than predicting the load directly.
+The graph embedding is frozen, as in the base model. Crucially, every
+multiscale claim is tested against a parameter-matched single-scale control
+with dilations 1, 1 and 1 -- the same number of parameters, no multiscale
+structure. If the multiscale model cannot beat that control, the multiscale
+idea has not earned its place.
+
+\subsection{Round-by-round variants}
+Round v2 adds three calendar features: a day-before-holiday flag, a
+day-after-holiday flag, and an evening flag for local hours 15--19. Round
+v3 follows the paper's Table 4 ablation procedure and trains the GAT
+encoder jointly with the GRU on forecasting loss, then freezes it; this is
+our own labelled choice, not a step of the paper. Round v4 changes nothing
+about the model and everything about the training: the same multiscale
+STGNN is trained with MAE loss instead of mean squared error. Round v5
+adds one input column, the evening-interaction feature (the evening flag
+multiplied by standardized demand), again with MAE loss. Round v6 is a
+hybrid built the residual way: the best STGNN forecasts first, and one
+XGBoost corrector per dataset learns to predict and correct its errors.
+
+\subsection{Round v7: dynamic graphs}
+Round v7 is architecture-only. Every model takes the same inputs (level D
+plus the v5 evening-interaction column) and the same MAE loss and training
+protocol, so that architecture is the only variable. The control is the
+base architecture trained identically. The new models are dynamic: they
+group samples by forecast day and pass messages between regions at
+forecast time, using graph convolution, graph attention, or edge-conditioned
+(GINE-style) message passing. Five adjacencies are tested: geography
+(regions within 2000 km), real transmission interties (6 edges for Canada
+from NRCan May 2026 transmission capacities; 46 edges for Brazil from the
+paper's transmission graph), a residual graph built from correlated forecast
+errors on training data only, a learned adaptive adjacency, and the identity
+(no edges) as a control. The graph counts are 15 geography, 6 intertie and
+3 residual edges for Canada, and 46, 46 and 141 for Brazil. The round is
+staged: screening on Canada validation, then confirmation of the top three
+against both controls on both datasets, both levels and three seeds, then
+ablations of the winner in which each component is removed and measured.
+
+\section{Results}
+\subsection{Reproducing the paper model}
+Table 1 reports the reproduction. The GRU reproduction is strong: 24-hour
+MAE 64.97 MW against the paper's 63.70, within a megawatt and a half. The
+LSTM reproduction is loose: 77.36 against the paper's 64.44, with a large
+spread across seeds. We therefore treat the GRU as the reproduced base and
+do not lean on the LSTM numbers. The reproduction establishes that our
+implementation of the paper's model is faithful where it matters, and that
+the gap we are trying to close is real rather than an artifact of a broken
+reproduction.
+
+\begin{table}[h]
+\centering
+\caption{Paper reproduction, 24-hour-ahead MAE (MW). Paper values from Orji et al.\ Table 3.}
+\begin{tabular}{lcc}
+\toprule
+Model & Paper 24h & Reproduced 24h \\
+\midrule
+GAT\_GRU & 63.70 & $64.97 \pm 0.51$ \\
+GAT\_LSTM & 64.44 & $77.36 \pm 3.73$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rounds v1 to v3: the protocol works, the architecture does not}
+Round v1 establishes the protocol. At level D, the multiscale model beats
+the base clearly in Brazil (40.23 against 46.26 on test2019) but not in
+Canada (201.15 against 201.71 on test2024), and it ties its single-scale
+control everywhere (40.23 against 40.19 in Brazil test2019; 201.15 against
+203.00 in Canada test2024). The multiscale win is therefore not
+established: the model beats the base, but the scales are not the reason.
+A diagnostic points at the weak spot. Error grows through the day, from
+about 130 MW overnight to about 350 MW at 15:00--19:00, and the multiscale
+model loses to the base in Ontario by about 12 MW on Canada test2025. The
+Ontario evening peak is the problem to solve.
+
+Round v2 adds the calendar features. Validation improves, and the test
+numbers move: Canada test2024 multiscale 193.30 against 201.15 in v1,
+test2025 250.90 against 255.24. But the base model gets worse in the same
+round (208.22 against 201.71 on test2024; 265.51 against 256.31 on
+test2025), driven by Quebec and by morning hours, so part of the apparent
+v2 gain is the base getting worse rather than the multiscale model getting
+better. We also record a retraction here: an early diagnostic claimed the
+Ontario-evening gap had flipped in v2's favour. Under round v4's identical
+computation that claim could not be re-derived, and we retract it. The v4
+numbers are the ones to trust.
+
+Round v3 trains the encoder end to end, following the Table 4 ablation
+procedure. Validation improves by 5.67 MW (multiscale) to 8.89 MW
+(single-scale) on Canada, and a controlled comparison confirms the
+embeddings genuinely moved. But the test numbers are essentially flat
+against v2 (within 3 MW, inside seed noise): Canada test2024 multiscale
+194.79 against 193.30, test2025 250.26 against 250.90. The validation gains
+do not transfer. The trained-encoder direction is a dead end for now, and
+it is consistent with the Table 4 ablation itself, where training the
+encoder did not help at 24 hours either.
+
+\subsection{Round v4: the loss is the lever}
+Round v4 brute-forced STGNN modifications: twenty screening configurations
+on Canada validation, covering attention, per-hour-block heads, weekly lags,
+rolling statistics, dilation schemes, kernel size, width, a two-layer GRU,
+dropout and learning rate. Every architecture axis was worse than the v2
+control. The architecture was saturated. The winner was not an architecture
+at all: the same multiscale STGNN trained with MAE loss instead of MSE,
+which we call mae\_loss. It scored 212.10 on Canada validation against
+220.93 for the v2 reproduction, and on test it beat the base by 21.22 MW on
+test2024 (187.00 against 208.22, paired CI $[-27.96,\,-14.43]$) and by 25.71
+MW on test2025 (239.80 against 265.51, CI $[-31.55,\,-20.03]$), with Brazil
+39.00 against 44.49 and 62.88 against 71.25. The predeclared criterion --
+beat the base by at least 10 MW on both Canada test periods, with the
+paired interval entirely below zero -- was met. MAE loss also shrinks seed
+variance sharply (standard deviation 1.70 and 3.04 MW against the base's
+8.22 and 8.43). Two further facts from v4 matter. First, a no-graph control
+costs about 10 MW on Canada validation, so the frozen graph embedding is
+worth something small, not nothing. Second, weather does help graph models:
+the paired level-D-minus-level-B difference in Canada is $-$11.10 and
+$-$15.93 MW for mae\_loss, winning on every seed, which revises the v1
+reading that weather added nothing on top of calendar. One caveat stands:
+no v4 finalist beats the base on the Ontario 15--19 slice (mae\_loss is
+10.1 MW worse on test2024, 3.4 worse on test2025), even though it wins
+Ontario all-hours and every hour pooled across provinces, with the largest
+gains in the morning (hour 10 alone improves by 62.7 and 76.0 MW).
+
+\subsection{Round v5: the evening peak falls}
+Round v5 explored STGNN-only architectures: temporal-encoder swaps
+(LSTM, two-layer LSTM, TCN), fusion points (late, gated), GRU depth and
+width, the trained encoder, and evening variants, all on MAE loss. The
+architecture axis repeated the v4 verdict: LSTM (214.97), two-layer LSTM
+(225.31), TCN (217.68), late fusion (218.85) and gated fusion (219.83) were
+all worse than the GRU and early-fusion control (212.10) on Canada
+validation; among pure-architecture variants only wider dilations and a
+two-block GRU beat the control. The winner was again not an architecture
+but an input: mae\_eve\_interact, the MAE-loss model plus the
+evening-interaction column (evening flag multiplied by standardized demand).
+It scored Canada 184.79 $\pm$ 4.23 on test2024 and 236.60 $\pm$ 3.95 on
+test2025, against mae\_loss 187.00 and 239.80 and base 208.22 and 265.51,
+with Brazil 39.51 and 63.87. Both predeclared success criteria were met.
+The wider-dilation variant mae\_dil1248 also met the primary criterion
+(184.83 and 237.45), and the trained-encoder variant had the largest point
+gains (180.52 and 237.16) but narrowly missed it, its test2025 interval
+$[-5.24,\,+0.14]$ crossing zero. And the Ontario evening peak finally
+fell: all three finalists beat the base on hours 15--19 in both periods,
+for the first time since v1 (test2025 evening-interact 659.64 against base
+676.28, a 16.64 MW improvement; test2024 margins are thin, 0.22 to 2.75 MW).
+Table 2 summarizes the progression.
+
+\begin{table*}[t]
+\small
+\centering
+\caption{Canada test MAE (MW) at level D by round. Base is the paper model.}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{test2024} & \multicolumn{2}{c}{test2025} \\
+Model & MAE & vs base & MAE & vs base \\
+\midrule
+Base (v2) & 208.22 & --- & 265.51 & --- \\
+Multiscale v1 & 201.15 & $-7.07$ & 255.24 & $-1.07$ \\
+Multiscale v2 & 193.30 & $-14.92$ & 250.90 & $-14.61$ \\
+Multiscale v3 & 194.79 & $-9.08$ & 250.26 & $-15.61$ \\
+MAE loss (v4) & 187.00 & $-21.22$ & 239.80 & $-25.71$ \\
+Evening-interact (v5) & 184.79 & $-23.43$ & 236.60 & $-28.91$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{The 2x2}
+Table 3 is the comparison design from Section 1, measured on our setup.
+Our model beats the paper model on both datasets and both test periods:
+Canada 184.79 against 208.22 and 236.60 against 265.51; Brazil 39.51
+against 44.49 and 63.87 against 71.25. By the criterion we set ourselves,
+we have bested their model on the setup we built. Figure 1 shows the same
+story as a picture: the improvement is about 11\% in all four cells. One
+honest line of qualification belongs here: the ``base'' in this table is
+the paper model
+adapted to our daily setup, not their exact original under their own
+protocol. The paper-protocol cell of the 2x2 is unmeasured, and we do not
+claim it.
+
+\begin{table*}[t]
+\small
+\centering
+\caption{The 2x2: level D test MAE (MW) on our setup. ``Ours'' is the v5 winner.}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Canada} & \multicolumn{2}{c}{Brazil} \\
+Model & test2024 & test2025 & test2019 & test2020 \\
+\midrule
+Paper STGNN (base) & 208.22 & 265.51 & 44.49 & 71.25 \\
+Our STGNN (v5 best) & 184.79 & 236.60 & 39.51 & 63.87 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_progression_2x2.png}
+\caption{Left: Canada test MAE by round at level D. Right: the 2x2 as the percentage improvement of our model over the paper model in each cell.}
+\end{figure*}
+
+\subsection{Signals and the hybrid: the honest ceiling}
+Before building a hybrid, we audited what signal could possibly help it.
+The signal round measured, on validation only, every candidate feature
+available at the 23:00 issue time, against the residuals of the v5-best
+model. The honest headline is that no candidate delivers a large gain.
+Every feature tested is essentially uncorrelated with the residuals (maximum
+absolute correlation 0.038 pooled). The best corrector, a calendar
+combination, improves Canada validation by 2.01 MW (CI $[-2.83,\,-1.17]$),
+only 0.46 MW over a bias-only corrector with no new signal at all. The
+residuals themselves are essentially uncorrelated across Canadian regions,
+so a residual graph is not worth building -- the one real pocket, an
+Atlantic cluster with correlations 0.42 to 0.75, is small and marginal.
+Brazil's high residual correlation is mechanical, an artifact of the
+allocated state loads, not exploitable signal. Two further findings close
+doors: generation data is stale, with zero coverage in 2025 for every
+region and type, and it hurts the model anyway; and the one untested
+direction with a real prior is target-day weather forecasts, which the
+model never sees and which no archive in the repository contains.
+
+Round v6 built the hybrid anyway, the residual way: the v5-best STGNN
+forecasts first, and one XGBoost corrector per dataset predicts its errors.
+The selected variant improves Canada test2024 to 183.47 (a 1.32 MW gain,
+CI $[-2.63,\,-0.03]$) and test2025 to 235.20 (a 1.40 MW gain, CI
+$[-2.84,\,+0.06]$). The predeclared primary criterion is narrowly not met:
+the test2025 interval crosses zero by 0.06. We report the twist honestly
+rather than re-judging it: the simpler bias-only variant would have met the
+criterion on both periods (184.01 and 235.72, intervals entirely below
+zero), but the predeclared rule judges the selected variant, so the verdict
+stands as not met. The hybrid's ceiling is about 1\%, as the signal round
+predicted, and the v5 model remains the best single model.
+
+\subsection{Round v7: architecture only, and a real graph}
+Round v7 returns to the question the earlier rounds left open: can an
+architectural change, rather than a loss or a feature, give a significant
+improvement? The screening results are in Tables 4 and 5 and in Figures 2 to 4. The
+leader on Canada validation is the dynamic graph convolution over the real
+intertie
+graph, 200.59 MW against the architecture control's 213.06 -- a 12.47 MW
+improvement, the largest screening margin of any round. The dynamic graph
+with a trained encoder is second at 202.43, and a learned embedding third
+at 203.69. The residual-graph variant screens weak (212.15), consistent
+with the signal round's verdict. The no-graph control costs about 6 MW
+against the control, and temporal attention is the worst configuration
+tested (224.25). On Brazil validation the best configuration is wider
+dilations plus a trained encoder (41.91). Confirmation is pending: the
+top three configurations are being evaluated against both controls on both
+datasets, both levels and three seeds at the time of writing, followed by
+ablations in which each component of the winner is removed and measured.
+Figure 3 shows the training curves behind the screening numbers: the
+dynamic models settle near 200 MW while the control stays above 213 MW.
+No architectural claim is made until those numbers land.
+
+\begin{table}[h]
+\centering
+\caption{v7 Stage A screening, Canada validation MAE (MW), seed 42, level D.}
+\begin{tabular}{lc}
+\toprule
+Config & Validation MAE \\
+\midrule
+Dynamic GCN, intertie graph & 200.59 \\
+Dynamic GCN, geo + trained encoder & 202.43 \\
+Learned embedding & 203.69 \\
+Dynamic GAT, geo & 204.43 \\
+Dynamic GINE, geo & 204.85 \\
+Dilations [1,2,4,8] + trained encoder & 205.60 \\
+Trained encoder & 205.98 \\
+v5 architecture & 207.13 \\
+Dynamic GCN, geo + dilations [1,2,4,8] & 207.71 \\
+Dynamic GCN, learned adjacency & 208.18 \\
+Dynamic GCN, geo & 208.88 \\
+Dynamic GCN, geo + attention & 210.05 \\
+Dilations [1,2,4,8] & 212.12 \\
+Dynamic GCN, residual graph & 212.15 \\
+Dynamic GCN, identity (no edges) & 212.73 \\
+Architecture control (base) & 213.06 \\
+Graph as GRU initial state & 217.24 \\
+FiLM fusion & 218.07 \\
+No graph & 219.19 \\
+Temporal attention & 224.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_screening_canada.png}
+\caption{v7 Stage A screening, Canada validation MAE (seed 42, level D). The dynamic graph over real interties (red) leads; the control (grey, dotted line) is the bar to beat.}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_training_curves.png}
+\caption{Training curves: validation MAE against epoch for five screening configurations (Canada, level D, seed 42), from the per-epoch history files. The dynamic models settle near 200 MW; the control stays above 213 MW.}
+\end{figure*}
+
+\begin{table}[h]
+\centering
+\caption{v7 Stage A screening, Brazil validation MAE (MW), seed 42, level D.}
+\begin{tabular}{lc}
+\toprule
+Config & Validation MAE \\
+\midrule
+Dilations [1,2,4,8] + trained encoder & 41.91 \\
+Dynamic GCN, geo + trained encoder & 42.59 \\
+Learned embedding & 42.78 \\
+Dynamic GCN, intertie graph & 42.94 \\
+Dynamic GINE, geo & 43.35 \\
+Dynamic GAT, geo & 43.81 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_screening_brazil.png}
+\caption{v7 Stage A screening, Brazil validation MAE (seed 42, level D).}
+\end{figure}
+
+% TODO: Stage B test table -- empty until Stage B lands. Do not fill early.
+\begin{table*}[t]
+\small
+\centering
+\caption{TODO: v7 Stage B test MAE (MW), level D, seed-mean. Fill when done.}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Canada} & \multicolumn{2}{c}{Brazil} \\
+Model & test2024 & test2025 & test2019 & test2020 \\
+\midrule
+Architecture control & TODO & TODO & TODO & TODO \\
+v5 architecture & TODO & TODO & TODO & TODO \\
+TODO: finalist 1 & TODO & TODO & TODO & TODO \\
+TODO: finalist 2 & TODO & TODO & TODO & TODO \\
+TODO: finalist 3 & TODO & TODO & TODO & TODO \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% TODO: Stage B2 ablation table -- one row per component removed.
+\begin{table}[t]
+\centering
+\caption{TODO: ablation of the winning v7 model (Stage B2). Fill when done.}
+\begin{tabular}{lcc}
+\toprule
+Component removed & $\Delta$ Canada test MAE & $\Delta$ Brazil test MAE \\
+\midrule
+TODO & TODO & TODO \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The story of these seven rounds is a story about where the signal actually
+lives. The graph, as the paper builds it, barely matters: a frozen random
+embedding is worth a few megawatts, geography is no better than no graph in
+the old protocol, and training the encoder does not transfer from validation
+to test. The reason is now clear. First, the encoder never learns, so the
+graph is a fingerprint rather than a representation of interaction. Second,
+per-region weather and calendar inputs already carry the shared signal: a
+cold front shows up in every region's own weather features, so the graph is
+redundant. Third, geography is not wiring: provinces are driven by local
+factors -- Quebec hydro, Alberta oil and gas -- and the interties between
+them are few and limited. The temporal model does nearly all the work, and
+the GRU beats every alternative temporal block we tried.
+
+What did matter was, in order: the loss function, the daily anchor, and
+calendar features. MAE loss instead of MSE was worth 21 to 26 MW on Canada
+and shrank seed variance fourfold. The evening-interaction input cracked
+the Ontario evening peak that had resisted every earlier round. None of
+these is an architectural change in the sense the project set out to find,
+and we say so plainly: the v5 winner is a feature and loss change, not a
+new network. That honesty is what makes round v7 worth running. If the
+dynamic graph over real interties confirms on test, it will be the first
+genuinely architectural win of the project -- and if it does not, the
+screening margin will stand as another measured negative, not a claim.
+
+The limits of this work are stated here rather than buried. All intervals
+are descriptive and unadjusted; no untouched confirmation data has been
+used, so no claim here is confirmatory. The Brazilian state loads are
+allocated, not metered. The level E anomaly is unexplained. The v6
+corrector was trained on in-sample residuals, since true cross-fitting
+would have required retraining the STGNN per fold. The v2 evening-flip
+claim was retracted when it could not be re-derived. And the paper-protocol
+cell of the 2x2 is unmeasured. The remaining lever with a real prior is
+target-day weather forecasts, which require a new data archive; without
+them, the remaining error at this horizon may be largely irreducible.
+
+\section{Conclusion}
+We reproduced the paper's grid-aware STGNN on its own data, rebuilt the
+evaluation as a coherent daily protocol on Brazilian and Canadian data, and
+improved on the paper model by about 11\% on both datasets and both test
+periods, with the Ontario evening peak beaten for the first time. The
+improvement came from the loss function, a daily anchor and calendar
+features -- not from multiscale architecture, a trained encoder, a residual
+graph, or a residual hybrid, all of which we measured and report as
+negative or marginal results. The architecture-only round now running will
+decide whether a dynamic graph over real transmission interties is the
+exception. Its screening leader beats the control by 12.47 MW on
+validation; the test verdict, and the ablation that justifies every
+component of the final model, will be added when the run completes.
+
+% Per-hour error curves (morning gains, evening peak) and Ontario 15--19
+% are not plotted yet; the data is in the results folders.
+
+\begin{thebibliography}{9}
+\bibitem{orji2025}
+Orji, U., G\"uven, A., and Stowell, D.
+\newblock Grid-aware spatio-temporal graph neural networks for multi-horizon
+  load forecasting.
+\newblock \emph{ACM SIGEnergy Energy Informatics Review}, 5(3):52--65, 2025.
+% TODO: add the remaining references (datasets, baselines, methods).
+\end{thebibliography}
+
+\end{document}

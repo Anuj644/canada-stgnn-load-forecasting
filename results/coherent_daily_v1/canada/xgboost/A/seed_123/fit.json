@@ -1,0 +1,22 @@
+{
+  "model": "xgboost",
+  "level": "A",
+  "seed": 123,
+  "best_epoch": 500,
+  "validation_mae": 267.81848132819516,
+  "input_features": [
+    "demand_mw",
+    "demand_mw_observed"
+  ],
+  "future_calendar": false,
+  "parameters": {
+    "n_estimators": 500,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "early_stopping_rounds": 50
+  },
+  "n_tabular_features": 56,
+  "validation_weighting": "Region-scale weighted normalized MAE; proportional to pooled raw-MW MAE"
+}

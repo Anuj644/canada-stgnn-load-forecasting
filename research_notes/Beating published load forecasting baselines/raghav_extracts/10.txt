@@ -1,0 +1,2203 @@
+
+PAGE 1
+5388 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Spatio-Temporal Graph Neural Networks for
+Predictive Learning in Urban Computing: A Survey
+Guangyin Jin , Y uxuan Liang , Member , IEEE, Y uchen Fang , Zezhi Shao , Jincai Huang ,
+Junbo Zhang , Senior Member , IEEE, and Y u Zheng , Fellow, IEEE
+(Survey Paper)
+Abstract—With recent advances in sensing technologies, a myr-
+iad of spatio-temporal data has been generated and recorded in
+smart cities. Forecasting the evolution patterns of spatio-temporal
+data is an important yet demanding aspect of urban comput-
+ing, which can enhance intelligent management decisions in var-
+ious ﬁelds, including transportation, environment, climate, pub-
+lic safety, healthcare, and others. Traditional statistical and deep
+learning methods struggle to capture complex correlations in ur-
+ban spatio-temporal data. To this end, Spatio-Temporal Graph
+Neural Networks (STGNN) have been proposed, achieving great
+promise in recent years. STGNNs enable the extraction of com-
+plex spatio-temporal dependencies by integrating graph neural
+networks (GNNs) and various temporal learning methods. In this
+manuscript, we provide a comprehensive survey on recent progress
+on STGNN technologies for predictive learning in urban comput-
+ing. Firstly, we provide a brief introduction to the construction
+methods of spatio-temporal graph data and the prevalent deep-
+learning architectures used in STGNNs. We then sort out the
+primary application domains and speciﬁc predictive learning tasks
+based on existing literature. Afterward, we scrutinize the design of
+STGNNs and their combination with some advanced technologies
+in recent years. Finally, we conclude the limitations of existing
+research and suggest potential directions for future work.
+Index Terms —Graph neural networks, predictive learning,
+spatio-temporal data mining, time series, urban computing.
+Manuscript received 8 May 2023; revised 19 September 2023; accepted 11
+November 2023. Date of publication 23 November 2023; date of current version
+4 October 2024. This work was supported in part by Guangzhou Municiple
+Science and Technology Project under Grant 2023A03J0011, in part by the
+National Natural Science Foundation of China under Grants 62172034 and
+72242106, and in part by Beijing Natural Science Foundation under Grant
+4212021. Recommended for acceptance by W. Zhao. (Corresponding author:
+Yuxuan Liang.)
+Guangyin Jin is with the National Innovative Institute of Defense Technology,
+Beijing 100071, China, and also with the National University of Defense
+Technology, Changsha 410003, China (e-mail: jinguangyin96@foxmail.com).
+Y uxuan Liang is with the Intelligent Transportation Thrust, Hong Kong
+University of Science and Technology (Guangzhou), Guangzhou 511442, China
+(e-mail: yuxliang@outlook.com).
+Y uchen Fang is with the School of Computer Science and Engineering,
+University of Electronic Science and Technology of China, Chengdu 611730,
+China (e-mail: fyclmiss@gmail.com).
+Zezhi Shao is with the Institute of Computing Technology, Univer-
+sity of Chinese Academy of Sciences, Beijing 100086, China (e-mail:
+shaozezhi19b@ict.ac.cn).
+Jincai Huang is with the College of Systems Engineering, National Uni-
+versity of Defense Technology, Changsha 410003, China (e-mail: huangjin-
+cai@nudt.edu.cn).
+Junbo Zhang and Y u Zheng are with JD Intelligent Cities Research
+and JD iCity, JD Technology, Beijing 100176, China (e-mail: msjun-
+bozhang@outlook.com; msyuzheng@outlook.com).
+Digital Object Identiﬁer 10.1109/TKDE.2023.3333824
+I. I NTRODUCTION
+W
+ITH the rapid advancement of sensing and data stream
+processing technologies, vast amounts of data in urban
+systems have been efﬁciently collected and stored. This has
+laid the foundation for the era of urban computing, which aims
+to understand the urban patterns and dynamics from different
+application domains where the Big Data explodes, such as
+transportation, environment, climate, etc. Predictive learning
+is a typical supervised learning paradigm that learns from
+historical data to forecast future trends. According to urban
+computing theories [1], predictive learning based on massive
+urban data is the most important loop, forming the founda-
+tion for intelligent decision-making, scheduling, and manage-
+ment in smart cities. In addition, the predictability of urban
+Big Data can also provide the possibility for the develop-
+ment of some new technologies such as digital twin cities and
+metaverse [2].
+The majority of urban data is spatio-temporal, representing
+that it not only pertains to spatial locations but also changes
+over time. Within urban systems, spatio-temporal data exhibits
+ubiquitous properties of correlation and heterogeneity [3].C o r -
+relation refers to the data being auto-correlated not only in the
+temporal dimension, but also in the spatial dimension. Hetero-
+geneity is a property of spatio-temporal data wherein it displays
+varying patterns across different temporal or spatial ranges.The
+complex nature of the above characteristics has resulted in an
+increased difﬁculty in feature engineering. As a consequence,
+some methods that performed well in traditional time series
+forecasting, such as Support V ector Regression (SVR) [4],
+Random Forest (RF) [5], and Gradient Boosting Decision Tree
+(GBDT) [6], are less effective in achieving accurate prediction
+results. In the past decade, the rapid development of deep learn-
+ing technologies has led to the emergence of hybrid neural net-
+works based on Convolutional Neural Networks (CNN) [7] and
+Recurrent Neural Networks (RNN) [8]. These hybrid networks
+(e.g., ConvLSTM [9], PredRNN [10]) have been increasingly
+applied to predictive learning of urban spatio-temporal data
+and have shown signiﬁcant advantages. However, the major
+limitation of these methods is their inability to learn directly from
+non-Euclidean data existing in urban systems, such as vehicle
+ﬂows over road networks, trafﬁc on route networks, and entities
+in urban knowledge graphs.
+1041-4347 © 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 2
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5389
+Fig. 1. Publication trend of STGNN-related papers in Google Scholar over the
+past ﬁve years. The blue bars represent the total number of relevant publications
+and the red bars denote those focusing on predictive learning tasks.
+Over the past few years, there have been signiﬁcant
+breakthroughs in representation learning of non-Euclidean data
+through deep learning techniques, particularly Graph Neural
+Networks (GNN) [11]. This has paved the way for predic-
+tive learning of diverse and intricate urban data. Given the
+spatio-temporal characteristics of urban data, such as trafﬁc
+ﬂows, a line of studies integrated GNNs with various tempo-
+ral learning methods to capture dynamics in both space and
+time dimension [3]. This type of hybrid neural architecture is
+generally known as Spatio-Temporal Graph Neural Network
+(STGNN). Recently, STGNNs have been widely used for pre-
+dictive learning scenarios in urban computing, including trans-
+portation, environment, public safety, health, energy, economy,
+and other ﬁelds. Using the search engine of Google Scholar,
+we perform meticulous keyword searches and tally the relevant
+paper publications in the past ﬁve years. As depicted in Fig. 1,
+we can witness a notable surge in the number of relevant papers
+on STGNN year by year. In 2018, there are fewer than 20
+papers, while in 2022, the number reaches nearly 140. This
+trend of progress indicates that STGNN-related applications
+have emerged as a highly sought-after research area in recent
+years. It is worth noting that a majority of these publications
+concentrated on predictive learning tasks.
+Related Surveys: In recent years, there have been a few related
+surveys on the applications of STGNN-based predictive learning
+techniques across different ﬁelds. Wang et al. [3] conducted
+a review of deep learning techniques for spatio-temporal data
+mining involving a series of STGNNs in predictive learning
+up to 2020. There were also several surveys [12], [13], [14]
+investigating the blossom of STGNNs in transportation domains.
+To be speciﬁc, [12] analyzed multiple practical problems and
+revisited related works about prediction, detection, and control
+problems in urban trafﬁc systems. Bui et al. [13] and Jiang
+et al. [14] focused on the latest STGNN technologies in trafﬁc
+forecasting tasks. In recent months, there has been a small
+number of works [15], [16] surveying applications of STGNNs,
+but their topics are broad and do not focus on predictive learning
+in urban computing.
+Our Contributions: In contrast to prior surveys, the contribu-
+tions of our survey lie in four aspects:
+r To our knowledge, this is the ﬁrst comprehensive survey to
+systematically review recent studies that use STGNNs for
+TABLE I
+SUMMARY OF SYMBOL NOT A TIONS
+predictive learning in urban computing. We scrutinize the
+progress of STGNN from both application and methodol-
+ogy perspectives based on extensive literature.
+r We categorize the primary application domains as well as
+particular predictive learning tasks of STGNNs in urban
+computing, and sort out a list of public datasets attached
+with the previous works on STGNNs.
+r We provide an in-depth analysis of existing STGNN meth-
+ods for temporal learning, spatial learning, and spatio-
+temporal fusion. We further examine some recently emerg-
+ing approaches that integrated STGNN with other ad-
+vanced learning frameworks.
+r We summarize the challenges shared by STGNNs for
+predictive learning tasks in urban computing and suggest
+future directions for addressing these challenging issues.
+Organization: The rest is organized as follows. Section II
+illustrates how to construct spatio-temporal graphs based on
+prior knowledge. In Section III, a taxonomy of STGNNs for
+predictive learning in urban computing is presented. Section IV
+overviews various predictive learning tasks from different do-
+mains that can be addressed by STGNNs. Section V delineates
+the fundamental deep learning architectures commonly used in
+STGNNs. Section VI and Section VII delve into an in-depth
+analysis of the neural architecture design methods of STGNNs
+and popular advanced techniques that can be combined, respec-
+tively. Section VIII further highlights the limitations of existing
+works and suggests future directions. Finally, we conclude this
+survey in Section IX. To facilitate a quick understanding of the
+formulas in the paper, we have also compiled a list of symbols
+that encompasses the most commonly used symbol notations,
+as shown in Table I.
+II. S PATIO-TEMPORAL GRAPH CONSTRUCTION
+Suppose we obtain some observations from sensors, denoted
+as X = {Xt ∈ RN×F|t =0 ,...,T }, where N is the number
+of spatial vertices and F is the number of features. Spatio-
+temporal Graph is an efﬁcient structure to characterize the
+relationships between different vertices in a certain spatial and
+temporal range. We can represent a spatio-temporal graph as
+Gt =( V,Et,At), where V is the vertices set, Et is the edge set,
+andAt denotes the adjacency matrix at timet. In most scenarios,
+the size ofV is static, while the size ofEt can be time-varying or
+constant, which indicates that At ∈ RN×N also changes with
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 3
+5390 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Fig. 2. Schematic diagram of static and dynamic spatio-temporal graphs. The
+color shades of the nodes represent the numerical differences in some predictable
+features.
+Et. In terms of connectivity, spatio-temporal graphs can be either
+directed or undirected, as well as weighted or unweighted. From
+the perspective of evolution, the structure of spatio-temporal
+graphs can be either static or dynamic. Fig. 2 illustrates the dif-
+ference between static and dynamic spatio-temporal graphs. The
+appropriate type of spatio-temporal graph to construct depends
+on the task and the given data conditions.
+Generally, the construction methods of predeﬁned spatio-
+temporal graphs in urban computing systems can be divided
+into four categories: topology-based, distance-based, similarity-
+based, and interaction-based.
+Topology-based graph: In the context of urban systems,
+topology-based graphs are usually constructed based on given
+topology structures, such as road networks [17], [18]. The adja-
+cency matrix of a topology-based graph can be formulated as:
+at ij =
+{
+1, ifvi connects to vj
+0, otherwise , (1)
+where at ij denotes an element in adjacency matrix at time t, vi
+andvj are different vertices in the graph. Since the connections
+in topology structures can be symmetrical or asymmetrical, the
+topology-based graphs can be directed or undirected. Topology
+only represents connections in non-Euclidean spaces, thus the
+topology-based graphs are unweighted. In addition, the topology
+structures in urban systems are usually ﬁxed for quite a long time,
+so we can treat them as static graphs.
+Distance-based graph: According to ﬁrst law of geography,
+i.e., “Everything is related to everything else, but near things are
+more related to each other”, we can construct a distance-based
+graph when a predeﬁned topology is absent. In most applica-
+tions, the elements in the adjacency matrix are calculated using
+a kernel function that takes the distances into account [19], [20],
+[21]. Gaussian radial basis function and inverted function are
+two common kernel functions used in previous literature. For
+example, the adjacency matrix of a distance-based graph with
+Gaussian radial basis can be computed as:
+at ij =
+{
+exp(−‖dt ij‖2 )
+σ , ifdt ij <ϵ
+0, otherwise
+, (2)
+where dt ij denotes the distance between node i and node j at
+time t; ϵ is a predeﬁned threshold to control the sparsity of
+the adjacency matrix; σ is a hyper-parameter to control the
+distribution.
+Similarity-based graph: Similarity can provide insights into
+the relations between different entities from a semantic perspec-
+tive. Similarity-based graphs can be constructed based on either
+the proximity of time series [22], [23], [24] or similarity of the
+spatial attribute, e.g., Point of Interest (POI) [25]. In scenarios
+where additional data is unavailable, similarity-based graphs are
+typically constructed based on the similarity of time series. Pear-
+son Correlation Coefﬁcient (PCC) and Dynamic Time Wrapping
+(DTW) are two prevalent methods used to calculate the similarity
+between time series. For instance, the adjacency matrix of a
+similarity-based graph computed by PCC is deﬁned as:
+at ij =
+⎧
+⎨
+⎩
+∑n
+i=1(x0:t i − ¯x0:t i )(x0:t j − ¯x0:t j )√∑n
+i=1(x0:t i − ¯x0:t i ) 2 √∑n i=1(x0:t j − ¯x0:t j ) 2
+0, otherwise
+, (3)
+wherex0:t i andx0:t j represent the time series of node i and node
+j of a given time spant, respectively; ¯x0:t i and ¯x0:t j are the mean
+value of the time series of node i and node j, and n denotes the
+number of samples over the time span t.
+Interaction-based graph: The interaction between different
+locations can express their connection from the perspective of
+information ﬂow [19], [21]. This is especially important when
+representing the characteristics of mobility, as the proportion
+of ﬂow between two nodes can indicate the strength of their
+connection. Hence, the adjacency matrix of an interaction-based
+graph can be written as:
+at ij =
+{ F t ij∑
+m∈N (i) F t im ,i f F t ij > 0
+0, otherwise
+, (4)
+whereFt ij denotes the ﬂow from nodei to nodej at timet;N(i)
+indicates the set of nodes that interact with node i; Ft im is the
+ﬂow from nodei to other nodes (e.g., m)i nas e t N(i) at timet.
+In addition to the common predeﬁned graph construction
+methods mentioned above, many relations in urban systems are
+implicit and difﬁcult to be directly predeﬁned. Therefore, spatio-
+temporal graphs based on adaptive learning have been proposed
+in some recent works. More details about these methods can be
+found in Section VI-A2.
+III. T AXONOMY
+This section provides a taxonomy of STGNNs for predictive
+learning in urban computing, which is also a generalization of
+our follow-up content. As shown in Fig. 3, there are four main
+parts in our survey that need to be highlighted: main applica-
+tion domains, basic spatio-temporal learning neural architec-
+ture, improved spatio-temporal learning methods, and advanced
+methods combined with STGNNs. We present an overview of
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 4
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5391
+Fig. 3. Taxonomy for STGNN in our survey.
+Fig. 4. Summary of the different application domains of STGNN in urban
+computing.
+speciﬁc predictive learning tasks based on major application
+domains in Section IV. In Section V, we review the funda-
+mental neural architectures of STGNNs from three perspec-
+tives: spatial learning, temporal learning and spatio-temporal
+fusion. Subsequently, in Section VI, we examine the enhanced
+spatio-temporal dependency learning methods from the same
+perspectives as in Section V. Finally, we discuss the advanced
+techniques combined with STGNNs in Section VII.
+IV . APPLICA TIONDOMAINS &T ASK DESCRIPTION
+This section delves into the primary application domains and
+speciﬁc predictive learning tasks in urban computing. Based on
+the available literature in recent years, we conducted a statistical
+analysis of the various application domains of STGNN in urban
+computing. Fig. 4 illustrates the main application domains of
+STGNN, which encompass transportation, safety, environment,
+and public health. Among these, transportation is the most
+widely studied application domain of STGNN, constituting over
+60% of the existing literature.
+A. Transportation
+Modern urban systems have numerous sensors distributed
+across trafﬁc road networks and critical regions to monitor
+changing trafﬁc states, such as ﬂow and speed. The objective
+of trafﬁc state prediction is to forecast future trafﬁc states based
+on historical trafﬁc states within a particular spatial range. Trafﬁc
+state prediction can be divided into two main categories:
+r Network-based prediction: The object of network-wide
+prediction is usually the trafﬁc ﬂow or speed on the given
+road networks [17], [20], [26], [27], [28], [29]. The ba-
+sic graph structures can be directly converted from road
+networks in most previous works.
+r Region-based prediction: This task aims to forecast the
+trafﬁc (e.g., crowd ﬂow) in urban areas [30], [31], [32],
+[33]. In this case, the whole urban area is partitioned into
+irregular or regular regions, and a spatio-temporal graph
+can be constructed based on the distances, connectivity,
+semantic correlations between different regions, etc.
+In general, trafﬁc state prediction tasks can be summarized in
+the following form:
+[
+X(t−T′ +1),..., X(t);G ] f (·) −→ [ X(t+1),..., X(t+T ) ] , (5)
+where X(t) ∈ RN×d denotes the trafﬁc states of N vertices at
+time step t, G is the constructed graph structure, f(·) is the
+corresponding STGNN model for making predictions.
+1) Trafﬁc Demand Prediction: Accurately predicting urban
+trafﬁc demand patterns (e.g., taxi demands, rail transit passen-
+ger demands, and bike-sharing demands) in various regions
+can facilitate trafﬁc scheduling to alleviate congestion during
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 5
+5392 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+rush hours. Demands can be broadly categorized into three
+main types: origin demands, destination demands, and origin-
+destination (OD) demands. Predicting origin and destination
+demands is similar to region-based trafﬁc state prediction, i.e.,
+forecasting future demands based on historical demands in N
+regions [21], [25], [34], [35]. However, OD demand predic-
+tion is somewhat distinct, requiring prediction of future origin-
+destination matrices using historical OD matrices [36], [37],
+[38], [39], [40], [41]. To be speciﬁc, the outputs of OD demand
+prediction are a series of matrices with size N ×N , which can
+characterize the ﬂow demand among these region pairs.
+2) Trafﬁc Incident Prediction: With the dramatic increase in
+the number of vehicles, more and more trafﬁc incidents such
+as congestion and accidents have occurred, placing signiﬁcant
+pressure on urban trafﬁc management. The aim of the trafﬁc
+incident prediction task is to predict some important properties
+(e.g., occurrence probability, occurrence time) of these incidents
+that may occur on road networks [42], [43], [44], [45], [46].I n
+addition to differences in the objects being predicted, similar
+to the trafﬁc state prediction task, accurate trafﬁc incident pre-
+diction also requires capturing spatio-temporal dependencies on
+road networks by building STGNN models.
+3) Travel Time Prediction: Travel time prediction is highly
+valued in industries, especially in online map navigation and
+ride-hailing software, which can signiﬁcantly enhance the user
+experience. This task aims to predict the travel time of a given
+trajectory based on historical trafﬁc states on road networks.
+To predict travel time more accurately, not only trajectory char-
+acteristics need to be considered, but also the spatio-temporal
+dynamics (e.g., ﬂow, speed) attached to road networks should
+be addressed. Under this circumstance, spatio-temporal graphs
+are established based on road networks. So far, large technology
+companies such as Baidu [47], [48], Google [49], and DiDi [50]
+have developed practical travel time prediction functions on their
+online platforms.
+4) Trajectory Prediction: Trajectory prediction is a crucial
+task for comprehending the intricate group dynamics of humans
+and vehicles [78], [80], [82], [106], [107], [108], which fosters
+advancements in autonomous driving and urban monitoring
+technologies. There are some correlations or interactions in the
+movement patterns of agents in the group, thus we can build
+spatio-temporal graphs based on the relations between different
+agents within a group. Upon creating these spatio-temporal
+graphs, STGNNs can be devised to predict the coordinates that
+agents may occupy in the future, considering their historical
+traversal coordinates, thereby facilitating the predictions of fu-
+ture trajectories.
+B. Environment
+1) Air Quality Prediction: Air quality has become a pressing
+issue that needs immediate attention and improvement. Accurate
+air quality prediction can not only assist governments in formu-
+lating energy-saving and emission-reduction policies but also
+provide guidance for residents’ outdoor activities. Air quality
+index (AQI), PM2.5, and emissions are the indicators we are
+among the most signiﬁcant indicators of concern. The related
+data are collected by city-level or national-level monitoring
+stations [85], [109]. Due to the ﬂuidity of the air, monitoring
+stations that are geospatially close or sharing the same wind
+direction may collect correlated results [110], [111], [112].
+Hence, utilizing STGNN models can not only establish such
+spatial dependencies but also capture the time-varying dynamics
+of air quality.
+2) Meteorological Prediction: Meteorological forecasting is
+another research topic intimately connected to the environment
+and human society. Similar to air quality data, meteorologi-
+cal data are also collected by distributed monitoring stations.
+However, the correlations between different stations could be
+more complex and susceptible to a greater number of factors. In
+recent years, STGNN-based approaches have been progressively
+applied in various meteorological prediction scenarios such as
+temperature prediction [86], [113], [114], frost prediction [115]
+and wind prediction [87], [88], [116], showcasing their superior
+performance in practice.
+C. Public Safety
+1) Crime Frequency Prediction: Effectively combating and
+preventing crime is the foundation for ensuring urban safety.
+Accurate prediction of crime frequency can assist governments
+in understanding real-time crime dynamics and allocating police
+resources rationally. Most existing work in this research line
+focus on crime frequency prediction in urban areas. Given
+that different urban regions have distinct functions, POI, and
+other characteristics, these factors could contribute to varying
+crime types and trends. However, regions with similar char-
+acteristics or close distances may exhibit latent correlations in
+crime incidents [89], [117], [118]. Consequently, many previous
+studies [89], [91], [93], [98], [117], [119], [120], [121] have
+introduced a series of STGNN to capture these correlations to
+reduce the prediction errors.
+2) Disaster Situation Prediction: Natural disasters, e.g.,
+earthquakes, have posed big challenges to the safety of human
+society since ancient times. Disaster situation prediction can
+enable governments to implement disaster prevention measures,
+allocate disaster relief materials, and evacuate residents in a
+timely manner. STGNNs have been a fruitful approach in this
+task to model correlated and heterogeneous features across
+geographical locations. Currently, literature has introduced the
+STGNN models into scenarios such as ﬂood prediction [122],
+[123], ﬁre prediction [94], [124], typhoon forecasting [95], [96],
+[125] and earthquake prediction [97], [126], [127].
+D. Public Health
+1) Epidemic Prediction: Epidemics are one of the greatest
+challenges to the public health systems, especially the novel
+coronavirus that has been prevalent in recent years, which has
+caused more than six million deaths worldwide. Therefore,
+accurately predicting the spread of epidemics is an important
+but challenging task, which can provide data support for the
+strengthening strategy of the urban public health systems. Some
+recent existing works have employed STGNN models to address
+the national-level [100], [102], [103], [128], [129], [130] or
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 6
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5393
+TABLE II
+PUBLIC DA TASETS FORMAIN APPLICA TIONDOMAINS
+international-level [131] epidemic prediction tasks. Many of
+them combine the mathematical formulations of epidemic dy-
+namics and the modeling of spatio-temporal graphs, which have
+achieved better prediction results than traditional methods[104],
+[130], [132], [133].
+2) Ambulance Demand Prediction: In today’s aging society,
+the allocation of ambulance resources is a challenging task
+that needs careful consideration. Accurate ambulance demand
+prediction can effectively alleviate the burden on the urban
+healthcare systems. Since there could be time-varying corre-
+lations in public medical resources, trafﬁc conditions, and de-
+mand patterns among different regions of the social systems,
+STGNN-based methods have increasingly been exploited to
+learn these multi-view spatial correlations in recent years [134],
+[135], [136].
+E. Other Application Domains
+In addition to the four main application domains mentioned
+above, other scenarios where the spatio-temporal graph struc-
+tures can be established based on the intrinsic relations of data
+are potential areas for the development of STGNN-based predic-
+tive learning models. In recent years, STGNN-based predictive
+learning models have also been promoted to other domains such
+as energy, economy, ﬁnance, and production. In the energy
+domain, STGNN models have been utilized in wind power
+prediction [137], [138] and photovoltaic power prediction[139].
+In economy, a typical application is nation-level regional econ-
+omy prediction, where researchers have explored the usage of
+STGNN models [140], [141].
+F . Open Datasets and Benchmarks
+As depicted in Table II, we have compiled a list of some of
+the most frequently used public datasets from previous works in
+the primary application domains, including their details such
+as source links and related publications. These datasets are
+widely used in the research ﬁeld of transportation and urban
+mobility, particularly for trafﬁc state prediction. Due to their
+high granularity, realistic nature, and real-world applicability,
+they serve as valuable resources for researchers working on
+spatio-temporal forecasting and trafﬁc modeling.
+There are also some well-known benchmarks in these primary
+application domains, especially in trafﬁc prediction, such as
+BasicTS,1 Trafﬁc-Benchmark,2 DL-Traff3 and LargeST. 4 For
+other application domains, there are fewer benchmarks, but there
+are some as follows, e.g., weatherbench2 5 for meteorological
+forecasting and PM2.5-GNN6 for air quality forecasting.
+V. B ASIC NEURAL ARCHITECTURES
+Here we introduce basic neural architectures for STGNNs. As
+shown in Fig. 5, the basic framework of STGNNs for predictive
+learning contains three main modules: Data Processing Module
+(DPM), Spatio-Temporal Graph Learning Module (STGLM),
+and Task-Aware Prediction Module (TPM). For predictive learn-
+ing tasks in urban computing, DPM is responsible for con-
+structing the spatio-temporal graph data from the raw data;
+STGLM seeks to capture hidden spatio-temporal dependencies
+from complex social systems, while TPM aims to map the
+spatio-temporal hidden representations from STGLM into the
+space of downstream prediction tasks. STGLM serves as the
+most vital component of STGNNs, which usually combines
+1https://github.com/zezhishao/BasicTS
+2https://github.com/tsinghua-ﬁb-lab/Trafﬁc-Benchmark
+3https://github.com/deepkashiwa20
+4https://github.com/liuxu77/LargeST
+5https://github.com/google-research/weatherbench2
+6https://github.com/shuowang-ai/PM2.5-GNN
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 7
+5394 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Fig. 5. Basic framework of STGNNs.
+spatial learning networks and temporal learning networks or-
+ganically through a certain spatio-temporal fusion method. Spa-
+tial learning networks may utilize spectral graph convolutional
+networks (Spectral GCNs) [142], spatial graph convolutional
+networks (Spatial GCNs) [11], [143], and graph attention net-
+works (GA Ts) [144] as potential options. Temporal learning
+networks, on the other hand, may incorporate recurrent neural
+networks (RNNs), temporal convolutional networks (TCNs),
+or temporal self-attention networks (TSANs). Compared with
+STGLM, TPM is a relatively simple neural network, thus the
+majority of existing research focuses on the design of the neural
+architectures in STGLM.
+A. Graph Neural Networks
+Graph neural networks (GNNs) are fruitful tools for learning
+spatial dependencies in non-Euclidean space. In recent years,
+popular GNNs can be divided into three categories: spectral
+GCNs, spatial GCNs and GA Ts.
+1) Spectral Graph Convolutional Network: Initially, most
+GNNs were based on the Fourier transform, which converts the
+graph signal in the spatial domain into the spectral domain to
+conduct convolution calculations [145]. The notation ⊙ is the
+convolution operator, U denotes the matrix of eigenvectors of
+the normalized graph Laplacian and UTg is the ﬁlter in the
+spectral domain. The graph convolution operation is deﬁned as:
+gw ⋆x = UgwUTx. (6)
+Most of the subsequent GNNs based on the spectral domain
+mainly improve the calculation method of gw. For example,
+ChebNet [142] is one of the most popular Spectral GNN meth-
+ods. According to the theory that gw can be approximated by a
+truncated expansion of Chebyshev polynomials [146].
+2) Spatial Graph Convolutional Network: While spectral
+graph convolutional networks (GCNs) have made signiﬁcant
+advancements, their primary limitation lies in their dependence
+on the graph Laplacian matrix. Whenever there is a change in the
+underlying graph structure, the graph Laplacian matrix must be
+recomputed, rendering spectral GCNs better suited to scenarios
+where the graph structure remains constant. To overcome the
+dependency on the graph Laplacian matrix, Kipf et al. simplify
+the graph convolution operation [11] by performing message
+passing in the spatial domain. We called this new form as spatial
+GCNs, which is deﬁned as:
+gw ⋆x = w
+(
+IN +D− 1 2 AD− 1 2
+)
+x, (7)
+where A is the adjacency matrix; D is the degree matrix; w is
+the learnable parameters in the spatial GCN.
+3) Graph Attention Network: To account for the importance
+of neighbor nodes in learning spatial dependencies, GA T [144]
+integrates the attention mechanism into the node aggregation
+operation as:
+ht+1 v = ρ
+( ∑
+u∈Nv
+αvuWht u
+)
+,
+αvu = exp
+(
+LeakyReLU
+(
+aT [Whv‖Whu] )) ∑
+k∈Nu exp(LeakyReLU( aT [Whv‖Whk])), (8)
+whereαvu denotes the attention scores of neighbor nodeu to the
+central nodev,W is the weight matrix associated with the linear
+transformation for each node, and a is the weight parameter for
+attention output.
+B. Recurrent Neural Networks
+Recurrent neural networks (RNNs) are a class of deep neural
+networks for sequential learning based on recursive compu-
+tations, and have found extensive applications in time series
+modeling. However, the vanilla version of RNNs is subject to
+a signiﬁcant limitation – the gradient vanishing or explosion
+problem during the training process [147]. In response to this
+challenge, two of the most prominent variants of RNNs, i.e.,
+Long Short-Term Memory (LSTM) [148] and Gated Recurrent
+Units (GRU) [149], have been proposed. So far, GRU is the
+most widely used variant because it takes into account both high
+performance and low computational complexity.
+GRU only has two efﬁcient gated computational units: an
+update gate and a reset gate.ut represents the update gate, which
+determines how to combine the information of the new input time
+step with the memory of the previous time step.rt represents the
+reset gate, which deﬁnes the amount of memory reserved from
+the previous time step to the current time step. Although the
+learnable parameters of GRU are streamlined, its performance
+can be compared with LSTM in previous works, while improv-
+ing the training and inference efﬁciency. The calculation process
+of GRU is deﬁned as follows:
+ut = σ(Wu ·xt +Uu ·Ct−1 +bu),
+rt = σ(Wr ·xt +Ur ·Ct−1 +br),
+˜Ct = tanh(WC ·xt +UC(rt ⊙Ct−1)+ bC),
+Ct = ut ⊙Ct−1 +(1 −ut)⊙ ˜Ct. (9)
+where ˜Ct represents the candidate state of the current GRU unit
+after the calculation of the reset gate, Ct represents the state of
+the GRU unit after the calculation of the update gate.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 8
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5395
+C. Temporal Convolutional Networks
+RNNs have been extensively applied for temporal learning
+in many spatio-temporal tasks, but their disadvantage is readily
+apparent: the recurrent structures necessitate the computation of
+sequences at every time step, leading to a substantial increase
+in computational cost and a consequent decrease in model ef-
+ﬁciency. In contrast, Temporal Convolutional Networks (TCN)
+with their parallel 1D-CNN structures can address this problem
+effectively.
+1) Gated Temporal Convolutional Network: Inspired by the
+gated mechanism in LSTMs and GRUs, we can also integrate
+it with pure 1D-CNN architecture to enhance the capability of
+temporal learning. We called this hybrid neural architecture a
+gated temporal convolutional network (Gated-TCN) [150].T h e
+calculation process of Gated-TCN is deﬁned as follows:
+F(x)= tanh(Θ1 ⋆x)⊙σ(Θ2 ⋆x), (10)
+where Θ1 and Θ2 represent the learnable parameters of the
+convolution kernel in two different 1D-CNNs, respectively; ⋆
+denotes the convolution operation;⊙ is the element-wise multi-
+plication mechanism;σ(Θ2 ⋆x) indicates the gating unit, which
+is utilized to control the utilization rate of historical information.
+2) Causal Temporal Convolutional Network: While TCN is
+an efﬁcient parallel neural architecture for sequential learning,
+it violates the temporal order of spatio-temporal graph data.
+Compared to standard TCNs, Causal TCNs, which are proposed
+in Wavenet [151], offer the additional beneﬁt of explicitly mod-
+eling the causal nature of temporal data. This is achieved by
+removing connections between future time steps and past time
+steps, which eliminates the possibility of data leakage from
+future time steps to past time steps. Furthermore, in order to
+more effectively capture longer-range temporal dependencies,
+1D-CNN with dilated factors [152] can be used. By increasing
+the dilated factors layer by layer, this model has the capacity to
+learn temporal dependencies from a short range to a long range.
+A Causal TCN with dilated factors can be expressed as:
+F(s)=( x∗d f)(s)=
+k−1∑
+i
+f(i)·xs−d·i, (11)
+wheres is the input time series; d represents the dilation factor,
+and the ordinary convolution operator is a special case of the
+dilated convolution operator when d =1 ; s−d·i refers to the
+positioning of certain historical information.
+D. Temporal Self-Attention Networks
+Self-attention networks represent a highly effective approach
+for capturing long-range temporal relationships among differ-
+ent time steps, with the most prominent example being the
+Transformer model [153]. The Transformer comprises three
+primary components: a scaled dot-product attention network,
+a feed-forward network, and position encodings. The scaled
+dot-product network is the core part of Transformers, in which
+the attention calculation is formulated as:
+Attention(Q,K,V )=S o f t m a x
+(QKT
+√dk
+)
+V , (12)
+Fig. 6. Overview 7 of STGCN [20].
+Fig. 7. Overview of T-GCN [26].
+where queries Q,k e y sK, valuesV are three basic elements in
+the self-attention mechanism, which are obtained by non-shared
+linear transformations from the original input. dk denotes the
+scaling factor, whose value is equal to the dimension of the
+model. Since Transformer contains no recurrence or convolution
+operator, we have to inject some positional information (eg.,
+trigonometric function-based encoding) about the tokens in the
+sequence to consider the order of the sequence.
+E. Spatio-Temporal Fusion Neural Architecture
+In addition to spatial learning networks and temporal learning
+networks, spatio-temporal fusion neural architecture represents
+another critical area, as it determines how spatial learning
+networks and temporal learning networks are integrated into
+the complete STGNN. Existing fusion neural architectures can
+be divided into two categories – factorized or coupled neural
+architecture.
+1) Factorized Neural Architecture: In factorized neural ar-
+chitectures, spatial learning networks and temporal learning net-
+works are stacked in parallel or serially like building blocks layer
+by layer. There are two typical examples for factorized neural
+architectures in STGNN models, as shown in Figs. 6 and 7,
+respectively. The ﬁrst example is STGCN [20], whose temporal
+learning network is TCN. In each ST-Conv block of STGCN, two
+TCNs and one GCN are stacked in series, forming a sandwich
+structure. Since this model learns temporal information through
+convolutional structures, its spatio-temporal learning method
+7The ﬁgures used in this paper but are not drawn by us (including Figs. 6 to
+13) are all with the permission of their authors.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 9
+5396 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Fig. 8. Overview of DCRNN [28].
+is parallelized, i.e., it receives all information of a given time
+window length as input at the same time. Mathematically, the
+calculation of each ST-Conv block in this model can be deﬁned
+as follows::
+vl+1 = Γl 1 ∗T ReLU ( Θl ∗G ( Γl 0 ∗T vl)) , (13)
+where Γl 0 and Γl 1 denote the upper and lower temporal convo-
+lutional kernel within block l, and Θl is the spectral kernel of
+graph convolution.
+The second one is T-GCN [26], which utilizes GRUs for tem-
+poral learning. This model captures the spatio-temporal depen-
+dencies in a recursive manner. For each time step, graph signals
+are sequentially processed by GCN and GRU to learn spatial
+and temporal dependencies separately. The whole process of
+each stacked GCN and GRU in this model can be expressed as:
+f(X,A)= σ(AXW 0),
+ut = σ(Wu [f (A,Xt),Ht−1]+ bu),
+rt = σ(Wr [f (A,Xt),Ht−1]+ br),
+ct =t a n h (Wc [f (A,Xt),(rt ∗Ht−1)]+ bc),
+Ht = ut ∗Ht−1 +(1 −ut)∗ct, (14)
+where f(A,Xt) denotes the output of spatial GCN at time step
+t. Then f(A,Xt) is put forward into GRU to obtain the hidden
+state at t.
+2) Coupled Neural Architecture: In coupled neural archi-
+tectures, spatial learning networks are usually integrated into
+the architecture of temporal learning networks as embedded
+components. In STGNN, this type of neural architecture oc-
+curs almost exclusively in combinations of GNN-based spatial
+learning networks and RNN-based temporal learning networks.
+One example of a coupled neural architecture in STGNNs is
+the DCRNN [28], which integrates GCN into the architecture of
+GRU, as illustrated in Fig. 8. In this model, the original linear
+units in LSTM are replaced with a graph convolution operator,
+which can be written as:
+rt = σ(Θr ⋆G[Xt,Ht−1]+ br),
+ut = σ(Θu ⋆G[Xt,Ht−1]+ bu),
+Ct =t a n h (ΘC ⋆G[Xt,(rt ⊙Ht−1)]+ bc),
+Ht = ut ⊙Ht−1 +(1 −ut)⊙Ct, (15)
+Fig. 9. Overview of STMGCN [25].
+where Θr ⋆G denotes the graph convolution operator with
+parameter Θr . Compared with the equation 9 of the original
+GRU, we can ﬁnd that except for the internal graph convolution
+operator, the external calculation methods of the recurrent net-
+work are not much different. Similar to some neural translation
+models [154], DCRNN can also employ sequence-to-sequence
+structure to improve predictions.
+VI. STGNN V ARIANTS
+In Section V, we have introduced the basic neural architec-
+tures of STGNNs, thereby augmenting the comprehension of the
+spatio-temporal learning paradigm within this research domain.
+However, in recent years, there have been numerous innovative
+methods devised to enhance the learning of spatio-temporal
+dependencies. In this section, we elaborate on some advanced
+STGNN variants that can better capture spatio-temporal depen-
+dencies for predictive learning in urban computing.
+A. Spatial Learning Methods
+1) Multi-Graph Convolution: In urban systems, there are
+often multiple types of spatial relations that exist simultaneously.
+For instance, in transportation systems, adjacent regions and
+regions with similar POIs may exhibit similar trafﬁc patterns.
+Hence, jointly considering multiple spatial relations is necessary
+for spatio-temporal learning in STGNN. In recent years, a series
+of STGNN variants that integrate multi-graph convolutions have
+been proposed to address this challenge [19], [21], [22], [25],
+[34], [155], [156], [157]. Among them, STMGCN [25] is a
+typical model for urban ride-haling demand prediction, as shown
+in Fig. 9. This model ﬁrst constructs multi-graph based on neigh-
+borhood, function similarity, and connectivity to characterize
+multiple spatial correlations. For each graph, contextual gated
+RNN and ChebNet are respectively adopted to capture temporal
+and spatial dependencies. Finally, the ﬁnal prediction is obtained
+by fusing the parallelized multi-graph spatio-temporal hidden
+information.
+2) Adaptive Graph Learning: Despite its capability to cap-
+ture multiple spatial correlations to some extent, multi-graph
+modeling still suffers from two limitations. Firstly, the graph
+construction process may be insufﬁcient and fail to account for
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 10
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5397
+other implicit correlations. Secondly, the rationality of graph
+construction may be questioned, particularly in the absence of
+sufﬁcient domain knowledge to support it. To overcome these
+challenges, adaptive graph learning methods have been devel-
+oped gradually. According to existing literature, adaptive graph
+learning methods in STGNN can be broadly categorized into
+two main categories: random initialization-based and feature
+initialization-based approaches.
+Random initialization-based methods perform adaptive
+graph structure learning via randomly initialized learnable ma-
+trices [35], [57], [59], [91], [158], [159], [160], [161].T w o
+prominent models in this category are Graph WaveNet [57] and
+MTGNN [159], which have been widely applied or improved
+upon in subsequent works. In Graph WaveNet, the adaptive
+graph is produced as follows:
+˜Aadp = SoftMax ( ReLU ( E1ET 2 )) , (16)
+where E1 ∈ RN×C and E2 ∈ RN×C are source node embed-
+ding and target node embedding, respectively. They are two
+learnable matrices with the random initialization, where N
+denotes the number of nodes in the graph and C denotes the
+dimension of the embedding.
+In contrast, the generation process of the adaptive graph in
+MTGNN is deﬁned as:
+M 1 =t a n h (αE1Θ1), M 2 =t a n h(αE2Θ2), (17)
+˜Aadp =R e L U ( tanh ( α ( M 1MT 2 −M 2MT 1 ))) , (18)
+where E1 ∈ RN×C and E2 ∈ RN×C represent two randomly
+initialized node embeddings;θ1 andθ2 are learnable parameters
+within the model; α is a hyperparameter for controlling the
+saturation rate of the activation function. Numerous subsequent
+random initialization-based adaptive graph learning methods
+are proposed based on the two aforementioned methods. For
+example, CCRNN [35] introduced a layer-wise adaptive graph
+learning mechanism to adjust the graph structures layer by layer.
+DMSTGCN [59] presented an adaptive graph learning approach
+with tensor decomposition.
+Feature initialization-based approaches aim to construct
+adaptive graph structure learning based on the given inputs or
+the hidden states [58], [66], [94], [162], [163], [164]. These
+models usually adopt learnable matrices or attention mecha-
+nism to incorporate with the given features for generating the
+adaptive graph structures. For example, DGCRN [58] proposed
+a recurrent adaptive graph learning mechanism based on the
+hidden states to construct the graph structures for each time
+step. GTS [164] presented a novel probabilistic graph structure
+learning method based on input features.
+3) Muti-Scale Spatial Learning: Due to the wide existence
+of spatial heterogeneity in urban systems, entities can be divided
+into communities with different functions. Entities in the same
+community may have inter-community correlations, while enti-
+ties in different communities could also have cross-community
+correlations. In light of these facts, some recent methods have
+investigated multi-scale spatial learning based on community
+partitioning. These methods often leverage domain knowledge
+to guide the community partitioning process.
+In this research line, some studies obtain partitioned com-
+munities by artiﬁcial division [45], [69] or clustering algo-
+rithms [21], [68], [165] while others obtain them by neural
+networks [89], [166], [167]. For example, ST-SHN [89] and
+ST-HSL [90] learn the hyperedges, i.e. communities, of the
+hypergraph to capture global spatial dependencies for crime
+prediction. Besides, GAGNN [166] is a group-aware STGNN
+model for air quality prediction among hundreds of Chinese
+cities. This model ﬁrst proposed a differentiable grouping net-
+work for learning the assignment matrix, which automatically
+computes the mapping relationships between cities and city
+groups. Another notable research line involves THINK [168]
+and DMGCRN [169], which utilize hyperbolic graph neural
+networks on the Poincare ball to capture multi-scale spatial
+dependencies more directly. The hyperbolic space is particularly
+suitable for modeling hierarchies, including local and global de-
+pendencies of spatio-temporal data, which makes it a promising
+approach for improving STGNN models.
+4) Heterogeneous Spatial Learning: As mentioned in the
+introduction section, heterogeneity is an essential property of
+spatio-temporal data in smart cities wherein it displays vary-
+ing patterns across various temporal or spatial ranges. Dif-
+ferent from the above multi-scale spatial learning methods,
+some works focused on the ﬁne-grained node-to-node hetero-
+geneous relationships in the spatio-temporal data. To distin-
+guish between the inﬂuence of static undirected edges (e.g.,
+distance-based edges) and the dynamic directed edges (e.g.,
+vehicle’s mobility-caused edges) in the spatio-temporal graph,
+HMGCN [134] performs heterogeneous aggregation on the spa-
+tial dimension. Similarly, MasterGNN [85] constructs a hetero-
+geneous graph structure based on multiple relations between
+air quality and weather monitoring stations, while HTGNN
+aggregates heterogeneous information from spatial-based intra-
+edges, temporal-based inter-edges, and spatio-temporal-based
+across-time-edges. Another line of heterogeneous spatial learn-
+ing utilizes transportation, time, and geographical information to
+capture intricate spatio-temporal message passing. For instance,
+HeGA [170] and MOHER [171] design multiple transportation
+mode-based heterogeneous graphs to receive information from
+multi-sources at the same time, e.g., bike, bus, vehicle, etc.
+B. Temporal Learning Methods
+1) Multi-Scale Temporal Learning: Given the prevalence of
+short- and long-range correlations in spatio-temporal data, cap-
+turing multi-scale temporal correlations has emerged as a crucial
+direction for improving temporal learning. So far, there are two
+mainstream design directions for multi-scale temporal learning
+in STGNNs. The ﬁrst direction utilizes TCNs with receptive
+ﬁelds of varying scales [88], [159]. A typical example is MT-
+GNN [159] which employs multiple TCNs with various kernel
+sizes for learning temporal dependencies in different scales. The
+second direction involves integrating other temporal learning
+networks [18], [21], [52]. For example, DMVST-VGNN [21]
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 11
+5398 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Fig. 10. Overview of ASTGCN [172].
+jointly utilizes TCNs and Transformers for long-short range
+temporal learning.
+2) Multi-Granularity Temporal Learning: There are multi-
+ple types of temporal characteristics in spatio-temporal data.
+For instance, the trafﬁc ﬂow at a given time is not only related
+to the recent trafﬁc ﬂow but may also exhibit similarities to
+the trafﬁc ﬂow at the same time on the previous day or even
+the previous week. This reﬂects the closeness, periodicity, and
+trend, respectively. To consider the temporal characteristics at
+these three granularities, many previous works [31], [32], [33],
+[172], [173] adopted a three-branch architecture to learn features
+from different temporal granularities separately, and then fuses
+the learned hidden states for predictions. As shown in Fig. 10,
+ASTGCN [172] employs a typical three-branch architecture
+for multi-granularity temporal learning, where Xh, Xd and
+Xwrepresent the spatio-temporal data for the latest one hour,
+the data of the same hour from the previous day, and the data
+of the same hour from the previous week, respectively. After
+going through separate branches, they are ﬁnally fused by the
+learnable weight matrix.
+3) Decomposition Temporal Learning: Individual temporal
+patterns usually contain a variety of hidden components, such
+as inherent components, diffusion components, and periodic
+components. To better capture these complex temporal depen-
+dencies, decomposition-based temporal learning methods have
+been proposed, which can automatically decompose and in-
+tegrate different temporal components through special neural
+designs [158], [174], [175], [176], [177]. FC-GAGA [174] is
+a noteworthy example of decomposition methods that adopt
+the subtraction residual from N-BEA TS [178] to decompose
+different components in trafﬁc data and model spatial corre-
+lations of each component. In addition to FC-GAGA, other
+works also adopted decomposition-based ideas. For example,
+StemGNN [176] decomposed the temporal components by the
+subtraction residual from N-BEA TS, but modeled spatial cor-
+relations in the spectral domain. D2STGNN [158] proposed a
+temporal residual decomposition method to incorporate with
+graph structure learning. STWave [175] directly utilized the
+discrete wavelet transform to disentangle the event and the trend
+from the spatio-temporal graph data.
+C. Spatio-Temporal Fusion Methods
+1) Spatio-Temporal Joint Modeling: In Section V- E,w e
+have discussed basic spatio-temporal fusion architectures of
+STGNNs, which are either factorized or coupled by spatial
+learning networks and temporal learning networks. Although
+these architectures can effectively learn spatial and temporal
+dependencies separately, they lack the ability to model the joint
+spatial-temporal dependencies, making it challenging to capture
+complex spatio-temporal relations across different time steps.
+In recent years, some literature focused on jointly modeling
+spatial-temporal dependencies based on 3D GCN [179], Spatio-
+Temporal Joint GCN (STJGCN) [180] and Spatio-Temporal
+Synchronous GCN (STSGCN)[53]. Among them, STSGCN has
+become a mainstream method for spatio-temporal dependencies
+jointly fusion. This type of neural architecture enables the mod-
+eling of spatio-temporal dependencies in a uniﬁed graph struc-
+ture, which can replace the separated spatial learning networks
+and temporal learning networks. The crucial part of STSGNN is
+the construction of the spatio-temporal synchronous graph. The
+original spatio-temporal synchronous graph is simple, whose
+nodes with the same location are connected to each other across
+adjacent time steps. This graph construction approach not only
+characterizes spatial neighbors, but also temporal neighbors,
+establishing uniﬁed spatio-temporal relations. After graph con-
+struction, STSGNN employs a simple GCN model to capture
+the spatio-temporal dependencies.
+There are some follow-up works [23], [51], [52], [54], [181],
+[182], [183], [184] based on STSGCN to further improve the
+spatio-temporal synchronous graph modeling in recent years.
+For example, STFGNN [52] proposes to construct the spatio-
+temporal synchronous graph using not only topology-based
+but also similarity-based graphs, thereby making the spatio-
+temporal synchronous graph more informative. On the other
+hand, S2TA T [181] proposes a spatio-temporal synchronous
+Transformer framework that employs attention mechanisms to
+enhance the learning capability.
+2) Automated Spatio-Temporal Fusion: Given the complex-
+ity of STGNNs, designing optimal neural architectures can be
+a challenging task. Existing spatio-temporal fusion methods
+are usually designed empirically, and may not generalize well
+to different data scenarios due to the various spatio-temporal
+attributes present in different scenarios. Neural architecture
+search (NAS) methods offer opportunities for automated spatio-
+temporal fusion in STGNNs, and have shown promising results
+in discovering optimal architectures for various applications.
+AutoSTG [185] presented the ﬁrst attempt to involve
+DARTS [186] (i.e., the most classical gradient-based NAS
+method) into STGNN. In AutoSTG, the whole neural network
+is divided into different stacked cells, and these cells are the
+basic units to perform NAS. Following AutoSTG, a series of
+studies [23], [54], [75], [187], [188], [189], [190], [191] to
+integrate NAS into STGNNs in recent years. For example, Au-
+toSTS [23] integrates NAS into the spatio-temporal synchronous
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 12
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5399
+graph neural networks for searching the optimal architecture
+of different GCNs and TCNs. Likewise, Auto-DSTSGN [54]
+also integrates NAS into the spatio-temporal synchronous graph
+neural networks, but focuses on searching the optimal adjacency
+matrices of spatio-temporal synchronous graphs.
+VII. A DV ANCEDLEARNING FRAMEWORKS
+In recent years, more and more advanced learning frameworks
+have been developed to enhance the performance of STGNN in
+terms of deep representation and prediction accuracy. In this
+section, we review and discuss some typical advanced learning
+frameworks that are combined with STGNNs.
+A. Adversarial Learning
+As traditional loss functions, such as L1 and L2 norms, are
+commonly used to measure prediction errors, they may lack
+the ability to capture the distribution and correlation between
+the predictions and real data. This limitation could potentially
+lead to distorted prediction results. Hence, the adversarial loss
+can be introduced to incorporate with the traditional loss for
+addressing this problem to some extent, which has been widely
+applied in time series prediction. To incorporate the adversar-
+ial loss, Generative Adversarial Networks (GANs) have been
+proposed, with the neural predictors as the generators and the
+neural architecture of discriminators designed separately. We
+have witnessed a blossom of works [85], [192], [193], [194],
+[195], [196] to combine the adversarial loss with STGNNs for
+predictive learning tasks.
+B. Meta Learning
+Meta learning is an advanced learning paradigm focusing on
+the concept of “learning to learn”. Incorporating meta learning
+techniques in STGNN models is important since they can capture
+high-dimensional heterogeneity and dynamic spatio-temporal
+dependencies from raw data, and teaching them how to learn
+can signiﬁcantly improve their prediction performance. Typ-
+ically, meta-learning-based STGNNs involve extracting addi-
+tional spatio-temporal attributes through a meta-learner. ST-
+MetaNet [197] (see Fig. 11) is the pioneering study to intro-
+duce meta learning into STGNNs, which is composed of RNN,
+Meta-GA T, and Meta-RNN, and utilizes two types of meta-
+knowledge learners, namely Node Meta-Knowledge (NMK) and
+Edge Meta-Knowledge (EMK) learners, to effectively incorpo-
+rate additional spatio-temporal information.
+In light of the success of ST-MetaNet, some other STGNN
+models have been proposed that incorporate meta learning. For
+example, ST-MetaNet+ [198] fuse the dynamic spatio-temporal
+state and meta-knowledge for weight generation of GA T and
+GRU. AutoSTG [185] also adopts a meta learning method
+similar to ST-MetaNet while introducing neural architecture
+search, using meta-knowledge to generate weight parameters for
+graph convolution and temporal convolution. MegaCRN [199]
+introduced an attention-based memory network, which stores the
+typical features in seen samples for further pattern matching,
+thus improving the capability of graph structure learning. In
+Fig. 11. Overview of ST-MetaNet [197].
+Fig. 12. Overview of STGCL [202].
+addition, meta learning can also be used for spatio-temporal
+graph knowledge transfer in predictive learning scenarios[200],
+[201].
+C. Self-Supervised Learning
+Self-supervised learning is a type of method that transforms
+an unsupervised learning task into a supervised task by con-
+structing its own labels. The goal of this learning paradigm
+is to learn better representations for downstream supervised
+tasks. By using self-supervised learning, a representation with
+strong generalization performance can be learned. Combining
+STGNN models with self-supervised learning can enhance the
+capability of spatio-temporal graph learning, which can improve
+the accuracy of downstream predictive learning tasks.
+Contrastive learning is one of the most important self-
+supervised learning methods realized by constructing positive
+and negative samples, which has been introduced into STGNN
+models in recent years. One notable example is STGCL, which
+was introduced by Liu et al. [202] and was the ﬁrst work to
+incorporate contrastive learning into STGNN architectures. As
+shown in Fig. 12, the ﬁrst step of STGCL is the data augmen-
+tation to construct the positive and negative samples, where
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 13
+5400 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+positive and negative samples are constructed using techniques
+such as edge masking, input masking, and temporal shifting.
+After obtaining the positive and negative samples, the same
+STG encoder is employed to learn the spatio-temporal graph
+representation for both the original data and the augmented data.
+Then, STGCL splits into two branches – a predictive branch and
+a contrastive branch. In the predictive branch, the STG decoder
+directly outputs the prediction results and traditional data point
+errors, such as mean absolute error (MAE), can be used as
+the loss function. In the contrastive branch, the two types of
+representation H′ and H′′ are put forward into the projection
+head to further obtain the latent representation z′ and z′′.F o r
+the two latent representation, the contrastive loss proposed in
+GraphCL [203] was adopted in this case
+Based on STGCL, several other contrastive learning methods
+have been proposed to enhance the learning capabilities of
+STGNN in recent years. For example, SPGCL[204] proposed to
+learn the informative relations by maximizing the distinguishing
+margin between positive and negative neighbors for generating
+an optimal graph structure. ST-SSL [205] proposed an adaptive
+augmentation method over the spatio-temporal graph data at
+both attribute and structure levels. START [77] presented a
+spatio-temporal graph-based contrastive learning method for
+trajectory representation learning. This model proposed multiple
+negative trajectories construction methods such as trajectory
+trimming and road segments mask, to aid the STGNN model
+in achieving better performance in travel time prediction tasks.
+D. Continuous Spatio-Temporal Modeling
+Most existing STGNN-based approaches capture the spatial
+and temporal dependencies in a discrete way, leading to discon-
+tinuous latent state trajectories and higher prediction errors. To
+address this problem, some research has focused on continuous
+spatio-temporal modeling. Motivated by the success of Neural
+Ordinary Differential Equation (Neural-ODE) [206], a well-
+known approach for continuous system modeling, STGNNs
+combined with Neural-ODE can improve the capability of
+spatio-temporal graph representation learning in a continuous
+manner. STGODE [207] was the ﬁrst attempt to introduce
+Neural-ODE into STGNNs, however, it only considers integrat-
+ing Neural-ODE with GCN and neglects continuous modeling
+for temporal patterns. To achieve a joint continuous modeling
+for spatio-temporal dependencies, MTGODE [208] introduced
+the integration of Neural-ODE with graph convolution operators
+and temporal convolution operators to enable continuous spatio-
+temporal encoding. In addition, MixRNN+ [209] combined
+Neural-ODE and RNN for continuous recurrent hidden state
+modeling. STG-NCDE [210] developed a STGNN combined
+with the neural controlled differential equation (Neural-CDE)
+for better continuous modeling, compared with Neural-ODE-
+based methods.
+In addition to epidemic prediction tasks, there are also a few
+works in other domains. For example, STDEN [27] proposed
+a uniﬁed framework that combines trafﬁc potential energy ﬁeld
+differential equations and neural networks for trafﬁc ﬂow pre-
+diction.
+Fig. 13. Overview of STAN [130].
+E. Physics-Informed Learning
+In the last few years, a new paradigm called Physics-Informed
+Neural Networks (PINNs)[211] have emerged for exploring and
+computing real-world dynamics integrating physical differential
+equations and neural networks with powerful ﬁtting capabili-
+ties. The main advantage of PINNs is their ability to enforce
+physical constraints on the predictions, thereby ensuring that
+the model’s outputs are consistent with the laws of physics.
+Inspired by PINNs that are based on simple neural networks,
+physical-informed learning methods can be also combined with
+STGNNs, especially in epidemic prediction tasks [104], [130],
+[132], [133]. As shown in Fig. 13, STAN ﬁrst integrates the
+constraints of SIR differential equations into the STGNN ar-
+chitecture. This model used GA T and GRU to capture the
+spatial and temporal dependencies respectively and performed
+a multi-task prediction. There are four components in the output
+of this model: transmission rateβ, recovery rateγ, time-varying
+number of infectionsΔI and recoveriesΔR. These components
+need to satisfy physical constraints based on the SIR equation.
+F . Transfer Learning
+Due to the scarcity of some spatio-temporal graph data, trans-
+fer learning techniques have become a cost-effective approach to
+extend the same basic STGNN model to different data scenarios.
+However, there are two main limitations in conducting transfer
+learning for STGNNs. The ﬁrst one is the heterogeneity of spatial
+structures and the other one is the heterogeneity of temporal
+patterns in different circumstances. To be speciﬁc, in different
+scenarios, the spatial topology, relations, etc. are completely
+different as well as the temporal patterns such as periodicity
+and trend.
+The existing literature on spatio-temporal graph transfer
+learning can be roughly divided into three categories: clustering-
+based [212], [213], [214], domain adaptation-based [215],
+[216] and meta-learning-based [200], [201]. For example, TL-
+DCRNN [212] proposed a graph partitioning method to di-
+vide the entire highway network into different sub-clusters
+and then used the DCRNN model to learn the spatio-temporal
+dependencies from source sub-clusters to target sub-clusters.
+DASTNet [215] combined the graph representation learning
+and multi-domains adversarial adaptation methods to obtain
+domain-invariant node embeddings, achieving the knowledge
+transfer among different scenarios with different spatial struc-
+tures.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 14
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5401
+VIII. C HALLENGES AND FUTURE DIRECTIONS
+We have investigated the applications, basic neural archi-
+tectures, and recent advancements of STGNN for predictive
+learning in urban computing. Although STGNN models have
+achieved remarkable performance in recent years, there are
+still some challenging problems to be addressed, which point
+to potential future research directions. We summarize these
+challenges and suggest potentially feasible research directions
+as follows:
+r Lack of interpretability: So far, the vast majority of
+STGNN-related work has focused on improving predictive
+performance through sophisticated model design. How-
+ever, research on the interpretability of models has been
+relatively lacking, that is, we cannot clearly understand
+which spatio-temporal features take a leading role in im-
+proving predictive performance. In the most recent work,
+STNSCM [217] proposed to construct a causal graph to
+describe the bike ﬂow prediction and analyze the causal
+relationship between the spatio-temporal features and pre-
+diction results. In addition to the spatial perspective, some
+deep time series models have incorporated statistical mod-
+eling techniques to enhance the understanding of predictive
+outcomes [218]. Hence, constructing interpretable STGNN
+models from both spatial and temporal perspectives is a
+potential direction.
+r Lack of calibration methods: How to establish trust among
+frontline urban managers regarding the predictive capabil-
+ities of STGNNs is a practical problem that needs further
+exploration. Hence, the signiﬁcance of uncertainty quan-
+tiﬁcation that can reﬂect the trustworthiness of prediction
+results needs to be emphasized. In order to improve the
+trustworthiness of the deep models, appropriate model
+calibration methods are necessary, which have been widely
+used in image recognition [219] and graph representation
+learning [220] in recent years. At present, only works[221],
+[222] have studied the uncertainty of STGNN models, and
+there is a lack of research on calibration methods. Cali-
+bration for the STGNN models need to take into account
+the characteristics of spatial and temporal simultaneously,
+thus it is more challenging than previous related works.
+r Lack of physical constraints:Most STGNN models capture
+the complex spatio-temporal dependencies through the in-
+tegration of deep neural networks, while ignoring the con-
+sideration of physical constraints in different application
+domains, which makes the model less recognized in some
+professional ﬁelds. In recent years, although some STGNN
+models for epidemic prediction have combined profes-
+sional differential equations as physical constraints [104],
+[130], [132], [133], such work is still lacking and needs to
+be improved in other application ﬁelds.
+r Lack of pre-training techniques: Pre-training techniques
+have been greatly developed in the ﬁelds of time series
+and graph representation learning in recent years, but they
+are relatively lacking in STGNN-related work. In the most
+recent work, STEP [223] proposed a pre-training model
+combined with the Mask Auto-Encoder (MAE) [224]
+Fig. 14. Temporal Distribution Shift [228].
+architecture to efﬁciently learn temporal patterns from very
+long-term history spatio-temporal graph data. In the future,
+pre-training techniques for long-range spatial and long-
+term temporal learning are necessary, which are of great
+value to the scalability and deployability of the STGNN
+models.
+r Lack of ﬁne-grained NAS: Due to the relatively complex
+components of STGNNs, automatically designing effec-
+tive and reliable neural architectures is an urgent task.
+Although some existing works [54], [185], [189], [191]
+have proposed the integration of NAS and STGNNs, most
+of them are all limited to coarse-scale and lack of search for
+ﬁne-grained architectures in GNN (eg, aggregation meth-
+ods, activation functions, etc.). Therefore, inspired by some
+current state-of-the-art NAS methods for GNNs [225],
+[226], proposing efﬁcient ﬁne-grained NAS for STGNNs
+is a promising direction.
+r Hurdle of distribution shifts:Spatio-temporal dataare often
+collected from various locations and time periods, resulting
+in signiﬁcant differences in the distribution of the training,
+validation, and test sets. For instance, we visualize the
+temporal distribution on Beijing Air Quality dataset. As
+shown in Fig. 14, the training data (periods A and B)
+and test data derive from different distributions, namely
+PA(x) ⁄= PB(x) ⁄= Ptest(x). This can pose a challenge
+for STGNNs, as training a model on one dataset may
+not perform well on validation and test sets due to dis-
+tribution shifts , which is similar to the distribution shift
+issue in domain adaptation (where the joint distribution
+of inputs and outputs differs between the training and test
+stages). Despite its importance, this problem has received
+less attention in the spatio-temporal research community.
+While several studies [227] investigated defeating distri-
+bution shifts in time series, they fail to encode the spatial
+correlations among locations.
+r Exploring new training strategies: Previous studies have
+primarily focused on introducing novel STGNNs with
+sophisticated layers or modules to enhance human mobil-
+ity analytics. However, another promising direction is to
+investigate new training strategies. For instance, in trafﬁc
+prediction tasks, every location is treated equally, and
+the data belonging to these locations are jointly fed into
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 15
+5402 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+neural networks. Nevertheless, the complexity of modeling
+the spatio-temporal correlations of each location can vary
+signiﬁcantly, necessitating a new training strategy such as
+curriculum learning. Curriculum learning trains a machine
+learning model on increasingly difﬁcult data, starting from
+simpler data, and may be effective in addressing this issue.
+r Scalability issue: One particularly challenging case for
+designing efﬁcient STGNNs is when the number of lo-
+cations in the sensor network is very large. For example,
+there are over ten thousand of loop detectors in PEMS sys-
+tems. In this scenario, there is a need to develop STGNNs
+that can efﬁciently process and analyze the vast amounts
+of spatio-temporal data generated by the network while
+maintaining high prediction accuracy. Under this circum-
+stance, more efﬁcient AI solutions are appreciated, e.g.,
+through model pruning/distillation, graph sampling tech-
+niques, or exploring the next-generation AI models with
+high efﬁciency. There are also a few studies probing into
+graph-free approaches [229] to reduce computational costs
+when scaling up to large-scale sensor networks. In addition,
+some advancements in time series prediction research have
+also challenged the necessity of employing overly complex
+temporal learning models[230], [231]. Therefore, reducing
+the complexity of both spatial and timing computations
+to improve the scalability of STGNNs is a promising
+direction.
+IX. C ONCLUSION
+In this paper, we present a systematic survey of spatio-
+temporal graph neural networks (STGNNs) for predictive learn-
+ing in urban computing. We start with a basic form and construc-
+tion method of spatio-temporal graph data, and then summarize
+the predictive learning tasks involving STGNNs from different
+application domains in urban computing. Next, Moving on,
+we delve into the fundamental neural network architectures
+that underpin STGNNs, including the spatial learning network
+and temporal learning network, which consist of graph neural
+networks (GNNs), recurrent neural networks (RNNs), tem-
+poral convolutional networks (TCNs), self-attention networks
+(SANs), and explore the basic fusion techniques used to integrate
+these spatio-temporal neural architectures. To stay up-to-date
+with the latest developments in STGNNs, we review notable
+recent works, focusing on spatial learning methods, temporal
+learning methods, spatio-temporal fusion methods, and other ad-
+vanced techniques that can be combined. Finally, we summarize
+the challenges of current research and suggest some potential
+directions.
+REFERENCES
+[1] Y . Zheng, L. Capra, O. Wolfson, and H. Y ang, “Urban computing:
+Concepts, methodologies, and applications,”Trans. Intell. Syst. Technol.,
+vol. 5, no. 3, pp. 1–55, 2014.
+[2] X. Wang, L. Li, Y . Y uan, P . Y e, and F.-Y . Wang, “ACP-based social
+computing and parallel intelligence: Societies 5.0 and beyond,” CAAI
+Trans. Intell. Technol., vol. 1, no. 4, pp. 377–393, 2016.
+[3] S. Wang, J. Cao, and P . S. Y u, “Deep learning for spatio-temporal
+data mining: A survey,” IEEE Trans. Knowl. Data Eng. , vol. 34, no. 8,
+pp. 3681–3700, Aug. 2022.
+[4] H. Drucker, C. J. Burges, L. Kaufman, A. Smola, and V . V apnik, “Support
+vector regression machines,” in Proc. Adv. Neural Inf. Process. Syst. ,
+1996, pp. 155–161.
+[5] L. Breiman, “Random forests,” Mach. Learn., vol. 45, pp. 5–32, 2001.
+[6] A. Natekin and A. Knoll, “Gradient boosting machines, a tutorial,” Front.
+Neurorobot., vol. 7, 2013, Art. no. 21.
+[7] J. Gu et al., “Recent advances in convolutional neural networks,” Pattern
+Recognit., vol. 77, pp. 354–377, 2018.
+[8] Y . Y u, X. Si, C. Hu, and J. Zhang, “A review of recurrent neural networks:
+LSTM cells and network architectures,” Neural Comput., vol. 31, no. 7,
+pp. 1235–1270, 2019.
+[9] X. Shi, Z. Chen, H. Wang, D.-Y . Y eung, W.-K. Wong, and W.-C. Woo,
+“Convolutional LSTM network: A machine learning approach for pre-
+cipitation nowcasting,” in Proc. Adv. Neural Inf. Process. Syst. , 2015,
+pp. 802–810.
+[10] Y . Wang, M. Long, J. Wang, Z. Gao, and P . S. Y u, “PredRNN: Recurrent
+neural networks for predictive learning using spatiotemporal lstms,” in
+Proc. Adv. Neural Inf. Process. Syst., 2017, pp. 879–888.
+[11] T. N. Kipf and M. Welling, “Semi-supervised classiﬁcation with graph
+convolutional networks,” 2016arXiv:1609.02907.
+[12] J. Y e, J. Zhao, K. Y e, and C. Xu, “How to build a graph-based deep
+learning architecture in trafﬁc domain: A survey,” IEEE Trans. Intell.
+Transp. Syst., vol. 23, no. 5, pp. 3904–3924, May 2022.
+[13] K.-H. N. Bui, J. Cho, and H. Yi, “Spatial-temporal graph neural network
+for trafﬁc forecasting: An overview and open research issues,” Appl.
+Intell., vol. 52, no. 3, pp. 2763–2774, 2022.
+[14] W. Jiang and J. Luo, “Graph neural network for trafﬁc forecasting: A
+survey,” Expert Syst. Appl., vol. 207, 2022, Art. no. 117921.
+[15] Z. A. Sahili and M. Awad, “Spatio-temporal graph neural networks: A
+survey,” 2023, arXiv:2301.10569.
+[16] Y . Li, D. Y u, Z. Liu, M. Zhang, X. Gong, and L. Zhao, “Graph neu-
+ral network for spatiotemporal data: Methods and applications,” 2023,
+arXiv:2306.00012.
+[17] S. Guo, Y . Lin, H. Wan, X. Li, and G. Cong, “Learning dynamics
+and heterogeneity of spatial-temporal graph data for trafﬁc forecast-
+ing,” IEEE Trans. Knowl. Data Eng. , vol. 34, no. 11, pp. 5415–5428,
+Nov. 2022.
+[18] X. Wang et al., “Trafﬁc ﬂow prediction via spatial temporal graph neural
+network,” in Proc.Web Conf., 2020, pp. 1082–1092.
+[19] D. Chai, L. Wang, and Q. Y ang, “Bike ﬂow prediction with multi-graph
+convolutional networks,” inProc. 26th ACM SIGSPATIAL Int. Conf. Adv.
+Geographic Inf. Syst., 2018, pp. 397–400.
+[20] B. Y u, H. Yin, and Z. Zhu, “Spatio-temporal graph convolutional net-
+works: A deep learning framework for trafﬁc forecasting,” in Proc. 27th
+Int. Joint Conf. Artif. Intell. pp. 3634–3640, 2018.
+[21] G. Jin, Z. Xi, H. Sha, Y . Feng, and J. Huang, “Deep multi-view graph-
+based network for citywide ride-hailing demand prediction,” Neurocom-
+puting, vol. 510, pp. 79–94, 2022.
+[22] L. Liu, J. Chen, H. Wu, J. Zhen, G. Li, and L. Lin, “Physical-virtual
+collaboration modeling for intra-and inter-station metro ridership pre-
+diction,” IEEE Trans. Intell. Transp. Syst., vol. 23, no. 4, pp. 3377–3391,
+Apr. 2022.
+[23] F. Li, H. Y an, G. Jin, Y . Liu, Y . Li, and D. Jin, “Automated spatio-
+temporal synchronous modeling with multiple graphs for trafﬁc pre-
+diction,” in Proc. 24th ACM Int. Conf. Inf. Knowl. Manage. , 2022,
+pp. 1084–1093.
+[24] H. Shi et al., “Predicting origin-destination ﬂow via multi-perspective
+graph convolutional network,” in Proc. IEEE 29th Int. Conf. Data Eng.
+Workshops, 2020, pp. 1818–1821.
+[25] X. Geng et al., “Spatiotemporal multi-graph convolution network for
+ride-hailing demand forecasting,” inProc. AAAI Conf. Artif. Intell., 2019,
+vol. 33, no. 01 pp. 3656–3663.
+[26] L. Zhao et al., “T-GCN: A temporal graph convolutional network for
+trafﬁc prediction,” IEEE Trans. Intell. Transp. Syst. , vol. 21, no. 9,
+pp. 3848–3858, Sep. 2020.
+[27] J. Ji, J. Wang, Z. Jiang, J. Jiang, and H. Zhang, “STDEN: Towards physics-
+guided neural networks for trafﬁc ﬂow prediction,” in Proc. AAAI Conf.
+Artif. Intell., 2022, vol. 36, no. 4, pp. 4048–4056.
+[28] Y . Li, R. Y u, C. Shahabi, and Y . Liu, “Diffusion convolutional recur-
+rent neural network: Data-driven trafﬁc forecasting,” in Proc. Int. Conf.
+Learning Representations, 2018.
+[29] Z. Zhang, M. Li, X. Lin, Y . Wang, and F. He, “Multistep speed predic-
+tion on trafﬁc networks: A deep learning approach considering spatio-
+temporal dependencies,” Transp. Res. Part C: Emerg. Technol., vol. 105,
+pp. 297–322, 2019.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 16
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5403
+[30] Y . Wang et al., “Gallat: A spatiotemporal graph attention network for
+passenger demand prediction,” in Proc. IEEE 29th Int. Conf. Data Eng.
+Workshops, 2021, pp. 2129–2134.
+[31] X. Zhang et al., “Trafﬁc ﬂow forecasting with spatial-temporal graph
+diffusion network,” inProc. AAAI Conf. Artif. Intell., 2021, vol. 35, no. 17,
+pp. 15008–15015.
+[32] J. Sun, J. Zhang, Q. Li, X. Yi, Y . Liang, and Y . Zheng, “Predicting citywide
+crowd ﬂows in irregular regions using multi-view graph convolutional
+networks,” IEEE Trans. Knowl. Data Eng., vol. 34, no. 5, pp. 2348–2359,
+May 2022.
+[33] X. Zhang, C. Huang, Y . Xu, and L. Xia, “Spatial-temporal convolutional
+graph attention networks for citywide trafﬁc ﬂow forecasting,” in Proc.
+29th ACM Int. Conf. Inf. Knowl. Manage. , 2020, pp. 1853–1862.
+[34] G. Jin, Y . Cui, L. Zeng, H. Tang, Y . Feng, and J. Huang, “Urban ride-
+hailing demand prediction with multiple spatio-temporal information
+fusion network,” Transp. Res. Part C: Emerg. Technol. , vol. 117, 2020,
+Art. no. 102665.
+[35] J. Y e, L. Sun, B. Du, Y . Fu, and H. Xiong, “Coupled layer-wise graph
+convolution for transportation demand prediction,” in Proc. AAAI Conf.
+Artif. Intell., 2021, vol. 35, no. 5, pp. 4617–4625.
+[36] Y . Wang, H. Yin, H. Chen, T. Wo, J. Xu, and K. Zheng, “Origin-
+destination matrix prediction via graph convolution: A new perspective
+of passenger demand modeling,” in Proc. 25th ACM SIGKDD Int. Conf.
+Knowl. Discov. Data Mining, 2019, pp. 1227–1235.
+[37] B. Huang, K. Ruan, W. Y u, J. Xiao, R. Xie, and J. Huang, “ODformer:
+Spatial-temporal transformers for long sequence origin-destination ma-
+trix forecasting against cross application scenario,” Expert Syst. Appl. ,
+vol. 222, 2023, Art. no. 119835.
+[38] J. Hu, B. Y ang, C. Guo, C. S. Jensen, and H. Xiong, “Stochastic origin-
+destination matrix forecasting using dual-stage graph convolutional,
+recurrent neural networks,” in Proc. IEEE 36th Int. Conf. Data Eng.
+Workshops, 2020, pp. 1417–1428.
+[39] Z. Dapeng and F. Xiao, “Dynamic auto-structuring graph neural network:
+A joint learning framework for origin-destination demand prediction,”
+IEEE Trans. Knowl. Data Eng., vol. 35, no. 4, pp. 3699–3711, Apr. 2023.
+[40] L. Liu, Y . Zhu, G. Li, Z. Wu, L. Bai, and L. Lin, “Online metro origin-
+destination prediction via heterogeneous information aggregation,”IEEE
+Trans. Pattern Anal. Mach. Intell. , vol. 45, no. 3, pp. 3574–3589,
+Mar. 2023.
+[41] Y . Wang et al., “Passenger mobility prediction via representation learning
+for dynamic directed and weighted graphs,” ACM Trans. Intell. Syst.
+Technol., vol. 13, no. 1, pp. 1–25, 2021.
+[42] B. Wang, Y . Lin, S. Guo, and H. Wan, “GSNet: Learning spatial-temporal
+correlations from geographical and semantic aspects for trafﬁc accident
+risk forecasting,” in Proc. AAAI Conf. Artif. Intell. , 2021, vol. 35, no. 5,
+pp. 4402–4409.
+[43] L. Y u, B. Du, X. Hu, L. Sun, L. Han, and W. Lv, “Deep spatio-temporal
+graph convolutional network for trafﬁc accident prediction,” Neurocom-
+puting, vol. 423, pp. 135–147, 2021.
+[44] Z. Wang, R. Jiang, H. Xue, F. D. Salim, X. Song, and R. Shibasaki,
+“Event-aware multimodal mobility nowcasting,” in Proc. AAAI Conf.
+Artif. Intell., 2022, vol. 36, no. 4, pp. 4228–4236.
+[45] Z. Zhou, Y . Wang, X. Xie, L. Chen, and H. Liu, “RiskOracle: A minute-
+level citywide trafﬁc accident forecasting framework,” in Proc. AAAI
+Conf. Artif. Intell., 2020, vol. 34, no. 01, pp. 1258–1265.
+[46] G. Jin, L. Liu, F. Li, and J. Huang, “Spatio-temporal graph neural point
+process for trafﬁc congestion event prediction,” inProc. AAAI Conf. Artif.
+Intell., 2023, vol. 37, no. 12, pp. 14268–14276.
+[47] X. Fang, J. Huang, F. Wang, L. Zeng, H. Liang, and H. Wang, “Con-
+STGA T: Contextual spatial-temporal graph attention network for travel
+time estimation at Baidu maps,” in Proc. 26th ACM SIGKDD Int. Conf.
+Knowl. Discov. Data Mining, 2020, pp. 2697–2705.
+[48] J. Huang et al., “DuETA: Trafﬁc congestion propagation pattern modeling
+via efﬁcient graph learning for eta prediction at Baidu maps,” in Proc.
+31st ACM Int. Conf. Inf. Knowl. Manage. , 2022, pp. 3172–3181.
+[49] A. Derrow-Pinion et al., “ETA prediction with graph neural networks in
+google maps,” in Proc. 30th ACM Int. Conf. Inf. Knowl. Manage. , 2021,
+pp. 3767–3776.
+[50] K. Fu, F. Meng, J. Y e, and Z. Wang, “CompactETA: A fast inference
+system for travel time prediction,” inProc. 26th ACM SIGKDD Int. Conf.
+Knowl. Discov. Data Mining, 2020, pp. 3337–3345.
+[51] Z. Wu, D. Zheng, S. Pan, Q. Gan, G. Long, and G. Karypis, “TraverseNet:
+Unifying space and time in message passing for trafﬁc forecasting,”
+IEEE Trans. Neural Netw. Learn. Syst. , early access, Jul. 14, 2022,
+doi: 10.1109/TNNLS.2022.3186103.
+[52] M. Li and Z. Zhu, “Spatial-temporal fusion graph neural networks for
+trafﬁc ﬂow forecasting,” in Proc. AAAI Conf. Artif. Intell., 2021, vol. 35,
+no. 5, pp. 4189–4196.
+[53] C. Song, Y . Lin, S. Guo, and H. Wan, “Spatial-temporal synchronous
+graph convolutional networks: A new framework for spatial-temporal
+network data forecasting,” inProc. AAAI Conf. Artif. Intell., 2020, vol. 34,
+no. 01, pp. 914–921.
+[54] G. Jin, F. Li, J. Zhang, M. Wang, and J. Huang, “Automated di-
+lated spatio-temporal synchronous graph modeling for trafﬁc predic-
+tion,” IEEE Trans. Intell. Transp. Syst. , vol. 24, no. 8, pp. 8820–8830,
+Aug. 2023.
+[55] C. Zheng, X. Fan, C. Wang, and J. Qi, “GMAN: A graph multi-attention
+network for trafﬁc prediction,” in Proc. AAAI Conf. Artif. Intell. , 2020,
+vol. 34, no. 01, pp. 1234–1241.
+[56] W. Chen, L. Chen, Y . Xie, W. Cao, Y . Gao, and X. Feng, “Multi-range at-
+tentive bicomponent graph convolutional network for trafﬁc forecasting,”
+in Proc. AAAI Conf. Artif. Intell. , 2020, vol. 34, no. 04, pp. 3529–3536.
+[57] Z. Wu, S. Pan, G. Long, J. Jiang, and C. Zhang, “Graph wavenet for deep
+spatial-temporal graph modeling,” in Proc. 28th Int. Joint Conf. Artif.
+Intell. 2019, pp. 1907–1913.
+[58] F. Li et al., “Dynamic graph convolutional recurrent network for trafﬁc
+prediction: Benchmark and solution,” ACM Trans. Knowl. Discov. Data,
+vol. 17, no. 1, pp. 1–21, 2021.
+[59] L. Han, B. Du, L. Sun, Y . Fu, Y . Lv, and H. Xiong, “Dynamic and multi-
+faceted spatio-temporal deep learning for trafﬁc speed forecasting,” in
+Proc. 27th ACM SIGKDD Int. Conf. Knowl. Discov Data Mining , 2023,
+pp. 547–555.
+[60] D. Liu, J. Wang, S. Shang, and P . Han, “MSDR: Multi-step depen-
+dency relation networks for spatial temporal forecasting,” in Proc.
+28th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining , 2022,
+pp. 1042–1050.
+[61] G. Li et al., “A lightweight and accurate spatial-temporal transformer
+for trafﬁc forecasting,” IEEE Trans. Knowl. Data Eng. , vol. 35, no. 11,
+pp. 10967–10980, Nov. 2023.
+[62] Q. Xie, T. Guo, Y . Chen, Y . Xiao, X. Wang, and B. Y . Zhao, “Deep graph
+convolutional networks for incident-driven trafﬁc speed prediction,” in
+Proc. 29th ACM Int. Conf. Inf. Knowl. Manage. , 2020, pp. 1665–1674.
+[63] L. Bai, L. Y ao, S. S. Kanhere, X. Wang, W. Liu, and Z. Y ang, “Spatio-
+temporal graph convolutional and recurrent networks for citywide pas-
+senger demand prediction,” in Proc. 28th ACM Int. Conf. Inf. Knowl.
+Manage., 2019, pp. 2293–2296.
+[64] A. Ali, Y . Zhu, and M. Zakarya, “Exploiting dynamic spatio-temporal
+graph convolutional neural networks for citywide trafﬁc ﬂows predic-
+tion,” Neural Netw., vol. 145, pp. 233–247, 2022.
+[65] F. Zhou, L. Li, K. Zhang, and G. Trajcevski, “Urban ﬂow prediction with
+spatial–temporal neural odes,” Transp. Res. Part C: Emerg. Technol. ,
+vol. 124, 2021, Art. no. 102912.
+[66] H. Peng et al., “Dynamic graph convolutional network for long-term
+trafﬁc ﬂow prediction with reinforcement learning,” Inf. Sci. , vol. 578,
+pp. 401–416, 2021.
+[67] S. Wang, H. Miao, J. Li, and J. Cao, “Spatio-temporal knowledge transfer
+for urban crowd ﬂow prediction via deep attentive adaptation networks,”
+IEEE Trans. Intell. Transp. Syst., vol. 23, no. 5, pp. 4695–4705, May 2022.
+[68] S. Wang, M. Zhang, H. Miao, Z. Peng, and P . S. Y u, “Multivari-
+ate correlation-aware spatio-temporal graph convolutional networks for
+multi-scale trafﬁc prediction,” ACM Trans. Intell. Syst. Technol., vol. 13,
+no. 3, pp. 1–22, 2022.
+[69] Z. Zhou, Y . Wang, X. Xie, L. Chen, and C. Zhu, “Foresee urban
+sparse trafﬁc accidents: A spatiotemporal multi-granularity perspec-
+tive,” IEEE Trans. Knowl. Data Eng. , vol. 34, no. 8, pp. 3786–3799,
+Aug. 2022.
+[70] Z. Wang et al., “Spatio-temporal-categorical graph neural networks for
+ﬁne-grained multi-incident co-prediction,” in Proc. 30th ACM Int. Conf.
+Inf. Knowl. Manage., 2021, pp. 2060–2069.
+[71] X. Wu, C. Huang, C. Zhang, and N. V . Chawla, “Hierarchically structured
+transformer networks for ﬁne-grained spatial event forecasting,” in Proc.
+Int. Conf. World Wide Web Conf., 2020, pp. 2320–2330.
+[72] Q. Wang, C. Xu, W. Zhang, and J. Li, “GraphTTE: Travel time estimation
+based on attention-spatiotemporal graphs,” IEEE Signal Process. Lett. ,
+vol. 28, pp. 239–243, 2021.
+[73] H. Wang et al., “Multi-task weakly supervised learning for origin des-
+tination travel time estimation,” Proc. IEEE Trans, Knowl. Data Eng. ,
+vol. 35, no. 11, pp. 11628–11641, Nov. 2023.
+[74] G. Jin, H. Y an, F. Li, J. Huang, and Y . Li, “Spatio-temporal dual graph
+neural networks for travel time estimation,” 2021, arXiv:2105.13591.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 17
+5404 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+[75] G. Jin, H. Y an, F. Li, Y . Li, and J. Huang, “Hierarchical neural architecture
+search for travel time estimation,” in Proc. 29th ACM SIGSPATIAL Int.
+Conf. Adv. Geographic Inf. Syst., 2021, pp. 91–94.
+[76] G. Jin, M. Wang, J. Zhang, H. Sha, and J. Huang, “STGNN-TTE: Travel
+time estimation via spatial–temporal graph neural network,” Future
+Gener . Comput. Syst., vol. 126, pp. 70–81, 2022.
+[77] J. Jiang, D. Pan, H. Ren, X. Jiang, C. Li, and J. Wang, “Self-supervised
+trajectory representation learning with temporal regularities and travel
+semantics,” in Proc. IEEE 29th Int. Conf. Data Eng. Workshops , 2023,
+pp. 843–855.
+[78] Y . Peng, G. Zhang, X. Li, and L. Zheng, “STIRNet: A. spatial-
+temporal interaction-aware recursive network for human trajectory
+prediction,” in Proc. IEEE/CVF Int. Conf. Comput. Vis. , 2021,
+pp. 2285–2293.
+[79] L. Shi et al., “SGCN: Sparse graph convolution network for pedestrian
+trajectory prediction,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern
+Recognit., 2021, pp. 8994–9003.
+[80] A. Mohamed, K. Qian, M. Elhoseiny, and C. Claudel, “Social-STGCNN:
+A social spatio-temporal graph convolutional neural network for human
+trajectory prediction,” in Proc. IEEE/CVF Conf. Comput. Vis. Pattern
+Recognit., 2020, pp. 14424–14432.
+[81] S. Malla, C. Choi, and B. Dariush, “Social-STAGE: Spatio-temporal
+multi-modal future trajectory forecast,” in Proc. IEEE Int. Conf. Robot.
+Automat., 2021, pp. 13938–13944.
+[82] Y . Liu, L. Y ao, B. Li, X. Wang, and C. Sammut, “Social graph trans-
+former networks for pedestrian trajectory prediction in complex social
+scenarios,” in Proc. 31st ACM Int. Conf. Inf. Knowl. Manage. , 2022,
+pp. 1339–1349.
+[83] J. Lian, W. Ren, L. Li, Y . Zhou, and B. Zhou, “PTP-STGCN: Pedestrian
+trajectory prediction based on a spatio-temporal graph convolutional
+neural network,” Appl. Intell., vol. 53, no. 3, pp. 2862–2878, 2022.
+[84] Y . Lin et al., “Exploiting spatiotemporal patterns for accurate air quality
+forecasting using deep learning,” in Proc. 26th ACM SIGSPATIAL Int.
+Conf. Adv. Geographic Inf. Syst., 2018, pp. 359–368.
+[85] J. Han, H. Liu, H. Zhu, H. Xiong, and D. Dou, “Joint air qual-
+ity and weather prediction based on multi-adversarial spatiotemporal
+networks,” in Proc. AAAI Conf. Artif. Intell. , 2021, vol. 35, no. 5,
+pp. 4081–4089.
+[86] H. Lin, Z. Gao, Y . Xu, L. Wu, L. Li, and S. Z. Li, “Conditional local
+convolution for spatio-temporal meteorological forecasting,” in Proc.
+AAAI Conf. Artif. Intell. , 2022, vol. 36, no. 7, pp. 7470–7478.
+[87] T. Sta´ nczyk and S. Mehrkanoon, “Deep graph convolutional networks
+for wind speed prediction,” 2021, arXiv:2101.10041.
+[88] N. Rathore, P . Rathore, A. Basak, S. H. Nistala, and V . Runkana, “Multi
+scale graph wavenet for wind speed forecasting,” inProc. IEEE Int. Conf.
+Big Data, 2021, pp. 4047–4053.
+[89] L. Xia et al., “Spatial-temporal sequential hypergraph network for crime
+prediction with dynamic multiplex relation learning,” in Proc. Int. Joint
+Conf. Artif. Intell., 2021, pp. 1631–1637.
+[90] Z. Li, C. Huang, L. Xia, Y . Xu, and J. Pei, “Spatial-temporal hypergraph
+self-supervised learning for crime prediction,” in Proc. IEEE 38th Int.
+Conf. Data Eng. Workshops, 2022, pp. 2984–2996.
+[91] M. Sun, P . Zhou, H. Tian, Y . Liao, and H. Xie, “Spatial-temporal attention
+network for crime prediction with adaptive graph learning,” in Proc. Int.
+Conf. Artif. Neural Netw., 2022, pp. 656–669.
+[92] S. F. Tekin and S. S. Kozat, “Crime prediction with graph neural networks
+and multivariate normal distributions,” Signal, Image Video Process. ,
+vol. 17, no. 4, pp. 1053–1059, 2022.
+[93] Y . Zhang and T. Cheng, “Graph deep learning model for network-based
+predictive hotspot mapping of sparse spatio-temporal events,” Comput-
+ers, Environ. Urban Syst., vol. 79, 2020, Art. no. 101403.
+[94] G. Jin, C. Liu, Z. Xi, H. Sha, Y . Liu, and J. Huang, “Adaptive dual-view
+wavenet for urban spatial–temporal event prediction,” Inf. Sci., vol. 588,
+pp. 315–330, 2022.
+[95] X. Y ang, F. Zhang, P . Sun, X. Li, Z. Du, and R. Liu, “A spatio-temporal
+graph-guided convolutional LSTM for tropical cyclones precipitation
+nowcasting,” Appl. Soft Comput. , vol. 124, 2022, Art. no. 109003.
+[96] J. Zhou, J. Xiang, and S. Huang, “Classiﬁcation and prediction of ty-
+phoon levels by satellite cloud pictures through GC–LSTM deep learning
+model,” Sensors, vol. 20, no. 18, 2020, Art. no. 5132.
+[97] X. Zhang, W. Reichard-Flynn, M. Zhang, M. Hirn, and Y . Lin, “Spa-
+tiotemporal graph convolutional networks for earthquake source char-
+acterization,” J. Geophysical Res.: Solid Earth , vol. 127, no. 11, 2022,
+Art. no. e2022JB024401.
+[98] B. Feng and G. Fox, “GTrans: Spatiotemporal autoregressive trans-
+former with graph embeddings for nowcasting extreme events,” 2022,
+arXiv:2201.06717.
+[99] L. Wang, A. Adiga, J. Chen, A. Sadilek, S. V enkatramanan, and M.
+Marathe, “CausalGNN: Causal-based graph neural networks for spatio-
+temporal epidemic forecasting,” in Proc. AAAI Conf. Artif. Intell. , 2022,
+vol. 36, no. 11, pp. 12191–12199.
+[100] F. Xie, Z. Zhang, L. Li, B. Zhou, and Y . Tan, “EpiGNN: Exploring
+spatial transmission with graph neural network for regional epidemic
+forecasting,” in Proc. Joint Eur . Conf. Mach. Learn. Knowl. Discov.
+Databases, 2022, pp. 469–485.
+[101] Z. Li, X. Luo, B. Wang, A. L. Bertozzi, and J. Xin, “A study on graph-
+structured recurrent neural networks and sparsiﬁcation with application
+to epidemic forecasting,” inProc. Optim. Complex Syst.: Theory, Models,
+Algorithms Appl., 2020, pp. 730–739.
+[102] S. Y u, F. Xia, S. Li, M. Hou, and Q. Z. Sheng, “Spatio-temporal graph
+learning for epidemic prediction,” ACM Trans. Intell. Syst. Technol. ,
+vol. 14, no. 2, pp. 1–25, 2023.
+[103] A. Kapoor et al., “Examining COVID-19 forecasting using spatio-
+temporal graph neural networks,” 2020, arXiv:2007.03113.
+[104] V . La Gatta, V . Moscato, M. Postiglione, and G. Sperli, “An epidemio-
+logical neural network exploiting dynamic graph structured data applied
+to the COVID-19 outbreak,” Trans. Big Data , vol. 7, no. 1, pp. 45–55,
+2020.
+[105] S. Deng, S. Wang, H. Rangwala, L. Wang, and Y . Ning, “Graph message
+passing with cross-location attentions for long-term ILI prediction,”
+2019, arXiv:1912.10202.
+[106] Y . Lu, W. Wang, X. Hu, P . Xu, S. Zhou, and M. Cai, “V ehicle trajectory
+prediction in connected environments via heterogeneous context-aware
+graph convolutional networks,”IEEE Trans. Intell. Transp. Syst., vol. 24,
+no. 8, pp. 8452–8464, Aug. 2023.
+[107] X. Mo, Z. Huang, Y . Xing, and C. Lv, “Multi-agent trajectory predic-
+tion with heterogeneous edge-enhanced graph attention network,” IEEE
+Trans. Intell. Transp. Syst., vol. 23, no. 7, pp. 9554–9567, Jul. 2022.
+[108] X. Mo, Y . Xing, H. Liu, and C. Lv, “Map-adaptive multimodal trajec-
+tory prediction using hierarchical graph neural networks,” IEEE Robot.
+Automat. Lett., vol. 8, no. 6, pp. 3685–3692, Jun. 2023.
+[109] Y . Liang et al., “Airformer: Predicting nationwide air quality in China
+with transformers,” in Proc. AAAI Conf. Artif. Intell. , vol. 37, no. 12,
+2023, pp. 14329–14337.
+[110] H. Zhou, F. Zhang, Z. Du, and R. Liu, “Forecasting PM2. 5 using hybrid
+graph convolution-based model considering dynamic wind-ﬁeld to offer
+the beneﬁt of spatial interpretability,” Environ. Pollut., vol. 273, 2021,
+Art. no. 116473.
+[111] S. Wang, Y . Li, J. Zhang, Q. Meng, L. Meng, and F. Gao, “PM2. 5-
+GNN: A domain knowledge enhanced graph neural network for pm2. 5
+forecasting,” inProc. 28th ACM SIGSPATIAL Int. Conf. Adv. Geographic
+Inf. Syst., 2020, pp. 163–166.
+[112] Y . Liang, S. Ke, J. Zhang, X. Yi, and Y . Zheng, “Geoman: Multi-level
+attention networks for geo-sensory time series prediction,” in Proc. Int.
+Joint Conf. Artif. Intell., 2018, vol. 2018, pp. 3428–3434.
+[113] S. Chen, J. A. Zwart, and X. Jia, “Physics-guided graph meta learning
+for predicting water temperature and streamﬂow in stream networks,” in
+Proc. 28th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining, 2022,
+pp. 2752–2761.
+[114] X. Jia et al., “Physics-guided recurrent graph model for predicting ﬂow
+and temperature in river networks,” inProc. SIAM Int. Conf. Data Mining,
+2021, pp. 612–620.
+[115] H. Lira, L. Martí, and N. Sanchez-Pi, “Frost forecasting model using
+graph neural networks with spatio-temporal attention,” in Proc. AI:
+Model. Oceans Climate Change Workshop ICLR , 2021.
+[116] M. Khodayar and J. Wang, “Spatio-temporal graph deep neural network
+for short-term wind speed forecasting,” IEEE Trans. Sustain. Eng. ,
+vol. 10, no. 2, pp. 670–681, Apr. 2019.
+[117] Y . Qian, L. Pan, P . Wu, and Z. Xia, “GeST: A grid embedding based
+spatio-temporal correlation model for crime prediction,” in Proc. IEEE
+5th Int. Conf. Data Sci. Cyberspace , 2020, pp. 1–7.
+[118] X. Song, H. Wang, and B. Zhou, “DGCN-RS: A dilated graph con-
+volutional networks jointly modelling relation and semantic for multi-
+event forecasting,” in Proc. 28th Int. Conf. Neural Inf. Process. , 2021,
+pp. 666–676.
+[119] G. Jin, H. Sha, Y . Feng, Q. Cheng, and J. Huang, “GSEN: An ensem-
+ble deep learning benchmark model for urban hotspots spatiotemporal
+prediction,” Neurocomputing, vol. 455, pp. 353–367, 2021.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 18
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5405
+[120] B. Wang, X. Luo, F. Zhang, B. Y uan, A. L. Bertozzi, and P . J. Branting-
+ham, “Graph-based deep modeling and real time forecasting of sparse
+spatio-temporal data,” 2018, arXiv:1804.00684.
+[121] C. Wang et al., “HAGEN: Homophily-aware graph convolutional recur-
+rent network for crime forecasting,” in Proc. AAAI Conf. Artif. Intell. ,
+2022, vol. 36, no. 4, pp. 4193–4200.
+[122] J. Feng, H. Sha, Y . Ding, L. Y an, and Z. Y u, “Graph convolution based
+spatial-temporal attention LSTM model for ﬂood forecasting,” in Proc.
+IEEE Int. Joint Conf. Neural Netw. , 2022, pp. 1–8.
+[123] F. Y uan, Y . Xu, Q. Li, and A. Mostafavi, “Spatio-temporal graph
+convolutional networks for road network inundation status prediction
+during urban ﬂooding,” Comput., Environ. Urban Syst. , vol. 97, 2022,
+Art. no. 101870.
+[124] G. Jin, C. Zhu, X. Chen, H. Sha, X. Hu, and J. Huang, “UFSP-Net: A
+neural network with spatio-temporal information fusion for urban ﬁre
+situation prediction,” IOP Conf. Ser .: Mater . Sci. Eng., vol. 853, no. 1,
+2020, Art. no. 012050.
+[125] H. Farahmand, Y . Xu, and A. Mostafavi, “A spatial-temporal graph
+deep learning model for urban ﬂood nowcasting leveraging heteroge-
+neous community features,” Scientiﬁc Reports , vol. 13, no. 1, 2023,
+Art. no. 6768.
+[126] A. Do˘ gan and E. Demir, “Structural recurrent neural network mod-
+els for earthquake prediction,” Neural Comput. Appl. , vol. 34, no. 13,
+pp. 11049–11062, 2022.
+[127] I. W. McBrearty and G. C. Beroza, “Earthquake location and magnitude
+estimation with graph neural networks,” in Proc. IEEE Int. Conf. Image
+Process., 2022, pp. 3858–3862.
+[128] K. M. Ngoc and M. Lee, “Forecasting COVID-19 conﬁrmed cases
+in South Korea using spatio-temporal graph neural networks,” Int. J.
+Contents, vol. 17, no. 3, pp. 1–14, 2021.
+[129] G. Panagopoulos, G. Nikolentzos, and M. V azirgiannis, “Transfer graph
+neural networks for pandemic forecasting,” in Proc. AAAI Conf. Artif.
+Intell., 2021, vol. 35, no. 6, pp. 4838–4845.
+[130] J. Gao et al., “STAN: Spatio-temporal attention network for pandemic
+prediction using real-world evidence,” J. Amer . Med. Informat. Assoc. ,
+vol. 28, no. 4, pp. 733–743, 2021.
+[131] S. Deng, S. Wang, H. Rangwala, L. Wang, and Y . Ning, “Cola-GNN:
+Cross-location attention based graph neural networks for long-term ILI
+prediction,” in Proc. 24th ACM Int. Conf. Inf. Knowl. Manage. , 2020,
+pp. 245–254.
+[132] C. Sun, V . K. Kumarasamy, Y . Liang, D. Wu, and Y . Wang, “Us-
+ing a layered ensemble of physics-guided graph attention networks to
+predict COVID-19 trends,” Appl. Artif. Intell. , vol. 36, no. 1, 2022,
+Art. no. 2055989.
+[133] Y . Zheng, Z. Li, J. Xin, and G. Zhou, “A spatial-temporal graph
+based hybrid infectious disease model with application to COVID-
+19,” in Proc. 10th Int. Conf. Pattern Recognit. Appl. Methods , 2021,
+pp. 357–364.
+[134] Z. Wang et al., “Forecasting ambulance demand with proﬁled human
+mobility via heterogeneous multi-graph neural networks,” in Proc. IEEE
+37th Int. Conf. Data Eng. Workshops , 2021, pp. 1751–1762.
+[135] R. Jin, T. Xia, X. Liu, T. Murata, and K.-S. Kim, “Predicting emergency
+medical service demand with bipartite graph convolutional networks,”
+IEEE Access, vol. 9, pp. 9903–9915, 2021.
+[136] T. Munasinghe and B. Behlendorf, “Using graph neural networks to inves-
+tigate the relationship between the socioeconomic factors and emergency
+medical service (EMS) median response time in New Y ork City,” inProc.
+IEEE Int. Conf. Big Data , 2022, pp. 6781–6783.
+[137] R. Y u, Y . Sun, D. He, J. Gao, Z. Liu, and M. Y u, “Spatio-temporal graph
+cross-correlation auto-encoding network for wind power prediction,”Int.
+J. Mach. Learn. Cybern. , pp. 1–13, 2022.
+[138] Z. Li et al., “A spatiotemporal directed graph convolution network for
+ultra-short-term wind power prediction,”IEEE Trans. Softw. Eng., vol. 14,
+no. 1, pp. 39–54, Jan. 2023.
+[139] J. Simeunovi´ c, B. Schubnel, P . -J. Alet, and R. E. Carrillo, “Spatio-
+temporal graph neural networks for multi-site PV power forecasting,”
+IEEE Trans. Softw. Eng., vol. 13, no. 2, pp. 1210–1220, Apr. 2022.
+[140] B. Hui, D. Y an, W.-S. Ku, and W. Wang, “Predicting economic growth
+by region embedding: A multigraph convolutional network approach,” in
+Proc. 29th ACM Int. Conf. Inf. Knowl. Manage. , 2020, pp. 555–564.
+[141] F. Xu, Y . Li, and S. Xu, “Attentional multi-graph convolutional network
+for regional economy prediction with open migration data,” in Proc.
+26th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining , 2020,
+pp. 2225–2233.
+[142] M. Defferrard, X. Bresson, and P . V andergheynst, “Convolutional neural
+networks on graphs with fast localized spectral ﬁltering,” in Proc. Adv.
+Neural Inf. Process. Syst., 2016, pp. 3844–3852.
+[143] W. Hamilton, Z. Ying, and J. Leskovec, “Inductive representation learn-
+ing on large graphs,” in Proc. Adv. Neural Inf. Process. Syst. , 2017,
+pp. 1025–1035.
+[144] P . V eliˇckovi´c, G. Cucurull, A. Casanova, A. Romero, P . Lio, and Y .
+Bengio, “Graph attention networks,” in P r o c .I n t .C o n f .L e a r n .R e p r e -
+sentations, 2018.
+[145] J. Zhou et al., “Graph neural networks: A review of methods and appli-
+cations,” AI Open, vol. 1, pp. 57–81, 2020.
+[146] D. K. Hammond, P . V andergheynst, and R. Gribonval, “Wavelets on
+graphs via spectral graph theory,”Appl. Comput. Harmon. Anal., vol. 30,
+no. 2, pp. 129–150, 2011.
+[147] M. Lukoševiˇ cius and H. Jaeger, “Reservoir computing approaches to
+recurrent neural network training,” Comput. Sci. Rev. , vol. 3, no. 3,
+pp. 127–149, 2009.
+[148] S. Hochreiter and J. Schmidhuber, “Long short-term memory,” Neural
+Comput., vol. 9, no. 8, pp. 1735–1780, 1997.
+[149] R. Dey and F. M. Salem, “Gate-variants of gated recurrent unit (GRU)
+neural networks,” in Proc. IEEE 60th Int. Midwest Symp. Circuits Syst. ,
+2017, pp. 1597–1600.
+[150] Y . N. Dauphin, A. Fan, M. Auli, and D. Grangier, “Language modeling
+with gated convolutional networks,” in Proc. Int. Conf. Mach. Learn. ,
+2017, pp. 933–941.
+[151] A. v. d. Oord et al., “WaveNet: A generative model for raw audio,” 2016,
+arXiv:1609.03499.
+[152] F. Y u and V . Koltun, “Multi-scale context aggregation by dilated convo-
+lutions,” 2015, arXiv:1511.07122.
+[153] A. V aswani et al., “Attention is all you need,” in Proc. Adv. Neural Inf.
+Process. Syst., 2017, pp. 6000–6010.
+[154] K. Cho et al., “Learning phrase representations using RNN encoder-
+decoder for statistical machine translation,” in Proc. 2014 Conf. Empiri-
+cal Methods Natural Lang. Process. , 2014, Art. no. 1724.
+[155] Q. Ni and M. Zhang, “STGMN: A gated multi-graph convolutional
+network framework for trafﬁc ﬂow prediction,” Appl. Intell. , vol. 52,
+no. 13, pp. 15026–15039, 2022.
+[156] Y . He, L. Li, X. Zhu, and K. L. Tsui, “Multi-graph convolutional-
+recurrent neural network (MGC-RNN) for short-term forecasting of
+transit passenger ﬂow,” IEEE Trans. Intell. Transp. Syst., vol. 23, no. 10,
+pp. 18155–18174, Oct. 2022.
+[157] Z. Xu, Y . Kang, Y . Cao, and Z. Li, “Spatiotemporal graph convolu-
+tion multifusion network for urban vehicle emission prediction,” IEEE
+Trans. Neural Netw. Learn. Syst. , vol. 32, no. 8, pp. 3342–3354,
+Aug. 2021.
+[158] Z. Shao et al., “Decoupled dynamic spatial-temporal graph neural net-
+work for trafﬁc forecasting,” in Proc. VLDB Endowment, vol. 15, no. 11,
+2022, pp. 2733–2746.
+[159] Z. Wu, S. Pan, G. Long, J. Jiang, X. Chang, and C. Zhang, “Connecting the
+dots: Multivariate time series forecasting with graph neural networks,” in
+Proc. 26th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining, 2020,
+pp. 753–763.
+[160] B. Lu, X. Gan, H. Jin, L. Fu, and H. Zhang, “Spatiotemporal adaptive
+gated graph convolution network for urban trafﬁc ﬂow forecasting,” in
+Proc. 29th ACM Int. Conf. Inf. Knowl. Manage. , 2020, pp. 1025–1034.
+[161] W. Zhang et al., “ADAPGL: An adaptive graph learning algorithm for
+trafﬁc prediction based on spatiotemporal neural networks,”Transp. Res.
+Part C: Emerg. Technol., vol. 139, 2022, Art. no. 103659.
+[162] S. Lan, Y . Ma, W. Huang, W. Wang, H. Y ang, and P . Li,
+“DstaGNN: Dynamic spatial-temporal aware graph neural network
+for trafﬁc ﬂow forecasting,” in Proc. Int. Conf. Mach. Learn. , 2022,
+pp. 11906–11917.
+[163] K. Guo, Y . Hu, Z. Qian, Y . Sun, J. Gao, and B. Yin, “Dynamic graph
+convolution network for trafﬁc forecasting based on latent network of
+Laplace matrix estimation,” IEEE Trans. Intell. Transp. Syst. , vol. 23,
+no. 2, pp. 1009–1018, Feb. 2022.
+[164] C. Shang, J. Chen, and J. Bi, “Discrete graph structure learning for fore-
+casting multiple time series,” in Proc. Int. Conf. Learn. Representations,
+2020.
+[165] K. Guo, Y . Hu, Y . Sun, S. Qian, J. Gao, and B. Yin, “Hierarchical graph
+convolution network for trafﬁc forecasting,” in Proc. AAAI Conf. Artif.
+Intell., 2021, vol. 35, no. 1, pp. 151–159.
+[166] L. Chen et al., “Group-aware graph neural network for Nationwide City
+Air Quality Forecasting,” 2021, arXiv:2108.12238.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 19
+5406 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+[167] Y . Tang, J. He, and Z. Zhao, “HGARN: Hierarchical graph attention recur-
+rent network for human mobility prediction,” 2022, arXiv:2210.07765.
+[168] S. Agarwal, R. Sawhney, M. Thakkar, P . Nakov, J. Han, and T. Derr,
+“THINK: Temporal hypergraph hyperbolic network,” in Proc. IEEE Int.
+Conf. Data Mining, 2022, pp. 849–854.
+[169] Y . Qin, Y . Fang, H. Luo, F. Zhao, and C. Wang, “DMGCRN: Dynamic
+multi-graph convolution recurrent network for trafﬁc forecasting,” 2021,
+arXiv:2112.02264.
+[170] S. Liu, X. Chen, Z. Wu, L. Deng, H. Su, and K. Zheng, “HeGA:
+Heterogeneous graph aggregation network for trajectory prediction in
+high-density trafﬁc,” in Proc. 31st ACM Int. Conf. Inf. Knowl. Manage. ,
+2022, pp. 1319–1328.
+[171] Q. Zhou et al., “Modeling heterogeneous relations across multiple modes
+for potential crowd ﬂow prediction,” in Proc. AAAI Conf. Artif. Intell. ,
+2021, vol. 35, no. 5, pp. 4723–4731.
+[172] S. Guo, Y . Lin, N. Feng, C. Song, and H. Wan, “Attention based spatial-
+temporal graph convolutional networks for trafﬁc ﬂow forecasting,” in
+Proc. AAAI Conf. Artif. Intell. , 2019, vol. 33, no. 01, pp. 922–929.
+[173] H. Wang, R. Zhang, X. Cheng, and L. Y ang, “Hierarchical trafﬁc ﬂow
+prediction based on spatial-temporal graph convolutional network,”IEEE
+Trans. Intell. Transp. Syst., vol. 23, no. 9, pp. 16137–16147, Sep. 2022.
+[174] B. N. Oreshkin, A. Amini, L. Coyle, and M. Coates, “FC-GAGA:
+Fully connected gated graph architecture for spatio-temporal trafﬁc
+forecasting,” in Proc. AAAI Conf. Artif. Intell. , 2021, vol. 35, no. 10,
+pp. 9233–9241.
+[175] Y . Fang et al., “Spatio-temporal meets wavelet: Disentangled trafﬁc
+ﬂow forecasting via efﬁcient spectral graph attention network,” 2021,
+arXiv:2112.02740.
+[176] D. Cao et al., “Spectral temporal graph neural network for multivariate
+time-series forecasting,” in Proc. Adv. Neural Inf. Process. Syst. , 2020,
+vol. 33, pp. 17766–17778.
+[177] S. Zheng, Z. Gao, W. Cao, J. Bian, and T.-Y . Liu, “Hierst: A uniﬁed hi-
+erarchical spatial-temporal framework for COVID-19 trend forecasting,”
+in Proc. 30th ACM Int. Conf. Inf. Knowl. Manage., 2021, pp. 4383–4392.
+[178] B. N. Oreshkin, D. Carpov, N. Chapados, and Y . Bengio, “N-BEA TS:
+Neural basis expansion analysis for interpretable time series forecasting,”
+in Proc. Int. Conf. Learn. Representations , 2019.
+[179] T. Xia et al., “3DGCN: 3-dimensional dynamic graph convolutional
+network for citywide crowd ﬂow prediction,”ACM Trans. Knowl. Discov.
+Data, vol. 15, no. 6, pp. 1–21, 2021.
+[180] C. Zheng et al., “Spatio-temporal joint graph convolutional networks for
+trafﬁc forecasting,”IEEE Trans. Knowl. Data Eng., no. 1, 2023, pp. 1–14,
+doi: 10.1109/TKDE.2023.3284156.
+[181] T. Wang et al., “Synchronous spatiotemporal graph transformer: A new
+framework for trafﬁc data prediction,” IEEE Trans. Neural Netw. Learn.
+Syst., early access, 06 May, 2022, doi: 10.1109/TNNLS.2022.3169488.
+[182] H. Li, D. Jin, X. Li, J. Huang, and J. Y oo, “Multi-task synchronous
+graph neural networks for trafﬁc spatial-temporal prediction,” in Proc.
+29th ACM SIGSPATIAL Int. Conf. Adv. Geographic Inf. Syst. , 2021,
+pp. 137–140.
+[183] Y . Fang et al., “CDGNet: A cross-time dynamic graph-based deep learn-
+ing model for trafﬁc forecasting,” 2021, arXiv:2112.02736.
+[184] Y . Fang, F. Zhao, Y . Qin, H. Luo, and C. Wang, “Learning all dynamics:
+Trafﬁc forecasting via locality-aware spatio-temporal joint transformer,”
+IEEE Trans. Intell. Transp. Syst. , vol. 23, no. 12, pp. 23433–23446,
+Dec. 2022.
+[185] Z. Pan et al., “AutoSTG: Neural architecture search for predictions
+of spatio-temporal graph,” in Proc. World Wide Web Conf. , 2021,
+pp. 1846–1855.
+[186] H. Liu, K. Simonyan, and Y . Y ang, “DARTS: Differentiable architecture
+search,” in Proc. Int. Conf. Learn. Representations , 2018.
+[187] G. Jin, H. Y an, F. Li, Y . Li, and J. Huang, “Dual graph convolution
+architecture search for travel time estimation,”Trans. Intell. Transp. Syst.,
+vol. 14, no. 4, pp. 1–23, 2023.
+[188] C. Wang, K. Zhang, H. Wang, and B. Chen, “Auto-STGCN: Au-
+tonomous spatial-temporal graph convolutional network search,” ACM
+Trans. Knowl. Discov. Data, vol. 17, no. 5, pp. 1–21, 2022.
+[189] X. Wu, D. Zhang, C. Guo, C. He, B. Y ang, and C. S. Jensen, “AutoCTS:
+Automated correlated time series forecasting,” Proc. VLDB Endowment,
+vol. 15, no. 4, pp. 971–983, 2021.
+[190] G. Jin, H. Sha, Z. Xi, and J. Huang, “Urban hotspot forecasting via auto-
+mated spatio-temporal information fusion,”Appl. Soft Comput., vol. 136,
+2023, Art. no. 110087.
+[191] S. Ke, Z. Pan, T. He, Y . Liang, J. Zhang, and Y . Zheng, “AutoSTG : An
+automatic framework to discover the optimal network for spatio-temporal
+graph prediction,” Artif. Intell., vol. 318, 2023, Art. no. 103899.
+[192] A. Khaled, A. M. T. Elsir, and Y . Shen, “TFGAN: Trafﬁc forecasting using
+generative adversarial network with multi-graph convolutional network,”
+Knowl.-Based Syst., vol. 249, 2022, Art. no. 108990.
+[193] Z. Huang, W. Zhang, D. Wang, and Y . Yin, “A GAN framework-based
+dynamic multi-graph convolutional network for origin–destination-based
+ride-hailing demand prediction,” Inf. Sci., vol. 601, pp. 129–146, 2022.
+[194] J. Jin et al., “A GAN-based short-term link trafﬁc prediction approach for
+urban road networks under a parallel learning framework,” IEEE Trans.
+Intell. Transp. Syst., vol. 23, no. 9, pp. 16185–16196, Sep. 2022.
+[195] C. Liu, Z. Xiao, D. Wang, M. Cheng, H. Chen, and J. Cai, “Foreseeing
+private car transfer between urban regions with multiple graph-based
+generative adversarial networks,” World Wide Web , vol. 25, no. 6,
+pp. 2515–2534, 2022.
+[196] H. Miao, J. Shen, J. Cao, J. Xia, and S. Wang, “MBA-STNet: Bayes-
+enhanced discriminative multi-task learning for ﬂow prediction,” IEEE
+Trans. Knowl. Data Eng., vol. 35, no. 7, pp. 7164–7177, Jul. 2023.
+[197] Z. Pan, Y . Liang, W. Wang, Y . Y u, Y . Zheng, and J. Zhang, “Urban
+trafﬁc prediction from spatio-temporal data using deep meta learning,” in
+Proc. 25th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining, 2019,
+pp. 1720–1730.
+[198] Z. Pan et al., “Spatio-temporal meta learning for urban trafﬁc prediction,”
+IEEE Trans. Knowl. Data Eng., vol. 34, no. 3, pp. 1462–1476, Mar. 2022.
+[199] R. Jiang et al., “Spatio-temporal meta-graph learning for trafﬁc forecast-
+ing,” inProc. AAAI Conf. Artif. Intell., vol. 37, no. 7, 2023, pp. 8078–8086.
+[200] B. Lu, X. Gan, W. Zhang, H. Y ao, L. Fu, and X. Wang, “Spatio-temporal
+graph few-shot learning with cross-city knowledge transfer,” in Proc.
+28th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining , 2022,
+pp. 1162–1172.
+[201] J. Mo and Z. Gong, “Cross-city multi-granular adaptive transfer learning
+for trafﬁc ﬂow prediction,”IEEE Trans. Knowl. Data Eng., vol. 35, no. 11,
+pp. 11246–11258, Nov. 2023.
+[202] X. Liu, Y . Liang, C. Huang, Y . Zheng, B. Hooi, and R. Zimmermann,
+“When do contrastive learning signals help spatio-temporal graph fore-
+casting,” in Proc. 30th ACM SIGSPATIAL Int. Conf. Adv. Geographic Inf.
+Syst., 2022, pp. 1–12.
+[203] Y . Y ou, T. Chen, Y . Sui, T. Chen, Z. Wang, and Y . Shen, “Graph contrastive
+learning with augmentations,” in Proc. Adv. Neural Inf. Process. Syst. ,
+2020, vol. 33, pp. 5812–5823.
+[204] R. Li, T. Zhong, X. Jiang, G. Trajcevski, J. Wu, and F. Zhou, “Mining
+spatio-temporal relations via self-paced graph contrastive learning,” in
+Proc. 28th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining, 2022,
+pp. 936–944.
+[205] J. Ji et al., “Spatio-temporal self-supervised learning for trafﬁc ﬂow
+prediction,” in Proc. AAAI Conf. Artif. Intell. , vol. 37, no. 4, 2023,
+pp. 4356–4364.
+[206] R. T. Chen, Y . Rubanova, J. Bettencourt, and D. K. Duvenaud, “Neu-
+ral ordinary differential equations,” in Proc. Adv. Neural Inf. Process.
+Syst., 31, 2018, pp. 6572–6583.
+[207] Z. Fang, Q. Long, G. Song, and K. Xie, “Spatial-temporal graph ODE
+networks for trafﬁc ﬂow forecasting,” in Proc. 27th ACM SIGKDD Int.
+Conf. Knowl. Discov. Data Mining , 2021, pp. 364–373.
+[208] M. Jin, Y . Zheng, Y .-F. Li, S. Chen, B. Y ang, and S. Pan, “Mul-
+tivariate time series forecasting with dynamic graph neural odes,”
+IEEE Trans. Knowl. Data Eng. , vol. 35, no. 9, pp. 9168–9180,
+Sep. 2023.
+[209] Y . Liang et al., “Mixed-order relation-aware recurrent neural networks
+for spatio-temporal forecasting,” IEEE Trans. Knowl. Data Eng., vol. 35,
+no. 9, pp. 9254–9268, Sep. 2023.
+[210] J. Choi, H. Choi, J. Hwang, and N. Park, “Graph neural controlled
+differential equations for trafﬁc forecasting,” in Proc. AAAI Conf. Artif.
+Intell., 2022, vol. 36, no. 6, pp. 6367–6374.
+[211] G. E. Karniadakis, I. G. Kevrekidis, L. Lu, P . Perdikaris, S. Wang, and L.
+Y ang, “Physics-informed machine learning,” Nature Rev. Phys.,v o l .3 ,
+no. 6, pp. 422–440, 2021.
+[212] T. Mallick, P . Balaprakash, E. Rask, and J. Macfarlane, “Transfer learning
+with graph neural networks for short-term highway trafﬁc forecasting,”
+in Proc. 25th Int. Conf. Pattern Recognit., 2021, pp. 10367–10374.
+[213] Y . Huang, X. Song, S. Zhang, and J. J. Q. Y u, “Transfer learning in trafﬁc
+prediction with graph neural networks,” in Proc. IEEE Int. Intell. Transp.
+Syst. Conf., 2021, pp. 3732–3737.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 20
+JIN et al.: SPA TIO-TEMPORAL GRAPH NEURAL NETWORKS FOR PREDICTIVE LEARNING IN URBAN COMPUTING: A SURVEY 5407
+[214] B. An, A. V ahedian, X. Zhou, W. N. Street, and Y . Li, “HintNet: Hi-
+erarchical knowledge transfer networks for trafﬁc accident forecasting
+on heterogeneous spatio-temporal data,” in Proc. SIAM Int. Conf. Data
+Mining, 2022, pp. 334–342.
+[215] Y . Tang, A. Qu, A. H. Chow, W. H. Lam, S. Wong, and W. Ma, “Domain
+adversarial spatial-temporal network: A transferable framework for short-
+term trafﬁc forecasting across cities,” in Proc. 31st ACM Int. Conf. Inf.
+Knowl. Manage., 2022, pp. 1905–1915.
+[216] Y . Liang, G. Huang, and Z. Zhao, “Cross-mode knowledge adap-
+tation for bike sharing demand prediction using domain-adversarial
+graph neural networks,” IEEE Trans. Intell. Transp. Syst. , 2023,
+doi: 10.1109/TITS.2023.3322717.
+[217] P . Deng, Y . Zhao, J. Liu, X. Jia, and M. Wang, “Spatio-temporal
+neural structural causal models for bike ﬂow prediction,” 2023,
+arXiv:2301.07843.
+[218] Y . Wang, A. Smola, D. Maddix, J. Gasthaus, D. Foster, and T.
+Januschowski, “Deep factors for forecasting,” in Proc. Int. Conf. Mach.
+Learn., 2019, pp. 6607–6617.
+[219] Y . Ovadia et al., “Can you trust your model’s uncertainty? evaluating
+predictive uncertainty under dataset shift,” in Proc. Adv. Neural Inf.
+Process. Syst., 2019, pp. 14003–14014.
+[220] X. Wang, H. Liu, C. Shi, and C. Y ang, “Be conﬁdent! towards trustworthy
+graph neural networks via conﬁdence calibration,” in Proc. Adv. Neural
+Inf. Process. Syst., 2021, vol. 34, pp. 23768–23779.
+[221] D. Wu et al., “Quantifying uncertainty in deep spatiotemporal forecast-
+ing,” inProc. 27th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining,
+2021, pp. 1841–1851.
+[222] H. Wen, Y . Lin, Y . Xia, H. Wan, R. Zimmermann, and Y . Liang, “DIFF-
+STG: Probabilistic spatio-temporal graph forecasting with denoising
+diffusion models,” 2023, arXiv:2301.13629.
+[223] Z. Shao, Z. Zhang, F. Wang, and Y . Xu, “Pre-training enhanced spatial-
+temporal graph neural network for multivariate time series forecasting,”
+in Proc. 28th ACM SIGKDD Int. Conf. Knowl. Discov. Data Mining ,
+2022, pp. 1567–1577.
+[224] K. He, X. Chen, S. Xie, Y . Li, P . Dollár, and R. Girshick, “Masked
+autoencoders are scalable vision learners,” in Proc. IEEE/CVF Conf.
+Comput. Vis. Pattern Recognit., 2022, pp. 16000–16009.
+[225] W. Zhang, Z. Lin, Y . Shen, Y . Li, Z. Y ang, and B. Cui, “Deep and ﬂexible
+graph neural architecture search,” inProc. Int. Conf. Mach. Learn., 2022,
+pp. 26362–26374.
+[226] P . Xu et al., “Do not train it: A linear neural architecture search
+of graph neural networks,” in Proc. Int. Conf. Mach. Learn. , 2023,
+pp. 38826–38847.
+[227] Y . Du et al., “ADARNN: Adaptive learning and forecasting of time
+series,” in Proc. 30th ACM Int. Conf. Inf. Knowl. Manage. , 2021,
+pp. 402–411.
+[228] Y . Xia et al., “Deciphering spatio-temporal graph forecasting: A causal
+lens and treatment,” 2023, arXiv:2309.13378.
+[229] X. Liu et al., “Do we really need graph neural networks for trafﬁc
+forecasting?,” 2023, arXiv:2301.12603.
+[230] A. Zeng, M. Chen, L. Zhang, and Q. Xu, “Are transformers effective for
+time series forecasting?,” in Proc. AAAI Conf. Artif. Intell., 2023, vol. 37,
+no. 9, pp. 11121–11128.
+[231] S.-A. Chen, C.-L. Li, N. Y oder, S. O. Arik, and T. Pﬁster,
+“TSMixer: An all-MLP architecture for time series forecasting,” 2023,
+arXiv:2303.06053.
+Guangyin Jin received the PhD degree from the Col-
+lege of Systems Engineering, National University of
+Defense Technology. He is currently an assistant re-
+search fellow with the National Innovative Institute of
+Defense Technology. He has authored or coauthored
+more than ten papers in JCR Q1-level international
+journals, such as IEEE Transactions on Intelligent
+Transportation Systems , TIST, TRC, INS, and top
+international conferences, such as AAAI, CIKM, and
+SIGSPA TIL. His research interests include spatial-
+temporal data mining, graph neural networks, and
+urban computing.
+Yuxuan Liang (Member, IEEE) received the PhD
+degree from the National University of Singapore. He
+is currently an assistant professor with the Intelligent
+Transportation Thrust, Hong Kong University of Sci-
+ence and Technology (Guangzhou). He is working on
+the research, development, and innovation of spatio-
+temporal data mining and AI, with a broad range
+of applications in smart cities. He has authored or
+coauthored more than 40 peer-reviewed papers in ref-
+ereed journals and conferences, such as KDD, WWW,
+NeurIPS, ICLR, ECCV , AAAI, IJCAI, Ubicomp, and
+TKDE. Those papers have been cited more than 2,000 times (Google Scholar
+H-Index: 21). He was recognized as one out of ten most innovative and impactful
+PhD students focusing on data science in Singapore by Singapore Data Science
+Consortium (SDSC).
+Yuchen Fang working toward the PhD with the
+University of Electronic Science and Technology of
+China. He has authored or coauthored several papers
+in top journals and conference proceedings, such
+as ICDE, SIGIR, AAAI, and IEEE Transactions on
+Intelligent Transportation Systems . His general re-
+search interests include spatio-temporal data mining,
+graph neural networks, and urban computing, with a
+special focus on trafﬁc forecasting.
+Zezhi Shao received the BE degree from Shandong
+University, Jinan, China, in 2019. He is currently
+working toward the PhD degree with the Institute of
+Computing Technology, Chinese Academy of Sci-
+ences, China. He has authored or coauthored sev-
+eral papers in top journals and conferences, such as
+IEEE Transactions on Knowledge and Data Engi-
+neering, SIGKDD, VLDB, and CIKM. His research
+interests include trafﬁc forecasting, multivariate time
+series forecasting, graph neural networks, and spatial-
+temporal data mining.
+Jincai Huang is currently a professor with the Col-
+lege of Systems Engineering of National University
+of Defense Technology, Changsha, Hunan, China.
+He has authored or coauthored more than 80 SCI /
+EI indexed papers. His main research interests in-
+clude artiﬁcial general intelligence, deep reinforce-
+ment learning, and multi-agent systems. He also is
+the director of the Machine Learning Committee of
+the Chinese Association for Artiﬁcial Intelligence.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 21
+5408 IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING, VOL. 36, NO. 10, OCTOBER 2024
+Junbo Zhang (Senior Member, IEEE) is currently a
+senior researcher of JD intelligent cities research. He
+is leading the Urban AI Product Department of JD iC-
+ity with JD Technology, and AI Lab of JD Intelligent
+Cities Research. Prior to that, he was with Micorsoft
+Research Asia from 2015 to 2018. He has authored
+or coauthored more than 60 research papers in spatio-
+temporal data mining and AI, urban computing, deep
+learning, and federated learning. He is an associate
+editor for ACM Transactions on Intelligent Systems
+and Technology. He was the recipient of a number of
+honors, including the Second Prize of the Natural Science Award of the Ministry
+of Education in 2021, 22nd and 23rd China Patent Excellence Award in 2021 and
+2022, CCF Award for Science and Technology Award–Technological Progress
+Outstanding Award in 2021. He is an ACM/CCF Senior Member.
+Yu Zheng (Fellow, IEEE) is currently the vice pres-
+ident of JD.COM and head JD Intelligent Cities Re-
+search. Before Joining JD.COM, he was a senior
+research manager with Microsoft Research. He is
+the editor-in-chief of ACM Transactions on Intelli-
+gent Systems and Technology and was the program
+co-chair of ICDE 2014 (Industrial Track), CIKM
+2017 (Industrial Track) and IJCAI 2019 (industrial
+track). He is also a keynote speaker of AAAI 2019,
+KDD 2019 Plenary Keynote Panel and IJCAI 2019
+Industrial Days. His monograph, entitled Urban Com-
+puting, has been used as the ﬁrst text book in this ﬁeld. In 2013, he was named
+one of the Top Innovators under 35 by MIT Technology Review (TR35) and
+featured by Time Magazine for his research on urban computing. In 2016, he
+was named an ACM Distinguished Scientist and elevated to an IEEE Fellow in
+2020 for his contributions to spatio-temporal data mining and urban computing.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:33:29 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,17 @@
+dataset,period,model,before,after,addition,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+canada,test2026,xgboost,A,B,Calendar,-12.367857679612046,-22.698516669797954,-0.35393058858697013,9216,True,Exploratory support
+canada,test2026,xgboost,A,C,Weather,-3.4358759090028537,-10.718539105965016,4.860692577927603,9216,True,Inconclusive
+canada,test2026,xgboost,B,D,Weather given calendars,-16.401427599038406,-24.270984114293324,-8.827675454464128,9216,True,Exploratory support
+canada,test2026,xgboost,C,D,Calendar given weather,-25.333409369647594,-36.50993807262458,-13.50188207484342,9216,True,Exploratory support
+canada,test2026,lstm,A,B,Calendar,-0.6087741574626292,-9.52384571675937,7.825383328764751,9216,False,Inconclusive
+canada,test2026,lstm,A,C,Weather,17.442558428474022,4.493025876747157,31.329791878266956,9216,False,Not supported
+canada,test2026,lstm,B,D,Weather given calendars,-16.545756859932542,-23.158471860993217,-9.767488730817167,9216,True,Exploratory support
+canada,test2026,lstm,C,D,Calendar given weather,-34.597089445869194,-46.74164865764769,-23.05857954871627,9216,True,Exploratory support
+canada,test2026,base_stgnn,A,B,Calendar,-22.16054916674172,-33.8903708345585,-8.469666024051055,9216,True,Exploratory support
+canada,test2026,base_stgnn,A,C,Weather,-4.940902663954348,-13.679608257733502,4.578873662359501,9216,False,Inconclusive
+canada,test2026,base_stgnn,B,D,Weather given calendars,-21.923436047128558,-30.806077823311327,-12.222377038507659,9216,True,Exploratory support
+canada,test2026,base_stgnn,C,D,Calendar given weather,-39.14308254991593,-54.96127520647954,-24.31851549630852,9216,True,Exploratory support
+canada,test2026,multiscale_stgnn,A,B,Calendar,-37.317923224040044,-49.23627549814129,-25.437408234479005,9216,True,Exploratory support
+canada,test2026,multiscale_stgnn,A,C,Weather,-2.155255569969576,-10.312874966024628,5.872057064176561,9216,False,Inconclusive
+canada,test2026,multiscale_stgnn,B,D,Weather given calendars,-15.58279162725088,-21.358939670195458,-10.424390425546923,9216,True,Exploratory support
+canada,test2026,multiscale_stgnn,C,D,Calendar given weather,-50.745459281321345,-64.58271897890042,-36.44126428786612,9216,True,Exploratory support

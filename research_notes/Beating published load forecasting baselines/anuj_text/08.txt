@@ -1,0 +1,1114 @@
+
+=== PAGE 1 ===
+Electric Power Systems Research 225 (2023) 109873
+Available online 3 October 2023
+0378-7796/© 2023 Elsevier B.V. All rights reserved.
+Short-term load forecasting using spatial-temporal embedding graph 
+neural network 
+Chuyuan Wei a, Dechang Pi a,*, Mingtian Ping a, Haopeng Zhang b 
+a College of Computer Science and Technology, Nanjing University of Aeronautics and Astronautics, Nanjing, 210016, China 
+b Beijing Institute of Spacecraft System Engineering, Beijing, 100094, China   
+ARTICLE INFO  
+Keywords: 
+Short-term load forecasting 
+Graph neural network 
+Spatial-temporal forecasting 
+Deep learning 
+ABSTRACT  
+Accurate short-term load forecasting is of great significance to the efficient operation of power grids. Nowadays, 
+graph neural network (GNN) is widely used to capture the implicit spatial dependencies among electricity users 
+for spatial-temporal load forecasting. However, most existing methods have the following shortcomings: (1) Lack 
+of spatial dependencies represented by directed dynamic graphs. (2) Being limited to plain GNNs, which usually 
+suffer from over-smoothing when the network goes deeper, thus harming the prediction accuracy. (3) Failing to 
+capture the periodicity in load data. To address these problems, we propose a novel Spatial-Temporal Embedding 
+Graph Neural Network (STEGNN). We first construct the directed static graph and directed dynamic graphs. Then 
+we utilize a novel exponential moving average graph convolutional network (EMA-GCN) to capture the spatial 
+dependencies. The periodicity is captured by two sets of trainable temporal embeddings. Finally, we make 
+predictions based on these spatial and temporal features. To evaluate the effectiveness of our method, we 
+conduct comparative experiments on two real-world datasets. Results demonstrate that our model outperforms 
+the state-of-the-art baselines and considerably improves the prediction accuracy.   
+1. Introduction 
+A stable electricity supply is vital to economic development. Load 
+forecasting is a crucial task for electricity utilities, as it helps them 
+effectively plan for generating, transmitting, and distributing electricity 
+[1,2]. Accurate load forecasting can ensure the stability and reliability of 
+the power grid and reduce the cost of generation. At the same time, the 
+development of the smart grid has led to a dramatic increase in the 
+number of sensors in the power grid, enabling more convenient collec-
+tion of electricity consumption data, which also provides crucial data 
+support for load forecasting. 
+Depending on the predication horizons, load forecasting can be 
+divided into short-term load forecasting (forecasting load from a few 
+minutes to a few hours later), medium-term load forecasting (forecasting 
+load from a month to a year later), and long-term load forecasting 
+(forecasting load for several years later). In recent years, short-term load 
+forecasting (STLF) has attracted the attention of more and more re-
+searchers. It is of great research value because it can reflect the changes 
+in supply and demand in the grid promptly [3,4], thus helping people to 
+make reasonable generation and transmission plans and achieve 
+real-time dispatch of electricity more efficiently [5]. 
+As a typical time series regression task [6], methods for STLF can be 
+divided into three categories: statistical methods, machine learning 
+methods, and deep learning methods. Statistical methods include 
+autoregressive (AR) [7], autoregressive moving average (ARMA) [8], 
+autoregressive integrated moving average (ARIMA) [9], etc. However, 
+statistical methods are not commonly used because they tend to have 
+low prediction accuracy when dealing with high-dimensional data and 
+long prediction horizons. 
+Machine learning methods include support vector machine (SVM) 
+[10], XGBoost [11], LightGBM [12], etc. This class of methods has a 
+moderate improvement in prediction accuracy compared to statistical 
+methods and is better able to learn complex nonlinear relationships in 
+historical data. However, the prediction accuracy of classical machine 
+learning algorithms depends heavily on the quality of feature engi-
+neering, so using this type of algorithm for prediction requires extra 
+manpower and time for feature extraction, which cannot meet the re-
+quirements of STLF for prediction speed. 
+The rapid development of deep learning techniques provides a new 
+course for STLF. Deep learning models can automatically extract critical 
+features from the raw data to achieve convenient end-to-end prediction. 
+Commonly used algorithms include multilayer perceptron (MLP) [13], 
+recurrent neural network (RNN) [14], long short-term memory (LSTM) 
+* Corresponding author. 
+E-mail address: pinuaa@nuaa.edu.cn (D. Pi).  
+Contents lists available at ScienceDirect 
+Electric Power Systems Research 
+journal homepage: www.elsevier.com/locate/epsr 
+https://doi.org/10.1016/j.epsr.2023.109873 
+Received 10 January 2023; Received in revised form 29 August 2023; Accepted 19 September 2023   
+
+=== PAGE 2 ===
+Electric Power Systems Research 225 (2023) 109873
+2
+[15], etc. 
+However, the aforementioned methods make predictions mainly 
+based on the temporal dependencies of load data and do not fully exploit 
+the implicit spatial dependencies among electricity users. Therefore, 
+researchers have turned their attention to graph neural networks (GNN) 
+[16], which are widely used for processing non-Euclidean data. Lin et al. 
+[17] were the first to apply graph neural networks to short-term load 
+forecasting. Subsequently, more GNN-based STLF methods were 
+proposed. 
+Unfortunately, most of the existing GNN-based STLF methods have 
+certain shortcomings. First, some of the existing methods represent the 
+relationships among electricity users only by static graphs and thus 
+cannot reflect the dynamics of spatial dependencies. Second, most 
+existing methods only construct undirected dynamic graphs which 
+contain less information than directed graphs. Third, most of the exist-
+ing methods use only plain GNNs, which may suffer from over- 
+smoothing when the network goes deeper, thus harming the predic-
+tion accuracy. To address these problems, we first propose a directed 
+dynamic graph construction method based on the additive attention 
+mechanism. We then propose an exponential moving average graph 
+convolutional network (EMA-GCN) to alleviate the over-smoothing 
+problem of deep GNN. 
+We should also not underestimate the significance of temporal de-
+pendencies in short-term load forecasting. Periodicity is one of the most 
+important temporal dependencies in electric load data. As an example, 
+residential loads are generally lower in the early morning and higher in 
+the evening. However, most existing methods fail to capture the peri-
+odicity. Therefore, we propose a temporal embedding module. In this 
+module, we utilize 24 trainable time embeddings to represent the 24 h of 
+the day and 7 trainable day embeddings to represent the seven days of 
+the week. With model training, these temporal embeddings will auto-
+matically capture the power consumption patterns for any hour of the 
+week. 
+In This paper, we propose a novel Spatial-Temporal Embedding 
+Graph Neural Network (STEGNN). The main contributions of this paper 
+are summarized as follows:  
+• Propose a method for constructing directed dynamic graphs, which 
+contain richer information than undirected graphs.  
+• Combine exponential moving average with graph convolutional 
+network (EMA-GCN) to mitigate the over-smoothing problem of 
+deep GCN, thus improving the prediction accuracy.  
+• Innovatively use trainable temporal embeddings to capture the 
+periodicity in load data. This approach is also highly interpretable. 
+This paper is organized as follows. Section 1 introduces the research 
+background and the contributions of this paper. Section 2 introduces the 
+relevant works. Section 3 describes the implementation of STEGNN in 
+detail. Section 4 describes the experimental setup. Section 5 presents the 
+experimental results. Section 6 concludes the paper. 
+2. Related work 
+With the development of the smart grid, a variety of short-term load 
+forecasting methods have been proposed. In the early years, statistical 
+and machine learning methods were widely used for short-term load 
+forecasting, such as ARMA [8], ARIMA [9], and SVM [10], etc. 
+However, with the rapid development of deep learning, researchers 
+are focusing more on the neural network-based STLF algorithm. Many 
+commonly used neural networks, such as RNN [14], CNN [18], and 
+LSTM [15], have achieved great success. In recent years, many re-
+searchers have innovated based on these classical deep learning algo-
+rithms and proposed a large number of more advanced methods for 
+STLF. Kim et al. [19] proposed a recursive inception convolutional 
+neural network, which utilizes a 1-D CNN to adjust the hidden state of 
+RNN. Wang et al. [20] proposed an STLF method based on a bidirec-
+tional LSTM where weights are adjusted using an attention mechanism. 
+Wu et al. [21] proposed a hybrid GRU-CNN model where features are 
+extracted by GRU and CNN separately and then fed into fully connected 
+layers for prediction, achieving higher forecast accuracy on real-world 
+datasets than single models. Ghulam Hafeez et al. [22] utilized modi-
+fied mutual information for data pre-processing and factored condi-
+tional restricted Boltzmann machine for load forecasting. They further 
+proposed a novel genetic wind-driven algorithm for parameter optimi-
+zation. Imran Khan et al. [23] proposed a hybrid load forecasting 
+method which integrates feature engineering, modified firefly optimi-
+zation algorithm and SVR. However, these methods cannot handle the 
+spatial dependencies among electricity users when dealing with 
+spatial-temporal load forecasting tasks. Therefore, the researchers tried 
+to address this problem using graph neural networks. 
+Before we review GNN-based load forecasting methods, we would 
+like to briefly introduce the graph neural networks. GNNs are a useful 
+tool for handling non-Euclidean data and can be categorized into 
+spectral-based GNNs and spatial-based GNNs. Due to the limitations of 
+spectral-based GNNs in inductive learning, spatial-based GNNs are 
+Nomenclature 
+Astatic Adjacency matrix of the static graph 
+Adynamic Adjacency matrix of the dynamic graph 
+Dnode Dimension of the node embeddings 
+DS Dimension of the spatial embeddings 
+DT Dimension of the temporal embeddings 
+EMA-GCN Exponential moving average graph convolutional 
+network 
+FC Fully connected layer 
+F Prediction horizon 
+GNN Graph Neural Network 
+GCN Graph Convolutional Network 
+h(k) v Embedding of node v at k-th GCN layer 
+H(k) Embeddings of all nodes at k-th GCN layer 
+L Number of MLP layers 
+N Number of electricity users 
+P Looking back length 
+STLF Short-term load forecasting 
+STEGNN Spatial-Temporal Embedding Graph Neural Network 
+Sstatic t Static spatial embeddings 
+Sdynamic t Dynamic spatial embeddings 
+Ttime t Time embedding of time step t 
+Tday t Day embedding of time step t 
+TTime t Time embedding of time step t after N copies 
+TDay t Day embedding of time step t after N copies 
+X All historical load 
+Xi t Load data of the i th user at time step t 
+Xt  P:t A historical load sequence of length P 
+Yt+F Ground truth at time step t + F 
+̂Yt+F Predicted value at time step t + F 
+Yi t+F The i-th element of the ground truth at time step t + F 
+̂Y i t+F The i-th element of the predicted value at time step t + F 
+‖ Concatenate operation  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 3 ===
+Electric Power Systems Research 225 (2023) 109873
+3
+becoming more popular. Many spatial-based GNNs, such as GCN [16], 
+GAT [24], GraphSAGE [25], and GIN [26], have achieved huge success 
+in graph representation learning due to their strong power to aggregate 
+neighbor node information. However, these GNNs usually suffer from 
+over-smoothing when the network goes deep. Researchers have made 
+improvements to address this flaw. Li et al. [27] innovatively introduced 
+the idea of ResNet, DenseNet, and dilated convolution into GCN and 
+successfully built a very deep network. Li et al. [28] first pointed out that 
+the GCN is a special kind of Laplacian smoothing, then proposed two 
+novel training methods to improve GCN’s performance. Xu et al. [29] 
+proposed a layer aggregator to select useful information from the out-
+puts of all layers, thus avoiding the noise introduced by deep GCN layers. 
+In 2018, Li et al. [30] proposed a traffic forecasting model named 
+DCRNN, which is the first attempt to apply graph neural networks to 
+spatial-temporal forecasting. Due to the ability of GNNs to handle the 
+spatial dependencies among different nodes, GNN-based spa-
+tial-temporal forecasting algorithms have achieved great success [31,32, 
+33]. Inspired by them, some GNN-based load forecasting methods have 
+been proposed successively. However, a predefined graph is usually not 
+available in STLF. Therefore, graph construction algorithms are essential 
+in most cases. Lin et al. [17] construct an undirected static graph by 
+trainable node embeddings, then utilize GraphWaveNet to capture both 
+spatial and temporal dependencies in residential houses. Arastehfar 
+et al. [34] proposed a Graph Convolutional Recurrent Neural Network 
+which groups electricity users by K-means clustering and correlation 
+analysis, constructs undirected dynamic subgraphs within the group and 
+applies a single-layer graph convolutional network on each LSTM cell. 
+Liu et al. [35] utilize spectral GCN to handle the spatial dependencies, 
+but they conducted experiments on a dataset with predefined graphs. 
+Huang et al. [36] construct an undirected dynamic graph by calculating 
+the rapid maximal information coefficient of the two nodes. They then 
+capture the spatial and temporal dependencies by GCN and GRU, 
+respectively. Liao et al. [37] propose a wind power forecasting method 
+which constructs undirected dynamic graphs by Pearson correlation 
+coefficient, then utilize GCN and LSTM to capture the spatial and tem-
+poral dependencies, respectively. Wang et al. [38] construct undirected 
+dynamic graphs by normalized mutual information, then utilize GCN to 
+capture the spatial dependencies. Some researches outside the field of 
+STLF are also worth reviewing. Geng et al. [39] propose a 
+spatial-temporal wind forecasting method, which constructs undirected 
+dynamic graphs by Euclidean distance. Spatial and temporal de-
+pendencies are captured by spectral GCN and LSTM. Guo et al. [40] 
+propose a spatial-temporal traffic forecasting method. They utilize 
+scaled dot-product attention to dynamically adjust the weights in the 
+predefined graph. GCN and multi-head self-attention are utilized to 
+capture the spatial and temporal dependencies, respectively. Table 1 
+summarizes the state-of-the-art spatial-temporal forecasting algorithms 
+in recent years. 
+Finally, we will review some research on the periodicity of time se-
+ries. To capture the periodicity of load data, Eskandari et al. [41] 
+encoded season, weekend, weekday, and holiday by one-hot coding. 
+Deng et al. [42] encoded the time location in a day and the day location 
+in a week and year by a trigonometric function-based periodic coding 
+strategy. Similar to Deng, Cai et al. [43] utilize periodic position 
+encoding to capture the periodicity in traffic data. There are also a few 
+methods that utilize trainable temporal embeddings. Guo et al. [44] 
+assigned a trainable temporal embedding for each position in the input 
+sequence. However, the actual temporal information of the input 
+sequence (such as the time location in a day) is different for each 
+training sample. Thus, this method cannot capture the periodicity pre-
+cisely. The research by Shao et al. [45] inspired us the most. They 
+assigned a trainable temporal embedding to each hour of the day and 
+each day of the week. However, they use only the temporal embeddings 
+of the last time step in the input sequence to predict the next 24 time 
+steps, which means they did not select the appropriate temporal em-
+beddings to make predictions. Therefore, the periodicity won’t be 
+captured precisely. Although we also use 24 embeddings to represent 
+the 24 h of the day and 7 embeddings to represent the seven days of the 
+week, our embedding selection strategy is different, and we also propose 
+a two-stage training method to help these embeddings better capture the 
+periodicity. Therefore, there is a significant difference between our 
+Table 1 
+Comparison with the latest spatial-temporal forecasting algorithms.  
+Methods Application Kind of GNN 
+employed 
+Type of graph 
+constructed 
+Ref [17] Short-term load 
+forecasting 
+GraphWaveNet Static graph 
+(undirected) 
+Ref [34] Short-term load 
+forecasting 
+Plain GCN Dynamic graphs 
+(undirected) 
+Ref [35] Short-term load 
+forecasting 
+Spectral GCN None 
+Ref [36] Short-term load 
+forecasting for wide- 
+area multiple buses 
+Plain GCN Dynamic graphs 
+(undirected) 
+Ref [37] Ultra-short-term wind 
+power forecasting 
+Plain GCN Dynamic graphs 
+(undirected) 
+Ref [38] Ultra-short-term wind 
+power forecasting 
+Plain GCN Dynamic graphs 
+(undirected) 
+Ref [39] wind speed 
+forecasting 
+Plain GCN Dynamic graphs 
+(undirected) 
+Ref [40] Traffic forecasting Plain GCN Dynamic graphs 
+(undirected) 
+Proposed Short-term load 
+forecasting 
+EMA-GCN Static graph 
+(directed) and 
+Dynamic graphs 
+(directed)  
+Fig. 1. The architecture of STEGNN, which consists of a spatial embedding module, a temporal embedding module, and an output module.  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 4 ===
+Electric Power Systems Research 225 (2023) 109873
+4
+approach and Shao’s approach. 
+3. Framework of STEGNN 
+STEGNN consists of a spatial embedding module, a temporal 
+embedding module, and an output module. The architecture of STEGNN 
+is shown in Fig. 1. 
+The spatial embedding module is composed of a static graph 
+constructor, a dynamic graph constructor, and two exponential moving 
+average graph convolutional networks. Two graphs are first constructed, 
+and then we employ EMA-GCNs to capture the spatial dependencies. The 
+temporal embedding module captures the periodicity in load data. The 
+output module concatenates all the features obtained from the spatial 
+embedding module and temporal embedding module and then feeds 
+them to a feature decoder to get the forecasting result. 
+3.1. Problem formulation 
+The task of spatial temporal short-term load forecasting can be 
+treated as a multivariate time series forecasting problem where each 
+electricity user is represented by a variable in the multivariate time 
+series. We denote all historical data as a tensor X∈ RT×N, where T is the 
+length of the data, N is the number of electricity users, and Xi t represents 
+the load data of the i-th user at time step t. We aim to predict the F-step- 
+ahead load Yt+F ∈ RN for a given historical load sequence Xt  P:t ∈ RP×N 
+of length P. 
+3.2. Spatial embedding module 
+3.2.1. Static graph constructor 
+The key concept of the spatial embedding module is to utilize graph 
+neural networks to handle the implicit spatial dependencies among 
+electricity users. However, in most cases, raw load data does not contain 
+a predefined graph structure which is a prerequisite for employing graph 
+neural networks. Taking the application of graph neural networks in 
+traffic forecasting as an example, the road network can be regarded as a 
+graph structure. However, it is difficult to predetermine the relation-
+ships among electricity users by their locations since demographics and 
+lifestyles are involved. 
+This paper utilizes a method proposed in [46] to address this prob-
+lem. The process of static graph construction is shown in Eq. (1) to Eq. 
+(4) 
+M1 = tanh(ε⋅FC1(E1)) (1)  
+M2 = tanh(ε⋅FC2(E2)) (2)  
+Astatic = ReLU
+ 
+tanh
+ 
+ε
+ 
+M1MT 2   M2MT 1 ))) (3)  
+for i in[1, 2, ⋯, N] :
+idx= argtopk(Astatic[i, :])
+Astatic[i,  idx]= 0
+(4)  
+where E1, E2∈ RN×Dnode represent two sets of trainable static node em-
+beddings, N is the number of electricity users, Dnode is the dimension of 
+node embeddings, FC1, FC2 are two fully connected layers of dimension 
+Dnode× Dnode, ε is a model hyperparameter, tanh and ReLU are activation 
+functions, function argtopk returns the index of the largest k elements in 
+each row of the matrix, Astatic is the adjacency matrix of a directed static 
+graph. 
+Eq. (1) and Eq. (2) first perform a series of transformations on E1,E2. 
+α controls the saturation rate of function tanh. In Eq. (3), M2MT 1 =
+(M1MT 2) T . Let us denoteM1MT 2 as B and suppose there are only three 
+nodes in the graph, then we can get: 
+M1MT 2   M2MT 1 = B  BT =
+⎛
+⎝
+0 b12  b21 b13  b31
+b21  b12 0 b23  b32
+b31  b13 b32  b23 0
+⎞
+⎠
+We can see that Bij  = -Bji. Therefore, after applying ReLU function, 
+one of them will be set to zero. At this point, we get a directed graph. Eq. 
+(4) eliminates the weaker connections and only retains the top-k closest 
+nodes as neighbors. Finally, a directed static graph represented by ad-
+jacency matrix Astatic is obtained. 
+3.2.2. Dynamic graph constructor 
+Although applying graph neural networks on static graphs can cap-
+ture the spatial dependencies among electricity users, there are still 
+limitations. Representing the dynamic spatial dependencies among 
+electricity users using static graphs is challenging. For instance, the 
+power consumption patterns of household 1, which works from Mon-
+days to Fridays, and household 2, which works from Mondays to Sat-
+urdays, may be quite similar during weekdays but significantly vary on 
+Saturdays. Therefore, constructing dynamic graphs is necessary to 
+improve the prediction accuracy. 
+However, most existing methods only construct undirected dynamic 
+graphs, which contain less information than directed graphs. To address 
+these problems, we propose a directed dynamic graph constructor based 
+on additive attention mechanism. Our method innovatively treats the 
+historical load itself as dynamic node embeddings, so that the corre-
+sponding graphs can be constructed to reflect the dynamic spatial de-
+pendencies within input sequences. The process of dynamic graph 
+construction is shown in Eq. (5) to Eq. (8) 
+eij = αT [ WXi t  P:t ‖ WXj t  P:t ]) i, j∈[1, N] (5)  
+Adynamic = LeakyReLU(E), Eij = eij (6)  
+for i in[1, 2, ⋯, N] :
+idx= argtopk
+ 
+Adynamic[i, :]
+)
+Adynamic[i,  idx]=  109
+(7)  
+Adynamic = softmax
+ 
+Adynamic
+)
+(8)  
+where Xi t  P:t ∈ RP×1 is the historical load of the i-th electricity user, ‖
+denotes the vector concatenation operation, W is a model parameter of 
+dimension Dnode× P, and α is a model parameter of dimension 2Dnode×
+1, LeakyReLU and softmax are activation functions, Adynamic is the ad-
+jacency matrix of a directed dynamic graph. 
+In Eq. (5), we utilize additive attention to calculate the weights be-
+tween each two nodes. Note that additive attention is asymmetrical, 
+because a→‖ b→∕= b→‖ a→. In Eq. (6), we apply the LeakyReLU function to 
+introduce non-linearity. Similar to the static graph constructor, Eq. (7) 
+eliminates the weaker connections. However, we set the weights of 
+weaker connections to a very small number   109 instead of 0 because 
+we will utilize softmax function to get attention weights in Eq. (8). In 
+this way, we can construct a directed dynamic graph Adynamic. 
+3.2.3. Exponential moving average graph convolutional network 
+After deriving the two adjacency matrices Astatic and Adynamic, a 
+method for propagating the historical load of electricity users in the two 
+graphs is required. Spatial-based graph convolutional network (referred 
+to as GCN) is a commonly used method. The key of GCN, which extends 
+convolution operation from images or grids to non-Euclidean data, is to 
+learn a function f that generates a representation of node v by aggre-
+gating its own embeddings and those of its neighboring nodes. Eq. (9) 
+and Eq. (10) outline the general form of a GCN 
+h(0) v = xv,∀v∈ V (9)  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 5 ===
+Electric Power Systems Research 225 (2023) 109873
+5
+h(k) v = f(k)
+⎛
+⎜⎝W(k)⋅
+∑
+u∈N(v)
+h(k  1) u
+|N(v)| + B(k)⋅h(k  1) v
+⎞
+⎟⎠ (10)  
+where h(0) v is the original embeddings of node v, h(k) v represents the em-
+beddings of node v at step k, N(v) represents the set of v’s neighbors, 
+|N(v)| denotes the number of v’s neighbors, f(k) represents a function for 
+aggregating node embeddings, W(k) and B(k) represent the parameters of 
+the k-th layer. 
+However, plain GCNs tend to perform poorly when the network goes 
+deeper because of the over-smoothing problem. To address this problem, 
+we propose an exponential moving average graph convolutional 
+network (EMA-GCN), shown in Eq. (11) to Eq. (14). 
+H(0) = Xt  P:t (11)  
+θ(k) = H(k  1)̃A (12)  
+H(k) = βH(k  1)+(1  β)θ(k) (13)  
+S= FC
+ 
+H(1)‖H(2)‖ ⋯‖H(k)) (14) 
+In Eq. (11), H(0) ∈ RP×N denotes the original information of all nodes. 
+In Eq. (12), k denotes the convolution depth, θ(k) is the new feature 
+generated by k-th graph convolution. ̃A=̃D   1 (A+ I), and ̃D is the de-
+gree matrix of A+ I. Compared with A, ̃A has been normalized and has 
+an additional self-loop. Using ̃A can avoid the problem of nodes losing 
+their own information and excessive changes in the range of values 
+caused by multiplication with A. In Eq. (13), H(k) denotes the informa-
+tion of all nodes at step k. β is a model hyperparameter which regulates 
+the proportion of the previous layer’s information retained in each step. 
+By combining EMA with GCN, we can keep part of the information of the 
+shallow GCN layers in the deep GCN layers, thus alleviating the over- 
+smoothing problem. In Eq. (14), S∈ RDS×N denotes the output of EMA- 
+GCN, where DS is the dimension of spatial embeddings. ‖ denotes the 
+concatenation operation, and FC is a fully connected layer of dimension 
+DS× kP. Even with the help of EMA, we still cannot guarantee all the 
+information from deep GCN layers will benefit the model performance. 
+Inspired by [29], we concatenate the information obtained from each 
+step then utilize a fully connected layer for feature selection. 
+Finally, we apply this EMA-GCN on the static and dynamic graph to 
+obtain the static spatial embedding Sstatic t ∈ RDS×N and dynamic spatial 
+embedding Sdynamic t ∈ RDS×N. 
+3.3. Temporal embedding module 
+Periodicity is a common characteristic in modern power systems. For 
+example, residential electricity consumption is usually lower in the early 
+morning and higher at night. To capture such periodicity, we propose 
+this temporal embedding module. We divide a day into 24 h and a week 
+into 7 days, two sets of trainable temporal embeddings Ttime∈ R24×DT 
+and Tday∈ R7×DT are utilized to capture the daily and weekly period-
+icity, respectively, where DT is the dimension of temporal embeddings. 
+These temporal embeddings are randomly initialized model parameters 
+and will be continuously optimized with model training. We denote the 
+temporal embeddings of time step t as Ttime t ∈ RDT and Tday t ∈ RDT . 
+Note that we aim to predict the F-step-ahead load Yt+F. Thus, we 
+should get the temporal embeddings of time step t + F, which are Ttime t+F 
+and Tday t+F. Fig. 2 displays how temporal embeddings are selected. Besides, 
+we assume all electricity users share the same periodicity; hence we 
+replicate Ttime t+F and Tday t+F N times to obtain the temporal embedding 
+matrices TTime t+F ∈ RDT×N and TDay t+F ∈ RDT×N for all users. 
+Considering that the randomly initialized temporal embeddings may 
+cause difficulties in model training, we further propose a novel two- 
+stage model training algorithm to exploit the full potential of temporal 
+embeddings. In stage one, we train a naïve model to pre-optimize the 
+randomly initialized temporal embeddings. As illustrated in Fig. 3, this 
+naïve model consists of just the temporal embeddings and a fully con-
+nected layer. In stage two, we initialize the main model (STEGNN) with 
+pre-optimized temporal embeddings, then we train the main model. It 
+should be noted that during the main model training, temporal em-
+beddings are not fixed and will be further optimized. 
+3.4. Output module 
+From spatial embedding module, we get the static and dynamic 
+spatial embeddings, denoted as Sstatic t ∈ RDS×N and Sdynamic t ∈ RDS×N. 
+From temporal embedding module, we get the temporal embeddings 
+TTime t+F ∈ RDT×N and TDay t+F ∈ RDT×N. Then we transform the original load 
+data Xt  P:t ∈ RP×N into the latent space Ct ∈ RP×N by a fully connected 
+layer, shown in Eq. (15) 
+Ct = FC(Xt  P:t) (15) 
+This FC layer functions as a shortcut. Even in the worst case, where 
+the spatial embedding module fails to generate any valuable features, 
+the original input data is still retained by this FC layer. Subsequently, we 
+concatenate the spatial and temporal features with Ct, shown in Eq. (16) 
+Zt = Ct‖Sstatic t ‖Sdynamic t ‖ TTime t+F ‖TDay t+F (16)  
+whereZt ∈ RD×N, D= P+ 2DS+ 2DT. We then utilize the MLP which is a 
+simple but effective method as the feature decoder. We further enhance 
+the stability of the MLP with residual connections. The architecture of 
+the MLP layer is shown in Eq. (17) 
+Z(i+1) t = FCi 2   ReLU   FCi 1   Z(i) t ))) + Z(i) t (17)  
+where FCi 1 and FCi 2 are both fully connected layers with dimension D×
+D. Finally, the forecasting result is obtained by feeding Z(L) t ∈ RD×N into 
+Fig. 2. Temporal embeddings selection for predicting the F-step-ahead load. 
+We first get the temporal information (time in a day and day in a week) of the F- 
+step-ahead load, then select the corresponding time embedding and 
+day embedding. 
+Fig. 3. The architecture of the naïve model, which uses only temporal infor-
+mation for prediction. 
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 6 ===
+Electric Power Systems Research 225 (2023) 109873
+6
+an output layer, shown in Eq. (18) 
+̂Yt+F = FCoutput
+ 
+Z(L) t ) (18)  
+where FCoutput is a fully connected layer with dimension D × 1, ̂Yt+F is 
+the predicted value of time step t + F. 
+We choose Mean Absolute Error (MAE) as the loss function, shown in 
+Eq. (19) 
+Loss(Y,̂Y)= 1 N ∑N i=1 ⃒⃒̂Y i t+F  Yi t+F ⃒⃒ (19)  
+where ̂Y i t+F is the i-th element of predicted value, Yi t+F is the i-th element 
+of ground truth. 
+Algorithm 1 describes the forward propagation of STEGNN. 
+We would like to analyze the time complexity of model forward 
+propagation. For a given input sequence Xt  P:t ∈ RP×N, where P is the 
+sequence length and N is the number of electricity users. The time 
+complexity of constructing a static graph is O(DnodeN2), where Dnode is 
+the dimension of node embeddings. The time complexity of constructing 
+a dynamic graph is O(PDnodeN+ DnodeN2). The time complexity of EMA- 
+GCN is O(PN2). The time complexity of temporal embedding module is 
+O(N). The time complexity of output module is O(PN2). Therefore, the 
+time complexity of STEGNN forward propagation is O(PDnodeN +
+DnodeN2+ PN2). 
+The parameters of STEGNN are first initialized by kaiming initiali-
+zation [46], and then iteratively optimized as shown in Algorithm 2. 
+4. Experimental setup 
+4.1. Data preparation 
+We evaluate the proposed model on two public datasets. The first 
+dataset is TMY3 Locations Load Profiles1. This dataset contains hourly 
+residential load data for several regions in the United States in 2012. 
+Environmental variables are not included. In this dataset, we selected 
+load data from Florida (FL) and California (CA) for the experiment. 
+The second dataset is Portugal Electricity Load2, which contains 
+hourly loads for 321 users between 2012 and 2014. Environmental 
+variables are also not included. Table 2 summarizes the data we used in 
+this experiment. 
+Following the conventions of time-series forecasting research, we 
+divide each dataset into training set (60 %), validation set (20 %) and 
+testing set (20 %), chronologically. The preprocessing process is 
+described by Eq. (20). 
+xnorm = x  min(Xtrain) max(Xtrain)  min(Xtrain) (20)  
+4.2. Evaluation metrics and baselines 
+Mean Absolute Error (MAE), Mean Absolute Percentage Error 
+(MAPE), Root Mean Square Error (RMSE), Root Relative Squared Error 
+(RSE) and Correlation Coefficient (CORR) are selected as evaluation 
+metrics to assess the model performance. Note that for CORR, a higher 
+value is better, while for other metrics, a lower value is better. The five 
+evaluation metrics are calculated as in Eq. (21) to Eq. (25), where M 
+denotes the sample size. 
+MAE= 1 MN ∑M i=1 ∑N j=1 ⃒⃒Yj i  ̂Y j i ⃒⃒ (21)  
+MAPE= 100% MN ∑M i=1 ∑N j=1 ⃒⃒⃒⃒ Yj i  ̂Y j i Yj i ⃒⃒⃒⃒ (22)  
+RMSE=
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+1
+MN
+∑M
+i=1
+∑N
+j=1
+ 
+Yj i  ̂Y j i )2
+√
+(23)  
+RSE=
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅∑M
+i=1
+∑N
+j=1
+ 
+Yj i  ̂Y j i )2
+√
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅∑M
+i=1
+∑N
+j=1
+ 
+mean(Y)  Yj i )2
+√ (24)  
+CORR= 1 N ∑N j=1
+∑M
+i=1
+ 
+Yj i  mean   Yj)) ̂Y j i  mean  ̂Y j)) ̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅∑M
+i=1
+ 
+Yj i  mean   Yj))2∑M i=1  ̂Y j i  mean  ̂Y j))2
+√ (25) 
+In this paper, eight baselines are selected for comparison experi-
+ments, including RNN [14], TCN [48], LSTNet [49], TPA-LSTM [50], 
+GCRNN [34], MTGNN [47], IGMTF [51], and MTGODE [52]. The first 
+four are non-GNN baselines. The last four are state-of-the-art GNN-based 
+Algorithm 1 
+Spatial-temporal embedding graph neural network forward propagation.  
+Input: load data Xt  P:t ∈ RP×N, input length P, number of electricity users N, 
+prediction horizon F, number of MLP layers L 
+Output: forecasting resultŝYt+F ∈ RN 
+1: Construct the static graph Astatic according to Eq. (1) to Eq. (4). 
+2: Construct the dynamic graph Adynamic according to Eq. (5) to Eq. (8). 
+3: Input Xt  P:t and Astatic into the EMA-GCN, get the static spatial embedding 
+Sstatic t . The details are shown in Eq. (11) to Eq. (14). 
+4: Input Xt  P:t and Adynamic into the EMA-GCN, get the dynamic spatial 
+embedding Sdynamic t . The details are shown in Eq. (11) to Eq. (14). 
+5: Get the temporal embeddings Ttime t+F and Tday t+F as shown is Fig. 2. 
+6: Replicate the temporal embeddings N times, get TTime t+F and TDay t+F . 
+7: Input Xt  P:t into a fully connected layer, get Ct. 
+8: Concatenate Sstatic t , Sdynamic t , TTime t+F , TDay t+F , and Ct to get Zt. 
+9: for i in range(L) do 
+10: Z(i+1) t = FCi 2(ReLU(FCi 1(Z(i) t )))+ Z(i) t 
+11: end for 
+12: Input Z(L) t into a fully connected layer, get ̂Yt+F. 
+13: return ̂Yt+F  
+Algorithm 2 
+STEGNN model training.  
+Input: load data Xt  P:t ∈ RP×N, ground truth Yt+F 
+1: repeat: 
+2: Get the predicted value ̂Yt+F by forward propagation, shown in algorithm 
+1. 
+3: Calculate Loss(Yt+F,̂Yt+F), shown in Eq. (19). 
+4: Calculate the gradient of model parameters by backpropagation. 
+5: Update the model parameters by Adam optimizer.  
+6: until model convergence  
+Table 2 
+Summary statistics of the data used in this experiment.  
+Dataset Number of houses/users Sample rate Time span 
+FL 42 1 h 1 year 
+CA 72 1 h 1 year 
+Portugal 321 1 h 3 years  
+1 https://openei.org/datasets/files/961/pub/RESIDENTIAL_LOAD_DATA 
+_E_PLUS_OUTPUT/LOW/  
+2 https://github.com/laiguokun/multivariate-time-series-data 
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 7 ===
+Electric Power Systems Research 225 (2023) 109873
+7
+baselines. 
+4.3. Hyperparameter setting 
+The hyperparameters of STEGNN are obtained by grid research on 
+the validation set. The main hyperparameters are shown in Table 3. 
+5. Experimental results 
+5.1. Comparison experiment 
+In this experiment, the forecasting strategy is single-step forecasting. 
+The prediction horizons are 3 h, 6 h, 12 h, and 24 h. To reduce the 
+impact of randomness, we repeat the experiment 20 times and record 
+the average value of each evaluation metric. STEGNN model is publicly 
+available3. 
+Before making predictions, we need to choose the appropriate 
+looking back length. In our opinion, electricity load data has a strong 
+daily periodicity. In order for the model to capture such patterns, the 
+looking back length should be at least one day. Considering that the 
+proposed temporal embedding module can capture some weekly peri-
+odicity, we might not have to look back at the entire week. To verify our 
+point of view, we conduct a preliminary experiment to compare the 
+STEGNN model performance on FL validation set under different look-
+ing back length. We conduct this experiment under a small prediction 
+horizon (3 h) and a large prediction horizon (24 h), respectively. Ac-
+cording to Table 4, the model performs optimally with a looking back 
+length of 48 h Therefore, we set the looking back length to 48 h. 
+The results of the comparative experiments are recorded in 
+Tables 5–7. For a more visual presentation of the experimental results, 
+we randomly selected 2 houses/users from each dataset and plot the 
+individual load forecasting results of STEGNN and some state-of-the-art 
+baselines under the horizon of 24 h, shown in Fig. 4. The aggregated 
+load forecasting results for each dataset are shown in Fig. 5. 
+On the dataset FL, STEGNN achieves the best results. For the hori-
+zons of 3 h, 6 h, 12 h, and 24 h, MAE is reduced by 10.16 %, 9.91 %, 6.50 
+%, and 2.07 %, respectively. MAPE is reduced by 10.20 %, 11.19 %, 
+7.60 %, and 1.54 %, respectively. RMSE is reduced by 7.33 %, 5.35 %, 
+2.44 %, and 0.50 %, respectively. 
+Table 3 
+Main hyperparameters of STEGNN.  
+Name Value 
+Node embedding dim 40 
+Temporal embedding dim 16 
+Spatial embedding dim 48 
+Convolution depth 3 
+MLP layers 3 
+Learning rate 0.0001 
+Batch size 32 
+Epoch number 100  
+Table 4 
+Comparison of the STEGNN model’s performance on FL validation set under 
+different looking back length.  
+Looking back 
+length 
+Interval = 3 h Interval = 24 h 
+MAE MAPE RMSE MAE MAPE RMSE 
+24 h 0.1085 0.0502 0.1650 0.1807 0.0876 0.2589 
+48 h 0.1025 0.0475 0.1557 0.1801 0.0867 0.2573 
+72 h 0.1039 0.0478 0.1563 0.1811 0.0872 0.2608 
+96 h 0.1027 0.0479 0.1566 0.1806 0.0872 0.2584 
+120 h 0.1027 0.0478 0.1554 0.1851 0.0885 0.2652 
+144 h 0.1029 0.0482 0.1568 0.1835 0.0883 0.2663 
+168 h 0.1032 0.0476 0.1565 0.1830 0.0877 0.2635  
+Table 5 
+Results of comparative experiment on dataset FL (42 houses).  
+Method Interval = 3 h Interval = 6 h Interval = 12 h Interval = 24 h 
+MAE MAPE RMSE MAE MAPE RMSE MAE MAPE RMSE MAE MAPE RMSE 
+RNN 0.2319 0.1392 0.3418 0.2417 0.1387 0.3756 0.2411 0.1403 0.3701 0.2105 0.1231 0.3303 
+TCN 0.2338 0.1371 0.3512 0.2484 0.1512 0.3693 0.2648 0.1630 0.3874 0.2315 0.1376 0.3525 
+LSTNet 0.1274 0.0746 0.2145 0.1589 0.0935 0.2670 0.1757 0.1005 0.2882 0.1886 0.1110 0.3045 
+TPA-LSTM 0.1869 0.1186 0.2824 0.2042 0.1297 0.3160 0.2076 0.1306 0.3229 0.2133 0.1336 0.3293 
+MTGNN 0.1132 0.0637 0.1936 0.1473 0.0867 0.2504 0.1678 0.0961 0.2825 0.1845 0.1048 0.3088 
+IGMTF 0.1486 0.0877 0.2338 0.1754 0.1047 0.282 0.1861 0.1083 0.3026 0.1795 0.1016 0.3032 
+MTGODE 0.1304 0.0735 0.2147 0.1554 0.0890 0.2627 0.1847 0.1042 0.2978 0.1741 0.0977 0.2980 
+GCRNN 0.2147 0.1240 0.3328 0.2461 0.1437 0.3803 0.2308 0.1314 0.3648 0.2142 0.1245 0.3356 
+STEGNN 0.1017 0.0572 0.1794 0.1327 0.0770 0.2370 0.1569 0.0888 0.2756 0.1705 0.0962 0.2965  
+Table 6 
+Results of comparative experiment on dataset CA (72 houses).  
+Method Interval = 3 h Interval = 6 h Interval = 12 h Interval = 24 h 
+MAE MAPE RMSE MAE MAPE RMSE MAE MAPE RMSE MAE MAPE RMSE 
+RNN 0.2498 0.1374 0.4215 0.2842 0.1570 0.5054 0.2800 0.1411 0.5234 0.2167 0.1033 0.4499 
+TCN 0.2703 0.1508 0.4536 0.2930 0.1612 0.5080 0.3123 0.1685 0.5377 0.2344 0.1151 0.4710 
+LSTNet 0.1655 0.0845 0.3187 0.1913 0.0942 0.3948 0.2001 0.0925 0.4278 0.2025 0.0916 0.4406 
+TPA-LSTM 0.2074 0.1084 0.3844 0.2215 0.1164 0.4330 0.2244 0.1136 0.4522 0.2238 0.1150 0.4512 
+MTGNN 0.1322 0.0653 0.2718 0.1643 0.0792 0.3580 0.1883 0.0853 0.4182 0.2025 0.0944 0.4398 
+IGMTF 0.1515 0.0753 0.2973 0.1895 0.0917 0.3835 0.2008 0.0921 0.4288 0.1957 0.0867 0.4369 
+MTGODE 0.1324 0.0654 0.2614 0.1687 0.0823 0.3516 0.1924 0.0867 0.4188 0.1857 0.0825 0.4375 
+GCRNN 0.2968 0.1549 0.5319 0.3089 0.1576 0.5683 0.2819 0.1384 0.5354 0.2305 0.1082 0.4803 
+STEGNN 0.1162 0.0554 0.2543 0.1501 0.0687 0.3482 0.1800 0.0785 0.4138 0.1839 0.0792 0.4363  
+3 https://github.com/Sekri0/STEGNN 
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 8 ===
+Electric Power Systems Research 225 (2023) 109873
+8
+Table 7 
+Results of comparative experiment on dataset Portugal Electricity (321 users).  
+Method Interval = 3 h Interval = 6 h Interval = 12 h Interval = 24 h 
+RSE CORR RSE CORR RSE CORR RSE CORR 
+RNN 0.1186 0.9065 0.2026 0.8572 0.1712 0.8581 0.2070 0.8628 
+TCN 0.1847 0.9006 0.1881 0.8829 0.1656 0.8693 0.1228 0.8931 
+LSTNet 0.1002 0.9048 0.1121 0.8847 0.1029 0.8911 0.1070 0.8846 
+TPA-LSTM 0.8457 0.7009 0.8632 0.7104 0.8331 0.7095 0.8197 0.6978 
+MTGNN 0.0819 0.9162 0.1094 0.8936 0.0951 0.8822 0.0996 0.8841 
+IGMTF 0.0995 0.9109 0.1282 0.8751 0.1077 0.8803 0.1076 0.9102 
+MTGODE 0.0794 0.9263 0.0911 0.8951 0.0959 0.8890 0.0997 0.8704 
+GCRNN 0.1205 0.8957 0.1226 0.8918 0.1193 0.8871 0.1530 0.8934 
+STEGNN 0.0786 0.9416 0.0889 0.9314 0.0953 0.9210 0.0989 0.9179  
+Fig. 4. Individual load forecasting results under the horizon of 24 h. We randomly selected 2 houses/users from the Florida, California and Portugal Electricity 
+datasets, respectively. We plot the 24 h ahead individual load forecasting results of STEGNN and three state-of-the-art baselines (GCRNN, MTGODE and IGMTF). 
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 9 ===
+Electric Power Systems Research 225 (2023) 109873
+9
+On the dataset CA, STEGNN also achieves the best results. For the 
+horizons of 3 h, 6 h, 12 h, and 24 h, MAE is reduced by 12.10 %, 8.64 %, 
+4.41 %, and 0.97 %, respectively. MAPE is reduced by 15.16 %, 13.26 %, 
+7.97 %, and 4.00 %, respectively. RMSE is reduced by 2.72 %, 0.97 %, 
+1.05 %, and 0.14 %, respectively. 
+On the Portugal Electricity dataset, we use RSE and CORR (the 
+higher the better) to measure the model performance. In the vast ma-
+jority of cases, STEGNN achieves the best results. For the horizons of 3 h, 
+6 h, 12 h, and 24 h, CORR (the higher the better) is improved by 1.65 %, 
+4.05 %, 3.35 %, and 0.84 %, respectively. Our model’s RSE is on par 
+with the state-of-the-art baselines. 
+In summary, our model achieves state-of-the-art results on each 
+dataset. On the dataset FL and CA, our model significantly reduces the 
+MAE and MAPE, especially under the horizon of 3 h and 6h. On the 
+Portugal Electricity dataset, our model improves the CORR. 
+To check the stability and robustness of the proposed method, we 
+conduct an additional experiment on the FL dataset. We run the pro-
+posed model and baselines 20 times and record the best results, medi-
+ocre results, worst results and the standard deviations. The prediction 
+horizon is set to 24 h. 
+From Table 8, we can observe that our model outperforms all other 
+models in terms of best results, mediocre results, worst results and the 
+standard deviations. Such results indicate that our model has great 
+stability and robustness. 
+5.2. Visualization analysis of our model 
+First, we would like to visualize the dynamic spatial dependencies, 
+Fig. 5. Aggregated load forecasting results under the horizon of 24 h. We plot the 24 h ahead aggregated load forecasting results of STEGNN and three state-of-the- 
+art baselines (GCRNN, MTGODE and IGMTF) on the Florida, California and Portugal Electricity datasets. 
+Table 8 
+Results of stability analysis on dataset FL.  
+Method MAE MAPE RMSE 
+Best Mediocre Worst STD Best Mediocre Worst STD Best Mediocre Worst STD 
+RNN 0.2067 0.2108 0.2149 2.10E-03 0.1206 0.1228 0.1279 2.20E-03 0.3284 0.3308 0.3320 1.01E-03 
+TCN 0.2279 0.2306 0.2360 2.44E-03 0.1343 0.1379 0.1401 1.73E-03 0.3505 0.3534 0.3554 1.37E-03 
+LSTNet 0.1871 0.1890 0.1916 1.71E-03 0.1065 0.1098 0.1118 1.33E-03 0.3026 0.3040 0.3054 8.01E-04 
+TPA-LSTM 0.2043 0.2149 0.2188 4.35E-03 0.1322 0.1347 0.1369 1.50E-03 0.3279 0.3296 0.3317 1.21E-03 
+MTGNN 0.1807 0.1839 0.1871 1.66E-03 0.1028 0.1047 0.1070 1.30E-03 0.3064 0.3085 0.3103 1.24E-03 
+IGMTF 0.1729 0.1805 0.1841 2.88E-03 0.0993 0.1020 0.1042 1.67E-03 0.3022 0.3028 0.3052 1.51E-03 
+MTGODE 0.1719 0.1740 0.1779 1.81E-03 0.0956 0.0980 0.1000 1.94E-03 0.2951 0.2974 0.3014 1.52E-03 
+GCRNN 0.2067 0.2109 0.2151 2.38E-03 0.1206 0.1239 0.1284 2.27E-03 0.3333 0.3354 0.3373 1.27E-03 
+STEGNN 0.1692 0.1711 0.1739 1.55E-03 0.0947 0.0964 0.0983 1.12E-03 0.2946 0.2962 0.2973 7.20E-04  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 10 ===
+Electric Power Systems Research 225 (2023) 109873
+10
+which is our motivation for constructing dynamic graphs. We randomly 
+selected three input sequences from the FL dataset for dynamic graph 
+construction. We get three dynamic graphs represented by adjacency 
+matrices, as shown in Fig. 6. We can observe that the graphs vary from 
+each other, which means the spatial dependencies are time-varying. 
+Also, each graph is directed, containing richer information than the 
+undirected graph. 
+Second, to demonstrate the power of temporal embeddings directly, 
+we select one household from each of the FL and CA datasets and plot the 
+forecasting results of the naïve model, shown in Fig. 7. We can see that 
+the periodicity, especially the waveform, is well captured by temporal 
+embeddings. Such result is quite satisfying given that the naïve model 
+makes predictions without looking back. 
+Fig. 6. Dynamic adjacency matrices constructed on dataset FL.  
+Fig. 7. Individual load forecasting result of the naïve model on dataset FL and CA. We randomly selected one house from Florida and California dataset respectively 
+then plot the individual load forecasting results of the naïve model. 
+Table 9 
+The results of ablation study.  
+Model MAE MAPE RMSE 
+w/o Static GC 0.1785 0.1019 0.3057 
+w/o Dynamic GC 0.1827 0.1056 0.3064 
+w/o EMA-GCN 0.1815 0.1050 0.3029 
+w/o Temb 0.1825 0.104 0.3054 
+STEGNN 0.1705 0.0962 0.2965  
+Fig. 8. Performance comparison of different variants.  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 11 ===
+Electric Power Systems Research 225 (2023) 109873
+11
+5.3. Ablation study 
+To further validate the effectiveness of each module in STEGNN, we 
+construct the following four variants:  
+1) w/o Static GC, remove the static graph constructor from STEGNN 
+and use only the dynamic graph for graph convolution.  
+2) w/o Dynamic GC, remove the dynamic graph constructor from 
+STEGNN and use only the static graph for graph convolution.  
+3) w/o EMA-GCN, replace EMA-GCN with plain GCN.  
+4) w/o Temb, remove the temporal embedding module from STEGNN. 
+We conduct this experiment on the FL dataset, the prediction horizon 
+is set to 24 h. Results are shown in Table 9. 
+To compare the performance of the different variants more clearly, 
+we present the experimental results in a bar chart, as shown in Fig. 8. 
+From Fig. 8, we have the following observations. First, removing 
+either the static or dynamic graph constructor will lead to a decrease in 
+prediction accuracy. Second, when we replace EMA-GCN with plain 
+GCN, the model accuracy decreases. Such a result indicates that the 
+proposed EMA-GCN is better than plain GCN. Third, removing the 
+temporal embedding module also leads to a decrease in prediction ac-
+curacy, which means the periodicity captured by the temporal embed-
+ding module benefits the model performance. 
+5.4. Hyperparameter sensitivity analysis 
+We explore the sensitivity of several important hyperparameters in 
+STEGNN, including the graph convolution depth (GC depth), spatial 
+embedding dimension (Semb dim), temporal embedding dimension 
+(Temb dim), node embedding dimension (Nemb dim), and MLP layers. 
+The experiment is conducted on the FL dataset; the prediction horizon is 
+set to 12 h. From Table 10, we can see that the model performance varies 
+little under different combinations of hyperparameters. Therefore, the 
+STEGNN model is insensitive to hyperparameter changes. 
+6. Conclusion 
+Accurate short-term load forecasting is significant for economic 
+development. However, most existing GNN-based spatial-temporal load 
+forecasting methods have some shortcomings. In this paper, we propose 
+a novel short-term load forecasting method named Spatial-Temporal 
+Embedding Graph Neural Network (STEGNN), which consists of 
+spatial embedding module, temporal embedding module, and output 
+module. Comparative experiment shows that our method considerably 
+improves the prediction accuracy compared to the state-of-the-art 
+baselines. On the dataset FL and CA, our model significantly reduces 
+the MAE and MAPE, especially under the horizon of 3 h and 6h. On the 
+Portugal Electricity dataset, our model improves the CORR. In visuali-
+zation analysis, the proposed temporal embedding module has demon-
+strated its powerful ability to capture the periodicity. We further 
+conducted an ablation study. Results show that the proposed EMA-GCN 
+outperforms plain GCN, and other modules in the STEGNN also 
+contribute a lot to the prediction accuracy. Finally, we found empirically 
+that our model is insensitive to hyperparameter changes. 
+Our plans for future work are as follows. First, the experiments used 
+widely used publicly available electric load datasets, which do not 
+contain missing or erroneous data. Our future work will involve 
+searching for suitable datasets to test our algorithm’s robustness with 
+missing and erroneous data. Second, we think that the proposed tem-
+poral embedding method has great potential and would like to further 
+generalize it to multi-step forecasting. 
+CRediT authorship contribution statement 
+Chuyuan Wei: Methodology, Software, Writing – original draft, 
+Visualization. Dechang Pi: Conceptualization, Writing – review & 
+editing, Resources, Funding acquisition. Mingtian Ping: Formal anal-
+ysis, Supervision. Haopeng Zhang: Formal analysis, Supervision. 
+Declaration of Competing Interest 
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper. 
+Data availability 
+Data will be made available on request. 
+Acknowledgments 
+This research did not receive any specific grant from funding 
+agencies in the public, commercial, or not-for-profit sectors. 
+References 
+[1] J.H. Chow, F.F. Wu, J.A Momoh, Applied Mathematics For Restructured Electric 
+Power systems[M], Springer US, 2005. 
+[2] H.K. Alfares, M. Nazeeruddin, Electric load forecasting: literature survey and 
+classification of methods[J], Int. J. Syst. Sci. 33 (1) (2002) 23–34. 
+[3] G. Chitalia, M. Pipattanasomporn, V. Garg, et al., Robust short-term electrical load 
+forecasting framework for commercial buildings using deep recurrent neural 
+networks[J], Appl. Energy 278 (2020), 115410. 
+[4] J.W. Taylor, P.E. McSharry, Short-term load forecasting methods: an evaluation 
+based on european data[J], IEEE Trans. Power Syst. 22 (4) (2007) 2213–2219. 
+[5] G. Gross, F.D. Galiana, Short-term load forecasting[J], Proc. IEEE 75 (12) (1987) 
+1558–1573. 
+[6] A. Gasparin, S. Lukovic, C. Alippi, Deep learning for time series forecasting: the 
+electric load case[J], CAAI Trans. Intell. Technol. 7 (1) (2022) 1–25. 
+[7] G.A.N. Mbamalu, M.E El-Hawary, Load forecasting via suboptimal seasonal 
+autoregressive models and iteratively reweighted least squares estimation[J], IEEE 
+Trans. Power Syst. 8 (1) (1993) 343–348. 
+[8] S.J. Huang, K.R. Shih, Short-term load forecasting via ARMA model identification 
+including non-Gaussian process considerations[J], IEEE Trans. Power Syst. 18 (2) 
+(2003) 673–679. 
+[9] C.M. Lee, C.N. Ko, Short-term load forecasting using lifting scheme and ARIMA 
+models[J], Expert Syst. Appl. 38 (5) (2011) 5902–5911. 
+[10] B.J. Chen, M.W. Chang, Load forecasting using support vector machines: a study on 
+EUNITE competition 2001[J], IEEE Trans. Power Syst. 19 (4) (2004) 1821–1830. 
+[11] R.A. Abbasi, N. Javaid, M.N.J. Ghuman, et al., Short term load forecasting using 
+XGBoost[C]//Web, in: Artificial Intelligence and Network Applications: 
+Proceedings of the Workshops of the 33rd International Conference on Advanced 
+Information Networking and Applications, Springer International Publishing, 
+2019, pp. 1120–1131. 
+[12] S. Park, S. Jung, S. Jung, et al., Sliding window-based LightGBM model for electric 
+load forecasting using anomaly repair[J], J. Supercomput. 77 (11) (2021) 
+12857–12878. 
+[13] A. Almalaq, G. Edwards, A review of deep learning methods applied on load 
+forecasting[C]//, in: 2017 16th IEEE international conference on machine learning 
+and applications, IEEE, 2017, pp. 511–516. 
+[14] J. Vermaak, E.C Botha, Recurrent neural networks for short-term load forecasting 
+[J], IEEE Trans. Power Syst. 13 (1) (1998) 126–132. 
+[15] W. Kong, Z.Y. Dong, Y. Jia, et al., Short-term residential load forecasting based on 
+LSTM recurrent neural network[J], IEEE Trans. Smart Grid 10 (1) (2017) 841–851. 
+[16] M. Welling, T.N. Kipf, Semi-supervised classification with graph convolutional 
+networks[C]//, in: International Conference on Learning Representations, 2016, 
+pp. 1–14. 
+Table 10 
+Prediction results for different combinations of hyperparameters.  
+Hyperparameters Metrics 
+GC 
+depth 
+Semb 
+dim 
+Temb 
+dim 
+Nemb 
+dim 
+MLP 
+layers 
+MAE MAPE RMSE 
+1 12 4 10 1 0.1579 0.0894 0.2776 
+2 24 8 20 2 0.1567 0.0885 0.2769 
+3 48 16 40 3 0.1569 0.0888 0.2756 
+4 60 20 50 3 0.1585 0.0905 0.2754 
+5 72 24 60 3 0.156 0.0883 0.2751  
+C. Wei et al.                                                                                                                                                                                                                                     
+
+=== PAGE 12 ===
+Electric Power Systems Research 225 (2023) 109873
+12
+[17] W. Lin, D. Wu, B. Boulet, Spatial-temporal residential short-term load forecasting 
+via graph neural networks[J], IEEE Trans. Smart Grid 12 (6) (2021) 5373–5384. 
+[18] L. Li, K. Ota, M. Dong, Everything is image: cNN-based short-term electrical load 
+forecasting for smart grid[C]//, in: 2017 14th International Symposium on 
+Pervasive Systems, Algorithms and Networks, IEEE, 2017, pp. 344–351. 
+[19] J. Kim, J. Moon, E. Hwang, et al., Recurrent inception convolution neural network 
+for multi short-term load forecasting[J], Energy Build. 194 (2019) 328–341. 
+[20] S. Wang, X. Wang, S. Wang, et al., Bi-directional long short-term memory method 
+based on attention mechanism and rolling update for short-term load forecasting 
+[J], Int. J. Electr. Power Energy Syst. 109 (2019) 470–479. 
+[21] L. Wu, C. Kong, X. Hao, et al., A short-term load forecasting method based on GRU- 
+CNN hybrid neural network model[J], Math. Probl. Eng. 2020 (2020) 1–10. 
+[22] G. Hafeez, K.S. Alimgeer, I. Khan, Electric load forecasting based on deep learning 
+and optimized by heuristic algorithm in smart grid[J], Appl. Energy 269 (2020), 
+114915. 
+[23] G. Hafeez, I. Khan, S. Jan, et al., A novel hybrid load forecasting framework with 
+intelligent feature engineering and optimization algorithm in smart grid[J], Appl. 
+Energy 299 (2021), 117178. 
+[24] P. Veliˇckovi´c, G. Cucurull, A. Casanova, et al., Graph attention networks[C]//, in: 
+International Conference on Learning Representations, 2017, pp. 1–12. 
+[25] W. Hamilton, Z. Ying, J Leskovec, Inductive representation learning on large 
+graphs[J], Adv. Neural Inf. Process. Syst. (2017) 30. 
+[26] K. Xu, W. Hu, J. Leskovec, et al., How powerful are graph neural networks?[C]//, 
+in: International Conference on Learning Representations, 2018. 
+[27] Q. Li, Z. Han, X.M Wu, Deeper insights into graph convolutional networks for semi- 
+supervised learning[C]//, in: Proceedings of the AAAI conference on artificial 
+intelligence 32, 2018. 
+[28] G. Li, M. Muller, A. Thabet, et al., Deepgcns: can gcns go as deep as cnns?[C]//, in: 
+Proceedings of the IEEE/CVF international conference on computer vision, 2019, 
+pp. 9267–9276. 
+[29] K. Xu, C. Li, Y. Tian, et al., Representation learning on graphs with jumping 
+knowledge networks[C]//, in: International conference on machine learning, 
+PMLR, 2018, pp. 5453–5462. 
+[30] Y. Li, R. Yu, C. Shahabi, et al., Diffusion convolutional recurrent neural network: 
+data-driven traffic forecasting[C]//, in: International Conference on Learning 
+Representations, 2018. 
+[31] B. Yu, H. Yin, Z. Zhu, Spatio-temporal graph convolutional networks: a deep 
+learning framework for traffic forecasting[C]//, in: Proceedings of the 27th 
+International Joint Conference on Artificial Intelligence, 2018, pp. 3634–3640. 
+[32] S. Guo, Y. Lin, N. Feng, et al., Attention based spatial-temporal graph convolutional 
+networks for traffic flow forecasting[C]//, in: Proceedings of the AAAI conference 
+on artificial intelligence 33, 2019, pp. 922–929. 
+[33] C. Zheng, X. Fan, C. Wang, et al., Gman: a graph multi-attention network for traffic 
+prediction[C]//, in: Proceedings of the AAAI conference on artificial intelligence 
+34, 2020, pp. 1234–1241. 
+[34] S. Arastehfar, M. Matinkia, M.R. Jabbarpour, Short-term residential load 
+forecasting using Graph Convolutional Recurrent Neural Networks[J], Eng. Appl. 
+Artif. Intell. 116 (2022), 105358. 
+[35] W. Jiang, J. Luo, Graph neural network for traffic forecasting: a survey[J], Expert 
+Syst. Appl. 207 (2022), 117921. 
+[36] N. Huang, S. Wang, R. Wang, et al., Gated spatial-temporal graph neural network 
+based short-term load forecasting for wide-area multiple buses[J], Int. J. Electr. 
+Power Energy Syst. 145 (2023), 108651. 
+[37] W. Liao, S. Wang, B. Bak-Jensen, et al., Ultra-short-term interval prediction of wind 
+power based on graph neural network and improved bootstrap technique[J], 
+J. Modern Power Syst. Clean Energy (2023) 1–15. 
+[38] F. Wang, P. Chen, Z. Zhen, et al., Dynamic spatio-temporal correlation and 
+hierarchical directed graph structure based ultra-short-term wind farm cluster 
+power forecasting method[J], Appl. Energy 323 (2022), 119579. 
+[39] X. Geng, L. Xu, X. He, et al., Graph optimization neural network with spatio- 
+temporal correlation learning for multi-node offshore wind speed forecasting[J], 
+Renew. Energy 180 (2021) 1014–1025. 
+[40] S. Guo, Y. Lin, H. Wan, et al., Learning dynamics and heterogeneity of spatial- 
+temporal graph data for traffic forecasting[J], IEEE Trans. Knowl. Data Eng. 34 
+(11) (2021) 5415–5428. 
+[41] H. Eskandari, M. Imani, M.P Moghaddam, Convolutional and recurrent neural 
+network based model for short-term load forecasting[J], Electr. Power Syst. Res. 
+195 (2021), 107173. 
+[42] Z. Deng, B. Wang, Y. Xu, et al., Multi-scale convolutional neural network with time- 
+cognition for multi-step short-term load forecasting[J], IEEE Access 7 (2019) 
+88058–88071. 
+[43] L. Cai, K. Janowicz, G. Mai, et al., Traffic transformer: capturing the continuity and 
+periodicity of time series for traffic forecasting[J], Trans. GIS 24 (3) (2020) 
+736–755. 
+[44] C. Song, Y. Lin, S. Guo, et al., Spatial-temporal synchronous graph convolutional 
+networks: a new framework for spatial-temporal network data forecasting[C]//, in: 
+Proceedings of the AAAI conference on artificial intelligence 34, 2020, 
+pp. 914–921. 
+[45] Z. Shao, Z. Zhang, F. Wang, et al., Spatial-temporal identity: a simple yet effective 
+baseline for multivariate time series forecasting[C]//, in: Proceedings of the 31st 
+ACM International Conference on Information & Knowledge Management, 2022, 
+pp. 4454–4458. 
+[46] K. He, X. Zhang, S. Ren, et al., Delving deep into rectifiers: surpassing human-level 
+performance on imagenet classification[C]//, in: Proceedings of the IEEE 
+international conference on computer vision, 2015, pp. 1026–1034. 
+[47] Z. Wu, S. Pan, G. Long, et al., Connecting the dots: multivariate time series 
+forecasting with graph neural networks[C]//, in: Proceedings of the 26th ACM 
+SIGKDD international conference on knowledge discovery & data mining, 2020, 
+pp. 753–763. 
+[48] Q. Peng, Z.W. Liu, Short-Term Residential Load Forecasting Based on Smart Meter 
+Data Using Temporal Convolutional Networks[C]//, in: 2020 39th Chinese Control 
+Conference, IEEE, 2020, pp. 5423–5428. 
+[49] G. Lai, W.C. Chang, Y. Yang, et al., Modeling long-and short-term temporal 
+patterns with deep neural networks[C]//, in: The 41st international ACM SIGIR 
+conference on research & development in information retrieval, 2018, pp. 95–104. 
+[50] S.Y. Shih, F.K. Sun, H. Lee, Temporal pattern attention for multivariate time series 
+forecasting[J], Mach. Learn. 108 (8) (2019) 1421–1441. 
+[51] W. Xu, W. Liu, J. Bian, et al., Instance-wise Graph-based Framework For 
+Multivariate Time Series Forecasting[J], arXiv preprint, 2021 arXiv:2109.06489. 
+[52] M. Jin, Y. Zheng, Y.F. Li, et al., Multivariate time series forecasting with dynamic 
+graph neural ODEs[J], IEEE Trans. Knowl. Data Eng. 01 (2022) 1–14. 
+C. Wei et al.                                                                                                                                                                                                                                     

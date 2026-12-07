@@ -1,0 +1,81 @@
+{
+  "rule": "Lowest mean validation raw-MW MAE across three seeds, A-D only; computed before test predictions",
+  "datasets": {
+    "brazil": {
+      "xgboost": {
+        "selected_level": "B",
+        "mean_validation_mae": {
+          "A": 77.60077831792576,
+          "B": 50.65182413546222,
+          "C": 80.46715383010246,
+          "D": 50.87707332212367
+        }
+      },
+      "lstm": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 75.5901691815272,
+          "B": 50.41461191129401,
+          "C": 74.76895004572474,
+          "D": 50.08764431870142
+        }
+      },
+      "base_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 63.121563500228625,
+          "B": 46.924035493827155,
+          "C": 61.84621913580247,
+          "D": 46.13665266346593
+        }
+      },
+      "multiscale_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 57.45561128257887,
+          "B": 43.961235425240055,
+          "C": 55.68203875171468,
+          "D": 43.67050754458162
+        }
+      }
+    },
+    "canada": {
+      "xgboost": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 267.6810605906851,
+          "B": 235.1693200686174,
+          "C": 257.2060764924701,
+          "D": 226.09847580873694
+        }
+      },
+      "lstm": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 270.9726851851852,
+          "B": 244.71604267310786,
+          "C": 264.37733494363926,
+          "D": 236.42928743961352
+        }
+      },
+      "base_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 272.9196557971015,
+          "B": 236.71700382447662,
+          "C": 262.35420692431563,
+          "D": 233.004518921095
+        }
+      },
+      "multiscale_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "A": 264.16990740740744,
+          "B": 231.82787338969402,
+          "C": 252.96960547504025,
+          "D": 225.151731078905
+        }
+      }
+    }
+  }
+}

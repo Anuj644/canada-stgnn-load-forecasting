@@ -1,0 +1,1186 @@
+PAGE 1
+2652 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+A Multi-Scale Spatial–Temporal Graph Neural
+Network-Based Method of Multienergy Load
+Forecasting in Integrated Energy System
+Wei Zhuang , Jili Fan , Min Xia , Member, IEEE, and Kedong Zhu
+Abstract—Accurately predicting multi-energy loads is essential
+for optimizing the dispatch and economic operation of inte-
+grated energy systems (IES). However, existing multi-energy
+load forecasting methods have two main limitations: (1) they
+fail to consider the complex correlations between multi-energy
+loads and auxiliary features; (2) single time-scale feature extrac-
+tion methods can result in the loss of critical temporal feature
+information. Therefore, multi-energy load forecasting remains
+a challenging task. To overcome these limitations, this paper
+proposes a novel multi-energy load forecasting method based
+on a multi-scale spatio-temporal graph neural network (MS-
+STGNN). Speciﬁcally, the proposed continuous graph learning
+module quantiﬁes the correlations between multi-energy loads
+and auxiliary features using an adjacency matrix, while the graph
+convolution module aggregates feature information among neigh-
+boring nodes through the same matrix to improve the correlations
+between multi-energy loads and auxiliary features. The model’s
+robustness is further enhanced by the feature attention mod-
+ule. Moreover, to mitigate temporal feature information loss,
+we develop a multi-scale convolution module that uses ﬁlters
+of various sizes to extract multi-dimensional temporal features
+of different time steps. Extensive experiments show that the
+MS-STGNN method has higher prediction accuracy and better
+generalization ability than existing methods on the IES dataset
+at the Tempe campus of Arizona State University. The code is
+publicly available at https://github.com/nuist-cs/MS-STGNN.
+Index Terms—Multienergy load forecasting, integrated energy
+system, spatial-temporal graph neural network, attention
+mechanism.
+I. I NTRODUCTION
+A
+S FOSSIL energy sources continue to decrease, envi-
+ronmental pollution has become increasingly severe.
+Manuscript received 10 March 2023; revised 24 June 2023; accepted
+9 September 2023. Date of publication 15 September 2023; date of current ver-
+sion 23 April 2024. This work was supported by the Science and Technology
+Project of SGCC, the research on aggregated modeling and short-term load
+forecasting for bus nodes considering distributed resources, under Grant 5108-
+202218038A-1-1-ZN. Paper no. TSG-00350-2023. (Corresponding author:
+Wei Zhuang.)
+Wei Zhuang and Jili Fan are with the School of Computer Science, Nanjing
+University of Information Science and Technology, Nanjing 210044, China
+(e-mail: zw@nuist.edu.cn).
+Min Xia is with the Collaborative Innovation Center on Atmospheric
+Environment and Equipment Technology, Nanjing University of Information
+Science and Technology, Nanjing 210044, China.
+Kedong Zhu is with the Power Automation Department, China Electric
+Power Research Institute, Nanjing 210003, China.
+Color versions of one or more ﬁgures in this article are available at
+https://doi.org/10.1109/TSG.2023.3315750.
+Digital Object Identiﬁer 10.1109/TSG.2023.3315750
+Therefore, effectively improving the comprehensive utiliza-
+tion efﬁciency of various types of energy has become a key
+issue that urgently needs to be addressed in building a mod-
+ern energy system [1]. The traditional energy system, which
+is planned, designed, and operated independently, artiﬁcially
+separates the coupling relationships between different types
+of energy, limiting the reliability and ﬂexibility of the system.
+However, an integrated energy system (IES) covers various
+energy systems such as the power system, gas supply system,
+heating system, cooling system, etc., and integrates various
+forms of energy supply, conversion, and storage equipment,
+achieving the coupling of different energy types in various
+stages, including the source, network, and load [2].I E Ss i g -
+niﬁcantly reduces the dependence on a single type of energy
+within a coverage area and plays a vital role in mitigating
+energy supply risks and ensuring energy security. Of course,
+these changes pose higher requirements for the accuracy,
+real-time performance, and intelligence of load forecasting.
+Traditional single-energy load forecasting was an impor-
+tant component of comprehensive energy load forecasting.
+When it came to forecasting single-energy load, the conven-
+tional methods typically involved the autoregressive integrated
+moving average (ARIMA) model [3] and regression analy-
+sis [4]. Their common advantages were that they considered
+the temporal relationship of data and had simple modeling and
+wide application. However, the disadvantage of multivariate
+linear regression was that it had insufﬁcient predictive ability
+for nonlinear relationship data. Machine learning prediction
+methods mainly included random forest [5], support vec-
+tor machine [6], extreme learning machine (ELM) [7], and
+other prediction methods. The advantage of these models was
+that they had strong nonlinear ﬁtting ability. The common
+disadvantage of shallow learning methods was the lack of
+consideration for the time correlation of time series data. In
+recent years, deep learning had been increasingly applied in
+power load forecasting because it could learn more useful and
+advanced features from massive data through multi-layer non-
+linear mapping. Chen et al. [8] used a short-term power load
+forecasting model based on a deep residual network to improve
+the forecasting results. To address the issue of short-term load
+forecasting for individual power users, a framework based on
+a long-short-term memory (LSTM) recursive neural network
+was proposed by Kong et al. [9]. Considering the severe
+ﬂuctuation of industrial electricity load, it was difﬁcult to
+accurately and reliably predict ultra-short-term power demand.
+1949-3053 c© 2023 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 2
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2653
+Tan et al. [10] adopted a hybrid ensemble learning prediction
+model based on the LSTM network. Zhu et al. [11] proposed a
+short-term load forecasting model with time pattern attention
+using CNNSeq2seq, which could capture multi-dimensional
+and temporal electricity load feature information.
+For the prediction problem of multi-energy loads,
+Yujie et al. [12] proposed a cold, electricity, and gas load
+forecasting method in a multi-energy system based on vector
+auto-regression (V AR), which took the cold, electricity, and
+gas load as the endogenous variables, and the temperature as
+the exogenous variable for this task. Li et al. [13] decom-
+posed multi-energy loads into different components and used
+different methods, such as recurrent neural networks (RNN)
+and multiple linear regression for prediction. Ultimately, the
+predicted values for each component were combined to derive
+the ﬁnal prediction result. Xuan et al. [14] used different struc-
+tures of GRU networks for prediction and obtained the ﬁnal
+multi-energy load prediction value through weighted sum-
+mation. Due to the presence of energy conversion devices,
+there were coupling relationships between different energy
+types loads. Therefore, load demand prediction should not
+have been a simple addition of cold, hot, and electricity load
+prediction, but needed to deeply analyze the coupling rela-
+tionships between different loads and utilize the information
+contained in the coupling to improve the prediction accu-
+racy of the model. Zhu et al. [15] took into account the
+coupling relationships between various types of energy loads
+and employed the Pearson correlation coefﬁcient to analyze
+the coupling between cold, hot, and electricity loads. They
+then constructed a prediction model to enhance the accu-
+racy of short-term load prediction. Wu et al. [16] proposed a
+multitask learning method for load prediction, which utilized
+long-short-term memory neural networks as a shared layer.
+By simulating the coupling characteristics among multiple
+loads through this shared layer, the prediction accuracy was
+improved. On the other hand, Guo et al. [17] presented a
+combination load prediction method based on bidirectional
+long-short-term memory (BiLSTM) multi-task learning, which
+focused on fully exploiting the coupling relationships between
+multiple loads to effectively improve the accuracy of load
+prediction.
+The research mentioned above demonstrated that consid-
+ering the coupling relationship among multi-energy loads
+could enhance the accuracy of multi-energy load prediction.
+Nevertheless, current multi-energy load prediction methods
+still had some limitations. On the one hand, the prediction of
+time steps in recurrent neural networks (RNNs) was executed
+sequentially, which could not achieve parallel computing.
+Additionally, this approach was also plagued by issues such
+as calculation anomalies and the gradient vanishing or explod-
+ing problem during backpropagation. When dealing with long
+input sequences, LSTM and GRU models required a substan-
+tial amount of memory to store partial computation results
+from multiple unit gates. On the other hand, multi-task learn-
+ing obtained information hidden between different tasks by
+parallel training multiple different tasks using sharing mecha-
+nisms and jointly predicted multi-dimensional loads. However,
+it did not fully utilize the potential interdependence between
+multiple variables. Although these studies considered mining
+and utilizing coupling features between loads, they were only
+limited to using correlation analysis to select input variables
+with strong coupling and did not improve the predictive model
+by extracting and utilizing coupling features. Therefore, we
+constructed a graph convolution module to improve the corre-
+lations between multi-energy loads and auxiliary features by
+aggregating feature information between neighboring nodes.
+B a ie ta l .[18] further improved and innovated the time convo-
+lutional network (TCN), which had been applied in multiple
+important ﬁelds and achieved great success. TCN used the
+same ﬁlter in each layer to achieve parallel computing. In
+training and evaluation, the long input sequence was processed
+as a whole in TCN, instead of being processed sequentially
+like in RNNs. The backpropagation path of TCN differed from
+the time direction of the sequence, which effectively avoided
+the issue of gradient explosion and vanishing. Furthermore,
+its ﬁlters could be shared across layers, and the backpropa-
+gation path was only dependent on the network’s depth. As
+a result, TCN utilized less memory than RNNs. In summary,
+the contributions of this paper could be outlined as follows:
+1) This research proposes a multi-source energy load
+forecasting method based on MS-STGNN, and extensive com-
+parative experiments have demonstrated that this method out-
+performs SVR, RF, DBN, LSTM, Seq2Seq-LSTM, XGBoost,
+LSTNet, Transformer, Informer, Autoformer, and PEDformer
+in terms of both prediction accuracy and generalization abil-
+ity. To the best of our knowledge, this is the ﬁrst study on
+multi-source energy load forecasting from the perspective of
+spatio temporal graph neural networks.
+2) The continuous graph learning module is proposed to
+quantify the coupling relationship between different features,
+and the graph convolution module aggregates the feature
+information between neighboring nodes, thereby improving
+the coupling relationship between multi-source energy load
+and auxiliary features.
+3) A multi-scale time convolution module with multiple ﬁl-
+ter sizes is proposed to extract multi-dimensional time features
+with different time scales, thereby mitigating the problem of
+time feature information loss.
+The structure of the rest of this article is as follows:
+Section II analyzes the linear and nonlinear correlations
+between multi-energy loads and meteorological data, provid-
+ing a empirical basis for constructing a more comprehensive
+set of input features. In Section III, we give a mathemat-
+ical deﬁnition of the problem to be solved in this article.
+Section IV introduces the prediction model we proposed in
+detail. Section V presents the results of our proposed model
+on an open dataset. Finally, Section VI provides a summary
+of our work.
+II. IES L OAD DATA ANALYSIS
+The load of energy in the integrated energy system is rel-
+atively small compared to the power grid, and is affected
+by many factors, making it highly stochastic and uncertain.
+To comprehensively analyze the impact of weather factors
+and interrelationships among multiple loads, and to efﬁciently
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 3 EXTRACTION ERROR Reached maximum number of tokens per stream.
+PAGE 4
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2655
+TABLE II
+CORRELATION COEFFICIENTS BETWEEN MULTI -ENERGY LOADS AND
+METEOROLOGICAL FACTORS BASED ON COPULA THEORY
+Fig. 3. Figure 3 (a) shows the spatio-temporal structure of multi-energy data,
+with each time slice forming a graph. (b) Each node represents a measurement
+value of a variable, and the future electrical, cooling, and heating loads are
+the prediction targets. Here, all measurement values are normalized to [0,1].
+analysis methods demonstrate that the inﬂuence of multi-
+energy loads and meteorological factors on the prediction
+outcomes cannot be disregarded. This ﬁnding provides a solid
+empirical basis for constructing the prediction dataset.
+III. P RELIMINARIES
+A. Problem Deﬁnition
+In this study, we deﬁne multi-energy load as an undirected
+graph G = (V, E, A) illustrated in Fig. 3(a).T h es e t V is
+composed of a ﬁnite number of N variables with |V|= N,
+while the set E represents the edges that connect the variables.
+The matrix A ∈ RN×N is the adjacency matrix of the graph
+G that describes the relationship between the variables. Each
+variable in G is monitored for T measurements at the same
+sampling frequency, resulting in a feature vector of length T
+generated by each variable at each time step. This is depicted
+by the solid lines in Fig. 3(b). From a graph-based perspective,
+we consider the variables in the multi-energy load sequence
+as nodes in the graph and use the graph adjacency matrix to
+represent their connectivity.
+B. Multi-Energy Load Forecasting
+We consider the variables in the multi-energy load sequence
+as nodes in the graph. We use the graph adjacency matrix to
+describe the relationships between nodes. Assuming that each
+node in G records a time series of multi-energy load, we use
+xi t ∈ R to represent the feature value of node i at time t, and
+Xt = (x0 t , x1 t ,..., xN t ) ∈ R1×N represents all the feature values
+Fig. 4. The framework of MS-STGNN.
+of all nodes at time t. X = (X1, X2,..., XT) ∈ RT×N represents
+all the feature values of all nodes at T time slots, and yi t ∈ R
+represents the true feature value of node i at future time t.
+Given X, the historical measurement values of all nodes in the
+past T time slots, predict the electrical, cooling, and heating
+load node features YT+1 = (y0 T+1, y1 T+1, y2 T+1) ∈ R1×3 for
+future T +1 time, where yi T+1 ∈ R represents the predicted
+feature value of node i at T +1 time.
+IV . PREDICTIVE ARCHITECTURE
+In the following sections, we will provide an overview of
+the model’s overall framework illustrated in Fig. 4. Then, we
+will describe in detail the four modules of the framework:
+the continuous graph learning module, the multi-scale tem-
+poral convolution module, the feature attention module, and
+the graph convolution module. These modules work together
+to capture temporal and spatial dependencies. Finally, we will
+introduce the multi-energy load forecasting process.
+A. MS-STGNN Architecture
+We present the framework of a multi-scale spatio-temporal
+graph neural network in Fig. 4. It comprises a continuous
+graph learning module and a stack of multi-scale tem-
+poral convolution modules, feature attention modules, and
+graph convolution modules. The input comprises historical
+multi-energy load data and other auxiliary information with
+14-dimensional time features, enabling exploration of deep
+correlations between multi-energy loads and their related
+information. The multi-scale temporal convolution module
+utilizes multiple ﬁlter sizes to extract multi-dimensional tem-
+poral features with varying time steps, thereby mitigating the
+problem of time feature information loss. The feature atten-
+tion module further enhances the model’s robustness. The
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 5
+2656 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+continuous graph learning module quantiﬁes the correlations
+between multi-energy loads and auxiliary features through the
+adjacency matrix. Subsequently, the graph convolution mod-
+ule aggregates feature information between neighboring nodes
+via the adjacency matrix to improve the correlations between
+multi-energy loads and auxiliary features.To avoid gradient
+disappearance, we use residual connections to connect the
+input of the multi-scale temporal convolution module, skip
+the multi-scale temporal convolution module, feature atten-
+tion module, and graph convolution module, and connect the
+output of the graph convolution module as the input of the
+next layer of the multi-scale temporal convolution module.
+The output of each multi-scale temporal convolution module
+is connected to the output layer through residual connections.
+The output module consists of a stack of ReLU activation
+functions and 1×1 standard convolutions. The ﬁrst 1 ×1 stan-
+dard convolution converts the input channel dimension to an
+output dimension of 1, and the second 1 ×1 standard convo-
+lution converts the original 14 features into three dimensions
+representing electricity, cooling, and heating loads. The core
+part of our model is described in detail in the following text.
+1) Continuous Graph Learning Module: The continuous
+graph learning module adaptively learns the asymmetric graph
+adjacency matrix A to quantify the correlations between
+multiple energy loads and auxiliary features, which solves the
+problem of complex correlations between that cannot be cap-
+tured between multiple energy loads and auxiliary features.
+The traditional discrete adjacency matrix [19] Ai,j ∈{ 0, 1} can
+only indicate whether variables are correlated or not, but not
+the extent of their correlation. To overcome this limitation,
+we constructed a continuous adjacency matrix Ai,j ∈ [0, 1]
+to better represent the rich correlations between variables.
+The random initialization of the adjacency matrix is described
+in equation (1), (2), and the asymmetry of the asymmetric
+graph adjacency matrix proposed by us is implemented by
+equation (3).
+M1 = tanh(αE1θ1) (1)
+M2 = tanh(αE2θ2) (2)
+G = α
+{
+M1MT 2 − M2MT 1 ) (3)
+where E1, E2 ∈ RN×d denotes the randomly initialized node
+embedding in d dimensions, θ1,θ 2 are the model learnable
+parameters, G ∈ RN×N is the non-symmetric graph adjacency
+matrix, and α is used to control the saturation rate.
+To generate a continuous adjacency matrix, we employed
+Smoothed Sparse Unit (SSU). The mathematical principle
+behind SSU is as follows:
+Lemma 1 [20]: The function is deﬁned as f : R → R
+f(x) =
+{
+e− 1 x x > 0
+0 x ≤ 0 (4)
+Lemma 2: There exists a smooth function φ : R → [0, 1],
+such that ψ(x) ≡ 0 when x ≤ 0; ψ(x) ∈ (0, 1) when 0 < x <
+1; ψ ≡ 1 when x ≥ 1. Prove the following.
+ψ(x) = βf(x) βf(x) + f(1 − x)(β ∈ R+) (5)
+Fig. 5. Dilated Inception Layer.
+A = βf(G) βf(G) + f(1 − G) (6)
+where A is a continuous adjacency matrix, G is equation (3),
+I is the all-ones matrix, and β is a sparse coefﬁcient.
+2) Multi-Scale Temporal Convolution Module: We use
+one-dimensional dilation convolution ﬁlters at multiple scales
+to implement our multi-scale temporal convolution mod-
+ule [21]. This approach enables us to extract multi-scale
+temporal features and address the issue of losing crucial
+temporal feature information that can occur with existing
+single-scale feature extraction methods. As a result, we can
+effectively extract high-level temporal features. Our module
+employs a dual-branch structure to enhance the non-linear and
+expressive capabilities of the multi-scale temporal convolu-
+tion module. Speciﬁcally, it consists of two parallel Dilated
+Inception Layers that use ﬁlters of various sizes to extract
+temporal features at different time steps, effectively captur-
+ing high-level temporal features. One of the Dilated Inception
+Layers uses a hyperbolic tangent activation function as a ﬁlter,
+while the other uses a sigmoid activation function. The out-
+puts of the two layers are multiplied and passed to the graph
+convolution module. Fig. 4 illustrates the architecture of the
+multi-scale temporal convolution module, while Fig. 5 depicts
+the architecture of the Dilated Inception Layer.
+To better capture time-dependent relationships, this
+approach employs multiple ﬁlter sizes [22] and fuses multi-
+scale time features to enhance the time series. Since time series
+typically exhibit inherent cycles, such as those with periods
+of 7, 12, 24, and 48, a Dilated Inception Layer is constructed
+using four ﬁlter sizes: 1 × 2, 1 × 3, 1 × 6, and 1 × 7. By stack-
+ing these ﬁlters, the model can effectively capture the inherent
+cycles of the time series. For example, a dilation factor of 1
+w i t ha1 × 2 ﬁlter is used in the ﬁrst layer, while a dilation
+factor of 2 with a 1 × 2 ﬁlter is used in the second layer, and
+a dilation factor of 4 with a 1 × 6 ﬁlter is used in the third
+layer, which can capture the time series cycle of 24.
+To capture longer time-dependent information, reduce the
+number of model parameters, and prevent loss of histori-
+cal data, this approach uses dilated convolution [23].T h e
+dilation factor d (d = vi−1, where i is the i− layer of
+the network) exponentially increases with the depth of the
+network. Without any pooling operations, the receptive ﬁeld
+size can be increased, allowing each convolutional kernel to
+learn from a larger range of information. The receptive ﬁeld
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 6
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2657
+Fig. 6. This demonstrates the computation process of the feature attention
+module.
+of the dilated causal convolution is as follows:
+R = 1 + (c − 1)(vn − 1) (v − 1) (7)
+The initial dilation factor is 1, c is the size of the convolutional
+kernel, v is the rate of dilation factor, and n is the number of
+layers in the network.
+Moreover, in order to increase the stability of the network
+and prevent the problem of gradient vanishing caused by
+excessive stacking of intermediate layers, residual connections
+are added to the multi-scale temporal convolution module.
+Speciﬁcally, the input data is connected to the output of the
+graph convolution module, bypassing the intermediate tempo-
+ral convolution layers, and serving as the input of the next
+layer, as shown in the overall framework in Fig. 4.
+3) Feature Attention Module: The attention mechanism is
+a resource allocation mechanism that simulates human atten-
+tion. In the human brain, attention is focused on areas that
+require special attention at a given time, reducing or even
+ignoring attention to other areas [24], [25], in order to obtain
+more detailed information that is relevant and to suppress
+irrelevant information. In multi-source load forecasting, the
+attention mechanism can automatically select external fea-
+tures with strong correlations based on the correlation between
+features for the ﬁnal prediction task. Therefore, we propose
+feature attention to fully explore the correlation between fea-
+tures and to further solve the complex correlations between
+multiple energy loads and auxiliary features, enabling effec-
+tive extraction of high-dimensional features that are relevant
+to and prominent in the ﬁnal prediction task.
+Fig. 6 shows the structure of the feature attention module.
+It demonstrates how to use the input matrix X ∈ RN×C×T to
+compute the feature attention matrix α ∈ RN×N ,a ss h o w ni n
+equations (8)–(12).
+Q =
+{{
+X · WQ1
+)
+· WQ2
+)
+(8)
+K = X · WK (9)
+α = sigmoid
+{
+Q · KT) (10)
+X′ = X · α (11)
+A′ = A · α (12)
+where X ∈ RN×C×T , WQ1 ∈ RT , WQ2 ∈ RC×T , WK ∈ RC, N is
+the number of nodes, C is the number of channels, and T is
+the number of time slots. Q ∈ RN×T is commonly referred to
+as the query space, K ∈ RN×T is commonly referred to as the
+key space, α ∈ RN×N , V ∈ RN×C×T is commonly referred to
+as the value space, and A ∈ RN×N is the adjacency matrix.
+4) Graph Convolution Module: The application of GCN
+in multi-energy load forecasting is due to its ability to handle
+data with a graph structure, and multi-energy load data can be
+seen as a special type of graph data. GCN can leverage the
+correlations between features in the multi-energy load data and
+capture the local neighborhood information of the features by
+propagating and aggregating information to update node repre-
+sentations. In multi-energy load forecasting, the multi-energy
+load data is represented as a graph structure, where nodes
+represent the features of the data, and edges represent the
+correlations between nodes. By transforming the multi-energy
+load data into graph data and using GCN for training and infer-
+ence, it is possible to more effectively utilize the correlations
+between features and achieve more accurate predictions.
+GCN focuses on handling graph data and solving real-
+world problems by constructing graph models. GCN utilizes
+the structural information between the edges and vertices of
+a graph, as well as additional attribute information, to extract
+implicit graph information. Unlike recurrent neural networks
+that are mainly applied to sequence data and convolutional
+neural networks that are primarily used for regular grid-like
+two-dimensional image data, GCN processes irregular graph-
+structured data by building local ﬁrst-order approximation
+computations through spectral domain graph convolutions.
+H(l+1) = f { H(l), A ) = σ { ˆD− 1 2 ˆAD− 1 2 ˆA(l) ˆW(l) ) (13)
+where H(l) is the input to the l layer of the network; H(l) ∈
+Rn×d, n is the number of nodes in the graph G = (V, E);
+each node is represented using a d-dimensional feature vector;
+A is the adjacency matrix of the graph; ˆA = A + IN ; IN is
+the n-dimensional identity matrix; ˆD is the degree matrix of
+the graph, ˆD = ∑ j Aij; W(l) = Rd×h is the set of trainable
+parameters; h is the output dimension; σ is the corresponding
+activation function.
+The focus of GCN is to capture information within thek-hop
+neighborhood of a central node in a graph. For each node,
+the ﬁlter parameters W are shared. A single layer of GCN
+can only extract information from the ﬁrst-order neighbors.
+To obtain information from a wider range of nodes, multiple
+layers of GCN can be stacked. This way, each layer gradually
+expands the receptive ﬁeld of the nodes, allowing for a more
+comprehensive capture of the graph’s structure and features.
+As the number of stacked graph convolutional layers
+increases, each node gradually integrates information from
+the entire graph, which can lead to a decrease in node diver-
+sity. The node information tends to become more consistent,
+resulting in an over-smoothing phenomenon. To address this
+issue, this paper proposes a Mix-hop Propagation Layer that
+combines residual connections. By concatenating the initial
+residual with the graph convolutional layer, this method alle-
+viates the performance degradation issue that occurs when
+the network becomes deeper, thereby improving the overall
+performance of MS-STGNN.
+The graph convolutional module captures hidden
+information within the multi-energy load sequence data,
+which is learned by the continuous graph learning mod-
+ule through the asymmetric graph adjacency matrix A. It
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 7
+2658 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+Fig. 7. Mix-hop Propagation Layer.
+aggregates information from the neighboring nodes and
+incorporates each node’s own information to solve the
+complex correlations between multi-energy load and auxiliary
+features. The graph convolutional module comprises two
+parallel Mix-hop Propagation Layers that fully capture the
+hidden dependencies between features. Fig. 7 illustrates the
+graph convolutional module.
+The Mix-hop Propagation Layer serves two primary pur-
+poses: aggregating node information and selecting important
+information. It utilizes the adjacency matrix learned by the
+continuous graph learning module to aggregate information
+from neighboring nodes and synthesizes features extracted by
+each GCN layer using the weights learned by the fully con-
+nected layer. A residual connection is employed to reduce
+model complexity, prevent gradient vanishing, and most
+importantly, control the proportion of input information. The
+mathematical deﬁnition of the Mix-hop Propagation Layer is
+as follows:
+Hout =
+L∑
+l=0
+γ Hin + (1 − γ) ˆAH(l)W(l) (14)
+where γ is the proportion that controls the retention of
+input information, L is the depth of GCN, ˆA = ˆD− 1 2 (A +
+I) ˆD− 1 2 ( ˆDii = ∑ j Aij), W(l) is the learnable weight of layer l.
+B. Modeling Process
+Based on the above analysis, Fig. 8 illustrates the multi-
+energy load forecasting process. In general, the model’s
+performance is highly dependent on the selected hyperpa-
+rameter values. Thus, adjusting the hyperparameters is crucial
+to achieve better predictive accuracy. However, adjusting all
+the hyperparameters of the model can be time-consuming. To
+address this issue, this paper followed the approach described
+in [21] to determine the range of hyperparameter values. A
+grid search method was then utilized to identify the optimal
+combination of hyperparameters. The hyperparameters of the
+resulting model are shown in Table III.
+To assess the model’s performance, this paper utilizes Mean
+Absolute Error (MAE), Root Mean Square Error (RMSE),
+Mean Absolute Percentage Error (MAPE) and DM test as
+Fig. 8. The process of multi-energy load forecasting.
+TABLE III
+AL IST OF HYPER -PARAMETERS IN MS-STGNN
+evaluation metrics, as indicated by formulas (15)–(17).
+MAE = 1 n n∑ i=1 |yi − y′ i| (15)
+RMSE = 1 n n∑ i=1 { yi − y′ i )2 (16)
+MAPE = 1 n n∑ i=1 |yi − y′ i| yi × 100% (17)
+where n is the sample size, y′ i is the predicted load value, and
+yi is the true load value.
+Diebold and Mariano [26] proposed the DM test to examine
+whether there is a signiﬁcant difference in predictive accu-
+racy between two models. The DM test assumes that the
+prediction error sequence vectors of Model A and Model B
+over a time span are represented as eA = (a1, a2,..., aT) and
+eB = (b1, b2,..., bT), respectively. The difference sequence
+vector between the two is denoted as d = (d1, d2,..., dT),
+where di = ai − bi(i = 1, 2,..., T). The expression for the
+DM statistic is given by equation (18).
+DM =
+√
+T ˆd
+σ( d) (18)
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 8
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2659
+where σ( d) represents the standard deviation of the difference
+sequence vector d, and ˆd denotes the mean of the difference
+sequence vector d. The distribution of the DM statistic follows
+the standard normal distribution.
+V. E XPERIMENTS
+In this paper, data from the Metabolism Project at the Tempe
+campus of Arizona State University was used as experimen-
+tal data. Campus Metabolism collects all energy consumption
+data of the university, including electricity load, cooling load
+and heating load. The standard units for electrical loads are
+kilowatts, cooling loads are ton-hours, and heating loads are
+BTUs/hour. Data for electrical loads, cooling loads, and heat-
+ing loads are converted to kW as the base unit, as shown in
+Equation (19).
+1KW = 3.4mBtu/hr = 0.284ton − hr (19)
+You can download the weather data from the ofﬁcial web-
+site of the National Renewable Energy Laboratory (NREL) in
+the United States by choosing the closest weather station to
+the Tampa campus. We selected multi-energy load data and
+meteorological data for each hour of 1,095 days from January
+1, 2017 to December 31, 2019, with one hour as the forecast
+step. The experimental hardware platform used an Intel Core
+i7-8700 CPU and was accelerated with an NVIDIA GeForce
+RTX 3090 GPU. The software platform was implemented
+using Python and the PyTorch framework.
+A. Data Processing
+Unforeseeable disasters such as power outages, gas sup-
+ply disruptions, measurement equipment malfunctions, noise
+interference, and data transmission errors can lead to anoma-
+lies and missing values in data collection, resulting in lower
+prediction accuracy for predictive models. To address this, we
+utilize the box plot quartile detection algorithm and ﬁrst-order
+exponential smoothing algorithm to identify anomalous values
+in time series. Any such values are ﬂagged as NaN and then
+ﬁlled in using linear interpolation to ensure data quality and
+relative completeness. To ensure equal consideration of each
+variable’s impact, we normalize each feature using the follow-
+ing formula, as the value ranges for each feature may not be
+identical:
+Xnom = X − Xmin Xmax − Xmin (20)
+Here, X represents the raw data, Xmin denotes the minimum
+value of the feature, and Xmax represents the maximum value
+of the feature.
+B. Input Feature Selection and Dataset Partitioning
+The energy demand of integrated energy systems is rel-
+atively small compared to that of the power grid, but is
+inﬂuenced by many factors. Therefore, selecting appropriate
+input variables for multi-energy load forecasting models is
+crucial to improve the accuracy of the forecasting. Research
+has shown that cooling, heating, and power loads are affected
+Fig. 9. Input features of multi-energy load forecasting model.
+by factors such as time and temperature. Hence, meteoro-
+logical factors and calendar information are introduced as
+auxiliary features in the forecasting model. Based on the
+Pearson correlation coefﬁcient analysis method and the cor-
+relation analysis method using Copula theory in Section II,a s
+shown in Tables I and II, the threshold for the Pearson correla-
+tion coefﬁcient analysis method is set to 0.3, and the threshold
+for the correlation analysis method using Copula theory is set
+to 0.3 to reduce feature dimensions, computation, and achieve
+optimal model performance. Dew Point, Precipitable, Wind
+Direction, Humidity, Temperature, and Pressure are selected
+as auxiliary features of meteorological factors. Different dates,
+holidays, and weekends have varying load requirements, so we
+include holiday (1 represents a holiday, 0 represents a non-
+holiday), weekend (1 represents a weekend, 0 represents a
+non-weekend), month, day, and hour as auxiliary features in
+the forecasting model. The input features of the forecasting
+model are illustrated in Fig. 9. The multi-energy load fore-
+casting dataset is divided into a training set, validation set,
+and test set in a 6:2:2 ratio.
+C. Combination Load Forecasting
+Based on Tables I and II, it is evident that there is a strong
+correlation between electricity, cooling, and heating loads.
+This correlation enables the model to better learn and incor-
+porate more information about multi-energy loads. To validate
+the effect of the complex correlations between electricity, cool-
+ing, and heating loads on load forecasting accuracy, this article
+proposes a multi-scale spatiotemporal graph neural network
+and tests its performance. The speciﬁc input features for each
+case are as follows:
+Case 1: The complex coupling relationship between multi-
+energy loads is not considered, and electricity, cooling, and
+heating loads are separately forecasted. A total of 12 features,
+which include meteorological and calendar data, are used as
+auxiliary data.
+Case 2: The complex coupling relationship between multi-
+energy loads is considered, and electricity, cooling, and heating
+loads are jointly forecasted. A total of 14 features, which
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 9
+2660 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+TABLE IV
+PREDICTIONS OF MODELS WITH VARYING AUXILIARY INFORMATION
+Fig. 10. Comparison of Combined load forecasting and individual load
+forecasting results.
+include meteorological and calendar data, are used as auxiliary
+data.
+Through experimental comparison of Case 1 and Case 2,
+as shown in Fig. 10, we found that compared with Case 1,
+Case 2 reduced the MAE, RMSE, and MAPE of cooling load
+by 39.53KW, 41.86KW, and 0.23%, respectively. Similarly,
+Case 2 also reduced the MAE, RMSE, and MAPE of heating
+load by 23.32KW, 105.79KW, and 0.62%. This indicates that
+combined load forecasting can ﬁnd the correlation between
+multi-energy loads, thus obtaining better generalization abil-
+ity and reﬂecting the necessity of considering the correlation
+between multi-energy loads. This veriﬁes the superiority of our
+proposed combined multi-energy load forecasting method.
+D. Comparison of Ancillary Information
+Based on the information provided in Tables I and II, there
+is a clear correlation between electricity, cooling, and heat-
+ing loads and meteorological data. Additionally, as shown
+in Fig. 1, these loads exhibit varying patterns depending on
+changes in people’s daily and production activities during
+different time periods. These patterns include seasonal ﬂuctu-
+ations, as well as weekly and daily periodicity. To validate the
+importance of meteorological and calendar data in forecasting
+multi-energy loads, we conducted four separate cases.
+Case 1: The available data only includes electricity, cooling,
+and heating load data, while meteorological and calendar data
+are excluded.
+Case 2: Meteorological data is added as auxiliary features
+to the load data in Case 1.
+Case 3: Calendar data is added as auxiliary features to the
+load data in Case 2.
+Case 4: Both meteorological and calendar data are added
+as auxiliary features to the load data in Case 1.
+Table IV presents the comparative results of the four
+designed cases, indicating that models with auxiliary
+information have higher accuracy than those without, particu-
+larly in Case 4. The MAPE values for the electric load, cold
+load, and hot load are 1.71%, 2.12%, and 2.57%, respectively,
+suggesting that incorporating weather data and forecast day
+type data can effectively enhance load forecasting accuracy.
+Speciﬁcally, Case 2 has lower average MAE, RMSE, and
+MAPE values by 25.76, 33.24, and 0.13, respectively, than
+those of Case 1. Similarly, Case 3 has lower average MAE,
+RMSE, and MAPE values by 33.32, 45.34, and 0.15, respec-
+tively, than those of Case 1, while Case 4 has even lower values
+by 46.72, 57.73, and 0.22, respectively. The higher prediction
+accuracy of Case 3 compared to that of Case 2 highlights
+the stronger correlation of calendar data with load data than
+weather data. This underscores the importance of analyzing
+both linear and non-linear correlations between multi-energy
+load characteristics and weather data in the MS-STGNN
+multi-energy load forecasting method proposed by us.
+E. Performance of Combined Load Forecasting Based on
+Multi-Scale Spatiotemporal Graph Neural Network
+In order to validate the effectiveness of our prediction
+model, we trained eleven commonly used benchmark regres-
+sion algorithms for comparison, including support vec-
+tor regression (SVR) with a radial basis function (RBF)
+kernel, random forest (RF), deep belief network (DBN)
+with restricted Boltzmann machine (RBM), long short-term
+memory (LSTM), sequence-to-sequence model (Seq2Seq),
+extreme gradient boosting (XGBoost), LSTNet, Transformer,
+Informer, Autoformer, and PEDformer. The important hyper-
+parameters of the compared models are shown in Table X, and
+a grid search is conducted to determine the best combination
+of hyperparameters. To provide a more intuitive presentation
+of the prediction results, we selected the prediction curve from
+June 3 to June 9, 2019 in the test dataset, as shown in Fig. 11.
+Table V presents the performance evaluation of differ-
+ent models on the Campus Metabolism dataset in terms of
+MAE, RMSE, and MAPE for electricity, cooling, and heat-
+ing load prediction. The proposed multi-scale neural network
+model outperforms the other eleven models with MAPE val-
+ues of 1.71, 2.12, and 2.57 for electricity, cooling, and heating
+load prediction, respectively. In contrast, the SVR model per-
+forms poorly with MAPE values of 10.06, 12.53, and 9.84,
+respectively. The proposed model achieves 5.88 times, 5.90
+times, and 3.8 times improvement, respectively, compared
+to SVR. RF and DBN do not perform well in predicting
+volatile time series, while LSTM performs better than SVR,
+RF, and DBN, but its MAPE is still 3.92 times, 4.12 times,
+and 1.67 times higher than the proposed model.Seq2Seq com-
+bines the advantages of LSTM and Encoder-Decoder and
+shows improvement in MAE, RMSE, and MAPE. However,
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 10
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2661
+TABLE V
+COMPARISON OF MULTI -ENERGY LOAD FORECASTING RESULTS
+Fig. 11. Comparison of the proposed model with other models.
+recent models such as Transformer, Informer, Autoformer, and
+PEDformer have not achieved satisfactory results in short-term
+multi-energy load prediction, as they may be more suitable for
+long-term time series prediction.
+The DM test [27] was employed in this study to further
+examine whether the performance of MS-STGNN on the IES
+dataset at the Tempe campus of Arizona State University is sig-
+niﬁcantly better than SVR, RF, DBN, LSTM, Seq2Seq-LSTM,
+XGBoost, LSTNet, Transformer, Informer, Autoformer, and
+PEDformer. The results are presented in TableVI. The ﬁndings
+indicate that MS-STGNN exhibits a signiﬁcant advantage over
+SVR, RF, DBN, LSTM, Seq2Seq-LSTM, XGBoost, LSTNet,
+Transformer, Informer, Autoformer, and PEDformer.
+The proposed model’s superior performance can be
+attributed to the continuous graph learning module that quanti-
+ﬁes the correlations between multi-energy loads and auxiliary
+features through an adjacency matrix. The graph convolution
+module aggregates the feature information between neigh-
+boring nodes through the adjacency matrix, improving the
+correlations between multi-energy loads and auxiliary features
+and addressing the complex correlations between them. The
+proposed feature attention is used to fully explore the cor-
+relations between features and further improve the model’s
+robustness by extracting high-dimensional features that are rel-
+evant to the ﬁnal prediction task. Moreover, the multi-scale
+temporal convolution module extracts multi-scale temporal
+features using one-dimensional dilated convolution ﬁlters of
+multiple scales, effectively extracting high-level temporal fea-
+tures. The prediction results for electricity and cooling loads
+are good, while heating load prediction results are random and
+volatile, making it difﬁcult to capture underlying regularities.
+Furthermore, Table VIII showcases the computational com-
+plexity (FLOPs), model size (parameter count), and inference
+time (the time required for the models to make predictions
+from input to output) for each model. Despite the complex
+network structure of MS-STGNN, its inference time under
+the current hardware conditions is 7.09 milliseconds. However,
+considering that this is a prediction made one hour in advance,
+the inference time is still deemed appropriate. This indicates
+that MS-STGNN is capable of rapidly providing more accurate
+prediction results.
+F . Ablation Study
+To study the necessity of each component in our method, we
+gradually excluded components to observe how the model’s
+performance declined. Firstly, by removing the Continuous
+Graph Learning Module and the Graph Convolution Module,
+we examined the importance of the Continuous Graph
+Learning Module in quantifying the correlation between the
+adjacency matrix of multi-source loads and auxiliary features,
+as well as the importance of the Graph Convolution Module
+in aggregating feature information between adjacent nodes
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 11
+2662 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+TABLE VI
+DIFFERENT MODELS ’P REDICTIVE ABILITIES DM T EST
+TABLE VII
+ABLATION STUDY OF MS-STGNN
+TABLE VIII
+COMPARISON OF PRACTICAL EFFICIENCY OF MS-STGNN
+through the adjacency matrix. Secondly, to investigate the sig-
+niﬁcance of the Feature Attention Module, we disabled it.
+Lastly, we disabled the Feature Attention Module, Continuous
+Graph Learning Module, and Graph Convolution Module, and
+only utilized the Multi-scale Temporal Convolution Module.
+The results, summarized in Table VII.
+After removing the Continuous Graph Learning Module and
+Graph Convolution Module, we observed a decline in the
+performance of the model on the IES dataset at the Tempe
+campus of Arizona State University. This experiment conﬁrms
+the signiﬁcant role of the Continuous Graph Learning Module
+and Graph Convolution Module in enhancing performance.
+We conducted experiments on the IES dataset at the Tempe
+campus of Arizona State University and found that removing
+the Feature Attention Module resulted in inferior performance
+compared to the original model. This indicates that the
+Feature Attention Module plays a positive role in enhancing
+performance.
+These ﬁndings demonstrate that by utilizing the Continuous
+Graph Learning Module, Graph Convolution Module, and
+Feature Attention Module, we can effectively improve the
+accuracy of the model. This also explains why the model
+outperforms the baseline methods.
+VI. C ONCLUSION
+This paper proposes an innovative multi-energy load
+prediction method that uses a multi-scale spatiotemporal
+graph neural network with the primary goal of improving
+input feature selection and the prediction model. The study
+explores both the linear and nonlinear correlations between
+multi-energy loads and meteorological data, resulting in a
+comprehensive set of input features that encompasses both
+types of correlations. To address the issue of time feature
+information loss, the multi-scale temporal convolution mod-
+ule in the network employs ﬁlters of different sizes to extract
+multidimensional temporal features with varying time steps.
+The continuous graph learning module uses the adjacency
+matrix to quantify the correlations between multi-energy loads
+and auxiliary features. The graph convolution module aggre-
+gates feature information between neighboring nodes through
+the adjacency matrix, thereby enhancing the complex cor-
+relations between multi-energy loads and auxiliary features.
+Furthermore, the feature attention module further improves
+the model’s robustness. Extensive comparative experiments
+have provided compelling evidence that our MS-STGNN
+method consistently outperforms SVR, RF, DBN, LSTM,
+Seq2Seq-LSTM, XGBoost, LSTNet, Transformer, Informer,
+Autoformer, and PEDformer in terms of prediction accuracy
+and generalization ability compared to other state-of-the-art
+methods, making it highly valuable for engineering applica-
+tions in IES.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 12
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2663
+TABLE IX
+THE EUCLIDEAN DISTANCE OF THE ALTERNATIVE COPULA FUNCTION
+APPENDIX
+A. Copula Theory
+The Copula function, as a linking function for stan-
+dard uniform random variables, is a mathematical tool that
+effectively connects marginal distributions with joint distribu-
+tions. According to Sklar’s theorem, for random variables x1,
+x2,··· , xn, given the marginal distribution functions F1(x1),
+F2(x2),··· , Fn(xn) of the variables, there exists a Copula
+function C(·) that satisﬁes:
+F(x1, x2,..., xn) = C(F1(x1), F2(x2),..., Fn(xn)) (21)
+where F(x1, x2,..., xn) represents the joint distribution of
+random variables x1, x2,..., xn.
+According to Sklar’s theorem, the joint distribution of mul-
+tivariate variables can be constructed by using the Copula
+function and the marginal distributions of the variables. This
+decomposition allows us to simplify the complexity of solv-
+ing the joint distribution problem by focusing on determining
+the marginal distributions and the corresponding Copula func-
+tions for each individual variable, thus reducing computational
+complexity. By differentiating the joint distribution function
+constructed using the Copula function, we can obtain the den-
+sity function of the joint distribution. Through the joint density
+function, the correlation structure between variables can be
+precisely and comprehensively described from a probabilis-
+tic perspective. Although the joint density function accurately
+characterizes the correlation structure between variables, it is
+complex and lacks intuitiveness. To provide a more intuitive
+comparison and analysis of the overall correlation between
+multi-energy loads and meteorological factors, the Spearman
+rank correlation coefﬁcient (ρ), which is closer to the overall
+correlation, is chosen as the ﬁnal evaluation index for nonlinear
+correlation.
+For two random variables X and Y, with corresponding
+distribution functions G(X) and H(Y), there always exists a
+Copula function C(u, v) that can characterize the nonlinear
+correlation between X and Y using the Spearman rank corre-
+lation coefﬁcient (ρ). In other words, we can use the Copula
+function C(a, b) to derive ρ, as follows:
+ρ = 12
+∫ 1
+0
+∫ 1
+0
+uv dC(u, v) − 3
+= 12
+∫ 1
+0
+∫ 1
+0
+C(u, v) dudv − 3 (22)
+where u and v are the marginal distribution functions G(X)
+and H(Y) of two variables X and Y , respectively.
+Deﬁne the empirical Copula function ˆC(u, v) and compare
+the Euclidean distance between each candidate Copula func-
+tion and the empirical Copula function. Use the minimum dis-
+tance method to select the optimal Copula function. Let (xi, yi)
+(i= 1, 2,··· , n) be a sample drawn from a two-dimensional
+population (X, Y).L e t Fn(x) and Gn(y) denote the empirical
+distribution functions of X and Y , respectively. The empirical
+Copula of the sample is deﬁned as follows:
+ˆC(u, v) = 1 n n∑ i=1 I⌊Fn(xi)≤u⌋I⌊Gn(yi)≤v⌋ (23)
+where I⌊·⌋ represents the indicator function. It takes the value
+1 when Fn(xi) ≤ u and 0 otherwise, i.e., ⌊Fn(xi) ≤ u⌋= 1i f
+I⌊Gn(yi)≤v⌋ = 0 otherwise.
+Once we have the empirical Copula function ˆC(u, v), we can
+examine the squared Euclidean distance between the empirical
+Copula function and an alternative Copula.
+d2 k =
+n∑
+i=1
+| ˆC(ui, vi) − Ck(ui, vi)|2 (24)
+where ui = Fn(xi) and vi = Gn(yi)( i = 1, 2,..., n), and Ck(·)
+represents the alternative Copula function.
+The steps for conducting correlation analysis using Copula
+theory are as follows:
+1. Firstly, use kernel density estimation to obtain the
+marginal distributions of the variables. Based on these
+marginal distributions, use maximum likelihood estimation to
+calculate the unknown parameters of each alternative Copula
+function.
+2. Calculate the empirical distribution functions of the vari-
+ables based on the sample data. Then, use spline interpolation
+to obtain the empirical distribution function values corre-
+sponding to each sample point. Using Equation (23) and the
+alternative Copula function, calculate the corresponding empir-
+ical Copula function values and the values of the alternative
+Copula function based on the empirical distribution function
+values.
+3. Use Equation (24) to calculate the Euclidean distance
+between each alternative Copula function and the empirical
+Copula function. Select the Copula function with the minimum
+Euclidean distance as the optimal Copula function.
+4. Use Equation (22) and the optimal Copula function to
+perform the necessary integration calculations to derive the
+Spearman correlation coefﬁcient.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 13
+2664 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+TABLE X
+HYPER -PARAMETERS OF THE COMPARISON MODELS
+This paper calculates the Spearman rank correlation coef-
+ﬁcient using the Normal Copula function, Frank Copula
+function, and t-Copula function. The optimal Copula function
+is selected using the minimum distance method by comparing
+the Euclidean distances between each function and the empiri-
+cal Copula function. The Euclidean distances for each function
+are shown in Table IX, with the optimal Copula function
+highlighted in bold. The correlation analysis results derived
+from the optimal Copula function are presented in Table II.
+Fig. 12. Comparison of the proposed model with other models.
+B. Case Study
+We also applied our model to IES data from an industrial
+park provided by the China Electric Power Research Institute.
+The data were divided into training, validation, and test sets in
+a chronological order with a ratio of 6:2:2, and then normal-
+ized. In order to validate the effectiveness of our prediction
+model, we trained eleven commonly used benchmark regres-
+sion algorithms for comparison. These algorithms include
+support vector regression (SVR) with a radial basis function
+(RBF) kernel, random forest (RF), deep belief network (DBN)
+with restricted Boltzmann machine (RBM), long short-term
+memory (LSTM), sequence-to-sequence model (Seq2Seq),
+extreme gradient boost (XGBoost), LSTNet, Transformer,
+Informer, Autoformer, and PEDformer. The important hyper-
+parameters of the compared models are shown in Table X, and
+a grid search is conducted to determine the best combination
+of hyperparameters.
+To better visualize the prediction results, Fig. 12 shows the
+48-hour prediction curve from the testing dataset. Table XI
+provides a performance evaluation of different models on
+the IES dataset of the industrial park, speciﬁcally for power,
+cooling, and heating load predictions. The metrics used
+for evaluation are MAE (Mean Absolute Error), RMSE
+(Root Mean Square Error), and MAPE (Mean Absolute
+Percentage Error). The proposed multi-scale neural network
+model demonstrated superior performance compared to the
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 14
+ZHUANG et al.: MS-STGNN-BASED METHOD OF MULTIENERGY LOAD FORECASTING IN IES 2665
+TABLE XI
+COMPARISON OF MULTI -ENERGY LOAD FORECASTING RESULTS
+TABLE XII
+DIFFERENT MODELS ’P REDICTIVE ABILITIES DM T EST
+other 11 models. It achieved MAPE values of 2.05, 2.14, and
+2.79 for power, cooling, and heating load predictions, respec-
+tively. In contrast, the SVR model performed poorly with
+MAPE values of 10.06, 12.53, and 9.84 for power, cooling,
+and heating load predictions, respectively. The proposed model
+improved the performance by 3.80 times, 5.86 times, and 3.82
+times, respectively, compared to SVR. RF (Random Forest)
+and DBN (Deep Belief Network) exhibited poor performance
+in predicting volatile time series. LSTM (Long Short-Term
+Memory) outperformed SVR, RF, and DBN, but its MAPE
+was still 2.65 times, 2.43 times, and 2.82 times higher than
+the proposed model for power, cooling, and heating load
+predictions, respectively. Seq2Seq (Sequence-to-Sequence)
+combined the strengths of LSTM and encoder-decoder archi-
+tecture, resulting in improvements in MAE, RMSE, and
+MAPE. The average improvements in MAPE for Seq2Seq-
+LSTM, XGBoost, and LSTNet were 62.05%, 28.85%, and
+32.06%, respectively. However, more recent models such as
+Transformer, Informer, Autoformer, and PEDformer did not
+yield satisfactory results in short-term multi-energy load fore-
+casting. These models may be more suitable for long-term time
+series predictions instead. Overall, the proposed MS-STGNN
+showcased the best performance among the evaluated models
+for ultra short-term multi-energy load forecasting in the given
+industrial park dataset.
+From the perspective of MAE, RMSE, and MAPE, the
+MS-STGNN model has advantages in Multienergy Load
+Forecasting in Integrated Energy System. To test whether there
+are signiﬁcant statistical differences between the prediction
+results of the MS-STGNN model and other models, this
+study further analyzes the industrial park dataset using the
+Diebold and Mariano statistical test statistics, as shown
+in Table XII. The results indicate that MS-STGNN has
+statistical signiﬁcance compared to SVR, RF, DBN, LSTM,
+Seq2Seq-LSTM, XGBoost, LSTNet, Transformer, Informer,
+Autoformer, and PEDformer.
+REFERENCES
+[1] J. Rifkin, “The third industrial revolution: How lateral power is trans-
+forming energy, the economy, and the world,” Civil Eng., vol. 82, no. 1,
+pp. 74–75, 2012.
+[2] M. Zeng, Y . Yang, Y . Li, B. Zeng, J. Cheng, and X. Bai, “The
+preliminary research for key operation mode and technologies of
+electrical power system with renewable energy sources under energy
+Internet,” Proc. CSEE, vol. 36, no. 3, pp. 681–691, Feb. 2016.
+[3] F. Mahia, A. R. Dey, M. A. Masud, and M. S. Mahmud, “Forecasting
+electricity consumption using ARIMA model,” in Proc. Int. Conf.
+Sustain. Technol. Ind. 4.0 (STI) , 2019, pp. 1–6.
+[4] N. Amral, C. Ozveren, and D. King, “Short term load forecasting using
+multiple linear regression,” in Proc. 42nd Int. Universities Power Eng.
+Conf., 2007, pp. 1192–1198.
+[5] H.-S. Tang and L.-A. Wu, “Short-term load forecasting based on
+improved stochastic forest,” in Proc. Int. Conf. Virtual Reality Intell.
+Syst. (ICVRIS), 2020, pp. 827–830.
+[6] L. Hu, L. Zhang, T. Wang, and K. Li, “Short-term load forecasting based
+on support vector regression considering cooling load in summer,” in
+Proc. Chin. Control And Decis. Conf. (CCDC) , 2020, pp. 5495–5498.
+[7] P. Dong et al., “Short-term load forecasting based on EEMD-
+approximate entropy and ELM,” in Proc. IEEE Sustain. Power Energy
+Conf. (iSPEC), 2019, pp. 1772–1775.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 
+PAGE 15
+2666 IEEE TRANSACTIONS ON SMART GRID, VOL. 15, NO. 3, MAY 2024
+[8] K. Chen, K. Chen, Q. Wang, Z. He, J. Hu, and J. He, “Short-term
+load forecasting with deep residual networks,” IEEE Trans. Smart Grid,
+vol. 10, no. 4, pp. 3943–3952, Jul. 2019.
+[9] W. Kong, Z. Y . Dong, Y . Jia, D. J. Hill, Y . Xu, and Y . Zhang,
+“Short-term residential load forecasting based on LSTM recurrent neu-
+ral network,” IEEE Trans. Smart Grid , vol. 10, no. 1, pp. 841–851,
+Jan. 2019.
+[10] M. Tan, S. Yuan, S. Li, Y . Su, H. Li, and F. He, “Ultra-short-term
+industrial power demand forecasting using LSTM based hybrid ensem-
+ble learning,” IEEE Trans. Power Syst. , vol. 35, no. 4, pp. 2937–2948,
+Jul. 2020.
+[11] S. Zhu, B. Ren, X. Xue, and L. Chen, “Short-term load forecasting based
+on CNNSeq2seq model with temporal pattern attention,” in Proc. 4th
+Int. Conf. Power Energy Technol. (ICPET) , 2022, pp. 596–601.
+[12] L. Yujie, Y . Xiaoling, X. Jieyan, C. Zheng, M. Fei, and L. Haoming,
+“Medium-term forecasting of cold, electric and gas load in multi-energy
+system based on V AR model,” in Proc. 13th IEEE Conf. Ind. Electron.
+Appl. (ICIEA), 2018, pp. 1676–1680.
+[13] J. Li et al., “A novel hybrid short-term load forecasting method of smart
+grid using MLR and LSTM neural network,” IEEE Trans. Ind. Informat.,
+vol. 17, no. 4, pp. 2443–2452, Apr. 2021.
+[14] W. Xuan, W. Shouxiang, Z. Qianyu, W. Shaomin, and F. Liwei, “A
+multi-energy load prediction model based on deep multi-task learning
+and ensemble approach for regional integrated energy systems,” Int. J.
+Elect. Power Energy Syst. , vol. 126, Mar. 2021, Art. no. 106583.
+[15] R. Zhu, W. Guo, and X. Gong, “Short-term load forecasting for CCHP
+systems considering the correlation between heating, gas and electrical
+loads based on deep learning,” Energies, vol. 12, no. 17, p. 3308, 2019.
+[16] K. Wu, J. Gu, L. Meng, H. Wen, and J. Ma, “An explainable framework
+for load forecasting of a regional integrated energy system based on
+coupled features and multi-task learning,” Prot. Control Mod. Power
+Syst., vol. 7, no. 1, p. 24, 2022.
+[17] Y . Guo et al., “BiLSTM multitask learning-based combined load fore-
+casting considering the loads coupling relationship for multienergy
+system,” IEEE Trans. Smart Grid , vol. 13, no. 5, pp. 3481–3492,
+Sep. 2022.
+[18] S. Bai, J. Z. Kolter, and V . Koltun, “An empirical evalua-
+tion of generic convolutional and recurrent networks for sequence
+modeling,” 2018, arXiv:1803.01271.
+[19] L. Franceschi, M. Niepert, M. Pontil, and X. He, “Learning discrete
+structures for graph neural networks,” in Proc. Int. Conf. Mach. Learn. ,
+2019, pp. 1972–1982.
+[20] J. M. Lee, “Smooth manifolds, introduction to smooth mani-
+folds,” in Graduate Texts in Mathematics , vol. 218. New York, NY ,
+USA: Springer, 2013.
+[21] Z. Wu, S. Pan, G. Long, J. Jiang, X. Chang, and C. Zhang,
+“Connecting the dots: Multivariate time series forecasting with graph
+neural networks,” in Proc. 26th ACM SIGKDD Int. Conf. Knowl.
+Discovery Data Mining , 2020, pp. 753–763.
+[22] C. Szegedy et al., “Going deeper with convolutions,” in Proc. IEEE
+Conf. Comput. Vis. Pattern Recognit. , 2015, pp. 1–9.
+[23] F. Yu and V . Koltun, “Multi-scale context aggregation by dilated
+convolutions,” 2015, arXiv:1511.07122.
+[24] L. Itti, C. Koch, and E. Niebur, “A model of saliency-based visual atten-
+tion for rapid scene analysis,” IEEE Trans. Pattern Anal. Mach. Intell. ,
+vol. 20, no. 11, pp. 1254–1259, Nov. 1998.
+[25] M. Corbetta and G. L. Shulman, “Control of goal-directed and stimulus-
+driven attention in the brain,” Nature Reviews Neurosci. , vol. 3, no. 3,
+pp. 201–215, 2002.
+[26] F. X. Diebold and R. S. Mariano, “Comparing predictive accuracy,”
+J. Bus. Econ. Statist. , vol. 20, no. 1, pp. 134–144, 2002.
+[27] J. W. Messner, P. Pinson, J. Browell, M. B. Bjerregård, and I. Schicker,
+“Evaluation of wind power forecasts—An up-to-date view,” Wind
+Energy, vol. 23, no. 6, pp. 1461–1481, 2020.
+Wei Zhuang was born in Jiangsu, China, in 1980.
+He received the B.S. and Ph.D. degrees from the
+College of Instrumentation Science and Technology,
+Southeast University, Nanjing, China, in 2002 and
+2009, respectively. In 2008 and 2019, he was a
+joint Ph.D. candidate with Michigan Technological
+University, USA, and a Visiting Scholar with the
+University of Washington, USA. Since 2009, he has
+been working as an Associate Professor with the
+School of Computer Science, Nanjing University
+of Information Science and Technology, China. His
+current research interests include modeling and analysis for integrated energy
+systems, optimization of distributed new energy information-physical commu-
+nication, and deep learning for smart grids. He received the Best Paper Award
+at the IEEE International Conference on Wireless Communications and Signal
+Processing in 2009.
+Jili Fan was born in Jiangsu, China. He received
+the B.Sc. degree in computer science and technology
+from the Nanjing University of Information Science
+and Technology, Nanjing, China, in 2021, where he
+is currently pursuing the M.S. degree. His research
+interests include data analytics in multiple energy
+system and smart grid.
+Min Xia (Member, IEEE) received the Ph.D. degree
+in cybernetics control engineering from Donghua
+University, Shanghai, China, in 2009. He is cur-
+rently a Professor with the Nanjing University
+of Information Science and Technology, Nanjing,
+China. He is currently the Deputy Director of
+the Jiangsu Key Laboratory of Big Data Analysis
+Technology, Nanjing. His research interests include
+machine learning theory and its application and
+graph structure data analysis.
+Kedong Zhu received the B.S. degree in electrical
+engineering from Hohai University, Nanjing, China,
+in 2012, and the Ph.D. degree in electrical engineer-
+ing from Southeast University, Nanjing, in 2018. He
+has been an Engineer with China Electric Power
+Research Institute. His research interests include
+knowledge engineering, artiﬁcial intelligence, load
+forecast, power dispatch, and fault diagnosis.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:41:17 UTC from IEEE Xplore.  Restrictions apply. 

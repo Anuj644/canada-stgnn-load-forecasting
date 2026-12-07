@@ -1,0 +1,13 @@
+dataset,period,candidate_level,reference,reference_level,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,B,base_stgnn,D,-2.9804601153518293,-5.024100215968945,-0.9209563541707733,118584,True,Exploratory support
+brazil,test2019,B,naive,-,-110.32992556006657,-115.54920976623524,-104.83727285663637,118584,True,Exploratory support
+brazil,test2019,D,single_scale_stgnn,D,-0.13214723301840012,-0.256778753504039,-0.008180584184024583,118584,True,Exploratory support
+brazil,test2020,B,base_stgnn,D,-7.257335445639779,-8.441670126227235,-6.049839248207122,237168,True,Exploratory support
+brazil,test2020,B,naive,-,-80.4031979767409,-88.9901942112884,-71.52832907732959,237168,True,Exploratory support
+brazil,test2020,D,single_scale_stgnn,D,-0.2434637913604897,-0.3306769392380618,-0.1606780643079725,237168,True,Exploratory support
+canada,test2024,D,base_stgnn,D,-14.925672182477184,-19.75985637207994,-9.7083798144341,30408,True,Exploratory support
+canada,test2024,D,naive,-,-121.106879373411,-140.24937060962682,-103.79984153431614,30408,True,Exploratory support
+canada,test2024,D,single_scale_stgnn,D,0.23463708537510458,-1.1899707025246338,1.5771467606605571,30408,False,Inconclusive
+canada,test2025,D,base_stgnn,D,-14.611551443971408,-20.038007431932762,-9.32874157877204,56088,True,Exploratory support
+canada,test2025,D,naive,-,-135.64531117279012,-153.03631526939267,-119.26202033980816,56088,True,Exploratory support
+canada,test2025,D,single_scale_stgnn,D,1.4427367512731584,-0.2107707926504404,3.030141889605544,56088,False,Inconclusive

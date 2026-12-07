@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def page(name):
-    app = AppTest.from_string(f"from dashboard.benchmark_pages import {name}; {name}()")
+    app = AppTest.from_string(f"from dashboard.legacy.benchmark_pages import {name}; {name}()")
     app.run(timeout=120)
     assert not app.exception
     return app
@@ -68,4 +68,4 @@ def test_date_forecast_and_ablation_curves_render():
 def test_main_navigation_loads_updated_forecast_page():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard/app.py")).run(timeout=120)
     assert not app.exception
-    assert app.title[0].value == "HFED day-ahead forecasts"
+    assert app.title[0].value == "Forecast"

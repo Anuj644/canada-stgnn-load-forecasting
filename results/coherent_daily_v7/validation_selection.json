@@ -1,0 +1,79 @@
+{
+  "rule": "Lowest mean validation raw-MW MAE across three seeds, B and D only; computed before test predictions",
+  "datasets": {
+    "brazil": {
+      "dyn_gcn_intertie": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 43.74787237082762,
+          "D": 42.96379029492456
+        }
+      },
+      "dyn_gcn_geo_trainedenc": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 43.67735339506172,
+          "D": 42.67556870141747
+        }
+      },
+      "learned_emb": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 42.57631029949703,
+          "D": 42.1937414266118
+        }
+      },
+      "arch_control": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 43.55852909236396,
+          "D": 42.58209019204389
+        }
+      },
+      "v5_arch": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 42.678413637402834,
+          "D": 42.01691386602652
+        }
+      }
+    },
+    "canada": {
+      "dyn_gcn_intertie": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 215.43479770531403,
+          "D": 201.98008252818036
+        }
+      },
+      "dyn_gcn_geo_trainedenc": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 212.0372383252818,
+          "D": 200.35408615136876
+        }
+      },
+      "learned_emb": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 221.3289653784219,
+          "D": 203.256672705314
+        }
+      },
+      "arch_control": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 240.51574577294687,
+          "D": 218.07676630434784
+        }
+      },
+      "v5_arch": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 223.62383756038648,
+          "D": 211.66938405797103
+        }
+      }
+    }
+  }
+}

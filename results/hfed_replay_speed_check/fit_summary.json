@@ -1,0 +1,9 @@
+[
+  {
+    "model": "residual_identity",
+    "seed": 42,
+    "best_epoch": 1,
+    "epochs": 1,
+    "validation_loss": 0.15548211182516783
+  }
+]

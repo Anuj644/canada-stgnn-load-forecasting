@@ -1,0 +1,167 @@
+{
+  "method": "temporal split: tune Jul-Sep 2024, freeze weights, evaluate Oct-Dec 2024",
+  "matched_n": 29402,
+  "tune_n": 15476,
+  "eval_n": 13926,
+  "clean_weights_by_group": {
+    "early_0_5": {
+      "pred_ident": 0.6,
+      "pred_gru": 0.3,
+      "pred_pbc": 0.0,
+      "pred_gen_geo": 0.1
+    },
+    "mid_6_11": {
+      "pred_ident": 0.7,
+      "pred_gru": 0.2,
+      "pred_pbc": 0.1,
+      "pred_gen_geo": 0.0
+    },
+    "late_12_17": {
+      "pred_ident": 0.0,
+      "pred_gru": 0.1,
+      "pred_pbc": 0.5,
+      "pred_gen_geo": 0.4
+    },
+    "night_18_23": {
+      "pred_ident": 0.0,
+      "pred_gru": 0.1,
+      "pred_pbc": 0.4,
+      "pred_gen_geo": 0.5
+    }
+  },
+  "tune_group_mae": {
+    "early_0_5": 72.18,
+    "mid_6_11": 131.25,
+    "late_12_17": 221.36,
+    "night_18_23": 198.72
+  },
+  "test_tuned_weights_by_group": {
+    "early_0_5": {
+      "pred_ident": 0.4,
+      "pred_gru": 0.4,
+      "pred_pbc": 0.0,
+      "pred_gen_geo": 0.2
+    },
+    "mid_6_11": {
+      "pred_ident": 0.6,
+      "pred_gru": 0.3,
+      "pred_pbc": 0.0,
+      "pred_gen_geo": 0.1
+    },
+    "late_12_17": {
+      "pred_ident": 0.3,
+      "pred_gru": 0.1,
+      "pred_pbc": 0.4,
+      "pred_gen_geo": 0.2
+    },
+    "night_18_23": {
+      "pred_ident": 0.0,
+      "pred_gru": 0.2,
+      "pred_pbc": 0.4,
+      "pred_gen_geo": 0.4
+    }
+  },
+  "eval_oct_dec": {
+    "pred_geo": {
+      "mae": 213.23,
+      "rmse": 471.03,
+      "mape": 3.316,
+      "n_obs": 13926
+    },
+    "pred_ident": {
+      "mae": 213.2,
+      "rmse": 471.01,
+      "mape": 3.316,
+      "n_obs": 13926
+    },
+    "pred_pbc": {
+      "mae": 219.28,
+      "rmse": 478.8,
+      "mape": 3.319,
+      "n_obs": 13926
+    },
+    "pred_gru": {
+      "mae": 226.99,
+      "rmse": 455.84,
+      "mape": 3.511,
+      "n_obs": 13926
+    },
+    "pred_gen_geo": {
+      "mae": 221.05,
+      "rmse": 471.11,
+      "mape": 3.418,
+      "n_obs": 13926
+    },
+    "pred_gen_ident": {
+      "mae": 221.6,
+      "rmse": 472.61,
+      "mape": 3.426,
+      "n_obs": 13926
+    },
+    "ens_base": {
+      "mae": 207.39,
+      "rmse": 448.2,
+      "mape": 3.214,
+      "n_obs": 13926
+    },
+    "ens_perhour_clean": {
+      "mae": 207.19,
+      "rmse": 443.48,
+      "mape": 3.195,
+      "n_obs": 13926
+    },
+    "ens_perhour_testtuned": {
+      "mae": 205.22,
+      "rmse": 434.74,
+      "mape": 3.178,
+      "n_obs": 13926
+    }
+  },
+  "eval_per_region_mae": {
+    "AB": {
+      "ens_perhour_clean": 106.32,
+      "ens_base": 102.02,
+      "pred_ident": 100.32
+    },
+    "BC": {
+      "ens_perhour_clean": 128.62,
+      "ens_base": 128.43,
+      "pred_ident": 133.16
+    },
+    "NB": {
+      "ens_perhour_clean": 62.16,
+      "ens_base": 63.08,
+      "pred_ident": 65.56
+    },
+    "NL": {
+      "ens_perhour_clean": 46.8,
+      "ens_base": 47.46,
+      "pred_ident": 49.42
+    },
+    "NS": {
+      "ens_perhour_clean": 34.69,
+      "ens_base": 35.96,
+      "pred_ident": 36.92
+    },
+    "ON": {
+      "ens_perhour_clean": 340.34,
+      "ens_base": 340.98,
+      "pred_ident": 346.09
+    },
+    "PE": {
+      "ens_perhour_clean": 11.5,
+      "ens_base": 11.46,
+      "pred_ident": 11.71
+    },
+    "QC": {
+      "ens_perhour_clean": 691.43,
+      "ens_base": 692.79,
+      "pred_ident": 716.62
+    }
+  },
+  "reference_full_period_bars": {
+    "single_model_residual_geo_mae": 185.13,
+    "fixed_ensemble_ens_base_mae": 181.34,
+    "test_tuned_perhour_mae": 179.77
+  }
+}

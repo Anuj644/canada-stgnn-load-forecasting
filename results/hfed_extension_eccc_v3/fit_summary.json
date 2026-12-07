@@ -1,0 +1,116 @@
+[
+  {
+    "model": "grid_aware_lstm",
+    "seed": 42,
+    "best_epoch": 28,
+    "epochs": 38,
+    "validation_loss": 0.0017109057318192573
+  },
+  {
+    "model": "grid_aware_gru",
+    "seed": 42,
+    "best_epoch": 28,
+    "epochs": 38,
+    "validation_loss": 0.0018146944485617422
+  },
+  {
+    "model": "seasonal_identity",
+    "seed": 42,
+    "best_epoch": 65,
+    "epochs": 75,
+    "validation_loss": 0.12320146097832659
+  },
+  {
+    "model": "seasonal_grid_aware",
+    "seed": 42,
+    "best_epoch": 65,
+    "epochs": 75,
+    "validation_loss": 0.12436177712759927
+  },
+  {
+    "model": "residual_identity",
+    "seed": 42,
+    "best_epoch": 53,
+    "epochs": 63,
+    "validation_loss": 0.11186042548504381
+  },
+  {
+    "model": "xgboost",
+    "seed": 42,
+    "epochs": 500,
+    "best_epoch": 500,
+    "validation_loss": 256.2133446999551,
+    "n_features": 86
+  },
+  {
+    "model": "naive_day_available",
+    "seed": 42,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  },
+  {
+    "model": "naive_week",
+    "seed": 42,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  },
+  {
+    "model": "grid_aware_lstm",
+    "seed": 123,
+    "best_epoch": 24,
+    "epochs": 34,
+    "validation_loss": 0.0017891276084501897
+  },
+  {
+    "model": "grid_aware_gru",
+    "seed": 123,
+    "best_epoch": 40,
+    "epochs": 50,
+    "validation_loss": 0.0017889900297023888
+  },
+  {
+    "model": "seasonal_identity",
+    "seed": 123,
+    "best_epoch": 43,
+    "epochs": 53,
+    "validation_loss": 0.12198346710504232
+  },
+  {
+    "model": "seasonal_grid_aware",
+    "seed": 123,
+    "best_epoch": 48,
+    "epochs": 58,
+    "validation_loss": 0.12379008274945952
+  },
+  {
+    "model": "residual_identity",
+    "seed": 123,
+    "best_epoch": 25,
+    "epochs": 35,
+    "validation_loss": 0.11159528276711776
+  },
+  {
+    "model": "xgboost",
+    "seed": 123,
+    "epochs": 500,
+    "best_epoch": 472,
+    "validation_loss": 256.0956984015245,
+    "n_features": 86
+  },
+  {
+    "model": "naive_day_available",
+    "seed": 123,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  },
+  {
+    "model": "naive_week",
+    "seed": 123,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  }
+]

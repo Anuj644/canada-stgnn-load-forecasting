@@ -1,0 +1,11 @@
+[
+  {
+    "model": "residual_identity",
+    "seed": 42,
+    "epoch": 1,
+    "train_loss": 0.137426665277673,
+    "validation_loss": 0.15548211182516783,
+    "validation_mae": 279.6352859980184,
+    "seconds": 1.3733484745025635
+  }
+]

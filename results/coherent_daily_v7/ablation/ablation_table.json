@@ -1,0 +1,125 @@
+{
+  "winner": "dyn_gcn_intertie",
+  "rows": [
+    {
+      "variant": "abl_dyn_gcn_intertie_no_mp",
+      "removes": "Remove message passing entirely (static v5 architecture)",
+      "dataset": "brazil",
+      "period": "test2019",
+      "winner_mae": 40.85571748464096,
+      "variant_mae": 39.5140825953328,
+      "variant_minus_winner_mw": -1.3416348893081604,
+      "paired_difference_mw": -1.3416348893081638,
+      "paired_ci_95": [
+        -3.0731344474605304,
+        0.17576081817689368
+      ],
+      "component_earns_place": false
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_no_mp",
+      "removes": "Remove message passing entirely (static v5 architecture)",
+      "dataset": "brazil",
+      "period": "test2020",
+      "winner_mae": 58.78640152300485,
+      "variant_mae": 63.86990719279408,
+      "variant_minus_winner_mw": 5.083505669789233,
+      "paired_difference_mw": 5.083505669789233,
+      "paired_ci_95": [
+        3.6914855741331882,
+        6.488757875971312
+      ],
+      "component_earns_place": true
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_no_mp",
+      "removes": "Remove message passing entirely (static v5 architecture)",
+      "dataset": "canada",
+      "period": "test2024",
+      "winner_mae": 175.4450951885169,
+      "variant_mae": 184.79130512846336,
+      "variant_minus_winner_mw": 9.346209939946476,
+      "paired_difference_mw": 9.34620993994647,
+      "paired_ci_95": [
+        4.491378848471607,
+        14.560028034544858
+      ],
+      "component_earns_place": true
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_no_mp",
+      "removes": "Remove message passing entirely (static v5 architecture)",
+      "dataset": "canada",
+      "period": "test2025",
+      "winner_mae": 227.69652428914935,
+      "variant_mae": 236.60343421876948,
+      "variant_minus_winner_mw": 8.906909929620127,
+      "paired_difference_mw": 8.906909929620111,
+      "paired_ci_95": [
+        4.083448621722109,
+        13.941775745994647
+      ],
+      "component_earns_place": true
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_identity_graph",
+      "removes": "Message passing with identity adjacency (extra MP parameters, no cross-region flow)",
+      "dataset": "brazil",
+      "period": "test2019",
+      "winner_mae": 40.85571748464096,
+      "variant_mae": 40.87579412162935,
+      "variant_minus_winner_mw": 0.020076636988385133,
+      "paired_difference_mw": 0.020076636988378437,
+      "paired_ci_95": [
+        -0.34095752499922855,
+        0.3990866802265456
+      ],
+      "component_earns_place": false
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_identity_graph",
+      "removes": "Message passing with identity adjacency (extra MP parameters, no cross-region flow)",
+      "dataset": "brazil",
+      "period": "test2020",
+      "winner_mae": 58.78640152300485,
+      "variant_mae": 56.25935042762662,
+      "variant_minus_winner_mw": -2.5270510953782264,
+      "paired_difference_mw": -2.5270510953782286,
+      "paired_ci_95": [
+        -2.9385935039152837,
+        -2.1320923072754074
+      ],
+      "component_earns_place": false
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_identity_graph",
+      "removes": "Message passing with identity adjacency (extra MP parameters, no cross-region flow)",
+      "dataset": "canada",
+      "period": "test2024",
+      "winner_mae": 175.4450951885169,
+      "variant_mae": 185.11148473866947,
+      "variant_minus_winner_mw": 9.666389550152587,
+      "paired_difference_mw": 9.666389550152603,
+      "paired_ci_95": [
+        5.928390023611355,
+        13.917662308207873
+      ],
+      "component_earns_place": true
+    },
+    {
+      "variant": "abl_dyn_gcn_intertie_identity_graph",
+      "removes": "Message passing with identity adjacency (extra MP parameters, no cross-region flow)",
+      "dataset": "canada",
+      "period": "test2025",
+      "winner_mae": 227.69652428914935,
+      "variant_mae": 237.62072297961777,
+      "variant_minus_winner_mw": 9.924198690468415,
+      "paired_difference_mw": 9.924198690468408,
+      "paired_ci_95": [
+        5.06038063173602,
+        14.828721058128192
+      ],
+      "component_earns_place": true
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "criterion": "One v4 config beats the v4-retrained base_stgnn by >=10 MW on BOTH Canada test periods at level D (seed-mean raw-MW MAE), paired 95% CI entirely below zero, and does not lose in Brazil beyond seed noise (not worse than base by more than +3 MW in either Brazil test period at level D). Judged in report_coherent_benchmark_v4.py from the stage-B test predictions. If no config meets it, report the best found with exact margins; do not lower the bar.",
+  "verdicts": [
+    {
+      "candidate": "mae_loss",
+      "canada_test2024_D_diff_mw": -21.224129526265425,
+      "canada_test2024_D_ci": [
+        -27.960210897714287,
+        -14.434097010583436
+      ],
+      "canada_test2025_D_diff_mw": -25.713250888733256,
+      "canada_test2025_D_ci": [
+        -31.54806905464307,
+        -20.034859105424832
+      ],
+      "brazil_test2019_D_diff_mw": -5.489606531901258,
+      "brazil_test2020_D_diff_mw": -8.37566031136916,
+      "canada_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "success_criterion_met": true
+    },
+    {
+      "candidate": "v2_repro",
+      "canada_test2024_D_diff_mw": -14.925672182477184,
+      "canada_test2024_D_ci": [
+        -19.75985637207994,
+        -9.7083798144341
+      ],
+      "canada_test2025_D_diff_mw": -14.611551443971408,
+      "canada_test2025_D_ci": [
+        -20.038007431932762,
+        -9.32874157877204
+      ],
+      "brazil_test2019_D_diff_mw": -3.782412349718725,
+      "brazil_test2020_D_diff_mw": -9.189900069684422,
+      "canada_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "success_criterion_met": true
+    },
+    {
+      "candidate": "smoothl1",
+      "canada_test2024_D_diff_mw": -9.998701146846285,
+      "canada_test2024_D_ci": [
+        -16.198584849763304,
+        -3.8460765526183236
+      ],
+      "canada_test2025_D_diff_mw": -13.926753079900575,
+      "canada_test2025_D_ci": [
+        -19.247045012841376,
+        -8.677516587134807
+      ],
+      "brazil_test2019_D_diff_mw": -3.6360561849446476,
+      "brazil_test2020_D_diff_mw": -9.64819624448282,
+      "canada_criterion_met": false,
+      "brazil_guardrail_met": true,
+      "success_criterion_met": false
+    },
+    {
+      "candidate": "gru2",
+      "canada_test2024_D_diff_mw": -7.6513648967796035,
+      "canada_test2024_D_ci": [
+        -12.571982207334367,
+        -2.5073151602997408
+      ],
+      "canada_test2025_D_diff_mw": -10.059891698368792,
+      "canada_test2025_D_ci": [
+        -15.198945799772241,
+        -5.165249017429774
+      ],
+      "brazil_test2019_D_diff_mw": -3.26866591486487,
+      "brazil_test2020_D_diff_mw": -7.801434216778745,
+      "canada_criterion_met": false,
+      "brazil_guardrail_met": true,
+      "success_criterion_met": false
+    }
+  ]
+}

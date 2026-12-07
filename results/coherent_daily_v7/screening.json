@@ -1,0 +1,136 @@
+{
+  "rows": [
+    {
+      "config": "dyn_gcn_intertie",
+      "canada_D_validation_mae_seed42": 200.58845108695652,
+      "best_epoch": 37,
+      "seconds": 1331.8279999999795,
+      "brazil_D_validation_mae_seed42": 42.93816443758573
+    },
+    {
+      "config": "dyn_gcn_geo_trainedenc",
+      "canada_D_validation_mae_seed42": 202.42795893719807,
+      "best_epoch": 49,
+      "seconds": 1377.4530000000086,
+      "brazil_D_validation_mae_seed42": 42.592991255144035
+    },
+    {
+      "config": "learned_emb",
+      "canada_D_validation_mae_seed42": 203.69465579710146,
+      "best_epoch": 44,
+      "seconds": 88.98399999999674,
+      "brazil_D_validation_mae_seed42": 42.776037379972564
+    },
+    {
+      "config": "dyn_gat_geo",
+      "canada_D_validation_mae_seed42": 204.43250301932366,
+      "best_epoch": 37,
+      "seconds": 1508.5469999999914,
+      "brazil_D_validation_mae_seed42": 43.813173010973934
+    },
+    {
+      "config": "dyn_gine_geo",
+      "canada_D_validation_mae_seed42": 204.85240036231883,
+      "best_epoch": 37,
+      "seconds": 1338.3129999999946,
+      "brazil_D_validation_mae_seed42": 43.352777777777774
+    },
+    {
+      "config": "dil1248_trainedenc",
+      "canada_D_validation_mae_seed42": 205.60415157004832,
+      "best_epoch": 47,
+      "seconds": 107.76600000000326,
+      "brazil_D_validation_mae_seed42": 41.91100823045267
+    },
+    {
+      "config": "trained_enc",
+      "canada_D_validation_mae_seed42": 205.97821557971014,
+      "best_epoch": 44,
+      "seconds": 87.71900000001187
+    },
+    {
+      "config": "v5_arch",
+      "canada_D_validation_mae_seed42": 207.12584541062802,
+      "best_epoch": 62,
+      "seconds": 114.10899999999674
+    },
+    {
+      "config": "dyn_gcn_geo_dil1248",
+      "canada_D_validation_mae_seed42": 207.7098731884058,
+      "best_epoch": 33,
+      "seconds": 1096.140000000014
+    },
+    {
+      "config": "dyn_gcn_learned",
+      "canada_D_validation_mae_seed42": 208.18404287439614,
+      "best_epoch": 37,
+      "seconds": 1434.6870000000054
+    },
+    {
+      "config": "dyn_gcn_geo",
+      "canada_D_validation_mae_seed42": 208.88272946859902,
+      "best_epoch": 37,
+      "seconds": 1132.7820000000065
+    },
+    {
+      "config": "dyn_gcn_geo_attn",
+      "canada_D_validation_mae_seed42": 210.0532306763285,
+      "best_epoch": 37,
+      "seconds": 1149.8280000000086
+    },
+    {
+      "config": "dil1248",
+      "canada_D_validation_mae_seed42": 212.11585144927537,
+      "best_epoch": 36,
+      "seconds": 84.10999999998603
+    },
+    {
+      "config": "dyn_gcn_resid",
+      "canada_D_validation_mae_seed42": 212.14535024154588,
+      "best_epoch": 37,
+      "seconds": 1377.1410000000033
+    },
+    {
+      "config": "dyn_gcn_identity",
+      "canada_D_validation_mae_seed42": 212.7322010869565,
+      "best_epoch": 37,
+      "seconds": 1380.4220000000205
+    },
+    {
+      "config": "arch_control",
+      "canada_D_validation_mae_seed42": 213.05649154589372,
+      "best_epoch": 54,
+      "seconds": 26.92200000002049
+    },
+    {
+      "config": "h0",
+      "canada_D_validation_mae_seed42": 217.23706219806763,
+      "best_epoch": 42,
+      "seconds": 86.28100000001723
+    },
+    {
+      "config": "film",
+      "canada_D_validation_mae_seed42": 218.06678743961353,
+      "best_epoch": 21,
+      "seconds": 53.562999999994645
+    },
+    {
+      "config": "no_graph",
+      "canada_D_validation_mae_seed42": 219.19288949275364,
+      "best_epoch": 31,
+      "seconds": 64.65700000000652
+    },
+    {
+      "config": "attn",
+      "canada_D_validation_mae_seed42": 224.24805253623188,
+      "best_epoch": 42,
+      "seconds": 87.89000000001397
+    }
+  ],
+  "finalists": [
+    "dyn_gcn_intertie",
+    "dyn_gcn_geo_trainedenc",
+    "learned_emb"
+  ],
+  "rule": "Top 3 by Canada level D validation MAE, seed 42, chosen mechanically"
+}

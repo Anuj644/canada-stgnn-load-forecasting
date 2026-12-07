@@ -1,0 +1,65 @@
+dataset,period,level,candidate,reference,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,A,multiscale_stgnn,base_stgnn,-4.758497610636059,-6.519941429490131,-2.849301490996871,118584,True,Exploratory support
+brazil,test2019,A,multiscale_stgnn,xgboost,-4.439200902872738,-7.961152560084314,-0.19791593132741805,118584,True,Exploratory support
+brazil,test2019,A,multiscale_stgnn,lstm,-15.33909697081851,-18.332170627850118,-12.28979897264502,118584,True,Exploratory support
+brazil,test2019,A,multiscale_stgnn,naive,-91.37239485052847,-97.2609406380246,-84.77491138511968,118584,True,Exploratory support
+brazil,test2019,B,multiscale_stgnn,base_stgnn,-6.0099341355118145,-8.548949714342852,-3.559899909964302,118584,True,Exploratory support
+brazil,test2019,B,multiscale_stgnn,xgboost,-1.8384070017527983,-3.65208404010955,0.011213172258609187,118584,True,Inconclusive
+brazil,test2019,B,multiscale_stgnn,lstm,-10.848925107877148,-14.197939978235963,-7.689009556049088,118584,True,Exploratory support
+brazil,test2019,B,multiscale_stgnn,naive,-111.00532644146962,-116.0331596783848,-105.4450129210687,118584,True,Exploratory support
+brazil,test2019,C,multiscale_stgnn,base_stgnn,-4.825936387633927,-6.692438693665204,-2.8829335497459065,118584,True,Exploratory support
+brazil,test2019,C,multiscale_stgnn,xgboost,-6.214489856790424,-9.811235773099156,-2.027876423625998,118584,True,Exploratory support
+brazil,test2019,C,multiscale_stgnn,lstm,-15.56438491779988,-18.461300888066827,-12.485124124985886,118584,True,Exploratory support
+brazil,test2019,C,multiscale_stgnn,naive,-92.30316813122509,-98.28786141305912,-85.60155574697738,118584,True,Exploratory support
+brazil,test2019,D,multiscale_stgnn,base_stgnn,-6.033902189121765,-8.420242980106668,-3.7314213411358073,118584,True,Exploratory support
+brazil,test2019,D,multiscale_stgnn,xgboost,-2.318206190511651,-3.9251403399975917,-0.7040560366680694,118584,True,Exploratory support
+brazil,test2019,D,multiscale_stgnn,lstm,-10.138983315187197,-13.200806213383332,-7.1793242850881445,118584,True,Exploratory support
+brazil,test2019,D,multiscale_stgnn,naive,-111.61407536381455,-116.56971336916031,-106.17864941876488,118584,True,Exploratory support
+brazil,test2020,A,multiscale_stgnn,base_stgnn,-9.651867486938672,-11.627190916584222,-7.7087404029550415,237168,True,Exploratory support
+brazil,test2020,A,multiscale_stgnn,xgboost,0.7935577211681097,-2.7128136556338607,4.22502400630678,237168,False,Inconclusive
+brazil,test2020,A,multiscale_stgnn,lstm,-24.515845103569756,-27.591448586046855,-21.549202838542396,237168,True,Exploratory support
+brazil,test2020,A,multiscale_stgnn,naive,-48.43852485542934,-59.21743114937723,-37.6830973420184,237168,True,Exploratory support
+brazil,test2020,B,multiscale_stgnn,base_stgnn,-7.947415978354794,-9.029678488079643,-6.870793238603532,237168,True,Exploratory support
+brazil,test2020,B,multiscale_stgnn,xgboost,2.7130984485627234,-0.3655675550550131,5.733371391703311,237168,False,Inconclusive
+brazil,test2020,B,multiscale_stgnn,lstm,-12.466427273527344,-14.550959852433186,-10.454632665093193,237168,True,Exploratory support
+brazil,test2020,B,multiscale_stgnn,naive,-78.90194137082092,-88.16501496350065,-69.28011072885823,237168,True,Exploratory support
+brazil,test2020,C,multiscale_stgnn,base_stgnn,-12.173376532069952,-14.608767822196139,-9.895377725244428,237168,True,Exploratory support
+brazil,test2020,C,multiscale_stgnn,xgboost,-0.6260076364304177,-4.594590551927476,3.325701869936342,237168,False,Inconclusive
+brazil,test2020,C,multiscale_stgnn,lstm,-29.585110892098577,-33.14310419224103,-26.028785812355583,237168,True,Exploratory support
+brazil,test2020,C,multiscale_stgnn,naive,-49.537662028183526,-60.07659101290765,-39.11823083629672,237168,True,Exploratory support
+brazil,test2020,D,multiscale_stgnn,base_stgnn,-7.692788777672169,-8.63560004851665,-6.746329001728089,237168,True,Exploratory support
+brazil,test2020,D,multiscale_stgnn,xgboost,0.5650402446696274,-2.0029570733086013,3.1030748076029013,237168,False,Inconclusive
+brazil,test2020,D,multiscale_stgnn,lstm,-13.241781449355408,-14.957306930651928,-11.59098072663416,237168,True,Exploratory support
+brazil,test2020,D,multiscale_stgnn,naive,-80.93036580932248,-89.7112762057059,-71.70372453127386,237168,True,Exploratory support
+canada,test2024,A,multiscale_stgnn,base_stgnn,-7.676238877751326,-14.45849459598974,-1.7663827006745474,30408,False,Inconclusive
+canada,test2024,A,multiscale_stgnn,xgboost,1.0007585521426423,-8.305324467947898,8.200879755953865,30408,False,Inconclusive
+canada,test2024,A,multiscale_stgnn,lstm,-7.678477184292529,-14.505717654777586,-1.7945875609514945,30408,False,Inconclusive
+canada,test2024,A,multiscale_stgnn,naive,-80.34858063957456,-98.32311121498304,-64.6192361921687,30408,True,Exploratory support
+canada,test2024,B,multiscale_stgnn,base_stgnn,-9.041725992620018,-13.478987649034755,-4.068812042345077,30408,False,Inconclusive
+canada,test2024,B,multiscale_stgnn,xgboost,0.9703043591949617,-8.544053528429158,9.443431642475675,30408,False,Inconclusive
+canada,test2024,B,multiscale_stgnn,lstm,-15.773342453263329,-22.70040667080948,-9.456001267416251,30408,True,Exploratory support
+canada,test2024,B,multiscale_stgnn,naive,-105.4038709600339,-121.53777588155447,-90.76861953611318,30408,True,Exploratory support
+canada,test2024,C,multiscale_stgnn,base_stgnn,-3.57829064974868,-8.532197169831429,1.3435813913732202,30408,True,Inconclusive
+canada,test2024,C,multiscale_stgnn,xgboost,3.5309264717604973,-4.107596972266336,10.166944364106108,30408,False,Inconclusive
+canada,test2024,C,multiscale_stgnn,lstm,-10.657512630983403,-16.43411166076958,-5.082215077731889,30408,True,Exploratory support
+canada,test2024,C,multiscale_stgnn,naive,-84.98100955326102,-104.65993339746746,-67.37605539124623,30408,True,Exploratory support
+canada,test2024,D,multiscale_stgnn,base_stgnn,-0.5538505253729293,-4.86446876048948,4.280987715282566,30408,False,Inconclusive
+canada,test2024,D,multiscale_stgnn,xgboost,5.184957957151637,-3.072157637381237,13.086290884999036,30408,False,Inconclusive
+canada,test2024,D,multiscale_stgnn,lstm,-11.283364485605617,-16.4217556621364,-6.473226809346928,30408,True,Exploratory support
+canada,test2024,D,multiscale_stgnn,naive,-113.25371524803758,-132.12638043163577,-96.41871293542869,30408,True,Exploratory support
+canada,test2025,A,multiscale_stgnn,base_stgnn,-13.95638032798399,-18.577733813606862,-9.455535326344268,56088,True,Exploratory support
+canada,test2025,A,multiscale_stgnn,xgboost,-14.426986214710968,-25.057306456877686,-5.040898981212828,56088,True,Exploratory support
+canada,test2025,A,multiscale_stgnn,lstm,-19.993628106510656,-26.6419342039859,-13.761138640624983,56088,True,Exploratory support
+canada,test2025,A,multiscale_stgnn,naive,-99.26436720283569,-115.87833446312463,-83.75584711862709,56088,True,Exploratory support
+canada,test2025,B,multiscale_stgnn,base_stgnn,-11.224475371935734,-15.671073193916778,-6.829160189404434,56088,True,Exploratory support
+canada,test2025,B,multiscale_stgnn,xgboost,-13.55047977097563,-24.627507003763956,-4.08444472801211,56088,True,Exploratory support
+canada,test2025,B,multiscale_stgnn,lstm,-25.871290907011836,-32.27616074215148,-19.506112626364544,56088,True,Exploratory support
+canada,test2025,B,multiscale_stgnn,naive,-123.53080407741241,-139.74796725388174,-108.21375447848442,56088,True,Exploratory support
+canada,test2025,C,multiscale_stgnn,base_stgnn,-11.971818876833016,-17.815118660254782,-6.057637428660836,56088,True,Exploratory support
+canada,test2025,C,multiscale_stgnn,xgboost,-12.15396050939399,-21.42360959320165,-3.7112810890930557,56088,True,Exploratory support
+canada,test2025,C,multiscale_stgnn,lstm,-21.567173646928374,-28.72663964503952,-14.623108442727968,56088,True,Exploratory support
+canada,test2025,C,multiscale_stgnn,naive,-109.97284468465976,-128.80331909196428,-93.21256235164242,56088,True,Exploratory support
+canada,test2025,D,multiscale_stgnn,base_stgnn,-1.066328624734379,-6.060241486830145,4.069449204254603,56088,False,Inconclusive
+canada,test2025,D,multiscale_stgnn,xgboost,-5.008443307343857,-12.579328044809786,2.146167434656882,56088,True,Inconclusive
+canada,test2025,D,multiscale_stgnn,lstm,-20.568673319146008,-26.487755131147303,-14.6724151827595,56088,True,Exploratory support
+canada,test2025,D,multiscale_stgnn,naive,-131.30295695819564,-148.43188840395803,-115.27806527058388,56088,True,Exploratory support

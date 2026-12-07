@@ -1,5 +1,42 @@
 # Brazilian comparison and Canadian extension
 
+## Reference-only paper reproduction
+
+The full paper is available from the [Naturalis institutional repository](https://repository.naturalis.nl/pub/801694/Orji-2025-Grid-aware-spatio-temporal-graph-A.pdf).
+Section 4.4 / Table 4 compares the main GAT–LSTM with four architectural variants:
+end-to-end graph training, no edge attributes, one-hop GAT, and late fusion.
+These are different from the demand/weather/calendar feature ablations proposed
+for this project. The reference-only run below fits the main GAT–LSTM and
+GAT–GRU, not those four architectural variants.
+
+```powershell
+.venv/Scripts/python.exe scripts/run_logged.py results/base_paper_reproduction_v1_run.log scripts/reproduce_base_paper.py all --output results/base_paper_reproduction_v1
+```
+
+This run uses the 39 author-declared temporal columns, published Table 2 settings,
+batch size 32 individual state examples, 24-hour histories and +1/+6/+24 targets,
+three seeds, and validation MSE checkpoint selection as in the paper. All windows
+stay inside their split; the reference-only training period does not discard
+seven days for seasonal lags it never consumes. The script saves best/latest
+checkpoints, source hashes/snapshots, histories, keyed predictions, seed metrics
+and a separately labelled numerical comparison with published Table 3.
+
+The frozen `plan.json` records the use of updated V2 inputs, no rerun of the
+author's 30-trial Optuna search, corrected public-code indexing/serialization,
+one-off embedding/dropout ambiguities, and hardware differences. It is a
+controlled reimplementation, not an exact reproduction of historical scores.
+The paper describes approximately 21% missing weather and interpolation/KNN/
+boundary-median imputation; original missingness flags and fitted imputers are
+not available to reconstruct that upstream processing. Earlier reference runs
+remain unchanged. Further development uses already-inspected evaluation periods,
+so this rerun does not constitute a newly blinded confirmation.
+
+To resume an interrupted fitting stage, run `fit --resume` with the same settings
+and output path. Then run `evaluate` and `report` separately. Existing evaluation
+files are protected against overwriting. The new validation-MAE selection rule
+agreed for future model development is separate from this paper-faithful
+validation-MSE reference run.
+
 The main comparison trains both methods in Brazil, then retrains the same
 architecture on HFED. Trained weights are not transferred between countries.
 The full original pilot remains in `results/grid_aware_pilot_seed42/`.

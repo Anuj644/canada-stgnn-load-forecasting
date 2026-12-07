@@ -1,0 +1,1501 @@
+
+=== PAGE 1 ===
+Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Contents lists available at ScienceDirect
+Engineering Applications of Artificial Intelligence
+journal homepage: www.elsevier.com/locate/engappai
+Short-term residential load forecasting using Graph Convolutional Recurrent
+Neural Networks
+Sana Arastehfar a, Mohammadjavad Matinkiab, Mohammad Reza Jabbarpourc,∗
+a Azad University, North Branch, Department of Computer Engineering, Tehran, Iran
+b Amirkabir University of Technology, Department of Computer Engineering, Tehran, Iran
+c Niroo Research Institute, Information and Communication Technology Research Department, Tehran, Iran
+A R T I C L E I N F O
+Keywords:
+Smart meter
+Load forecasting
+Short-term load forecasting
+Graph Neural Networks
+Graph Convolutional Recurrent Neural
+Networks
+A B S T R A C T
+The abundance of energy consumption data collected by smart meters has inspired researchers to employ deep
+neural networks to solve the existing problems in the power industry, such as Short-Term Load Forecasting
+(STLF). Most studies addressing the STLF problem, focus on historical load data and to achieve higher
+performance, they supplement costly accessible environmental and calendar variables with data. This approach
+ignores the existing spatial information among the consumers which subsequently might lead into the
+emergence of similar consumption patterns. In this paper, we present a Graph Convolutional Recurrent Neural
+Network, a novel neural architecture, for STLF problem that combines Graph Convolutional Networks and
+Long Short-Term Memory networks to simultaneously extract spatial and temporal information from users with
+similar consumption patterns. Our model captures spatial information from users without prior knowledge of
+their geographic location and does not rely on additional environmental variables. We compared our model
+to traditional baseline models for STLF using two real-world electricity consumption datasets. The empirical
+results demonstrate a significant improvement in prediction compared with the baseline models, exhibiting a
+9.5% and an 8% improvement in terms of Mean Absolute Percentage Error, in the Customer Behavior Trials
+and Low Carbon London datasets, respectively.
+1. Introduction
+Financial costs and environmental impacts of energy production,
+such as the greenhouse effect and air and water pollution, drive the in-
+dustries and authorities to employ cheaper and cleaner energy sources.
+Nevertheless, in 2020 in the USA, 80% of the generated electricity was
+from fossil fuels and nuclear energy, and only 20% from renewable
+energy sources (Administration, 2020b). On the other hand, the energy
+generation facilities usually produce more volumes of energy than the
+consumers need. For instance, in 2020, the USA is reported to have
+generated 4.01 trillion kWh of electricity, whereas only 3.8 trillion
+kWh has been consumed (Administration, 2020a). However, a proper
+estimation of the energy consumption can result in more accurate and
+in-demand energy production and, subsequently, mitigating financial
+costs and environmental impacts. An estimation report claims that by
+improving the prediction accuracy by 1%, an estimated cost of £10
+million per year can be saved for the U.K. power system (Lin et al.,
+2021).
+Advanced Metering Infrastructure (AMI) consisting of Smart Me-
+ters together with a communication network and data management
+system has enabled the recording of intermittent and high-resolution
+∗ Corresponding author.
+E-mail addresses: arastehfar.sana@queensu.ca (S. Arastehfar), matinkia@aut.ac.ir (M. Matinkia), mrjabbarpour@nri.ac.ir (M.R. Jabbarpour).
+electricity consumption data (Wang et al., 2018). The widespread
+deployment of Smart Meters has provided us with a myriad of fine-
+grained electricity consumption data. It is estimated that Smart Meters
+installation will rise from 665.1 million units in 2017 to 1.2 billion
+units in 2024 (Research and Consultancy, 2019). This development
+enables researchers to exploit the energy consumption data for further
+operation, management, and planning purposes, where load forecast-
+ing plays an important role. Depending on the range of prediction,
+load forecasting can be divided into three categories; Short-term load
+forecasting (STLF) from a few minutes to a few hours or days ahead,
+medium-term load forecasting ranging from 1 month to 1 year ahead,
+and long-term load forecasting from 1 year to 10 years ahead (Raza
+and Khosravi, 2015). STLF has gained more attention because of its
+beneficial role in demand/response, demand and supply management,
+and energy transactions (Chitalia et al., 2020).
+Recently, the STLF problem as a regression task has been addressed
+through two main data-driven approaches. In the first approach, var-
+ious statistical models are applied to the smart meters data to model
+the temporal dependencies in the data. Popular methods of this kind
+are Autoregressive Moving Average (ARMA) model (Huang and Shih,
+2003; Chen et al., 1995), and Autoregressive Integrated Moving Av-
+erage (ARIMA) model (Lee and Ko, 2011; Mohamed et al., 2010;
+https://doi.org/10.1016/j.engappai.2022.105358
+Received 25 January 2022; Received in revised form 5 August 2022; Accepted 17 August 2022
+Available online 31 August 2022
+0952-1976/© 2022 Elsevier Ltd. All rights reserved.
+
+=== PAGE 2 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Nomenclature
+ Undirected Graph
+ Set of Vertices of a Graph
+ Set of Edges of a Graph
+𝐀 Adjacency Matrix of a Graph
+𝐃 Degree Matrix of a Graph
+𝑑𝑖 Degree of the Node 𝑖
+𝐇𝑙 𝑙th Hidden Layer of the Network
+𝐖𝑙 𝑙th Weight Matrix of the Network
+𝜎 The Sigmoid Function
+𝐈 The Identity Matrix
+𝑥 Feature Vector
+𝐗 Feature Matrix
+Glossary
+STLF Short-Term Load Forecasting
+RNN Recurrent Neural Network
+GNN Graph Neural Network
+GCN Graph Convolutional Network
+LSTM Long Short-Term Memory
+GRU Gated Recurrent Unit
+GCRNN Graph Convolutional Recurrent Neural Network
+MLP Multi-Layer Perceptron
+Karthika et al., 2017). However, Some simpler models such as poly-
+nomial regressions and kernel regressions can also be used to handle
+the problem (Amral et al., 2007; Hong et al., 2011; Fan et al., 2018;
+Charytoniuk et al., 1998). The other approach makes use of recent tech-
+niques developed in machine learning and deep learning. The methods
+such as Support Vector Machines for regression (SVR) (Chen et al.,
+2004; Elattar et al., 2010; Ko and Lee, 2013), as classic methods in
+machine learning, have been utilized for more accurate short-term load
+predictions. Feed-Forward Neural Networks (FFNN) (Din and Marnerides,
+2017; Ho et al., 1992), and Recurrent Neural Networks (RNN) (Liu
+et al., 2017; Wang et al., 2019; Marino et al., 2016) which are more
+sophisticated and data-driven tools for regression, and are in favor of
+high-dimensional data, have shown superiority in performance com-
+pared with their statistical counterparts. An advantage of deep learning
+methods against statistical methods is mitigating some prior conditions
+on the data. For instance, the RNN models bypass the necessity of the
+non-stationarity and seasonality of the data as is required by ARIMA
+models (Hyndman and Athanasopoulos, 2015); the ARIMA models use
+differencing strategy to eliminate the non-stationarity in the data. This
+paper addresses the short-term load forecasting problem through the
+lens of deep learning paradigm.
+Most of the aforementioned methods only consider the temporal
+data of a single consumer’s energy consumption to predict its future
+loads, and the information the users provide about each other is ne-
+glected. Tascikaraoglu and Sanandaji (2016) has shown that different
+residential units demonstrate spatial correlations and relational pat-
+terns among themselves. This outcome can be ensued from several
+reasons. For instance, houses in a same locality may experience similar
+environmental conditions such as temperature, humidity, and holiday
+impacts, and thus, demonstrate similar consumption patterns. Regard-
+less of geographical position, similar behavioral habits in household
+users can also induce correlation between electric loads. Capturing
+such interrelated information can be highly beneficial for machine
+learning-based approaches. For example, Melo et al. (2012), Carreno
+et al. (2010) and Wu and Lu (2002) utilize the spatial information in
+a broader point of view for urban planning and city-level load fore-
+casting. It has been shown that methods that are capable of modeling
+non-Euclidean pairwise correlations, such as Graph Neural Networks
+that will be explained shortly, can capture such relational information
+more effectively (Lin et al., 2021). This paper focuses on extracting
+such spatial and relational information for utilization in short-term
+household-level load forecasting. Also, unlike former studies on using
+spatial information for load forecasting which rely on additional in-
+formation such as geographical locations, the method proposed in this
+paper is independent of such information, and the similarity between
+the users is extracted using correlation and cluster analyses.
+Furthermore, most researches include additional environmental and
+calendar variables such as weather status, temperature, humidity, and
+holidays impacts to enhance load prediction. Environmental informa-
+tion is not always available, and acquiring such information might
+be costly, but augmenting this additional information will result in
+high dimensional feature vectors. This additional information makes
+the model prone to the curse of dimensionality, which suggests that
+the higher the dimensionality of feature vectors, the more complex
+model and exponentially more data are needed (Friedman et al., 2001).
+The model proposed in this paper is shown to have higher predictive
+performance without requiring any additional data other than the
+historical load data of consumers.
+One of the variants of deep neural networks, which has recently
+gained the attention of researchers, is Graph Neural Networks (GNN)
+(Scarselli et al., 2008; Kipf and Welling, 2016; Hamilton et al., 2017;
+Xu et al., 2018). These networks, which receive graph-structured data
+(a graph structure with vectors assigned to its nodes or edges or both)
+as input, can encode the relational and spatial information between the
+neighboring nodes. Roughly speaking, they generate node representa-
+tions that contain the effects of the node’s neighbors. Such networks are
+ideal tools for extracting non-Euclidean information in the data. GNN
+and its variants have been of tremendous use in many real-world ap-
+plications such as social sciences (Kipf and Welling, 2016; Dong et al.,
+2019), bioinformatics (Gilmer et al., 2017), physics (Cranmer et al.,
+2019; Sanchez-Gonzalez et al., 2020), recommendation systems (Ying
+et al., 2018; Monti et al., 2017), and urban planning (Huang, 2003; Xie
+et al., 2019), where structural, relational, and spatial information plays
+an important role.
+In this paper, we integrate GNNs and Long Short-Term Memory
+(LSTM) networks into a unified network to extract the relational and
+temporal information simultaneously. The presence of GNNs empow-
+ers the model to extract the formerly discussed non-Euclidean spatial
+information among the consumers. In the proposed model, the LSTM’s
+conventional convolution gates are replaced with graph convolutional
+layers. Unfolding the resulting network can capture the temporal be-
+havior of a node as well as the effects that its neighbors impose
+through time. Tailored to the short-term load forecasting problem,
+the graph’s nodes represent various consumers, and the links between
+the nodes indicate a similarity in their corresponding consumption
+patterns. The similarity between consumption patterns is deduced from
+either correlation or clustering analyses over the users’ historical data.
+Such a model mitigates the issue of former studies in neglecting the re-
+lational information between the users. Moreover, it produces powerful
+and informative representations suitable for load forecasting without
+unnecessarily increasing the dimensionality of the data. Empirical re-
+sults demonstrate the superiority of the proposed model in short-term
+residential load forecasting in two real-world datasets containing the
+electricity consumption of multiple users in 30-minute intervals in the
+UK and Ireland. The contributions of this paper can be summarized as
+follows:
+• Proposing an end-to-end framework for short-term one-hour ahead
+residential load forecasting by considering users data with similar
+consumption patterns without incorporating high dimensional
+and costly environmental information,
+• proposing a novel architecture appearing for the first time in the
+literature which is based on integrating GCN and LSTM networks
+to capture relational and temporal information of the users in a
+simultaneous manner,
+2
+
+=== PAGE 3 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+• conducting a comprehensive comparison with various deep learn-
+ing and statistical methods such as ARIMA, SVR, FFNN, and
+LSTM, and
+• verifying the effectiveness of the proposed model and achiev-
+ing high prediction performance compared to deep learning and
+statistical methods, and demonstrating the superiority of the pro-
+posed method on open-access datasets from the UK and Ireland.
+The structure of the rest of the paper is as follows. In Section 2,
+we introduce the relevant works and research conducted on short-term
+load forecasting using machine learning and deep learning methods. In
+Section 3, we thoroughly elaborate the proposed graph convolutional
+recurrent neural network model and how it can be employed on two
+real-world datasets for one-hour ahead load forecasting. Finally, in Sec-
+tion 4 we evaluate our method on two real-world datasets and analyze
+the performance of the model both quantitatively and qualitatively.
+2. Related works
+2.1. Short-term load forecasting
+Numerous computationally intelligent methods have been proposed
+to tackle the load forecasting problem (Mishra et al., 2020). These
+methods employ various models and algorithms in artificial intelligence
+such as Support Vector Machines (SVM) (Chen et al., 2004; Elattar
+et al., 2010), evolutionary algorithms (AlRashidi and El-Naggar, 2010;
+Lee et al., 1997; Azadeh et al., 2007; Ling et al., 2003; Sepulveda et al.,
+2021), and Neural Networks (López et al., 2012; Llanos et al., 2017; Yun
+et al., 2008; Chaouachi et al., 2012; Guan et al., 2012; Li et al., 2013;
+Hu et al., 2017). However, in this paper, we focus on the recent deep
+learning methods that utilize the new generation of recurrent neural
+networks to address short-term load forecasting.
+Due to the time-series nature of Smart Meter data, the Recurrent
+Neural Networks (RNN) (Rumelhart et al., 1985), and Long–Short Term
+Memory (LSTM) networks (Hochreiter and Schmidhuber, 1997) have
+become popular choices for load forecasting due to their expressive
+power in learning efficacious representations of time-series data. As
+the load forecasting problem is essentially a regression problem, the
+convenient error metric used in recent works on short-term load fore-
+casting has been a combination of Mean Squared Error (MSE), Root
+Mean Squared Error (RMSE), Mean Absolute Percentage Error (MAPE),
+and Mean Absolute Scaled Error (MASE). Hosein and Hosein (2017),
+compared the performance of some classic tools such as Moving Av-
+erage (MA), and Regression Trees (RT), and Support Vector Machine for
+regression (SVR) with deep learning methods such as Stacked Autoen-
+coders, Convolutional Neural Networks (CNN), RNNs and LSTMs. The
+experiments carried out on multiple residential customers demonstrate
+the dominance of recurrent networks against other methods. Marino
+et al. (2016), used two different architecture of LSTM networks, namely
+standard and sequence-to-sequence architectures, to predict the future
+energy consumption of one residential customer with the resolution of
+one minute and one hour, and empirically demonstrated the advantage
+of sequence-to-sequence architecture against the standard LSTM archi-
+tecture for short-term load forecasting. Similarly, Zheng et al. (2017),
+and Liu et al. (2017) have used LSTM models on different benchmark
+datasets to investigate the performance of such networks in short-term
+load forecasting. Evaluating other variants of LSTM networks, Heghe-
+dus et al. (2018) used Gated Recurrent Networks (GRU), which is ar-
+chitecturally simpler than LSTM networks by removing the forget gate.
+However, Hossen et al. (2018) provide a comparison between LSTM,
+GRU, and Autoregressive Integrated Moving Average (ARIMA) and demon-
+strate that LSTM networks outperform other models in residential load
+forecasting problems.
+Apart from using recurrent networks for modeling time-series data,
+some researchers have incorporated prior processing to further improve
+their models’ performance. Kong et al. (2017b), and Kell et al. (2018),
+initially cluster the data to evaluate the inconsistencies in the residen-
+tial load profiles and then, they develop LSTM models on each cluster to
+have better accuracy. Kong et al. (2017a), suggest a data augmentation
+by adding measurements on appliance consumption to drive the LSTM
+network to learn residents’ life patterns. Yildiz et al. (2018), propose
+a framework, Cluster-Classify-Forecast to extract informative features
+from the data before the forecasting step. Initially, they cluster data
+using the K-Means algorithm and Self-Organizing Map (SOM) networks
+in order to investigate the relationship between the typical load profiles
+obtained by clustering. By integrating historical loads data, clusters’
+information, and weather and temporal data, they produce a new
+informative feature set for load forecasting. Furthermore, they make
+use of new error metrics such as Normalized Root Mean Squared Error
+(NRMSE), Normalized Mean Absolute Error (NMAE), and Normalized
+Mean Bias Error (NMBE). Wang et al. (2019) analyzed the commonly
+used Mean Squared Error (MSE) objective function for training LSTM
+networks. Demonstrating that the MSE loss for the network minimizes
+the expected value of the loss, they utilize a quantile-based objective
+function, namely Pinball loss to train the LSTM network. Based on
+this objective, they propose Quantile LSTM (QLSTM) and Quantile RNN
+(QRNN) models and show the proposed model outperforms the previ-
+ous LSTM-based models for load forecasting. Shi et al. (2017) introduce
+a pooling-based deep RNN model for load forecasting. In contrast to
+previous methods, which cluster the data and develop distinct models
+on each cluster, they propose to generate a pool of data by batching the
+group of customers’ load profiles. This data pool leads to a high-volume,
+high-diverse set of data which in turn bypasses the intrinsic restriction
+of LSTM networks in overfitting.
+Recent methods on short-term load forecasting employ more novel
+variants of recurrent networks. For instance, Sehovac and Grolinger
+(2020), and Chitalia et al. (2020), use sequence-to-sequence RNN and
+LSTM networks equipped with the attention mechanism , to empower
+the networks to put more emphasis on more important features and
+representations. Furthermore, Chitalia et al. (2020), investigate the
+combination of CNNs with LSTMs, ConvLSTM networks, and Bidi-
+rectional LSTM networks. Similarly, Yazici et al. (2022) propose to
+combine one-dimensional CNN models based on Video Pixel Networks,
+with LSTM and GRU networks to tackle electricity load forecasting in
+one-hour ahead and 24 h ahead prediction settings. Fekri et al. (2020)
+addresses the issues of online learning and non-stationary time-series
+in the load forecasting task. In other words, they introduce an adaptive
+online RNN which does not need to be retrained on observing new
+instances in the data. Applying a Bayesian hyper-parameter fine-tuning
+strategy, they update the weights of RNN on observing new data points.
+Additionally, by proposing a buffer memory to store hard instances,
+they force the network to see the hard samples more frequently. Other
+recent methods include the combination of wavelet transforms, neural
+networks, and Kalman filters by Aly (2020), and the combination of
+GRU and CNN models by Wu et al. (2020). A summary of relevant
+works is presented in Table 1.
+2.2. Graph representation learning
+Numerous real-world applications consist of structured data such
+as sets and graphs. For instance, chemical and biological molecules,
+social networks, citation networks, and web pages can be easily mod-
+eled as graphs. Scarselli et al. (2008), introduced the Graph Neural
+Networks (GNN) for learning representations on graphs. Such networks,
+and their improved variants such as Graph Convolutional Networks
+(GCN) (Kipf and Welling, 2016), graphSAGE (Hamilton et al., 2017),
+and Graph Isomorphism Networks (GIN) (Xu et al., 2018), have shown
+tremendous success in graph classification and graph regression tasks.
+Basically, the graph neural networks learn representations or embed-
+dings for nodes of a graph which can be further utilized for node
+classification, node regression, and graph classification tasks. These
+3
+
+=== PAGE 4 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Table 1
+A summary of relevant works on short-term load forecasting for smart meter data. This table categorizes the methods into neural and non-neural methods and presents some
+sample methods and the common evaluation metrics used by the method.
+Type Method Metrics References
+Non-Neural
+SVM MAPE, MAE, NMSE, REP , APE Chen et al. (2004), Elattar et al. (2010), Ko and Lee (2013)
+Evolutionary Algorithms MAPE, MAE, MSE AlRashidi and El-Naggar (2010), Lee et al. (1997), Azadeh et al. (2007), Ling et al. (2003),
+Sepulveda et al. (2021)
+Autoregressive Models MAPE, MAXPE, SDAPE, MAE Huang and Shih (2003), Chen et al. (1995), Lee and Ko (2011), Mohamed et al. (2010),
+Karthika et al. (2017)
+Regression MAPE, MSE, MAE, RMSE Amral et al. (2007), Hong et al. (2011), Fan et al. (2018), Charytoniuk et al. (1998)
+Neural
+MLP MAPE, MPE, RMSE, MAE Hosein and Hosein (2017), Kell et al. (2018), Din and Marnerides (2017), Ho et al. (1992)
+RNN MAPE, RMSE, MAE Hosein and Hosein (2017), Zheng et al. (2017), Shi et al. (2017), Sehovac and Grolinger
+(2020), Fekri et al. (2020)
+LSTM MAPE, RMSE, MSE, MAE, MASE Marino et al. (2016), Zheng et al. (2017), Liu et al. (2017), Hossen et al. (2018), Kong et al.
+(2017b), Kell et al. (2018), Kong et al. (2017a), Wang et al. (2019), Sehovac and Grolinger
+(2020), Chitalia et al. (2020), Fekri et al. (2020), Liu et al. (2017)
+GRU MAPE, RMSE Heghedus et al. (2018), Hossen et al. (2018), Sehovac and Grolinger (2020), Wu et al. (2020)
+GRU+GNN MAPE, MAE Lin et al. (2021)
+representation vectors contain the information induced by the struc-
+ture of the graph and hence, they contain the relational and spatial
+information of neighboring nodes.
+At the heart of the graph neural networks, theneural message passing
+framework is responsible for generating node embeddings. The intu-
+ition behind this framework is straightforward: at each iteration, every
+node aggregates information from its local neighborhood, and as these
+iterations progress, each node’s embedding contains more and more
+information from further reaches of the graph. The neural message
+passing framework encodes structural and feature-based information
+into the node embeddings (Hamilton, 2020). The most recent work on
+employing graph neural networks for residential short-term forecasting
+is the research conducted by Lin et al. (2021). In their work, they
+use a combination of Graph Convolutional Networks (GCN), Temporal
+Convolutional Layer (TCL), and Graph WaveNet to learn both spatial
+and temporal representations of residential users graph. However, there
+are fundamental discrepancies between their work and the work pre-
+sented in this paper. For instance, the strategy for constructing the
+adjacency matrices is different, and more significantly, the architecture
+of the predictive model completely differs. More precisely, instead of
+using separate GCN and Graph WaveNet modules, our model uses
+the integration of GCN and LSTM networks to learn Spatio-temporal
+representations simultaneously.
+3. Proposed method
+In this section, we elaborate our proposed method which is based
+on the integration of Graph Convolutional Networks (GCN) and Long
+Short-Term Memory (LSTM) networks for forecasting one-hour-ahead
+load consumption of residential users. In order to fulfill the claims
+presented in Section 1 regarding the incorporation of the spatial and
+relational information of users resulted by similarity in consumption
+patterns, we propose to model the relationships among the users with
+graphs where the nodes denote the users and an edge between two
+nodes simply indicates that there is a similarity between the corre-
+sponding users at the both ends of the edge. Due to the non-Euclidean
+nature of graphs, this kind of modeling ensures that the model can cap-
+ture the latent spatial information among the consumers. Furthermore,
+in order to have a coherent model capable of load forecasting in a single
+step, we demonstrate how the proposed model can simultaneously
+capture both temporal and spatial information. In this paper we utilize
+GCNs and LSTMs to handle the graphical and temporal structure of the
+data, respectively.
+Primarily, we briefly introduce Graph Convolutional Networks and
+provide their fundamental and governing rules and formulas. Fur-
+ther, we show how to integrate the paradigm of graph representation
+learning and temporal representation learning. The developed model,
+namely Graph Convolutional Recurrent Neural Networks (GCRNN),
+which can encapsulate both spatial and temporal information of data, is
+then applied to a group of interrelated residential consumers to forecast
+the future load consumption of a single consumer. In this way, the
+GCRNN model, which is trained in an end-to-end manner, can capture
+the information in the target user’s sequential data and the information
+emerging in the time series of similar (neighboring) users simultane-
+ously. The architecture of the model, which is essentially achieved by
+replacing the LSTM’s gates with graph convolutional layers, enables the
+model to distill more information from the data without unnecessarily
+increasing the dimensionality of the data.
+3.1. Graph Convolutional Networks
+The Graph Neural Networks (GNN), initially proposed by Scarselli
+et al. (2008), were introduced to process and learn representations over
+graph-structured data, such as molecular data, social networks, and
+collection of web pages. Different variants of GNNs (Kipf and Welling,
+2016; Xu et al., 2018; Chen et al., 2019; Maron et al., 2019) have been
+developed to boost the performance of such networks. Due to its success
+in numerous applications, Graph Convolutional Networks, among the
+variants of GNNs, have gained considerable attention. These networks
+generalize the standard convolution operation to graph-structured data,
+and are powerful tools for extracting and summarizing spatial informa-
+tion latent in the structure of the graph. Based on the initial motivation
+behind GCNs for node classification applications, such networks gen-
+erate powerful node representations. These networks are employed
+for two primary purposes: node-level and graph-level representation
+learning. In the premier, distinct representations are learned for each
+node, while the latter provides a single representation for the entire
+graph.
+Regardless of the task, graph neural networks take the structure
+of the graph into account to produce the high-level representations.
+Roughly speaking, a representation vector of a node is obtained by a
+linear combination of the information of the node and its neighbors
+passed through a nonlinearity. In this paper STLF is viewed as a node-
+level graph problem where the nodes represent the consumers, and an
+edge between each pair of nodes represents the similarity between the
+consumption pattern of the corresponding users. Each node of the graph
+carries a signal that denotes the amount of energy in kWh consumed by
+the corresponding user. Feeding this graph data into a GCN, we obtain
+new information for each node which encompasses the information of
+its neighboring nodes as well. Here, we briefly explain the procedure
+taken by GCNs to generate node representations.
+Let  = ( , ) be an undirected graph where  denotes the set of
+nodes or vertices and  denotes the set of edges. (𝑣1,𝑣 2) ∈  indicates
+that there is an undirected edge between the nodes 𝑣1 and 𝑣2. For the
+graph , the𝑛×𝑛 symmetric adjacency matrix 𝐀, where𝑛 is the number
+of nodes, encodes the connection between each pair of nodes. For two
+nodes 𝑖 and 𝑗, 𝐀(𝑖,𝑗 ) = 1 if there is an edge between the nodes 𝑖 and
+𝑗, and 𝐀(𝑖,𝑗 ) = 0 otherwise. The degree of a node 𝑖, denoted by 𝑑𝑖, is
+4
+
+=== PAGE 5 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+defined as the number of nodes connected to the node 𝑖. The degree
+matrix 𝐃 is a diagonal𝑛 ×𝑛 matrix whose element 𝐃𝑖𝑖 =𝑑𝑖 and its other
+elements are zero.
+Let 𝐗 ∈ R𝑛×𝑟 be the feature matrix of the graph , where 𝑛 is the
+number of nodes and 𝑟 is the dimension of the feature vectors over the
+nodes of the graph. At the (𝑙 + 1)th layer, a Graph Convolutional Net-
+work generates a representation matrix 𝐇(𝑙+1) over the nodes according
+to the following formula
+𝐇(𝑙+1) =𝜎(̃𝐃− 1 2 ̃𝐀̃𝐃− 1 2 𝐇𝑙𝐖𝑙), (1)
+where ̃𝐀 = 𝐀 + 𝐈 and ̃𝐃 = 𝐃 + 𝐈, and 𝐈 is the 𝑛 ×𝑛 identity matrix. Also,
+𝜎 is the sigmoid function defined as
+𝜎(𝑧) = 𝑒𝑧
+1 +𝑒𝑧. (2)
+𝐇𝑙 is the representation matrix from the previous 𝑙th layer, and 𝐖𝑙
+is the trainable weight matrix. Depending on the task, the matrices 𝐖𝑙
+are learned according to a specific loss function. For the first layer, 𝐇1
+is set to the feature matrix 𝐗. Provided that we have 𝑀 consecutive
+layers of GCNs, the final representation matrix is 𝐇𝑀. In the following
+subsection, we demonstrate how one can integrate such networks into
+LSTM networks.
+3.2. Graph Convolutional Recurrent Neural Networks
+Graph Convolutional Recurrent Neural Networks (GCRNN) are es-
+sentially Recurrent Neural Networks (RNN), which perform on a se-
+quence of graph-structured data instead of a sequence of multi-dimen-
+sional feature vectors. In this paper, we consider LSTM networks, and
+by changing the conventional convolution operation in the gates of the
+network with the graph convolution as defined in Eq. (1), we develop
+a GCRNN which is based on LSTM networks and GCNs. Initially, we
+explain the architecture and functionality of LSTM networks, and then
+we show how we can incorporate GCN layers into the gates of the LSTM
+network.
+LSTM networks are a renowned variant of RNNs for learning sequen-
+tial dependencies in the data and particularly for sequence forecasting
+tasks. Such networks are expected to have the capability to act on
+inputs with arbitrary lengths. However, it is shown that such net-
+works lose their ability to learn, when dealing with inputs with lags
+more than 10 temporal steps. In fact, as the input lags increase, a
+phenomenon known as gradient vanishing reduces the performance of
+recurrent networks. This phenomenon which happens in complex and
+deep architectures results in severe decrement of the gradient mag-
+nitude in the back-propagation algorithm while training the network,
+such that no gradient is received at initial layers and consequently these
+layers freeze and their weight matrices do not update.
+LSTM networks are a renowned variant of RNNs for learning sequen-
+tial dependencies in the data and particularly for sequence forecasting
+tasks. RNNs have an internal state to represent contextual information.
+Such networks are expected to have the capability to act on inputs with
+arbitrary lengths. However, it is shown that such networks lose their
+ability to learn in inputs with lags more than 10 temporal steps. In fact,
+as the input lags increase, a phenomenon known as gradient vanishing
+reduces the performance of recurrent networks.
+LSTM networks are designed to overcome this drawback in RNNs,
+and by revising the recurrent networks architecture, LSTMs can learn
+sequences with lengths as long as 1000 steps. An unfolded LSTM
+network has a cellular structure, as shown in Fig. 1, in which each cell
+partially learns the information flow of the input sequence. In addition
+to an internal state, each layer has a cell state that keeps track of a
+cell’s internal state.
+The architecture of an LSTM cell contains a forget gate , which
+enables the network to eliminate the redundant information. More
+precisely, given the internal state and the next element of the sequence,
+the network produces a number in the range of 0 to 1 according
+to Eq. (3), to demonstrate how much information should be passed
+through. The value 0 for this number can be translated to complete
+elimination of the information, and the value 1 can be translated to
+complete retention of the information.
+𝑓𝑡 =𝜎(𝐖𝑖𝑓 𝐱𝑡 + 𝐛𝑖𝑓 + 𝐖ℎ𝑓 𝐡𝑡−1 + 𝐛ℎ𝑓 ). (3)
+In Eq. (3), 𝐖𝑖𝑓 and 𝐖ℎ𝑓 denote the trainable weight matrices, and
+𝐛𝑖𝑓 and 𝐛ℎ𝑓 denote the trainable bias vectors. 𝐱𝑡 is the element of the
+input sequence at time 𝑡, and 𝜎 is the sigmoid function as defined in
+Eq. (2).
+The next step is to determine the new information to be integrated
+into the cell state. This is done in two stages, beginning with an input
+gate function as Eq. (4). This function generates a number in the range
+of 0 to 1, which indicates the amount of augmented information,
+𝑖𝑡 =𝜎(𝐖𝑖𝑖𝐱𝑡 + 𝐛𝑖𝑖 + 𝐖ℎ𝑖𝐡𝑡−1 + 𝐛ℎ𝑖). (4)
+In Eq. (4), 𝐖𝑖𝑖 and 𝐖ℎ𝑖 denotes the trainable weight matrices, and
+𝐛𝑖𝑖 and 𝐛ℎ𝑖 denote the trainable bias vectors. The next stage is to obtain
+the values of new information using a hyperbolic tangent function as
+in Eq. (5),
+𝑔𝑡 = tanh( 𝐖𝑖𝑔𝐱𝑡 + 𝐛𝑖𝑔 + 𝐖ℎ𝑔𝐡𝑡−1 + 𝐛ℎ𝑔). (5)
+Finally, the new state of the cell is obtained by
+𝑐𝑡 =𝑓𝑡⊙𝑐𝑡−1 +𝑖𝑡⊙𝑔𝑡, (6)
+where⊙ denotes the element-wise Hadamard multiplication. Given the
+new cell state as Eq. (6), the new internal state is acquired as follows,
+𝑜𝑡 =𝜎(𝐖𝑖𝑜𝐱𝑡 + 𝐛𝑖𝑜 + 𝐖ℎ𝑜𝐡𝑡−1 + 𝐛ℎ𝑜)
+ℎ𝑡 =𝑜𝑡⊙ tanh(𝑐𝑡).
+(7)
+In summery, we can show the governing formulas of LSTM network
+as below,
+𝑓𝑡 =𝜎(𝐖𝑖𝑓 𝐱𝑡 + 𝐛𝑖𝑓 + 𝐖ℎ𝑓 𝐡𝑡−1 + 𝐛ℎ𝑓 )
+𝑖𝑡 =𝜎(𝐖𝑖𝑖𝐱𝑡 + 𝐛𝑖𝑖 + 𝐖ℎ𝑖𝐡𝑡−1 + 𝐛ℎ𝑖)
+𝑔𝑡 = tanh( 𝐖𝑖𝑔𝐱𝑡 + 𝐛𝑖𝑔 + 𝐖ℎ𝑔𝐡𝑡−1 + 𝐛ℎ𝑔)
+𝑜𝑡 =𝜎(𝐖𝑖𝑜𝐱𝑡 + 𝐛𝑖𝑜 + 𝐖ℎ𝑜𝐡𝑡−1 + 𝐛ℎ𝑜)
+𝑐𝑡 =𝑓𝑡⊙𝑐𝑡−1 +𝑖𝑡⊙𝑔𝑡
+ℎ𝑡 =𝑜𝑡⊙ tanh(𝑐𝑡).
+(8)
+Now, suppose the input sequence to the LSTM network is a sequence
+of graphs 𝑡 with 𝐗𝑡 as feature matrices and 𝐀𝑡 as adjacency matrices.
+The goal is to modify the LSTM network to learn the temporal relation
+in the sequence of graphs. As in Seo et al. (2018), we replace the
+convolution operations performed at the gates of the LSTM network
+in the form of 𝐖𝐱 + 𝐛 with the graph convolution as in Eq. (1). Denote
+by 𝐺𝐶𝑁 (𝐗𝑡, 𝐀𝑡) the graph convolution operation performed by the
+GCN. Hence, the proposed GCRNN cell at the time step 𝑡 computes the
+internal and cell states using the following set of formulas
+𝐟𝑡 =𝜎(𝐺𝐶𝑁𝑖𝑓 (𝐗𝑡, 𝐀𝑡) +𝐺𝐶𝑁ℎ𝑓 (𝐡𝑡−1, 𝐀𝑡))
+𝐢𝑡 =𝜎(𝐺𝐶𝑁𝑖𝑖(𝐗𝑡, 𝐀𝑡) +𝐺𝐶𝑁ℎ𝑖(𝐡𝑡−1, 𝐀𝑡))
+𝐠𝑡 = tanh(𝐺𝐶𝑁𝑖𝑔(𝐗𝑡, 𝐀𝑡) +𝐺𝐶𝑁ℎ𝑔(𝐡𝑡−1, 𝐀𝑡))
+𝐨𝑡 =𝜎(𝐺𝐶𝑁𝑖𝑜(𝐗𝑡, 𝐀𝑡) +𝐺𝐶𝑁ℎ𝑜(𝐡𝑡−1, 𝐀𝑡))
+𝐜𝑡 = 𝐟𝑡⊙ 𝐜𝑡−1 + 𝐢𝑡⊙ 𝐠𝑡
+𝐡𝑡 = 𝐨𝑡⊙ tanh(𝐜𝑡).
+(9)
+The indices 𝑖𝑓,ℎ𝑓,𝑖𝑖,ℎ𝑖,𝑖𝑔,ℎ𝑔,𝑖𝑜 , and ℎ𝑜 indicate that the corre-
+sponding GCN layers are attributed with distinct parameters and train-
+able weights. Note that the GCN modules with subscripts ℎ𝑓,ℎ𝑖,ℎ𝑔 ,
+andℎ𝑜 act on the hidden state of the previous GCRNN layer. Here, the
+hidden state 𝐡𝑡 is a𝑛×ℎ matrix where𝑛 is the number of nodes andℎ is
+the latent dimension of the hidden and cell states. For the first layer, we
+set both 𝐡0 and 𝐜0 to the zero𝑛 ×ℎ matrix. Given than the input matrix
+𝐗𝑡 is an 𝑛 ×𝑛 matrix we can clarify the dimensions of each term of
+5
+
+=== PAGE 6 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 1. The structure of an LSTM cell, which demonstrates the input and forget gates and the process to generate new internal and cell states.
+Eq. (9) as 𝐟𝑡, 𝐢𝑡, 𝐠𝑡, 𝐨𝑡, 𝐜𝑡, 𝐡𝑡 ∈ R𝑛×ℎ. As shown in Eq. (9), by incorporating
+eight GCN layers into the architecture of an LSTM cell, we can reach a
+network structure that can capture both spatial and temporal relations
+in the data. Also, unlike the usual LSTM cell, the proposed GCRNN cell
+accepts a sequence of graphs (a sequence of feature matrices along with
+the adjacency matrices) and the hidden and cell states are in the form
+of matrices.
+3.3. The general framework for short-term load forecasting
+The general framework for forecasting a single user’s future load
+consumption using the GCRNN is in four folds. Given the consumption
+data for various users throughout a specified time interval, the initial
+step is to group the users based on their similarity in consumption
+patterns. In this paper the similarity is measured via two techniques;
+correlation and clustering analysis. Correlation analysis which is suit-
+able for data with small number of variables, computes the pairwise
+correlations between a collection of variables (consumers) and identi-
+fies a subset of variables as similar ones when each pair of variables
+has a correlation higher than a certain threshold. On the other hand,
+clustering analysis is suitable for larger data. This technique groups
+the variables (consumers) into a predefined number of clusters. Among
+the various clustering algorithms, we use K-Means clustering algorithm
+which finds the similar variables by locating the cluster centers and
+assigning each data point to its nearest center. Note that, here we
+are using correlation analysis and a clustering technique; however, the
+general framework allows for using other methods for measuring the
+similarity between two time-series data such as Dynamic Time Warp-
+ing (Müller, 2007) and Compression-Based Dissimilarity (Keogh et al.,
+2007).
+Regardless of the strategy taken to group the users, such as corre-
+lation analysis and clustering techniques, we always use the k-Nearest
+Neighbors (kNN) algorithm as the next step to construct the similarity
+graph of users at each time step. More precisely, after a group of similar
+users are selected based on either correlation analysis or clustering
+analysis, at time 𝑡, each user is connected to its 𝑘 nearest neighbors,
+where the distance is simply the Euclidean distance between the users’
+energy consumption values. In this way, the users remain fixed but the
+edges between the users at each time step vary based on the distances
+among the energy consumption of users at that time step. The details
+about the implementation and the techniques used for grouping the
+users are elaborated in Section 4.
+Finally, the generated sequences of similarity graphs are fed to
+the GCRNN. Depending on which user we wish to forecast the future
+one-hour consumption, the corresponding vector from the ultimate
+cell state matrix of the GCRNN is extracted and fed to a multi-layer
+perceptron (MLP) to predict the future values associated with the user.
+In other words, if we wish to predict the load consumption of the user
+assigned to the node 𝑖, we extract the 𝑖th row of the ℎ𝑡 produced by
+the GCRNN (Eq. (9)) and feed it to the MLP. The overall schema of
+this procedure is depicted in Fig. 2. According to this figure, given the
+temporal data of multiple consumers, a grouping strategy (correlation
+or clustering analysis) is employed to find a subset of users who have
+similar consumption pattern over the available timeline. These groups
+of similar users are then used to construct the time-varying similarity
+graphs. These time-varying graphs which encode the spatio-temporal
+information of the similar users are fed to the GCRNN network. The
+final cell state of the network is used in an MLP network to generate
+the final prediction.
+4. Experiments
+In this section, we evaluate the GCRNN model as described in
+Eq. (9). To this end, we use two different datasets, namely Low Car-
+bon London (LCL) dataset (Schofield et al., 2015) and Customer
+Behaviour Trials (CBTs) dataset (Irish Social Science Data Archive,
+2009-2010). The details of these datasets are elaborated in Section 4.1.
+Also, we compare the performance of the model with several baseline
+models such as Support Vector Machines for regression (SVR), Autoregres-
+sive Integrated Moving Average (ARIMA), Feed Forward Neural Networks
+(FFNN), and Long Short-Term Memory (LSTM) networks. Furthermore,
+we separately evaluate the LSTM network on the LCL dataset with
+weather variables to compare the performance of our proposed model
+against the LSTM model with augmented environmental variables.
+Initially, we thoroughly describe the datasets, and then we explain
+the implementation details and experimental setups. Finally, we present
+the empirical results and the comparison with the baseline models, and
+we show that our proposed model outperforms the baseline models
+in the prediction performance through the Mean Absolute Percentage
+Error (MAPE) metric.
+4.1. Datasets
+To evaluate our model, we use the Low Carbon London (LCL)
+dataset (Schofield et al., 2015) and Customer Behaviour Trials (CBTs)
+dataset (Irish Social Science Data Archive, 2009-2010). Both datasets
+contain the electricity consumption data for multiple users during
+a specified timeline. Two major motivations drive us to use these
+datasets; first, these datasets are widely used in various researches
+investigating predictive models over smart meter data (Wang et al.,
+2018). Second, both datasets contain the consumption data of multiple
+users, which is an essential factor for our proposed method since our
+method incorporates the information of similar users to reach higher
+performance in forecasting.
+6
+
+=== PAGE 7 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 2. The overall procedure for residential load-forecasting using the GCRNN model to predict the one-hour ahead energy consumption of a target user (highlighted by yellow)
+(The figure is better shown in color mode). In summary, the residential households are grouped together based on a similarity analysis, and their time-varying graphs are constructed
+and fed to the GCRNN model. Depending on the target user, the corresponding row from the last cell state of the model is extracted and fed to an MLP network to predict two
+half-hour predictions 𝑝1 and 𝑝2.
+The Low Carbon London dataset took part in the UK Power Net-
+works led by the Low Carbon London project, between November 2011
+and February 2014, and contains the data for 5567 households in
+London. The dataset includes recordings from 110 blocks of houses
+containing energy consumption in kilo watts per hour (kWh) with the
+frequency of every half-hour. More precisely, in this dataset, the city
+of London is divided into 110 geographical blocks (or regions), each of
+which contains multiple households or consumers. Each block involves
+the data of unique consumers; i.e., no two blocks have the same con-
+sumer in common. Based on people’s social behavior and demographic
+information, the consumers in each block are classified into 18 groups
+known as the ACORN (acorn) groups. Each block/region contains only
+one ACORN group which facilitates the analysis. A comprehensive and
+detailed report on the ACORN classification can be found online. 1 For
+this study, according to our correlation study, explained in Section 4.2,
+we have chosen eight blocks belonging to six acorn categories known
+as A, E, H, J, L, and P. In this way, the model is tested over a variety of
+ACORN groups and subsequently over different social and consumption
+behaviors. This dataset also contains weather information recorded in
+hourly basis. This information includes temperature, visibility, wind
+speed, pressure, and etc., and is accessible via (Schofield et al., 2015).
+The other dataset used in this paper is the Smart Metering Electricity
+Customer Behaviour Trials (CBTs), initiated by Commission for Energy
+Regulation (CER) in Ireland, and taken place during July 2009 and
+December 2010. It contains the data for 5000 Irish residential con-
+sumers and Small and Medium Enterprises (SMEs). This dataset also
+contains the electricity consumption data in kWh with the frequency of
+every half-hour. Besides, each consumer is categorized into six different
+groups A, B, C, D, E, and W, based on their tariff description. Here,
+we only consider the consumers defined as residential and analyze and
+select the users base on our clustering analysis explained in Section 4.2.
+In general, we consider 15 consumers randomly chosen from each tariff
+category.
+1 https://acorn.caci.co.uk/downloads/Acorn-User-guide.pdf
+4.2. Experimental setup
+4.2.1. Low Carbon London dataset preprocessing
+As shown in Fig. 2, we need a grouping strategy to divide the con-
+sumers into different meaningful groups. As mentioned in Section 4.1,
+the LCL dataset is comprised of 110 blocks. Since each of these blocks
+includes users of the same ACORN group, the users in each block
+already exhibit some level of resemblance. Hence, we concentrate on
+making similarity graphs for each of these blocks. Note that in this way
+we are making the analysis more meaningful and more computationally
+efficient comparing to the case where the users are considered all in
+once. Next, we perform a correlation analysis on each block to find the
+blocks for which at least three users have correlations higher than 0.5
+(on the scale of 0 to 1). The correlation analysis leads to selecting the
+blocks corresponding the ACORN groups A, E, H, J, L, and P. Therefore,
+the model will be tested on groups of users with various social and
+demographic behaviors. For the blocks satisfying our desired property,
+we group the validated users by the correlation analysis. In other words,
+we select the users which have pairwise correlations higher than 0.5
+and build the similarity graph for these users. Note that other users are
+not considered for the construction of the similarity graphs since the
+overarching aim of this work is to show that the existence of similarity
+among the consumers yields better prediction outcomes. However, it
+should be noted that the general framework proposed in this work does
+not preclude one from proposing other graph construction method. In
+fact, one could come up with a similarity measurement and a graph
+construction algorithm that is suited best for the specific task in hand.
+In each block, the data of users might appear in different time spans.
+In order to have a valid comparison between the users of each block
+and to be able to perform the correlation analysis on the users of the
+block, first, we find the common time interval for which all users have
+data; i.e., we find the intersection of all time intervals associated to
+each user of the block.
+After restricting the users’ data of a block to their common time
+intervals, we calculate the correlation coefficients matrix of the users
+throughout the computed interval to investigate the dependencies be-
+tween various users. Note that in this dataset, all blocks contain the
+same number of users (50 users) and the correlation matrix is calculated
+for all the users of the block. Let𝐂𝑏 denote the correlation matrix of the
+7
+
+=== PAGE 8 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 3. The correlation matrices of the selected blocks. From left to right, the top row illustrates the correlation matrices of the blocks 0, 19, 28, and 68, and the bottom row
+illustrates the correlation matrices of the blocks 73, 83, 92, and 93. Note that the number of users in each block is the same in this dataset and is equal to 50, leading to 50 × 50
+correlation matrices.
+block 𝑏. Therefore, the element 𝑐𝑖𝑗 of the correlation matrix indicates
+the correlation between the user 𝑖 and the user 𝑗 in the block 𝑏. Using
+the correlation matrices for all 110 blocks, we choose the blocks for
+which the number of users having correlations higher than 0.5 is more
+than three. Fig. 3 illustrates sample correlation matrices for the chosen
+blocks. The selected blocks are 0, 19, 28, 68, 73, 83, 92, and 93. The
+number of users with correlations higher than 0.5 is 16, 36, 3, 4, 9,
+7, 7, 7 for the blocks 0, 19, 28, 68, 73, 83, 92, and 93 respectively.
+The brighter colors of the entries of a matrix, show higher correlations.
+Note that the correlation analysis is conducted over all 110 blocks and
+here we only depict the result for selected blocks.
+Since the specific time of a day conveys information about the
+energy consumption, and there are 48 half-hour slots in a day, we
+convert the time feature of each user to a one-hot vector with 48
+elements. At each time slot of a day, the corresponding element in the
+one-hot vector is set to 1, and the other elements are set to 0.
+The next step is to transform the data into sequential data. Let
+{𝐱1, …, 𝐱𝑛} be the data for a user of a block, which contains𝑛 instances.
+Suppose each instance of the transformed sequential data has 𝑘 look-
+back steps, and 𝑚 look-ahead steps. Therefore, the 𝑖th instance of the
+sequential data, 𝐒𝑖, is a tuple of the form
+𝐒𝑖 = (𝐗𝑖, 𝐘𝑖)
+= ([𝐱𝑖, …, 𝐱𝑖+𝑘], [𝐱𝑖+𝑘+1, …, 𝐱𝑖+𝑘+𝑚]).
+(10)
+In order to have one-hour ahead predictions, we set 𝑚 to 2. Em-
+pirically, we set the look-back parameter 𝑘 to 20. In other words, the
+sequential data contains the data for 10 h before as the input and the
+data for one hour ahead as the response.
+As the final step, the sequential data associated with the users with
+correlations higher than 0.5 are extracted, and a similarity graph is
+constructed at each element of each sequence using the kNN algorithm.
+In these experiments, we set the parameter 𝑘 to 5 for the blocks with
+more than five correlated users and set 𝑘 to 3 for blocks with less than
+five correlated users. In this way, we obtain sequential graph-structured
+data with 20 instances as input and two instances as a response. Fig. 5
+depicts several constructed graphs for the LCL dataset to have a better
+understanding of how the final graphs look like. Recall that in these
+graphs, the nodes represent the consumers and an edge between two
+nodes indicate the existence of a similarity in consumption between the
+corresponding users.
+As a descriptive statistical analysis of the acquired data, we have
+shown the box plots of the data corresponding to the selected blocks.
+These diagrams, plot the distribution of the energy consumption for
+each user in a block. The box plots guide us through a simple descrip-
+tion of the distribution of the data in a block. In each block, we draw the
+box plots of the candidate users (the users with correlations higher than
+0.5) to analyze the distribution of the energy consumption data. Fig. 4
+illustrates the box plots of individual blocks. As the plots show, most
+users exhibit high skewness in their distribution and deviate from the
+normal distribution. Also, one can observe the considerable number of
+outliers in each group. This statistical behavior of the data reveals that
+a proper predictive model should be robust to abrupt changes in the
+data values. Based on their smoothing and low-pass filtering behavior,
+convolution operations might appear good candidates to model the data
+and ameliorate the proneness to outliers. Hence, the graph convolu-
+tional layers capture the spatial dependencies in the data and mitigate
+the abrupt changes in the values of the data. This descriptive analysis
+of data was provided to demonstrate how the convolution operation
+would be helpful if skewness and outliers exist in the distribution
+of the data. One could provide the similar analysis for the Customer
+Behaviour Trials (CBT) dataset; however, for conciseness, we skip the
+same analysis for the CBT dataset in order to provide other meaningful,
+descriptive, and informative analyses.
+4.2.2. Customer Behavior Trials dataset preprocessing
+The procedure for preparing the CBTs dataset is mostly similar to
+the LCL dataset. Here, the candidate consumers to be grouped are
+selected based on their tariffs assignment. More precisely, similar to
+ACORN groups and blocks in the LCL dataset, here, the consumers are
+divided into 6 different tariff groups based on their amount of energy
+consumption and their purposes of consumption. Since the number of
+users in each tariff group is considerably higher than the number of
+users in each block as in the LCL dataset, calculating the correlation
+matrices in each group becomes computationally expensive. Hence, we
+take another strategy and we cluster each tariff group to find similar
+users. In each tariff group, we apply K-Means clustering algorithm to
+8
+
+=== PAGE 9 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 4. The box plots of the users of each block. From left to right, the first, second, third, and fourth rows illustrate the box plots for the blocks 0, 19, and 28, 68, and 73, 83,
+and 92 and 93, respectively. Here we can see how the distributions of energy consumption data exhibit skewness and can have outliers.
+cluster the users. In this experiment, we set the parameter 𝑘 of the K-
+Means algorithm to 10 to have a fine-grained clustering. However, the
+final clustering result indicates that such a goal can be fulfilled with a
+lower number of cluster centers, usually 4 or 5 centers. Fig. 6 illustrates
+the clustering results for each tariff group.
+To visualize the clustering results, we usePrincipal Components Anal-
+ysis (PCA) to reduce the dimensionality of the data into two dimensions.
+In order for the clustering to have meaningful and valid results, similar
+to the LCL dataset, we restrict the data of each tariff group to their
+common time intervals. Also, we convert the time feature to one-hot
+vectors as described before. Once the clusters are computed, for each
+tariff group, we randomly choose a cluster, and from the selected
+cluster, we randomly choose 15 users. We take a similar procedure for
+the final candidate users to transform the data into a sequential format
+9
+
+=== PAGE 10 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 5. The sample constructed graphs for the selected blocks. From left to right, The top row illustrates the constructed graphs for the blocks 0, and 19, and the bottom row
+illustrates the constructed graphs for blocks 68, and 92.
+and subsequently construct the corresponding graphs and sequential
+graph-structured data. Fig. 7 depicts several constructed graphs for the
+CBTs dataset in order to have a better understanding of how the final
+graphs look like. Recall that in these graphs, the nodes represent the
+consumers and an edge between two nodes indicate the existence of a
+similarity in consumption between the corresponding users.
+4.2.3. Model initializing
+Once the data is prepared as above, it is ready to be fed to the
+GCRNN model. However, the model needs several parameters to be
+initialized. The most crucial parameter is the hidden dimension of
+the GCNs inside the GCRNN model. For the LCL dataset, this hidden
+dimension is set to 128, and for the CBTs dataset, this hidden dimension
+is set to 512. To train the model, we split the data into training,
+validation, and test sets. First, we shuffle the data, and then we select
+80% of the data for training and 20% for testing. From the training set,
+we extract 20% of the data for validating the model. The validation is
+performed using 5-fold cross validation and the average losses reported
+is based on the means calculated in the 5-fold cross validation process.
+This process is the same for LCL and CBT datasets. The loss function
+used for training the model is the Mean Squared Error (MSE) between
+the predicted values by the model and the ground truth data. The MSE
+function is defined as
+𝑀𝑆𝐸 (̂ 𝑦,𝑦) = 1 𝑚
+𝑚∑
+𝑖=1
+(̂ 𝑦𝑖 −𝑦𝑖)2, (11)
+where ̂ 𝑦is the predicted values, 𝑦 is the ground truth values, and 𝑚
+is the length of output sequence, here equals to 2. The best model is
+chosen based on the best or lowest MSE value for the validation set.
+Beside the Mean Squared Error, we employ other metrics including
+Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), Mean Ab-
+solute Percentage Error (MAPE), and Mean Absolute Scaled Error (MASE).
+We mainly compare the performance of our model with other baseline
+models using the MAPE metric. These metrics are defined as Eq. (12)
+through Eq. (15).
+𝑀𝐴𝐸 (̂ 𝑦,𝑦) = 1 𝑚
+𝑚∑
+𝑖=1
+|̂ 𝑦𝑖 −𝑦𝑖|, (12)
+Table 2
+Parameters and hyper-parameters for initialization of the GCRNN model.
+Parameter Value
+Hidden Dimension (for GCN and MLP) 128, 512
+Learning Rate 10−4
+Epochs 50
+Batch Size 10, 50
+Input Lag 20
+Look-Ahead 2
+𝑅𝑀𝑆𝐸 (̂ 𝑦,𝑦) =
+√√√√ 1
+𝑚
+𝑚∑
+𝑖=1
+(̂ 𝑦𝑖 −𝑦𝑖)2, (13)
+𝑀𝐴𝑃𝐸 (̂ 𝑦,𝑦) = 1 𝑚
+𝑚∑
+𝑖=1
+|̂ 𝑦𝑖 −𝑦𝑖|
+|𝑦𝑖| × 100, (14)
+𝑀𝐴𝑆𝐸 (̂ 𝑦,𝑦) = 1 𝑚
+𝑚∑
+𝑖=1
+|̂ 𝑦𝑖 −𝑦𝑖|
+1
+𝑚−1
+∑𝑚
+𝑖=2 |𝑦𝑖 −𝑦𝑖−1|
+, (15)
+where as before ̂ 𝑦is the predicted values, 𝑦 is the ground truth values,
+and 𝑚 is the length of output sequence. The model is optimized using
+the Adam optimizer with the learning rate of 10 −4. The model is
+trained for 50 epochs. For the LCL dataset, the data is fed to the network
+as batches with batch size of 10, and for the CBTs dataset the data
+is fed to the network with the batch size of 50. The parameters and
+hyper-parameters are summarized in Table 2.
+4.3. Empirical results
+For each dataset, we prepare the data and initialize the model
+as explained above. In this subsection, we present the quantitative
+and qualitative performance of our proposed method. The quantitative
+analysis regarding each dataset includes the report of the performance
+of our model according to the metrics defined in Eq. (11) through
+Eq. (15). This analysis is also performed using SVR, ARIMA, FFNN,
+and LSTM models, and the results are compared with each other. For
+qualitative analysis of the model, we present the plot of predicted
+10
+
+=== PAGE 11 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 6. The results of clustering each tariff group into 10 clusters. To visualize the cluster centers, the PCA algorithm has been applied to the data in order to transform the data
+into R2 plane. From left to right, the first, second, third, and fourth rows illustrate the clustering results for tariff groups A, B, and C, D and E, and W. Note that different colors
+represent distinct clusters.
+Fig. 7. Sample constructed graphs for the tariff groups. From left to right, the top row illustrates the constructed graphs for groups A, B, and the bottom row illustrates the
+constructed graphs for groups C, D.
+11
+
+=== PAGE 12 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Table 3
+The ID of the selected blocks and the number of users with correlations
+higher than 0.5 and the corresponding ACORN groups are presented in
+the first, second, and third columns of the table, respectively.
+Block ID # Correlated users ACORN group
+Block 0 16 ACORN-A
+Block 19 36 ACORN-E
+Block 28 3 ACORN-E
+Block 68 4 ACORN-H
+Block 73 9 ACORN-J
+Block 83 7 ACORN-L
+Block 92 7 ACORN-P
+Block 93 7 ACORN-P
+values against the ground truth values to have a visual understanding
+of the model’s performance.
+4.3.1. Low Carbon London dataset
+As mentioned before, for the Low Carbon London dataset, we chose
+eight blocks for which the number of users with a correlation higher
+than 0.5 exceeds 3. Furthermore, from the selected blocks, we extract
+those users with the desired correlations. Table 3 demonstrates simple
+statistics of the selected blocks and their corresponding users.
+For each block, as shown in Table 3, we evaluate the model for
+each user of the block. Since users of a block are correlated, and the
+similarity graphs are constructed according to the similarity between
+the consumption patterns of users, we expect that having the data of the
+users in the form of a similarity graph will improve the prediction ac-
+curacy for each user. The quantitative results confirm this expectation.
+Table 4 demonstrates the average performance of our model for each
+block compared to the average performance of the baseline models.
+As the Table 4 shows, the intuition behind our proposed method
+is validated by the obtained results. For all the selected blocks, the
+GCRNN model outperforms all other baseline models in the evaluation
+metrics. The results reveal that the GCRNN model improves the perfor-
+mance in terms of MAPE metric by 8% concerning the LSTM model
+and by 33.4% with respect to the FFNN model. The T-test analysis
+over all the acquired data corroborates the significant outperformance
+of GCRNN model comparing to the FFNN model with a 𝑝-value of
+0.007. We perform a one-sided T-test with the null hypothesis that the
+MAPE value for GCRN is less than the MAPE value for the counterpart.
+We maintain the null hypothesis if the 𝑝-value is less than 5%. Since
+the difference between the LSTM and the proposed GCRNN model is
+the substitution of the LSTM gates with graph convolution layers, the
+results suggest that incorporating the data of the similar users can
+indeed improve the prediction performance, even though in this dataset
+the improvement is not statistically significant using T-test analysis
+with the 𝑝-value of 0.34.
+The qualitative performance of the GCRNN model in terms of pre-
+dicting the future values of energy consumption is illustrated in Fig. 8.
+This figure shows the performance of the GCRNN model for some ran-
+dom blocks and users. In this figure, the blue and red plots correspond
+to the ground truth and the predicted values, respectively. Note that
+since the users are selected randomly for experimenting, there is no
+preference on which user is selected and therefore, one can infer that
+the model is advantageous for all users. Also, Fig. 9 illustrates the
+learning curve of the GCRNN model for a random user. In this figure,
+the learning curve for training and the curves of evaluation metrics
+are demonstrated. Since the GCRNN model is relatively more complex
+than LSTM and GCN networks, one might expect a hard training of the
+model. However, as Fig. 9 shows, the model demonstrates a smooth
+and monotonic learning curve.
+Table 4
+The quantitative results of the GCRNN model compared to SVR, ARIMA, FFNN, and
+LSTM models for the selected eight blocks. The results are presented as the average
+performance of the models for all the users of the blocks.
+Method Block ID Metrics
+MSE RMSE MAE MAPE MASE
+SVR
+Block 0 0.735 0.578 0.567 25.315 0.837
+Block 19 0.063 0.179 0.172 30.000 0.286
+Block 28 2.788 1.077 1.035 28.685 1.321
+Block 68 0.354 0.436 0.429 24.021 0.668
+Block 73 0.920 0.525 0.506 28.229 0.658
+Block 83 0.144 0.280 0.273 25.947 0.444
+Block 92 0.679 0.444 0.425 30.434 0.614
+Block 93 0.566 0.382 0.357 31.882 0.480
+ARIMA
+Block 0 0.756 0.610 0.597 30.794 0.892
+Block 19 0.061 0.174 0.167 30.000 0.279
+Block 28 2.930 1.121 1.076 34.002 1.379
+Block 68 0.378 0.481 0.473 31.210 0.746
+Block 73 0.967 0.570 0.546 38.374 0.723
+Block 83 0.160 0.313 0.304 32.645 0.499
+Block 92 0.750 0.493 0.468 40.425 0.684
+Block 93 0.625 0.422 0.391 43.513 0.534
+FFNN
+Block 0 0.267 0.422 0.336 18.284 0.524
+Block 19 0.048 0.141 0.129 25.402 0.212
+Block 28 0.743 0.809 0.528 15.911 0.680
+Block 68 0.072 0.245 0.179 12.048 0.284
+Block 73 0.216 0.373 0.233 15.401 0.321
+Block 83 0.039 0.186 0.137 14.537 0.228
+Block 92 0.309 0.496 0.294 21.464 0.433
+Block 93 0.182 0.384 0.221 23.284 0.323
+LSTM
+Block 0 0.156 0.326 0.245 13.411 0.359
+Block 19 0.034 0.120 0.112 26.715 0.184
+Block 28 0.204 0.434 0.273 8.484 0.320
+Block 68 0.032 0.164 0.111 7.529 0.170
+Block 73 0.117 0.289 0.178 12.300 0.236
+Block 83 0.019 0.130 0.088 9.331 0.141
+Block 92 0.121 0.324 0.180 13.107 0.250
+Block 93 0.081 0.263 0.142 14.942 0.198
+GCRNN
+Block 0 0.174 0.316 0.243 13.131 0.354
+Block 19 0.036 0.114 0.106 21.009 0.179
+Block 28 0.185 0.409 0.254 7.958 0.313
+Block 68 0.040 0.185 0.126 8.400 0.195
+Block 73 0.107 0.277 0.165 11.147 0.222
+Block 83 0.020 0.134 0.090 9.429 0.146
+Block 92 0.127 0.342 0.178 12.524 0.252
+Block 93 0.078 0.267 0.137 13.827 0.195
+4.3.2. Customer Behavior Trials dataset
+For the CBTs dataset, we grouped the data based on their tariff
+assignments. In each assignment, we categorized the users using the K-
+Means clustering algorithm to further fine-grain the users into similar
+ones. As mentioned before, we randomly choose a cluster, and from
+the chosen cluster, we randomly choose 15 users. Similar to the LCL
+dataset, the evaluation of the model is performed on each user of the
+selected clusters. However, similar to Table 4, we present the average
+performance of the model in each cluster. Again, the model is compared
+with the SVR, ARIMA, FFNN, and LSTM models. Table 5 demonstrates
+the performance of the GCRNN model compared to baseline models.
+Similar to Table 4, the results here indicate that modeling users
+into similarity graph data will improve the prediction performance.
+Here, the GCRNN model has outperformed all other baseline models.
+The results reveal that the GCRNN model improves the performance
+in terms of MAPE metric by 9.5% with respect to the LSTM model
+and by 5.1% with respect to the FFNN model. We perform a T-test
+analysis with the same setting as Section 4.3.1. T-test analysis over the
+whole numerical results for the MAPE metric reveal that the acquired
+improvement is indeed significant comparing to FFNN and LSTM with
+p-values less than 10% (𝑝-value of 0.01 for the comparison of GCRNN
+and LSTM and 𝑝-value of 0.07 for the comparison of GCRNN and
+FFNN). Similar to the case of LCL dataset, here we can infer from the
+12
+
+=== PAGE 13 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 8. Sample predictions generated by the model for the blocks of the LCL dataset. The red line corresponds to the ground truth in each plot, and the blue line corresponds to
+the predicted values. From left to right, the first, second, third, and fourth rows illustrate sample results for blocks 0, 19, and 28, 68, and 73, 83 and 92, and 93.
+results that incorporating the relational information of the users yields
+a better prediction performance.
+The qualitative performance of the GCRNN model in terms of pre-
+dicting the future values of energy consumption is illustrated in Fig. 10.
+This figure shows the performance of the GCRNN model for a random
+user of a random tariff group. In this figure, the blue and red plots
+correspond to the ground truth and the predicted values, respectively.
+Also, Fig. 11 illustrates the learning curve of the GCRNN model for
+a random user. In this figure, the learning curve for training and the
+curves of evaluation metrics are demonstrated.
+4.4. Low Carbon London dataset with weather variables
+In order to have a better insight into the performance of the pro-
+posed model and how it resolves the requirement for additional envi-
+ronmental variables to reach a satisfactory prediction, we perform the
+same set of experiments on the LCL dataset with the LSTM network and
+this time we append the weather variables to the feature vectors. We
+choose LSTM to perform our experiment because it demonstrates the
+best performance among the baseline models. For a fair comparison,
+we keep the conditions of the experiment such as batch size, number of
+epochs, learning rate, look back and the look ahead factors, unchanged.
+Since the weather information is not available for the CBTs dataset,
+we only perform the experiment on the LCL dataset. The weather
+features for the LCL dataset contain numerical and categorical variables
+including visibility, wind bearing, temperature, pressure, wind speed,
+humidity, and etc. Converting the categorical variables into numerical
+ones, adds up to 30 additional features. In other words, augmenting
+this information increases the dimension of the feature vectors by 30.
+Among these 30 features, the ‘‘pressure’’ variable contains missing
+values and thus we remove it from the features. Also, another challenge
+is that the resolution of the recorded data of weather variables does not
+match with the resolution of the original data. The data for the energy
+consumption is available in half-hourly intervals, but the weather data
+is available in hourly intervals. In order to circumvent this issue, we
+perform a simple interpolation on the weather data to convert it to the
+desired frequency; between each pair 𝑤1, 𝑤2 of data with one hour
+distance, we add another data point𝑤3 with the same values as𝑤1. The
+unavailability of the data for the CBTs dataset and the lack of sufficient
+resolution for the LCL dataset imply that the weather information is
+not always available. Given the prepared weather data, we append
+the features to the energy consumption data to generate general data
+points.
+13
+
+=== PAGE 14 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 9. The learning curve of the GCRNN model for a random user in the LCL dataset. From left to right, the top row illustrates the training and test losses and the bottom row
+illustrates the MAPE, MASE losses for the test set. Note that the blue graph denotes the actual loss and the orange graph denotes the smooth version generated by Tensorboard.
+Fig. 10. Sample prediction curves for the CBTs dataset. From left to right, the top row illustrates sample predictions for the tariff groups A, B, and C, and the bottom row depicts
+sample predictions for the tariff groups D, E, and W. The red and blue plots correspond to ground truth and predicted values, respectively. Although the GCRNN model is relatively
+more complex than LSTM and GCN networks, the model demonstrates a smooth and monotonic learning curve.
+14
+
+=== PAGE 15 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Fig. 11. The learning curves of the GCRNN model for a random user in the CBT dataset. From left to right, the top row illustrates the training and test losses, and the bottom row
+illustrates the MAPE and MASE losses for the test set. Note that the blue graph denotes the actual loss and the orange graph denotes the smooth version generated by Tensorboard.
+Table 5
+The quantitative results of the GCRNN model compared to SVR, ARIMA, FFNN, and
+LSTM models for the defined tariff groups. The results are presented as the average
+performance of the models for all the users of the selected clusters.
+Method Tariff group Metrics
+MSE RMSE MAE MAPE MASE
+SVR
+A 0.736 0.539 0.491 17.764 0.506
+B 0.822 0.573 0.514 18.184 0.486
+C 0.138 0.186 0.168 26.721 0.214
+D 0.215 0.250 0.223 19.938 0.266
+E 1.515 0.822 0.757 20.662 0.690
+W 1.060 0.675 0.614 22.360 0.583
+ARIMA
+A 1.038 0.692 0.635 26.439 0.707
+B 1.135 0.731 0.662 26.673 0.691
+C 0.207 0.248 0.225 30.138 0.305
+D 0.321 0.338 0.306 28.561 0.394
+E 2.006 0.996 0.920 27.045 0.888
+W 1.510 0.879 0.803 36.696 0.838
+FFNN
+A 0.404 0.620 0.413 16.347 0.482
+B 0.499 0.690 0.455 17.304 0.503
+C 0.082 0.258 0.142 17.189 0.194
+D 0.152 0.353 0.209 18.859 0.269
+E 0.774 0.867 0.599 15.860 0.633
+W 0.581 0.742 0.507 16.480 0.551
+LSTM
+A 0.426 0.641 0.433 17.076 0.511
+B 0.518 0.709 0.478 18.189 0.541
+C 0.087 0.272 0.154 18.990 0.214
+D 0.157 0.364 0.217 19.356 0.281
+E 0.800 0.886 0.617 16.304 0.661
+W 0.600 0.760 0.525 17.068 0.580
+GCRNN
+A 0.426 0.637 0.417 15.678 0.419
+B 0.525 0.709 0.457 16.752 0.474
+C 0.089 0.271 0.140 16.333 0.181
+D 0.162 0.372 0.211 17.530 0.268
+E 0.806 0.889 0.592 15.151 0.610
+W 0.619 0.772 0.512 15.344 0.546
+We perform the experiment using an LSTM network with same
+configuration as experiment for the LCL dataset without weather vari-
+ables. Except, due to the increment of the dimensionality of the data
+we gradually increase the hidden size of the network to boost the
+performance. The promising performance is achieved at the hidden
+Table 6
+The quantitative performance of the LSTM model acting on the data augmented with
+weather variables.
+User MSE RMSE MAE MAPE MASE
+Block 0 0.305 0.46 0.359 16.072 0.527
+Block 19 0.281 0.325 0.306 17.968 0.454
+Block 28 0.217 0.451 0.289 9.101 0.365
+Block 68 0.038 0.178 0.125 8.541 0.196
+Block 73 0.144 0.32 0.204 13.928 0.264
+Block 83 0.02 0.136 0.096 10.487 0.157
+Block 92 0.105 0.305 0.183 14.33 0.258
+Block 93 0.075 0.257 0.152 15.291 0.216
+size of 256. The evaluation of the model on the London dataset is
+demonstrated in Table 6.
+As the results in Table 6 suggest, adding the weather variable in the
+LCL dataset, not only does not improve the prediction performance,
+but also slightly aggravates it. More precisely, in average, the LSTM
+model with weather variables performs 10.5% worse than GCRNN
+model and 5.75% worse than the simple LSTM model in terms of
+MAPE metric. One can justify this outcome from different perspectives.
+One important reason for this result is the curse of dimensionality.
+As we increase the dimensionality of the data, we are going to need
+exponentially more data points to preserve the generalizability of the
+model. However, since we have a limited number of data points for
+each user in the dataset, the model fails to exhibit fair performance
+on the testing dataset. Thus, in this case, augmenting additional data
+could not improve the prediction performance of the model. However,
+in our proposed model additional information in added to the model in
+a more efficient way and by incorporating the consumption information
+of other users, without drastically increasing the dimensionality of the
+data.
+5. Conclusion
+This paper addressed the one-hour ahead short-term load fore-
+casting problem. We proposed a combination of Graph Convolutional
+Networks and LSTM networks to incorporate the users’ relational infor-
+mation to enhance prediction performance. The final model, namely the
+graph convolutional recurrent neural network, was evaluated on two
+15
+
+=== PAGE 16 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+real-world datasets containing the electricity consumption of Ireland
+and the city of London. The final results of the model in one-hour
+ahead prediction were compared to common baseline models used
+for short-term load forecasting including LSTMs, Feed Forward Neural
+Networks (FFNN), ARIMA, and SVR. The empirical results revealed
+that the proposed model outperforms the LSTM and FFNN models.
+To further emphasis on the importance of incorporating relational
+information we also compared our model with LSTM model which also
+benefits from climate and weather information features. The empirical
+results demonstrate that the GCRNN model is able to produce more
+promising results even without weather information. This paper intro-
+duces a vast research topic on investigating the effect of combining
+other variants of graph neural networks with more recent sequential
+modeling networks such as Transformers (Vaswani et al., 2017). In
+addition, the future works of this research can be divided into several
+threads. Initially, it is worth evaluating the model on other available
+data pools such as OpenEI (OpenEI, 2017), which provides numerous
+datasets on energy consumption information, especially on renewable
+energy sources. Second, we are interested in analyzing the effect of
+other similarity measures other than correlation and clustering analyses
+on the performance of spatio-temporal models. Finally, a potential
+research thread is to devise and analyze a customized error metric
+suitable for the STLF problem. This would lead to a more effective
+loss function for training the deep model and also, more descriptive
+and interpretable evaluation metrics to compare the performance of the
+models.
+Declaration of competing interest
+The authors declare that they have no known competing finan-
+cial interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+Data availability
+London dataset used in this paper is available publicly and the CBT
+dataset must be obtained directly via the provider.
+References
+Administration, U.E.I., 2020a. Electricity consumption in the United States was about
+3.8 trillion kilowatthours (kWh) in 2020. https://www.eia.gov/energyexplained/
+electricity/use-of-electricity.php.
+Administration, U.E.I., 2020b. What is U.S. electricity generation by energy
+source? https://www.eia.gov/tools/faqs/faq.php?id=427&t=3.
+AlRashidi, M., El-Naggar, K., 2010. Long term electric load forecasting based on particle
+swarm optimization. Appl. Energy 87 (1), 320–326.
+Aly, H.H., 2020. A proposed intelligent short-term load forecasting hybrid models of
+ANN, WNN and KF based on clustering techniques for smart grid. Electr. Power
+Syst. Res. 182, 106191.
+Amral, N., Ozveren, C., King, D., 2007. Short term load forecasting using multiple linear
+regression. In: 2007 42nd International Universities Power Engineering Conference.
+IEEE, pp. 1192–1198.
+Azadeh, A., Ghaderi, S.F., Tarverdian, S., Saberi, M., 2007. Integration of artificial
+neural networks and genetic algorithm to predict electrical energy consumption.
+Appl. Math. Comput. 186 (2), 1731–1741.
+Carreno, E.M., Rocha, R.M., Padilha-Feltrin, A., 2010. A cellular automaton approach
+to spatial electric load forecasting. IEEE Trans. Power Syst. 26 (2), 532–540.
+Chaouachi, A., Kamel, R.M., Andoulsi, R., Nagasaka, K., 2012. Multiobjective intelligent
+energy management for a microgrid. IEEE Trans. Ind. Electron. 60 (4), 1688–1699.
+Charytoniuk, W., Chen, M., Van Olinda, P., 1998. Nonparametric regression based
+short-term load forecasting. IEEE Trans. Power Syst. 13 (3), 725–730.
+Chen, B.-J., Chang, M.-W., et al., 2004. Load forecasting using support vector machines:
+A study on EUNITE competition 2001. IEEE Trans. Power Syst. 19 (4), 1821–1830.
+Chen, Z., Villar, S., Chen, L., Bruna, J., 2019. On the equivalence between graph
+isomorphism testing and function approximation with gnns. arXiv preprint arXiv:
+1905.12560.
+Chen, J.-F., Wang, W.-M., Huang, C.-M., 1995. Analysis of an adaptive time-series
+autoregressive moving-average (ARMA) model for short-term load forecasting.
+Electr. Power Syst. Res. 34 (3), 187–196.
+Chitalia, G., Pipattanasomporn, M., Garg, V., Rahman, S., 2020. Robust short-term
+electrical load forecasting framework for commercial buildings using deep recurrent
+neural networks. Appl. Energy 278, 115410.
+Cranmer, M.D., Xu, R., Battaglia, P., Ho, S., 2019. Learning symbolic physics with graph
+networks. arXiv preprint arXiv:1909.05862.
+Din, G.M.U., Marnerides, A.K., 2017. Short term power load forecasting using deep
+neural networks. In: 2017 International Conference on Computing, Networking and
+Communications. ICNC, IEEE, pp. 594–598.
+Dong, M., Zheng, B., Quoc Viet Hung, N., Su, H., Li, G., 2019. Multiple rumor
+source detection with graph convolutional networks. In: Proceedings of the 28th
+ACM International Conference on Information and Knowledge Management. pp.
+569–578.
+Elattar, E.E., Goulermas, J., Wu, Q.H., 2010. Electric load forecasting based on locally
+weighted support vector regression. IEEE Trans. Syst. Man. Cybern. C (Appl. Rev.)
+40 (4), 438–447.
+Fan, G.-F., Peng, L.-L., Hong, W.-C., 2018. Short term load forecasting based on phase
+space reconstruction algorithm and bi-square kernel regression model. Appl. Energy
+224, 13–33.
+Fekri, M.N., Patel, H., Grolinger, K., Sharma, V., 2020. Deep learning for load
+forecasting with smart meter data: Online adaptive recurrent neural network. Appl.
+Energy 282, 116177.
+Friedman, J., Hastie, T., Tibshirani, R., et al., 2001. The Elements of Statistical Learning.
+Vol. 1. (10), Springer Series in Statistics New York.
+Gilmer, J., Schoenholz, S.S., Riley, P.F., Vinyals, O., Dahl, G.E., 2017. Neural message
+passing for quantum chemistry. In: International Conference on Machine Learning.
+PMLR, pp. 1263–1272.
+Guan, C., Luh, P.B., Michel, L.D., Wang, Y., Friedland, P.B., 2012. Very short-term load
+forecasting: wavelet neural networks with data pre-filtering. IEEE Trans. Power
+Syst. 28 (1), 30–41.
+Hamilton, W.L., 2020. Graph representation learning. In: Synthesis Lectures on Artifical
+Intelligence and Machine Learning, vol. 14, (3), Morgan & Claypool Publishers, pp.
+1–159.
+Hamilton, W., Ying, Z., Leskovec, J., 2017. Inductive representation learning on large
+graphs. In: Advances in Neural Information Processing Systems. pp. 1024–1034.
+Heghedus, C., Chakravorty, A., Rong, C., 2018. Energy load forecasting using deep
+learning. In: 2018 IEEE International Conference on Energy Internet. ICEI, IEEE,
+pp. 146–151.
+Ho, K.-L., Hsu, Y.-Y., Yang, C.-C., 1992. Short term load forecasting using a multilayer
+neural network with an adaptive learning algorithm. IEEE Trans. Power Syst. 7 (1),
+141–149.
+Hochreiter, S., Schmidhuber, J., 1997. Long short-term memory. Neural Comput. 9 (8),
+1735–1780.
+Hong, T., Wang, P., Willis, H.L., 2011. A naïve multiple linear regression benchmark
+for short term load forecasting. In: 2011 IEEE Power and Energy Society General
+Meeting. IEEE, pp. 1–6.
+Hosein, S., Hosein, P., 2017. Load forecasting using deep neural networks. In: 2017
+IEEE Power & Energy Society Innovative Smart Grid Technologies Conference. ISGT,
+IEEE, pp. 1–5.
+Hossen, T., Nair, A.S., Chinnathambi, R.A., Ranganathan, P., 2018. Residential load
+forecasting using deep neural networks (DNN). In: 2018 North American Power
+Symposium. NAPS, IEEE, pp. 1–5.
+Hu, R., Wen, S., Zeng, Z., Huang, T., 2017. A short-term power load forecasting model
+based on the generalized regression neural network with decreasing step fruit fly
+optimization algorithm. Neurocomputing 221, 24–31.
+Huang, S.-H., 2003. An Application of Neural Network on Traffic Speed Prediction
+under Adverse Weather Conditions. The University of Wisconsin-Madison.
+Huang, S.-J., Shih, K.-R., 2003. Short-term load forecasting via ARMA model identifi-
+cation including non-Gaussian process considerations. IEEE Trans. Power Syst. 18
+(2), 673–679.
+Hyndman, R.J., Athanasopoulos, G., 2015. 8.9 Seasonal ARIMA models. In: Forecasting:
+Principles and Practice. OTexts. Retrieved. 19.
+Irish Social Science Data Archive, 2009-2010. SN: 0012-00., Commission for
+Energy Regulation (CER). (2012). CER Smart Metering Project - Elec-
+tricity Customer Behaviour Trial, first ed. https://www.ucd.ie/issda/data/
+commissionforenergyregulationcer/.
+Karthika, S., Margaret, V., Balaraman, K., 2017. Hybrid short term load forecasting
+using ARIMA-SVM. In: 2017 Innovations in Power and Advanced Computing
+Technologies. sI-PACT, IEEE, pp. 1–7.
+Kell, A., McGough, A.S., Forshaw, M., 2018. Segmenting residential smart meter data for
+short-term load forecasting. In: Proceedings of the Ninth International Conference
+on Future Energy Systems. pp. 91–96.
+Keogh, E., Lonardi, S., Ratanamahatana, C.A., Wei, L., Lee, S.-H., Handley, J., 2007.
+Compression-based data mining of sequential data. Data Min. Knowl. Discov. 14
+(1), 99–129.
+Kipf, T.N., Welling, M., 2016. Semi-supervised classification with graph convolutional
+networks. arXiv preprint arXiv:1609.02907.
+Ko, C.-N., Lee, C.-M., 2013. Short-term load forecasting using SVR (support vector
+regression)-based radial basis function neural network with dual extended Kalman
+filter. Energy 49, 413–422.
+Kong, W., Dong, Z.Y., Hill, D.J., Luo, F., Xu, Y., 2017a. Short-term residential load
+forecasting based on resident behaviour learning. IEEE Trans. Power Syst. 33 (1),
+1087–1088.
+16
+
+=== PAGE 17 ===
+S. Arastehfar, M. Matinkia and M.R. Jabbarpour Engineering Applications of Artificial Intelligence 116 (2022) 105358
+Kong, W., Dong, Z.Y., Jia, Y., Hill, D.J., Xu, Y., Zhang, Y., 2017b. Short-term residential
+load forecasting based on LSTM recurrent neural network. IEEE Trans. Smart Grid
+10 (1), 841–851.
+Lee, C.-M., Ko, C.-N., 2011. Short-term load forecasting using lifting scheme and ARIMA
+models. Expert Syst. Appl. 38 (5), 5902–5911.
+Lee, D.G., Lee, B.W., Chang, S.H., 1997. Genetic programming model for long-term
+forecasting of electric power demand. Electr. Power Syst. Res. 40 (1), 17–22.
+Li, H.-Z., Guo, S., Li, C.-J., Sun, J.-Q., 2013. A hybrid annual power load forecasting
+model based on generalized regression neural network with fruit fly optimization
+algorithm. Knowl.-Based Syst. 37, 378–387.
+Lin, W., Wu, D., Boulet, B., 2021. Spatial-temporal residential short-term load
+forecasting via graph neural networks. IEEE Trans. Smart Grid.
+Ling, S.-H., Leung, F.H.-F., Lam, H.-K., Lee, Y.-S., Tam, P.K.-S., 2003. A novel genetic-
+algorithm-based neural network for short-term load forecasting. IEEE Trans. Ind.
+Electron. 50 (4), 793–799.
+Liu, C., Jin, Z., Gu, J., Qiu, C., 2017. Short-term load forecasting using a long short-
+term memory network. In: 2017 IEEE PES Innovative Smart Grid Technologies
+Conference Europe. ISGT-Europe, IEEE, pp. 1–6.
+Llanos, J., Morales, R., Núñez, A., Sáez, D., Lacalle, M., Marín, L.G., Hernández, R.,
+Lanas, F., 2017. Load estimation for microgrid planning based on a self-organizing
+map methodology. Appl. Soft Comput. 53, 323–335.
+López, M., Valero, S., Senabre, C., Aparicio, J., Gabaldon, A., 2012. Application of SOM
+neural networks to short-term load forecasting: The spanish electricity market case
+study. Electr. Power Syst. Res. 91, 18–27.
+Marino, D.L., Amarasinghe, K., Manic, M., 2016. Building energy load forecasting
+using deep neural networks. In: IECON 2016-42nd Annual Conference of the IEEE
+Industrial Electronics Society. IEEE, pp. 7046–7051.
+Maron, H., Ben-Hamu, H., Serviansky, H., Lipman, Y., 2019. Provably powerful graph
+networks. arXiv preprint arXiv:1905.11136.
+Melo, J.D., Carreno, E.M., Padilha-Feltrin, A., 2012. Multi-agent simulation of urban
+social dynamics for spatial load forecasting. IEEE Trans. Power Syst. 27 (4),
+1870–1878.
+Mishra, M., Nayak, J., Naik, B., Abraham, A., 2020. Deep learning in electrical utility
+industry: a comprehensive review of a decade of research. Eng. Appl. Artif. Intell.
+96, 104000.
+Mohamed, N., Ahmad, M.H., Ismail, Z., Suhartono, S., 2010. Short term load forecasting
+using double seasonal ARIMA model. In: Proceedings of the Regional Conference
+on Statistical Sciences. Vol. 10. pp. 57–73.
+Monti, F., Bronstein, M.M., Bresson, X., 2017. Geometric matrix completion with
+recurrent multi-graph neural networks. arXiv preprint arXiv:1704.06803.
+Müller, M., 2007. Dynamic time warping. In: Information Retrieval for Music and
+Motion. Springer, pp. 69–84.
+OpenEI, 2017. OPENEI, 2017, [online]. http://en.openei.org/doe-opendata/dataset.
+Raza, M.Q., Khosravi, A., 2015. A review on artificial intelligence based load demand
+forecasting techniques for smart grid and buildings. Renew. Sustain. Energy Rev.
+50, 1352–1372. http://dx.doi.org/10.1016/j.rser.2015.04.065, URL: https://www.
+sciencedirect.com/science/article/pii/S1364032115003354.
+Research, W.M.E., Consultancy, 2019. Global smart meter total to double by 2024 with
+asia in the lead. https://www.woodmac.com/news/editorial/global-smart-meter-
+total-h1-2019/.
+Rumelhart, D.E., Hinton, G.E., Williams, R.J., 1985. Learning Internal Representations
+by Error Propagation. Technical Report, California Univ San Diego La Jolla Inst for
+Cognitive Science.
+Sanchez-Gonzalez, A., Godwin, J., Pfaff, T., Ying, R., Leskovec, J., Battaglia, P.,
+2020. Learning to simulate complex physics with graph networks. In: International
+Conference on Machine Learning. PMLR, pp. 8459–8468.
+Scarselli, F., Gori, M., Tsoi, A.C., Hagenbuchner, M., Monfardini, G., 2008. The graph
+neural network model. IEEE Trans. Neural Netw. 20 (1), 61–80.
+Schofield, J.R., Carmichael, R., Tindemans, S., Bilton, M., Woolf, M., Strbac, G., et al.,
+2015. Low Carbon London Project: Data from the Dynamic Time-Of-Use Electricity
+Pricing Trial, 2013. Vol. 7857. (2015), UK Data Service, SN, pp. 1–44.
+Sehovac, L., Grolinger, K., 2020. Deep learning for load forecasting: Sequence to
+sequence recurrent neural networks with attention. IEEE Access 8, 36411–36426.
+Seo, Y., Defferrard, M., Vandergheynst, P., Bresson, X., 2018. Structured sequence
+modeling with graph convolutional recurrent networks. In: International Conference
+on Neural Information Processing. Springer, pp. 362–373.
+Sepulveda, L.F., Diniz, P.S., Diniz, J.O., Netto, S.M., Cipriano, C.L., Araújo, A.C.,
+Lemos, V.H., Pessoa, A.C., Quintanilha, D.B., Almeida, J.D., et al., 2021. Forecasting
+of individual electricity consumption using optimized gradient boosting regression
+with modified particle swarm optimization. Eng. Appl. Artif. Intell. 105, 104440.
+Shi, H., Xu, M., Li, R., 2017. Deep learning for household load forecasting—A novel
+pooling deep RNN. IEEE Trans. Smart Grid 9 (5), 5271–5280.
+Tascikaraoglu, A., Sanandaji, B.M., 2016. Short-term residential electric load
+forecasting: A compressive spatio-temporal approach. Energy Build. 111, 380–392.
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.N., Kaiser, Ł.,
+Polosukhin, I., 2017. Attention is all you need. In: Advances in Neural Information
+Processing Systems. pp. 5998–6008.
+Wang, Y., Chen, Q., Hong, T., Kang, C., 2018. Review of smart meter data analytics:
+Applications, methodologies, and challenges. IEEE Trans. Smart Grid 10 (3),
+3125–3148.
+Wang, Y., Gan, D., Sun, M., Zhang, N., Lu, Z., Kang, C., 2019. Probabilistic individual
+load forecasting using pinball loss guided LSTM. Appl. Energy 235, 10–20.
+Wu, L., Kong, C., Hao, X., Chen, W., 2020. A short-term load forecasting method based
+on GRU-CNN hybrid neural network model. Math. Probl. Eng. 2020.
+Wu, H.-C., Lu, C.-N., 2002. A data mining approach for spatial modeling in small area
+load forecast. IEEE Trans. Power Syst. 17 (2), 516–521.
+Xie, Z., Lv, W., Huang, S., Lu, Z., Du, B., Huang, R., 2019. Sequential graph neural
+network for urban road traffic speed prediction. IEEE Access 8, 63349–63358.
+Xu, K., Hu, W., Leskovec, J., Jegelka, S., 2018. How powerful are graph neural
+networks? arXiv preprint arXiv:1810.00826.
+Yazici, I., Beyca, O.F., Delen, D., 2022. Deep-learning-based short-term electricity load
+forecasting: A real case application. Eng. Appl. Artif. Intell. 109, 104645.
+Yildiz, B., Bilbao, J.I., Dore, J., Sproul, A., 2018. Household electricity load forecasting
+using historical smart meter data with clustering and classification techniques. In:
+2018 IEEE Innovative Smart Grid Technologies-Asia. ISGT Asia, IEEE, pp. 873–879.
+Ying, R., He, R., Chen, K., Eksombatchai, P., Hamilton, W.L., Leskovec, J., 2018. Graph
+convolutional neural networks for web-scale recommender systems. In: Proceedings
+of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data
+Mining. pp. 974–983.
+Yun, Z., Quan, Z., Caixin, S., Shaolan, L., Yuming, L., Yang, S., 2008. RBF neural
+network and ANFIS-based short-term load forecasting approach in real-time price
+environment. IEEE Trans. Power Syst. 23 (3), 853–858.
+Zheng, J., Xu, C., Zhang, Z., Li, X., 2017. Electric load forecasting in smart grids using
+long-short-term-memory based recurrent neural network. In: 2017 51st Annual
+Conference on Information Sciences and Systems. CISS, IEEE, pp. 1–6.
+17

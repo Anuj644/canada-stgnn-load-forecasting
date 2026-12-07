@@ -1,0 +1,21 @@
+dataset,period,level,candidate,reference,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+canada,test2024,D,mae_eve_interact,base_stgnn,-23.433659000339084,-29.924046080205873,-16.745468208528578,30408,True,Exploratory support
+canada,test2024,D,base_stgnn,mae_eve_interact,23.433659000339084,16.745468208528578,29.924046080205873,30408,False,Not supported
+canada,test2024,D,hybrid_bias_calendar_atlantic,mae_eve_interact,-1.3243928664513747,-2.6329547129976234,-0.033621364553846976,30408,True,Exploratory support
+canada,test2024,D,hybrid_bias_calendar_atlantic,base_stgnn,-24.75805186679045,-31.12584088076667,-18.397048499342368,30408,True,Exploratory support
+canada,test2024,D,hybrid_bias_only,mae_eve_interact,-0.7859954821178288,-1.300138218227184,-0.3151614081845088,30408,True,Exploratory support
+canada,test2024,D,hybrid_bias_only,base_stgnn,-24.219654482456907,-30.8644696459968,-17.442767445653356,30408,True,Exploratory support
+canada,test2025,D,mae_eve_interact,base_stgnn,-28.908232124589738,-35.168100911814165,-22.87600911461491,56088,True,Exploratory support
+canada,test2025,D,base_stgnn,mae_eve_interact,28.908232124589738,22.876009114614916,35.168100911814165,56088,False,Not supported
+canada,test2025,D,hybrid_bias_calendar_atlantic,mae_eve_interact,-1.399279567297926,-2.842512098541619,0.05714498282486972,56088,True,Inconclusive
+canada,test2025,D,hybrid_bias_calendar_atlantic,base_stgnn,-30.30751169188767,-37.052909348310266,-23.85369415477424,56088,True,Exploratory support
+canada,test2025,D,hybrid_bias_only,mae_eve_interact,-0.8866046825370048,-1.2264383939060413,-0.5735722812498013,56088,True,Exploratory support
+canada,test2025,D,hybrid_bias_only,base_stgnn,-29.794836807126746,-35.986186508656154,-23.749829282967003,56088,True,Exploratory support
+brazil,test2019,D,mae_eve_interact,base_stgnn,-4.975964348885283,-6.674379743570395,-3.3721442359813576,118584,True,Exploratory support
+brazil,test2019,D,base_stgnn,mae_eve_interact,4.975964348885283,3.372144235981359,6.674379743570395,118584,False,Not supported
+brazil,test2019,D,hybrid_bias_only,mae_eve_interact,-0.43834993365315417,-0.8114378884679567,-0.06618626735883829,118584,True,Exploratory support
+brazil,test2019,D,hybrid_bias_only,base_stgnn,-5.414314282538436,-7.106024836754124,-3.7845707499297396,118584,True,Exploratory support
+brazil,test2020,D,mae_eve_interact,base_stgnn,-7.382470774289425,-8.5115319222212,-6.085480170796809,237168,True,Exploratory support
+brazil,test2020,D,base_stgnn,mae_eve_interact,7.382470774289425,6.085480170796809,8.5115319222212,237168,False,Not supported
+brazil,test2020,D,hybrid_bias_only,mae_eve_interact,-2.174421291655313,-2.4576072172483343,-1.8615990349255394,237168,True,Exploratory support
+brazil,test2020,D,hybrid_bias_only,base_stgnn,-9.556892065944737,-10.660325034011008,-8.281593804565828,237168,True,Exploratory support

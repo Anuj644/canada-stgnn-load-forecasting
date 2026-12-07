@@ -1,0 +1,38 @@
+{
+  "task": "Standalone LSTM and XGBoost baselines (H3), coherent protocol",
+  "level": "D",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "datasets": [
+    "canada",
+    "brazil"
+  ],
+  "models": [
+    "lstm",
+    "xgboost"
+  ],
+  "inputs": "level D (demand + historical weather + calendar) + v5 evening-interaction column 27",
+  "rule": "Same inputs, same splits, same seeds as the v7 winner. LSTM: temporal-only, MAE loss, batch 32, Adam, early stop 10, checkpoint by validation raw-MW MAE. XGBoost: single model per dataset per seed, one row per (sample, target hour), v6 A_std hyperparameters (fixed, not tuned). Each baseline compared to dyn_gcn_intertie on the test periods (seed-mean MAE + paired 95% CI).",
+  "winner_reference": {
+    "model": "dyn_gcn_intertie",
+    "canada_test2024": 175.45,
+    "canada_test2025": 227.7,
+    "brazil_test2019": 40.86,
+    "brazil_test2020": 58.79
+  },
+  "naive_reference": {
+    "canada_test2024": 314.41,
+    "canada_test2025": 386.55,
+    "brazil_test2019": 151.84,
+    "brazil_test2020": 144.4
+  },
+  "arch_control_reference": {
+    "canada_test2024": 189.12,
+    "canada_test2025": 249.62,
+    "brazil_test2019": 43.32,
+    "brazil_test2020": 71.75
+  }
+}

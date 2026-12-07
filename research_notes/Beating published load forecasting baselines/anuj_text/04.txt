@@ -1,0 +1,1109 @@
+
+=== PAGE 1 ===
+Electric Power Systems Research 230 (2024) 110263
+Available online 5 March 2024
+0378-7796/© 2024 Elsevier B.V. All rights reserved.
+Contents lists available at ScienceDirect
+Electric Power Systems Research
+journal homepage: www.elsevier.com/locate/epsr
+Graph Convolutional Networks based short-term load forecasting:
+Leveraging spatial information for improved accuracy
+Haris Mansoor a,∗, Muhammad Shuzub Gulla, Huzaifa Raufa, Inam ul Hasan Shaikhb,
+Muhammad Khalid c,d, Naveed Arshada
+a Department of Computer Sciences, Lahore University of Management Sciences, Lahore, 54792, Pakistan
+b Department of Electrical Engineering, University of Engineering and Technology, Taxila, 47080, Pakistan
+c Department of Electrical Engineering, King Fahd University of Petroleum and Minerals, Dhahran, 31261, Saudi Arabia
+d Interdisciplinary Research Center for Sustainable Energy Systems, King Fahd University of Petroleum and Minerals, Dhahran, 31261, Saudi Arabia
+A R T I C L E I N F O
+Dataset link: https://github.com/harisalimanso
+or/spatio-temporal-load-forecasting
+Keywords:
+Short term load forecasting
+Electric load forecasting
+Graph Neural Networks
+Spatiotemporal forecasting
+Graph Convolutional Networks
+Feeder level forecasting
+Weak ahead forecasting
+A B S T R A C T
+Accurate short-term load forecasting is vital for the efficient operation of the power sector. The challenge
+of predicting fine-resolution load, such as weekly load, is compounded by its inherent volatility and
+stochastic nature. However, forecasting becomes more tractable at higher scales, such as user clusters, where
+fluctuations are smoothed out. Existing methods focus solely on temporal data and auto-regressive processes
+for load prediction, disregarding the spatial information inherent in the power grid’s graphical structure. This
+research proposes an innovative approach that integrates spatial and temporal information for short-term load
+forecasting. A novel technique is introduced to convert load data into a graphical representation, which is then
+processed by Graph Convolutional Networks (GCN) to capture spatial embeddings. These GCN embeddings,
+in conjunction with temporal features, are employed for load prediction. Rigorous experimentation employing
+advanced machine learning and deep learning techniques validates the effectiveness of the proposed approach.
+The findings reveal that leveraging spatial information through GCN embeddings significantly enhances load
+forecasting performance, leading to improvements of up to 39% which emphasize the potential of proposed
+method.
+1. Introduction
+Matching the supply and demand of electricity is a basic component
+of power planning. It is essential to accurately estimate demand in
+order to ensure effective management in the electricity sector. Both
+overestimating and underestimating demand come with significant fi-
+nancial repercussions. An inaccuracy of 1% in the load forecast equates
+to several hundred thousand dollars per GWh [ 1,2]. Long Term Load
+Forecasting (LTLF) is needed for power system infrastructure planning,
+however, smart grid operational decisions must be made quickly and
+require short-term load forecasting (STLF) of up to a week [ 3,4]. Most
+of the renewable energy resources are highly variable and intermittent.
+Accurate STLF is required to integrate these resources into the grid
+effectively [ 5]. Additionally, STLF assumes a pivotal role in shap-
+ing the framework of demand-side management initiatives, including
+demand response programs (DR) [ 6,7], peak shaving [ 8,9], dynamic
+pricing [ 10] and soft load-shedding [ 11,12]. An error in short-term
+load forecasting results in a sub-optimal solution, entailing economic
+∗ Corresponding author.
+E-mail addresses: haris.mansoor@lums.edu.pk, 16060061@lums.edu.pk (H. Mansoor), muhammad.gull@lums.edu.pk (M.S. Gull), huzaifa.rauf@lums.edu.pk
+(H. Rauf), inam.hassan@uettaxila.edu.pk (I.u.H. Shaikh), mkhalid@kfupm.edu.sa (M. Khalid), naveedarshad@lums.edu.pk (N. Arshad).
+costs to both the utility and the customers. An error in short-term load
+forecasting results in a sub-optimal solution entailing economic costs to
+both the utility and the customers.
+Significant progress towards short-term load forecasting has been
+made using statistical and machine learning techniques [ 13,14]. How-
+ever, there is still room for improvement in lowering load forecasting
+errors at the fine scale level (such as the feeder level). Because of the
+interaction of many distinct elements, the feeder-level forecast is more
+difficult. The majority of these elements are difficult to quantify and
+evaluate or are unknown, such as the demographics of the occupants
+and their daily routines [15]. There is also inherent stochasticity in an
+individual load consumption pattern, as shown in Fig. 1. Since the per-
+formance of machine learning techniques depends upon the available
+data, due to this reason a lot of machine learning techniques do not
+perform well on this problem. In certain research, load data from the
+previous year is combined with the findings of sociological surveys [16,
+17]. Since this information is not easily accessible, the approach can
+https://doi.org/10.1016/j.epsr.2024.110263
+Received 7 September 2023; Received in revised form 2 February 2024; Accepted 20 February 2024
+
+=== PAGE 2 ===
+Electric Power Systems Research 230 (2024) 110263
+2
+H. Mansoor et al.
+Fig. 1. Weekly load of four randomly selected feeders for the entire dataset. We can observe high variability in load, making STLF difficult.
+only be used in a specific location. To overcome these challenges, some
+studies have used clustering and data aggregation [18]. Aggregating
+the load smooths out the inherent variability, which makes forecasting
+relatively more straightforward [19]. However, these methods do not
+work at the finer spatial granularity of the feeder level.
+In this work, we consider the problem of week-ahead load fore-
+casting at the feeder level. The existing load forecasting methods only
+consider the temporal correlation of data to predict load [20,21].
+However, the power grid has a graphical structure that also provides
+spatial information: for example, the feeders level data aggregates to
+sub-division, division, and system level load. Using spatial information,
+we can improve the forecasting performance. So that the load of a
+feeder depends upon the load of other connected feeders (as they
+are correlated). To solve the above problems, we propose a new and
+innovative load forecasting method using spatio-temporal data and
+GCN.
+Our contributions are given below:
+1. We propose an innovative way to convert the power grid into a
+graphical structure. In this way, the load forecasting problem is
+converted into graph node regression task.
+2. We use GCN to capture the topological structure of the power
+network for modeling spatial dependence. The forecasting re-
+sults of the proposed model indicate that the GCN model
+achieves promising results in day-ahead electricity prediction.
+3. We evaluate our approach using real-world feeders load datasets.
+The results show that our approach reduces the prediction error
+up to 39% compared to baseline methods and demonstrates that
+the GCN model successfully captures both spatial and temporal
+correlations.
+The rest of the paper is organized in five different sections. In
+Section 3, the methodology of the proposed technique for the STLF
+at the feeder level is presented. Section 4 describes the datasets and
+experimental setup in detail. Results are reported in Section 5 followed
+by the conclusion in Section 6.
+2. Related work
+In this section, we thoroughly explored the existing work related to
+STLF; then, we move to machine learning research performed for graph
+data.
+2.1. STLF
+Due to the volatility and variety seen in load profiles, STLF causes
+substantial difficulties at the level of the individual customer, such as
+feeders or houses. Methods based on time series or artificial intelligence
+can be broadly categorized as approaches for individual consumer
+STLF. Time series-based strategies are conventional approaches that
+normally handle data as stationary time series, but they frequently
+miss the intricate nonlinear link between power usage and tenants’
+periodic routines [22]. For instance, Veit et al. [23] used exponen-
+tial smoothing, neural networks, and autoregressive integrated moving
+average (ARIMA) for forecasting household load, but they discovered
+that these techniques only slightly outperformed persistent forecasts in
+terms of mean absolute percentage error (MAPE). The literature has
+also examined other statistical methods, such as stochastic and time
+series-based approaches, as well as linear regression [24,25].
+Artificial intelligence (AI)-based methods have become increas-
+ingly popular in short-term load forecasting due to their improved
+performance and reduced mathematical complexity. For example, Shi
+et al. [20] applied pooling-based deep recurrent neural networks
+(RNNs) to predict individual household loads, surpassing methods
+such as ARIMA, support vector regression (SVR), and simple RNN.
+Evaluation metrics like root mean square error (RMSE), normalized
+root mean square error (NRMSE), and mean absolute error (MAE)
+were utilized, although the more suitable mean absolute percentage
+error (MAPE) for household-level load forecasts was not included in
+the study. Similarly, Kong et al. [26] employed LSTM in conjunction
+with density-based spiral clustering of applications with noise (DB-
+SCAN) for household load forecasting, demonstrating superior results
+in terms of MAPE. Mocanu [27] utilized a factored conditional re-
+stricted Boltzmann machine for load forecasting in residential homes,
+showing improvements compared to simple support vector machines
+(SVMs) and neural networks (NNs). A very robust STLF technique using
+data science is developed in [28]. Specifically, they find similar load
+pattern and then an ensemble of these load patterns are used as a
+forecast. Clustering-based methods for household load forecasting have
+also been proposed in [29,30], with the focus on predicting hourly
+aggregated load for each cluster rather than individual households,
+resulting in improved outcomes.
+2.2. Machine learning on graphs
+Graph data problems are addressed by representing the data as
+node embeddings, which are generated from nodes and edges. Classifier
+algorithms are then trained on these embeddings [31]. DeepWalk [32]
+is a popular algorithm for generating node representations in a graph.
+It utilizes random walks to create low-dimensional embeddings for
+nodes and has shown promising results in various graph learning
+tasks, including node classification. Another well-known algorithm is
+Node2Vec [33], which uses biased walks (e.g., breadth-first or depth-
+first) instead of random walks. Node2Vec has demonstrated particular
+potential in several machine learning applications [34].
+Graph Neural Networks (GNNs) have emerged as a powerful ap-
+proach in recent years to integrate node embeddings and perform
+classification tasks within a unified neural network framework. GNNs
+have shown significant improvements compared to other techniques
+for node classification. There are two main types of GNNs: spectral-
+based GNNs [35–37] and spatial-based GNNs [38–40]. Spectral-based
+GNNs, such as Graph Convolutional Networks (GCNs) [41], perform
+convolution operations on graph data. Spatial-based GNNs, on the
+other hand, aggregate information from neighboring nodes to derive
+node representations [39]. Graph attention networks (GATs) [40] are
+
+=== PAGE 3 ===
+Electric Power Systems Research 230 (2024) 110263
+3
+H. Mansoor et al.
+Table 1
+Advantages and disadvantages of the models used in the literature.
+Model Advantage Disadvantage
+Time series:
+Exponential
+smoothing neural
+network with
+ARIMA
+The model has high
+performance for the stationary
+time series. It is adaptive and
+robust to noise, and it can
+handle missing data points.
+It frequently misses the
+intricate nonlinear link
+between the usage and
+periodic routine. Also, the
+model slights outperform
+the classic models in terms
+of MAPE and is less
+accurate.
+Time series:
+Recurrent neural
+networks (RNNs)
+The AI-based models are
+efficient and have less
+mathematical complexity.
+Also, it is scalable and
+performs good in RMSE,
+NRMSE, MAE and MAPE error
+matrix.
+It can suffer from the
+vanishing gradient problem
+and the training of model
+can be inefficient.
+Time series:
+Long-Short Term
+Memory (LSTM)
+The model outperforms RNN
+in terms of MAPE error
+matrix. They are susceptible
+to the gradient vanishing
+problem unlike RNN.
+It is computationally
+intensive compared to RNN
+and requires additional
+hardware and resources.
+Spatial graph
+neural network:
+Graph Attention
+Network (GAT)
+Aggregates the information
+from the neighboring nodes to
+derive the node representation
+and is quite efficient in node
+classification task and a
+powerful tool for solving
+many NLP problems.
+Due to large number of
+parameters and lack of
+supervised attention
+weights GAT may be
+susceptible to overfitting.
+Spectral graph
+neural network:
+Graph Convolution
+Network (GCN)
+It performs the convolution
+operation on the graph data
+and is quite efficient in node
+classification tasks. The GNN
+are scalable and adaptable
+while uses resources
+efficiently.
+It is vulnerable to noise in
+data, and one has to
+careful while taking the
+data into consideration.
+an example of spatial-based GNNs that incorporate a self-attention
+mechanism during the aggregation process, assigning higher weights
+to more important nodes. Both GCNs and GATs have demonstrated
+excellent performance in node classification tasks. A comparison in
+terms of advantages and disadvantages of the machine learning and
+graph machine learning methods is shows in Table 1.
+2.3. Graph Neural Networks (GNNs) in load forecasting
+Graph Neural Networks (GNNs) have a lot of applications in the
+power sector including fault detection, forecasting, power flow analysis,
+and data collection. A dilated one-dimensional convolutional neural
+network (1D-CNN) called GLFN-TC is used to learn relationships be-
+tween the variables to solve the unknown graph structure to handle
+temporal and spatial dependencies. The GLFN-TC has outperformed
+and achieved higher prediction accuracy based on mean squared error
+(MSE) [42]. The Box–Cox transformation technology is used to denoise
+and obtain effective data and a dynamic knowledge graph is designed
+to attribute and correlate the load with influencing factors based on the
+local structure of GNNs to extract high-quality spatio-temporal features.
+The method is called EnGAT-BiLSTM which significantly improves the
+load prediction accuracy and robustness in an IoT system [43]. The
+limitation of complex correlated features of the power system and loss
+of critical temporal features the multi-energy load forecasting method
+is introduced which is based on the multi-scale spatio-temporal GNN
+(STGNN). It quantifies the correlations and aggregates the features
+among neighboring nodes resulting in a robust and enhanced GNN
+which is highlighted by the enhanced prediction accuracy and the
+ability to better generalize the dataset [44].
+In the context of electric vehicles the charging current is the main
+focus and it is critical to the operation of a charging station. This charg-
+ing load forecast can be done based on the Adaptive Spatio-Temporal
+GNN with Transformer (ASTNet-T). The adaptive graph comprises the
+relationships and historical data and the transformer network captures
+the global dependencies of charging load to predict the multilevel
+charging loads of the charging station. Based on the real-world dataset,
+the method has been proved effective using MAE, MAPE, RMSE and has
+generated improvement by 71%, 90%, and 67% respectively compared
+to the baseline models [45]. Similarly, the GNNs framework can model
+the domain knowledge in the form of grid topology or physics resulting
+in a sparse architecture having smaller dimensions compared to tra-
+ditional models providing the energy market flexibility to the system
+operator [46].
+A multi-task learning approach can be used in combination with
+GNNs to predict vertical power flows at the transformer, especially
+for high voltage and extra high voltage networks. The model uses
+Bayesian embedding to capture latent nodes while allowing behav-
+ioral patterns to be distinguishable. The dependencies are considered
+by GNN architecture. The results show that the proposed method is
+a suitable representation for electric networks and can improve the
+system performance compared to standard neural networks [47]. Given
+the increased penetration of renewable resources in the network the
+forecasting models suffer from poor accuracy due to the inherent
+uncertainty. The concept of using Transformer model for electricity
+net load forecasting based on the Transformer and GNN called the
+TransformGraph demonstrates higher forecasting accuracy and stabil-
+ity. The GNNs correlates the spatial dependencies and the Transformer
+captures the temporal dependencies which are used to predict the load
+using a feed-forward neural network. The experimental simulations
+show that the model is capable of short-term and medium-long-term
+prediction [48].
+The convolution spectral-based GNNs are the most common type of
+GNNs that are applied on the power system as they are used in the
+majority of the applications. However, the existing structures of GNNs
+are not suitable for power system time series prediction as the system is
+not one-dimensional. Hence, the research determination of a dynamic
+GNNs that is adaptable and scalable is underway [49]. Our proposed
+methodology can extract valuable spatial information from just tempo-
+ral data. The key innovation lies in our ability to derive meaningful
+spatial insights without relying on explicit spatial data inputs. This is
+a critical advancement, particularly in scenarios where obtaining de-
+tailed spatial information is challenging or costly. Temporal-to-Spatial
+Inference: Our methodology is designed to leverage temporal data
+to infer spatial relationships. By correlation of temporal data, the
+model inherently learns spatial dependencies without direct access to
+spatial features like nodes or graphical information. This temporal-
+to-spatial inference allows us to extract valuable spatial information
+implicitly embedded in the temporal dynamics of the system. Dy-
+namic Graph Construction:A pivotal aspect of our approach is the
+construction of a graph. This graph is crafted based on the temporal
+characteristics(correlation) of the system, creating a representation
+that encapsulates the spatial structure without necessitating explicit
+spatial data. Experimental Validation:To substantiate our claim, we
+have conducted rigorous experiments and evaluations. The results con-
+sistently demonstrate the ability of our methodology to accurately
+capture spatial dependencies, in the absence of explicit spatial data
+inputs. Comparative analyses against baseline models underscore the
+effectiveness of our approach.
+3. Short-term load forecasting with graph neural network-based
+developed approach
+In this section, we develop the method to convert the electric load
+data into a graphical form such that we can use both spatial and
+temporal information. Then we explain our proposed technique based
+on GCN that can capture spatial features effectively and efficiently.
+
+=== PAGE 4 ===
+Electric Power Systems Research 230 (2024) 110263
+4
+H. Mansoor et al.
+Fig. 2. The spatial–temporal graph neural network model’s structure.
+3.1. Graph construction method
+Consider a power network 𝐺; To characterize the topological
+makeup of the power network, we employ the unweighted graph 𝐺 =
+(𝑉,𝐸 ). We treat each spatial entity as a node; a spatial entity can
+represent a house, a feeder, a substation, etc., depending on the spatial
+level of forecasting. Since, in this study, we are forecasting at the feeder
+level, each node represents a feeder. Let 𝑉 =𝑣1,𝑣 2, …,𝑣𝑁 represent a
+collection of 𝑁 nodes, and 𝐸 ⊆ 𝑉×𝑉 denotes the set of connections
+between these nodes. Each node 𝑣𝑖 is associated with a feature vector
+𝑥𝑖 ∈ RK and an output load (the quantity to be predicted)𝑦𝑖 ∈ R. These
+features and load values pertain to the set 𝑉 . In specific terms, every
+node𝑣𝑖 possesses a feature vector 𝑥𝑖 in RK and a corresponding output
+load 𝑦𝑖 in R. Any information that influences electricity consumption
+can be included in the node attribute characteristics, such as previous
+hours load, temperature, humidity, economic condition(GDP), etc. For
+our convenience, we also define a features matrix as 𝐗 ∈ R𝑁×𝑃 such
+that its 𝑖th row composed of 𝑥𝑖 and an adjacency matrix 𝐀 ∈ R𝑁×𝑁
+to represent the connection between feeders. The matrix of adjacency
+exclusively comprises values of 0 and 1, where 0 signifies the lack
+of a connection between two feeders, and 1 indicates the existence
+of a connection. Later we will subsequently elaborate on the process
+of establishing connections between feeders. Eq. ( 1) illustrates how
+the challenge of spatiotemporal load forecasting can be thought of as
+learning the mapping function 𝑓 based on the assumption of power
+network topology 𝐺 and feature matrix 𝐗 to estimate the load in the
+following time steps (next week).
+𝑦𝑖(𝑡 + 1) = 𝑓 (𝐺, 𝐗) (1)
+Our first problem is to convert feeders data into a graphical form so
+that we can access adjacency matrix 𝐀. The main idea of using graphs
+is to use the information of connected vertices for load prediction.
+This can be helpful when adjacent nodes have similar load patterns.
+We employ correlation to quantify node similarity. A connection is
+considered between two nodes (feeders) if their correlation is greater
+than 𝜃 ∈ [0 − 1] , Where 𝜃 is a tuneable parameter. After converting
+the data into a graphical structure, we can use artificial intelligence
+techniques specifically designed for graphical data like GNNs.
+3.2. Graph neural networks (GNNs)
+Below, we describe the structure of GNNs model to solve spatiotem-
+poral electric load forecasting using power system spatial structure.
+The system comprises two components: the GCN component and a
+regression algorithm component. As illustrated in Fig. 2 , the initial
+step involves utilizing the GCN to extract spatial information from the
+power network’s topological arrangement ( 𝐺, 𝐗, 𝐀). Subsequently, the
+resulting time series, enriched with spatial attributes, are combined
+with node characteristics and input into the regression algorithm to
+make predictions about the ultimate load. Further elaboration on each
+segment is provided below.
+The arrangement of the grid’s spatial layout is captured through
+the utilization of GCN (Graph Convolutional Network). GCN draws
+inspiration from spectral-based techniques by employing convolution
+operations on graph data, as demonstrated by [ 41]. In this work, we
+use GCNs because GCNs provide a powerful framework for electricity
+load forecasting by effectively modeling the spatial and temporal de-
+pendencies inherent in electricity networks. They can capture complex
+relationships and handle irregular data. The details of GCNs are given
+below.
+There has been attention directed towards extending the capabilities
+of Convolutional Neural Networks (CNNs) to effectively process diverse
+graph-based data. This effort has resulted in the emergence of Graph
+Convolutional Networks (GCNs) [ 35–37]. GCNs have the ability to
+handle data described by an adjacency matrix 𝐀 along with a feature
+matrix 𝐗. The GCN architecture designs a filter within the Fourier
+domain, which functions on the graph’s nodes. This filter captures spa-
+tial attributes among nodes, focusing on their immediate neighboring
+relationships. The GCN architecture can be created by stacking multiple
+layers of convolutions. In the𝑙th graph convolutional layer, a fresh col-
+lection of node features 𝐗𝑙+1 =𝑥𝑙+1 1 ,𝑥𝑙+1 2 , …,𝑥𝑙+1 𝑁 is computed based on
+the initial feature matrix ( 𝐗𝑙) and the graph’s structure. The alteration
+of feature vectors is executed through a shared transformation of node
+features, facilitated by a weight matrix 𝐖𝑙:
+𝐗𝑙+1 =𝜎(𝐴𝐗𝑙𝐖𝑙) (2)
+Here, 𝜎 stands for a non-linear activation function like sigmoid
+or ReLU. However, there are two constraints in this basic model: the
+multiplication with 𝐴 results in aggregating the feature vectors of
+neighboring nodes for each node, except the node itself (unless the
+graph contains self-loops). This issue can be resolved by adding the
+identity matrix to 𝐴:
+𝐴′ =𝐴 +𝐼 (3)
+The next significant drawback is that 𝐴 is commonly lacking nor-
+malization, causing the multiplication with 𝐴 to significantly alter the
+feature vector scale (this can be comprehended by analyzing the eigen-
+values of𝐴). To address this, normalizing𝐴 is imperative, ensuring that
+all rows sum up to one: i.e. 𝐷− 1 2𝐴𝐷− 1 2
+𝐗𝑙+1 =𝜎(𝐷′− 1 2𝐴′𝐷′− 1 2 𝐗𝑙𝐖𝑙) (4)
+
+=== PAGE 5 ===
+Electric Power Systems Research 230 (2024) 110263
+5
+H. Mansoor et al.
+Fig. 3. Circular chord diagram visualizing edges between feeders for 𝜃 = 0.95. Each
+node represents a feeder and a line represents an edge between feeders. We can observe
+that the majority of feeders are densely connected while some feeders have no or few
+connections (12, 17, 36).
+where𝐼 is the identity matrix and𝐷′ is the diagonal node degree matrix
+of 𝐴. In simple words, the transformed feature vectors for 𝑖th node
+and 𝑙th layer 𝑥𝑙 𝑖 are typically combined in some manner at each node.
+To satisfy the localization property, a graph convolution operator is
+defined as an aggregation of features across neighborhoods. The output
+features of node 𝑖 can be defined using the neighborhood 𝑖, which
+includes all first-order neighbors of node 𝑖, including node 𝑖 itself.
+𝑥𝑙+1 𝑖 =𝜎( ∑
+𝑗∈𝑖
+𝛼𝑖𝑗𝑥𝑙 𝑗 ) (5)
+where 𝛼𝑖𝑗 specifies the weighting factor (importance) of node 𝑗’s fea-
+tures to node 𝑖. For GCN we usually select 𝛼𝑖𝑗 = 1.
+3.3. Spatio-temporal GNN model
+GCN can capture the edges (spatial) information effectively, it can
+cause issues if the output mostly depends on the parent node features.
+This is due to the aggregation (addition) operation, which smooths
+out all the features of edges, including parent node (5). To deal with
+this issue, we propose concatenating the features of the parent node
+and graph neural network learned features/embedding. In this way,
+not only the features of the parent node but also the features of
+neighbor nodes can be used for prediction without information loss
+due to averaging. The algorithm starts by training GCN to predict
+the load. Then we take the graph neural network layer embedding
+and concatenate the original node features. These updated features
+are employed for the training of machine learning and deep learning
+models. The visual representation of the algorithms’ structure can be
+observed in Fig. 2. We apply a two-layer GCN model, succeeded by
+two fully connected layers. The GCN model is trained and learned
+embeddings are used as spatial features carrying information about
+neighbor nodes (𝑥′ 𝑖). The learned embeddings are concatenated with
+data to produce final features, which are then used to train different
+machine and deep learning models.
+𝑥′′ 𝑖 = [𝑥𝑖⊙𝑥 ′ 𝑖] (6)
+The details about GCN model architecture and training process are
+given in the experimental section.
+4. Experimental setup
+In this section, we present details about the datasets used, along
+with the structural framework of the implementation. This encompasses
+data preprocessing and algorithm parameterization. Following that,
+we provide a detailed explanation of the assessment metrics we have
+adopted to measure the effectiveness of our approach. We also evaluate
+baseline and state-of-the-art techniques to validate the viability of our
+proposed method. Finally, we offer a visual representation of the data,
+facilitating an exploration of potential underlying patterns within the
+dataset.
+4.1. Dataset
+We utilize real smart meter data that illustrates hourly consumption
+across different feeders within a single sub-division. These feeders are
+located in the city of Lahore, Pakistan. 1 Our primary objective is to
+forecast the weekly load. We aggregate the processed hourly data to
+a weekly granularity. The dataset’s statistical summary is provided in
+Table 2. The central tendency is exemplified by the mean load, which
+stands at 839.68 kWh across 39 distinct feeders. This value signifies
+the overall average load across all feeders and weeks. Meanwhile, the
+standard deviation serves as a measure of dispersion, showcasing the
+extent of variability within the dataset.
+The attributes of a dataset are shaped by various factors, including
+weather conditions, demographic makeup, and economic characteris-
+tics of the region. Fluctuations in weather conditions prompt corre-
+sponding changes in demand throughout the year, contributing to the
+relatively substantial standard deviation. Between April and September,
+Pakistan encounters a summer season marked by average temperatures
+ranging from 19.6 ◦C to 50.3 ◦C. In the winter months, from October
+to March, the average temperature spans from 5.9 ◦C to 32.4 ◦C.
+The contrast in the dataset’s statistics contributes to the ability to
+generalize the performance of our technique. The dataset’s boxplot is
+depicted in Fig. 4. Notably, the median load during summer surpasses
+that of winter by a considerable margin. Specifically, July stands out
+with the highest median load, aligning with elevated temperatures.
+In order to visually analyze potential inherent clusters within the
+data, we map timestamps to a two-dimensional real vector space using
+a technique called t-distributed stochastic neighbor embedding (𝑡-SNE),
+as introduced by van der Maaten and Hinton [50]. In the context of this
+explanation, let 𝐗 be a load matrix of size 𝑁 ×𝑃 where 𝑁 represents
+the number of instances and 𝑃 represents the features. Applying the
+𝑡-SNE method to the rows of 𝐗 produces a new matrix 𝐅 of dimensions
+𝑁 × 2, capturing the embedded representations.
+By plotting the rows of 𝐅 and associating each row with labels based
+on calendar attributes, we aim to visually discern patterns in the data.
+An illustration, such as Fig. 7, displays the𝑡-SNE plot of the dataset with
+month names assigned as labels. Despite some observable small clusters
+(for example, March, April, and May positioned towards the upper part
+of the plot), clear distinctions among data points according to months
+are not evident. Similarly, there is a lack of distinct separation between
+hours categorized as ‘‘Weekdays’’ and ‘‘Weekends’’ as shown in Fig. 6.
+The graphical structure of data is visualized by a chord diagram in
+Fig. 3. The chord diagram is plotted by an adjacency matrix, and a
+line represents a connection between feeders. As explained earlier, this
+adjacency matrix is computed by finding a correlation among feeders.
+We try different values of 𝜃 in range [0 − 1] and select 𝜃 = 0.95 as it
+provides the best results. The total edges in the dataset are 171 with an
+average degree around 13.68 as shown in Table 2.
+1 Will be provided in the accepted version.
+
+=== PAGE 6 ===
+Electric Power Systems Research 230 (2024) 110263
+6
+H. Mansoor et al.
+Fig. 4. Dataset boxplot from January-2021 to July-2022. From April to September, Pakistan experiences its summer season with average temperatures spanning between 19.6 ◦C
+and 50.3 ◦C. During the winter months of October to March, the average temperatures range from 5.9 ◦C to 32.4 ◦C. There is a noticeable rise in energy demand during the
+summer months.
+Fig. 5. Dataset boxplot for all feeders, we can observe very high variability in load with some feeders having very small magnitude load (17, 24, 25, 26, 27).
+Fig. 6. t-SNE plot of data for weekend-weekdays labels.
+The dataset comprises a total of 44 feeders, all of which are situated
+within the city of Lahore, Pakistan. Within this dataset, instances of
+missing values are present, including feeders with entirely absent data.
+Of the initial feeders, five exhibit complete data absence. Consequently,
+these five feeders are excluded from the analysis, resulting in a final
+dataset comprising 39 feeders. For the remaining feeders, which contain
+some missing data, KNN imputation is employed with a parameter of
+2 neighbors. The KNN imputation technique leverages the open-source
+sklearn impute package for its implementation. The data starts from
+January 2021 and ends at July 2022. We use 70% data for training 10%
+for validation, and 20% for testing. The data is normalized by min–max
+normalization before feeding into algorithms.
+The features used for GCN learning consist of feeder number, month
+of the year, and previous four weeks load ( 1-55 in Table 4). Since the
+feeder number and month of the year are categorical features, they are
+represented by one hot encoding. The Graph Convolutional Network
+Table 2
+Dataset statistics: where |𝑉 | and |𝐸| represent the number of nodes and edges in the
+graph, respectively.
+Feeders Average
+load (kWh)
+Std. dev. |𝑉 | | 𝐸| Average
+degree
+Density Attributes
+39 839.68 680.13 39 171 13.68 0.57 55
+(GCN) is composed of two graph convolutional layers. After training
+GCN the embeddings of the second layer are used to represent spatial
+features (dimension 50). The spatial features are concatenated with the
+temporal features ( 1-55 in Table 4) and used as final features for the
+regression algorithms ( 1-106 in Table 4). The overall architecture of
+the whole process is shown in Fig. 2. Load forecasting depends upon
+the weather, economic and demographics data [24,51]. Definitely, the
+accuracy can be improved by using more information. However, since
+our main hypothesis is to test spatial structure for load forecasting, we
+do not use information other than load forecasting in all algorithms.
+Even the spatial structure (graph) is derived from load forecasting data.
+4.2. Comparison with machine learning based STLF techniques
+We assess the performance of our proposed technique against vari-
+ous baseline methods and state-of-the-art (SOTA) approaches that have
+been put forward in existing literature. As a baseline, we employ
+the persistence forecast method [20]. The SOTA methods used for
+comparison include the following: Long Short-Term Memory Neural
+Networks (LSTM) [29,52], Gradient Boosting (GB) [53], Neural Net-
+work (NN) [29,53], Support Vector Regression (SVR) [29], and Random
+Forest (RF) [29]. Below, we provide the technical specifics of these
+particular models.
+4.2.1. Long Short-Term Memory (LSTM)
+LSTM, a deep learning architecture and sequential model, captures
+the temporal relationships between past and present time steps. It
+includes memory and forget gates that counter the issue of vanishing
+gradients as discussed by Gers and Schmidhuber [54]. The determi-
+nation made by LSTM at a given time step 𝑡 relies on the decision
+
+=== PAGE 7 ===
+Electric Power Systems Research 230 (2024) 110263
+7
+H. Mansoor et al.
+Table 3
+Regression results for different models and evaluation metrics. TF represents temporal features, GCN represents spatial
+embeddings from graph convolutional networks and GCN+TF represents using both spatial and temporal features.
+The best values of each algorithm are shown in bold, while the best values across all algorithms are underlined.
+Algo. Features MAE ↓ MSE ↓ 𝑅2 ↑ MAPE ↓
+Persistence [20] – 477.738 47 801.4 0.25566 0.96190
+SVR [26]
+TF 115.813685 23 337.755832 0.783544 1.330406
+GCN 203.443052 66 099.409394 0.386934 1.550836
+GCN+TF 70.468763 7809.46184 0.927568 0.571322
+RF [30]
+TF 106.239993 18 637.944721 0.827135 1.359008
+GCN 201.571003 62 669.107312 0.41875 1.73492
+GCN+TF 97.955817 16 982.918317 0.842485 1.326304
+GB [53]
+TF 59.55577 7007.563817 0.935005 0.13217
+GCN 162.028256 48 888.482837 0.548915 0.580713
+GCN+TF 55.566238 6219.417039 0.942315 0.129043
+NN [29]
+TF 71.326634 7766.165157 0.92797 0.627627
+GCN 231.383859 77 756.231237 0.278818 1.936688
+GCN+TF 63.186348 6349.585578 0.941108 0.421741
+LSTM [52]
+TF 54.450627 5720.876484 0.946939 0.180919
+GCN 162.279626 47 169.730577 0.562505 0.662562
+GCN+TF 54.337779 5504.798539 0.948943 0.165818
+Fig. 7. t-SNE plot of data for monthly labels.
+taken at the preceding time step 𝑡 − 1. This inherent auto-regressive
+property of LSTM is particularly well-suited for load forecasting tasks,
+given that the load at a specific time𝑡 is significantly influenced by the
+load observed in earlier time instances.
+4.2.2. Random Forests (RF)
+RF, a regression method, amalgamates numerous decision trees.
+It opts for a subset of variables for constructing each tree, and the
+amalgamation of these trees is leveraged to produce the output. In
+the context of regression, the output is determined by calculating the
+average of all the trees’ results.
+4.2.3. Support Vector Regression (SVR)
+SVR, a regression technique frequently employed in machine learn-
+ing, functions by pinpointing a hyperplane that optimizes the separa-
+tion between predicted and actual target values. In contrast to classical
+linear regression, which seeks to minimize the discrepancy between
+predictions and targets, SVR’s objective is to locate a hyperplane that
+encapsulates the general data trend while permitting a certain level of
+prediction adaptability.
+4.2.4. Neural Networks (NN)
+A simple neural network (NN) is a variant of an artificial neural
+network that consists of an input layer, one or more hidden layers, and
+an output layer. The operation of the network involves taking a set
+of input values and subjecting them to a series of nonlinear changes
+determined by the network’s weights and biases. In each hidden layer,
+every neuron applies a non-linear activation function to the weighted
+sum of its inputs, and the outcome of each neuron is subsequently
+transmitted to the next layer until it reaches the output layer.
+4.2.5. Gradient Boosting (GB)
+GB is a machine learning algorithm employed for regression and
+classification tasks. It combines a set of weak models to construct a ro-
+bust predictive model. The algorithm functions iteratively, commencing
+with a simple model trained on the data. The discrepancy between the
+model’s predictions and the actual target values is computed, and a new
+model is trained on the residuals of the preceding model. This process is
+repeated iteratively, and the final prediction is obtained by aggregating
+the predictions from all the weak models.
+4.3. Performance measures
+Multiple evaluation methodologies have been documented in var-
+ious studies within the literature. In order to establish a comparison
+between our technique and others, we utilize five distinct error metrics.
+These metrics include Mean Absolute Error (MAE) [20], Mean Absolute
+Percentage Error (MAPE) [52], Mean Square Error (MSE) [53], and
+𝑅2 [52]. Each error metric provides insights into different aspects of
+a technique’s performance. MAPE, as a relative error measure, exhibits
+heightened sensitivity to low load profiles. Due to the relatively modest
+magnitude of weekly loads, MAPE emerges as a fitting error metric
+for short-term load forecasting (STLF). However, achieving minimal
+values for MAPE can pose a challenge. In contrast, MAE offers an
+absolute difference measure for forecasting errors, thereby providing
+a clear assessment of the prediction’s accuracy without considering the
+direction of the error. On the other hand, MSE serves as an indicator
+of the spread of the prediction errors, revealing the extent to which
+prediction points cluster around the actual load values. On the other
+hand, 𝑅2 is a statistical measure that quantifies the proportion of the
+variance in the dependent variable that the independent variables can
+explain in a regression model. Essentially,𝑅2 indicates the goodness of
+fit of the regression model to the observed data.
+
+=== PAGE 8 ===
+Electric Power Systems Research 230 (2024) 110263
+8
+H. Mansoor et al.
+Fig. 8. Error distribution of forecasting techniques using spatio-temporal (GCN+TF) features. We can observe a skewness towards negative side for almost all algorithms which
+represents an overestimation of load.
+4.4. Implementation details
+In this section, we explain the implementation details like software,
+and hardware used for the implementation. We also provide details of
+the structure of algorithms used, their parameters, and hyperparame-
+ters.
+All algorithms are implemented in Python on a Core i 7 computer
+with 8GB memory. For results reproducibility and further research
+purpose, both dataset and code are available online.2 The Graph Convo-
+lutional Network (GCN) is composed of two graph convolutional layers
+with dimensions of 25 and 50, respectively. These are succeeded by two
+fully connected layers with dimensions 50 and 10, culminating in a pre-
+diction layer. ReLu serves as the activation function for both the graph
+convolutional layers and the fully connected layers. The final prediction
+layer employs sigmoid as its activation function. GCN is trained using
+mean square error (MSE) loss and ADAM optimizer with 0.001 learning
+rate. These parameters are selected through a trade-off between over-
+fitting and under-fitting on the validation set. After training GCN the
+embeddings of the second layer are used to represent spatial features
+(dimension 50). The spatial features are concatenated with the temporal
+features (1-55 in Table 4) and used as final features for the regression
+algorithms ( 1-106 in Table 4 ). The overall architecture of the whole
+process is shown in Fig. 2.
+Prior research indicates that, in the case of LSTM and NN, the
+network’s performance is not significantly influenced by various com-
+binations of layer types and sizes [ 55]. We try different architectures
+and select the one that provides a good trade-off between over-fitting
+and under-fitting. For LSTM, a two-layer architecture is used with
+50 neurons in each layer. We use the ReLU activation function in
+both layers. Finally, to assemble the final prediction, a straightforward
+neural network with a sigmoid activation function is used. Similarly,
+for NN a three-layer architecture with 200, 100, and 50 neurons is used,
+along with ReLU activation function. For both LSTM and NN Mean
+Square Error (MSE) loss with Adam optimizer [ 56] and 0.01 learning
+rate is used to carry out training.
+The total number of trees is the most significant hyper-parameter on
+which the performance of RF hinges. Due to computational limitations,
+a 100 tree selection is made. We employ the radial basis function as
+the kernel for SVR; other hyper-parameters are selected as 𝐶 = 1 and
+2 Will be provided in the accepted version.
+Table 4
+Input features for the algorithms. The first three features (1–55) are used for GCN
+training; these features are then concatenated with GCN learned embeddings (56–106)
+and used for final prediction (1–106).
+Index Variable Description
+1–39 Feeder number One hot encoding vector
+40–43 Feeders data 3 previous weeks data
+44–55 Month One hot encoding vector
+56–106 Spatial features GCN features
+𝜖 = 0.1. Similarly, for GB we use a 0.1 learning rate, 100 number of
+boosting stages, and mean square error (MSE) as a loss. Except for RF all
+of the hyperparameter values are selected by tuning on the validation
+set.
+5. Results and discussions
+In this section, results of spatio-temporal load forecasting are re-
+ported, and performance comparison is carried out using only temporal
+features (TF) and spatial features (GCN).
+5.1. Ranking of methods
+Table 3 demonstrate the overall performance measures of persis-
+tence forecast, SVR, RF, NN, GB and LSTM. The errors displayed in
+the table are averaged over all feeders for the testing period. Each
+method is evaluated using temporal and spatial features, as well as both
+spatio-temporal features. Based on the results presented in Table 3, the
+methods are ranked in terms of performance. The Persistence Forecast
+performs the worst on both datasets, followed by RF, SVR, NN, GB, and
+LSTM. This ranking indicates that LSTM exhibits the highest accuracy
+among the evaluated techniques.
+5.2. Improvement with spatio-temporal features
+The analysis shows that incorporating both spatial and temporal
+data improves the forecasting performance for all methods. This implies
+that considering both geographical information (spatial) and historical
+patterns (temporal) enhances the accuracy of load forecasting. On the
+other hand, the performance of the method that uses only spatial fea-
+tures, represented by GCN (Graph Convolutional Network), is the worst
+among the evaluated techniques. This indicates that relying solely on
+spatial features is not sufficient for accurate load forecasting.
+
+=== PAGE 9 ===
+Electric Power Systems Research 230 (2024) 110263
+9
+H. Mansoor et al.
+Fig. 9. Scatter plot of actual vs. predicted load using spatio-temporal features (GCN+TF), we can observe a upper distortion for smaller load, showing an overestimation of smaller
+load.
+5.3. Percentage improvement
+Table 3 provides additional insights into the improvement achieved
+by incorporating spatio-temporal features (GCN+TF) compared to using
+only temporal features (TF). The improvements are measured in terms
+of Mean Absolute Error (MAE). The results show that incorporating
+spatio-temporal features enhances the forecasting performance for all
+methods. Specifically, the improvement in MAE is approximately 39%
+for SVR, 8.4% for RF, 6.7% for GB, 11.2% for NN, and 0.18% for LSTM.
+Similar improvements are also observed for other performance metrics
+such as Mean Squared Error (MSE), R-squared (𝑅2), and Mean Absolute
+Percentage Error (MAPE). It is worth noting that MAPE is a relative
+measure, which explains why the improvement values for MAPE are
+relatively smaller compared to MAE and MSE.
+5.4. Error distribution
+To analyze the performance of forecasting techniques, Fig. 8 illus-
+trates the error distribution across different forecasting techniques. It
+shows that LSTM has a higher frequency of very accurate load predic-
+tions compared to other techniques, particularly RF. This observation
+is also supported by the information presented in Table 3, where LSTM
+exhibits the lowest errors compared to other techniques. Validating that
+LSTM performs better in terms of accuracy when predicting load values.
+Analyzing Fig. 8 further suggests that there is a skewness towards the
+left side observed in almost all algorithms, including SVR, RF, and GB.
+Left-side skewness means that the load predictions tend to overestimate
+the actual load values. This overestimation of loads, particularly for
+smaller load values, is also visible in the scatter plot of actual versus
+predicted load (Fig. 9).
+5.5. Performance analysis on each feeder
+The analysis focuses on the performance of algorithms on each
+feeder, and line plots representing different error measures are pre-
+sented in Fig. 10, 11, and 12. The errors for each feeder are plotted
+against the respective feeder numbers. The error plots align with the
+performance results presented in Table 3. LSTM consistently performs
+better on all feeders compared to other algorithms, followed by NN,
+GB, SVR, and RF. This indicates that LSTM consistently exhibits higher
+accuracy in load forecasting across different feeders. On the other hand,
+RF performs relatively poorly, particularly on feeders with smaller
+loads. This observation is expected since LSTM is a deep learning
+technique known for its powerful function approximation capabilities,
+which can be advantageous for accurate load forecasting.
+The line plots reveal that certain feeders, specifically feeders 17,
+24, 25, and 26, exhibit very high errors. This can be explained by
+considering the magnitude of the load on these feeders, as shown in
+Fig. 5. These particular feeders have very small load magnitudes, which
+can contribute to the higher error values. It is often more challenging
+to predict smaller loads accurately, which is reflected by the increased
+errors for these specific feeders.
+5.6. Comparison with other spatio-temporal method
+To further validate our proposed method we compare it with the
+method proposed in [57]. The authors also proposed a spatiotempo-
+ral model (T-GCN). Specifically, their model consists of GCN-LSTM
+integrated architecture. Their architecture integrates LSTM with GCN
+in a closed form. In this way only spatial embeddings pass through
+GCN and then LSTM, as compared to our proposed architecture which
+concatenates spatial and temporal embedding thus effectively reducing
+the temporal data information loss. We use the Stellargraph library for
+T-GCN model implementation. The T-GCN architecture consists of two
+parts: a GCN architecture followed by an LSTM architecture [57]. For
+GCN architecture two layer GCN of dimensions 20 and 10 respectively
+are utilized, followed by two LSTM layers of dimensions 50 and 25.
+ReLU and Tanh are used as activation functions in GCN and LSTM
+architecture respectively. For training ADAM optimizer with MSE loss
+is used. The T-GCN architecture is designed using a tradeoff between
+over and under-fitting on the validation set. The algorithm is trained
+for 100 epochs, the training loss is 0.0237 and the testing loss is
+0.0275. A comparison of results is shown in Table 5. The proposed
+model has a significantly lower MAE, MAPE and MSE compared to the
+comparison model indicating better prediction accuracy. The 𝑅2 value
+for the proposed model is 0.9489, indicating a high level of explained
+variance in the model. In contrast, the 𝑅2 for the comparison model
+is negative ( −29.5), which is unusual and suggests a poor fit of the
+model to the data. The proposed model consistently outperforms the
+comparison model across all metrics, indicating its superiority in terms
+of accuracy, precision, and overall model fit.
+
+=== PAGE 10 ===
+Electric Power Systems Research 230 (2024) 110263
+10
+H. Mansoor et al.
+Fig. 10. MAE for different feeders using GCN+TF (spatio-temporal) features.
+Fig. 11. MSE for different feeders using GCN+TF (spatio-temporal) features.
+Fig. 12. MAPE for different feeders using GCN+TF (spatio-temporal) features.
+Table 5
+Comparison of our proposed technique with T-GCN (GCN-LSTM). GCN+TF represents
+our proposed strategy of using both spatial and temporal features. The best values
+across both algorithms are underlined.
+Algo. MAE ↓ MSE ↓ 𝑅2 ↑ MAPE ↓
+Proposed LSTM (GCN + TF) 54.337779 5504.798539 0.948943 0.165818
+T-GCN (GCN-LSTM) [57] 440.738 312 593.6 −29.5 1.4578
+6. Conclusions and future work
+Predicting short-term loads is pivotal for maintaining the depend-
+ability and efficiency of a power system. It holds significance in shaping
+demand-side management initiatives like demand response, dynamic
+pricing, and load reduction. A wide array of statistical and machine
+learning techniques have been employed to address the intricacies
+associated with short-term load forecasting (STLF). Nevertheless, the
+pursuit of minimizing errors in STLF continues to pose a persistent
+challenge. In this study, we focus on the problem of predicting load
+at the feeder level for the upcoming week. Existing load forecasting
+methods solely rely on temporal data (auto-regressive) for load predic-
+tion. However, the power grid has a graphical structure that provides
+spatial information too. Using spatial information, we can improve
+the forecasting performance so that the load of a feeder depends
+upon the load of other connected feeders (spatio-temporal data). To
+solve the above STLF problem, we propose a new and innovative load
+forecasting method using GCN. To validate the proposed technique,
+we evaluate and test different machine learning techniques used for
+STLF, like RF, SVR, GB, NN, and LSTM. Specifically, we train machine
+learning algorithms on temporal and graphical features to show that
+spatial information improves forecasting. The reported error measures
+have shown a significant improvement validating our claim. To further
+validate the technique, we extensively analyze errors, which further
+supports our hypothesis. A potential future direction is to extend the
+proposed approach to design a neural network architecture that can
+incorporate the spatio-temporal process inherently.
+CRediT authorship contribution statement
+Haris Mansoor: Conceptualization, Supervision, Validation, Visual-
+ization, Writing – original draft. Muhammad Shuzub Gull: Conceptu-
+alization, Writing – review & editing.Huzaifa Rauf: Conceptualization,
+Writing – review & editing. Inam ul Hasan Shaikh: Conceptualization,
+Methodology. Muhammad Khalid: Conceptualization, Methodology,
+Writing – original draft, Writing – review & editing. Naveed Arshad:
+Conceptualization, Methodology, Writing – original draft, Writing –
+review & editing.
+
+=== PAGE 11 ===
+Electric Power Systems Research 230 (2024) 110263
+11
+H. Mansoor et al.
+Declaration of competing interest
+The authors declare that they have no known competing finan-
+cial interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+Data availability
+The data is available on the GitHub code repository, https://github.
+com/harisalimansoor/spatio-temporal-load-forecasting.
+Acknowledgment
+The authors would like to appreciate the National Center of GIS
+and Space Applications for their financial support through grant RF-
+10-RS&GIS-6. The authors would also like to express their profound
+gratitude to King Abdullah City for Atomic and Renewable Energy
+(K.A.CARE) for their support in accomplishing this work.
+References
+[1] Matheus Henrique Dal Molin Ribeiro, Ramon Gomes da Silva, Gabriel Trierweiler
+Ribeiro, Viviana Cocco Mariani, Leandro dos Santos Coelho, Cooperative ensem-
+ble learning model improves electric short-term load forecasting, Chaos Solitons
+Fractals 166 (2023) 112982.
+[2] Arezoo Jahani, Kazem Zare, Leyli Mohammad Khanli, Short-term load forecasting
+for microgrid energy management system using hybrid SPM-LSTM, Sustainable
+Cities Soc. (2023) 104775.
+[3] Chafak Tarmanini, Nur Sarma, Cenk Gezegin, Okan Ozgonenel, Short term
+load forecasting based on ARIMA and ANN approaches, Energy Rep. 9 (2023)
+550–557.
+[4] Rinan Chen, Chun Sing Lai, Cankun Zhong, Keda Pan, Wing WY Ng, Zhanlian
+Li, Loi Lei Lai, MultiCycleNet: multiple cycles self-boosted neural network for
+short-term electric household load forecasting, Sustainable Cities Soc. 76 (2022)
+103484.
+[5] Huzaifa Rauf, Muhammad Shuzub Gull, Naveed Arshad, Complementing hy-
+droelectric power with floating solar PV for daytime peak electricity demand,
+Renew. Energy 162 (2020) 1227–1242.
+[6] Seunghyoung Ryu, Yonggyun Yu, Quantile-mixer: A novel deep learning ap-
+proach for probabilistic short-term load forecasting, IEEE Trans. Smart Grid
+(2023).
+[7] Yang Yang, Zijin Wang, Shangrui Zhao, Jinran Wu, An integrated federated
+learning algorithm for short-term load forecasting, Electr. Power Syst. Res. 214
+(2023) 108830.
+[8] Xinzhou Li, Yitong Tan, Xinxin Liu, Qiangqiang Liao, Bo Sun, Guangyu Cao,
+Cheng Li, Xiu Yang, Zhiqin Wang, A cost-benefit analysis of V2G electric vehicles
+supporting peak shaving in Shanghai, Electr. Power Syst. Res. 179 (2020)
+106058.
+[9] Corentin Jankowiak, Aggelos Zacharopoulos, Caterina Brandoni, Patrick Keatley,
+Paul MacArtain, Neil Hewitt, Assessing the benefits of decentralised residential
+batteries for load peak shaving, J. Energy Storage 32 (2020) 101779.
+[10] Haris Mansoor, Naveed Arshad, Market model for demand response under block
+rate pricing, 2020, arXiv preprint arXiv:2009.00439.
+[11] Muhammad S Gull, Nasir Mehmood, Huzaifa Rauf, Muhammad Khalid, Naveed
+Arshad, Soft load shedding based demand control of residential consumers,
+Electronics 11 (4) (2022) 615.
+[12] Sarwan Ali, Haris Mansoor, Imdadullah Khan, Naveed Arshad, Safiullah Faizul-
+lah, Muhammad Asad Khan, Fair allocation based soft load shedding, in:
+Proceedings of SAI Intelligent Systems Conference, Springer, 2020, pp. 407–424.
+[13] Lucas Barros Scianni Morais, Giancarlo Aquila, Victor Augusto Durães de Faria,
+Luana Medeiros Marangon Lima, José Wanderley Marangon Lima, Anderson Ro-
+drigo de Queiroz, Short-term load forecasting using neural networks and global
+climate models: An application to a large-scale electrical power system, Appl.
+Energy 348 (2023) 121439.
+[14] Zeyu Wang, Xiaojun Zhou, Jituo Tian, Tingwen Huang, Hierarchical parame-
+ter optimization based support vector regression for power load forecasting,
+Sustainable Cities Soc. 71 (2021) 102937.
+[15] M Zulfiqar, M Kamran, MB Rasheed, T Alquthami, AH Milyani, A hybrid
+framework for short term load forecasting with a navel feature engineering
+and adaptive grasshopper optimization in smart grid, Appl. Energy 338 (2023)
+120829.
+[16] Krzysztof Gajowniczek, Tomasz Zabkowski, Electricity forecasting on the indi-
+vidual household level enhanced based on activity patterns, PLoS One 12 (4)
+(2017).
+[17] Huzaifa Rauf, Muhammad Khalid, Naveed Arshad, A novel smart feature selec-
+tion strategy of lithium-ion battery degradation modelling for electric vehicles
+based on modern machine learning algorithms, J. Energy Storage 68 (2023)
+107577.
+[18] Charan Sekhar, Ratna Dahiya, Robust framework based on hybrid deep learning
+approach for short term load forecasting of building electricity demand, Energy
+268 (2023) 126660.
+[19] Peter Lusis, Kaveh Rajab Khalilpour, Lachlan Andrew, Ariel Liebman, Short-term
+residential load forecasting: Impact of calendar effects and forecast granularity,
+Appl. Energy 205 (2017) 654–669.
+[20] Heng Shi, Minghao Xu, Ran Li, Deep learning for household load forecasting—A
+novel pooling deep RNN, IEEE Trans. Smart Grid 9 (5) (2018) 5271–5280.
+[21] Eric Ofori-Ntow Jnr, Yao Yevenyo Ziggah, Susana Relvas, Hybrid ensemble
+intelligent model based on wavelet transform, swarm intelligence and artificial
+neural network for electricity demand forecasting, Sustainable Cities Soc. 66
+(2021) 102679.
+[22] Yu Hsiao, Household electricity demand forecast based on context information
+and user daily schedule analysis from meter data, IEEE Trans. Ind. Inform. 11
+(1) (2015) 33–43.
+[23] Andreas Veit, Christoph Goebel, Rohit Tidke, Christoph Doblander, Hans-Arno
+Jacobsen, Household electricity demand forecasting: benchmarking state-of-the-
+art methods, in: International Conference on Future Energy Systems, 2014, pp.
+233–234.
+[24] Alexis Gerossier, Robin Girard, George Kariniotakis, Andrea Michiorri, Probabilis-
+tic day-ahead forecasting of household electricity demand, CIRED-Open Access
+Proc. J. 2017 (1) (2017) 2500–2504.
+[25] Huzaifa Rauf, Muhammad Khalid, Naveed Arshad, Machine learning in state
+of health and remaining useful life estimation: Theoretical and technological
+development in battery degradation modelling, Renew. Sustain. Energy Rev. 156
+(2022) 111903.
+[26] Weicong Kong, Zhao Yang Dong, Youwei Jia, David J Hill, Yan Xu, Yuan Zhang,
+Short-term residential load forecasting based on LSTM recurrent neural network,
+IEEE Trans. Smart Grid (2017).
+[27] Elena Mocanu, Phuong Nguyen, Madeleine Gibescu, Wil Kling, Deep learning for
+estimating building energy consumption, Sustain. Energy Grids Netw. 6 (2016)
+91–99.
+[28] Haris Mansoor, Huzaifa Rauf, Muhammad Mubashar, Muhammad Khalid, Naveed
+Arshad, Past vector similarity for short term electrical load forecasting at the
+individual household level, IEEE Access 9 (2021) 42771–42785.
+[29] Alexander Kell, A. McGough, Matthew Forshaw, Segmenting residential smart
+meter data for short-term load forecasting, in: International Conference on Future
+Energy Systems, 2018, Germany, pp. 91–96.
+[30] Edward Barbour, Marta González, Enhancing household-level load forecasts using
+daily load profile clustering, in: Proceedings of the 5th Conference on Systems
+for Built Environments, 2018, pp. 107–115.
+[31] Sarwan Ali, Evaluating COVID-19 sequence data using nearest-neighbors based
+network model, 2022, arXiv preprint arXiv:2211.10546.
+[32] Bryan Perozzi, Rami Al-Rfou, Steven Skiena, Deepwalk: Online learning of
+social representations, in: Proceedings of the 20th ACM SIGKDD International
+Conference on Knowledge Discovery and Data Mining, 2014, pp. 701–710.
+[33] Aditya Grover, Jure Leskovec, Node2vec: Scalable feature learning for networks,
+in: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+Discovery and Data Mining, 2016, pp. 855–864.
+[34] Megha Khosla, Vinay Setty, Avishek Anand, A comparative study for unsuper-
+vised network representation learning, IEEE Trans. Knowl. Data Eng. 33 (5)
+(2019) 1807–1818.
+[35] Joan Bruna, Wojciech Zaremba, Arthur Szlam, Yann LeCun, Spectral networks
+and locally connected networks on graphs, 2013, arXiv preprint arXiv:1312.6203.
+[36] Michaël Defferrard, Xavier Bresson, Pierre Vandergheynst, Convolutional neural
+networks on graphs with fast localized spectral filtering, Adv. Neural Inf. Process.
+Syst. 29 (2016).
+[37] Mikael Henaff, Joan Bruna, Yann LeCun, Deep convolutional networks on
+graph-structured data, 2015, arXiv preprint arXiv:1506.05163.
+[38] Wei-Lin Chiang, Xuanqing Liu, Si Si, Yang Li, Samy Bengio, Cho-Jui Hsieh,
+Cluster-gcn: An efficient algorithm for training deep and large graph con-
+volutional networks, in: Proceedings of the 25th ACM SIGKDD International
+Conference on Knowledge Discovery & Data Mining, 2019, pp. 257–266.
+[39] Will Hamilton, Zhitao Ying, Jure Leskovec, Inductive representation learning on
+large graphs, Adv. Neural Inf. Process. Syst. 30 (2017).
+[40] Petar Velickovic, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro
+Lio, Yoshua Bengio, Graph attention networks, Stat 1050 (2017) 20.
+[41] Thomas N. Kipf, Max Welling, Semi-supervised classification with graph
+convolutional networks, 2016, arXiv preprint arXiv:1609.02907.
+[42] Chenchen Sun, Yan Ning, Derong Shen, Tiezheng Nie, Graph neural network-
+based short-term load forecasting with temporal convolution, Data Sci. Eng.
+(2023) 1–20.
+[43] Jiang Yanmei, Liu Mingsheng, Li Yangyang, Liu Yaping, Zhang Jingyun, Liu
+Yifeng, Liu Chunyang, Enhanced neighborhood node graph neural networks for
+load forecasting in smart grid, Int. J. Mach. Learn. Cybern. (2023) 1–20.
+
+=== PAGE 12 ===
+Electric Power Systems Research 230 (2024) 110263
+12
+H. Mansoor et al.
+[44] Wei Zhuang, Jili Fan, Min Xia, Kedong Zhu, A multi-scale spatial-temporal
+graph neural network-based method of multienergy load forecasting in integrated
+energy system, IEEE Trans. Smart Grid (2023).
+[45] Yanyu Zhang, Chunyang Liu, Xinpeng Rao, Xibeng Zhang, Yi Zhou, Spatial-
+temporal load forecasting of electric vehicle charging stations based on graph
+neural network, J. Intell. Fuzzy Systems (Preprint) 1–16.
+[46] Francesco Fusco, Bradley Eck, Robert Gormally, Mark Purcell, Seshu Tirupathi,
+Knowledge-and data-driven services for energy systems using graph neural
+networks, in: 2020 IEEE International Conference on Big Data, Big Data, IEEE,
+2020, pp. 1301–1308.
+[47] Dominik Beinert, Clara Holzhüter, Josephine M Thomas, Stephan Vogt, Power
+flow forecasts at transmission grid nodes using Graph Neural Networks, Energy
+AI 14 (2023) 100262.
+[48] Qingyong Zhang, Jiahua Chen, Gang Xiao, Shangyang He, Kunxiang Deng,
+TransformGraph: A novel short-term electricity net load forecasting model,
+Energy Rep. 9 (2023) 2705–2717.
+[49] Wenlong Liao, Birgitte Bak-Jensen, Jayakrishnan Radhakrishna Pillai, Yuelong
+Wang, Yusen Wang, A review of graph neural networks and their applications
+in power systems, J. Mod. Power Syst. Clean Energy 10 (2) (2022) 345–360.
+[50] Laurens Van der Maaten, Geoffrey Hinton, Visualizing data using t-SNE, J. Mach.
+Learn. Res. 9 (11) (2008).
+[51] Tao Hong, Shu Fan, Probabilistic electric load forecasting: A tutorial review, Int.
+J. Forecast. 32 (3) (2016) 914–938.
+[52] Weicong Kong, Zhao Dong, Youwei Jia, David Hill, Yan Xu, Yuan Zhang, Short-
+term residential load forecasting based on LSTM recurrent neural network, IEEE
+Trans. Smart Grid 10 (1) (2019) 841–851F.
+[53] Peter Lusis, Kaveh Khalilpour, Lachlan Andrew, Ariel Liebman, Short-term
+residential load forecasting: Impact of calendar effects and forecast granularity,
+Appl. Energy 205 (2017) 654–669.
+[54] Felix A. Gers, Jürgen Schmidhuber, Fred Cummins, Learning to forget: Continual
+prediction with LSTM, 1999.
+[55] Daniel L. Marino, Kasun Amarasinghe, Milos Manic, Building energy load
+forecasting using deep neural networks, in: IECON 2016-42nd Annual Conference
+of the IEEE Industrial Electronics Society, IEEE, 2016, pp. 7046–7051.
+[56] Diederik P. Kingma, Jimmy Ba, Adam: A method for stochastic optimization,
+2014, arXiv preprint arXiv:1412.6980.
+[57] Ling Zhao, Yujiao Song, Chao Zhang, Yu Liu, Pu Wang, Tao Lin, Min Deng,
+Haifeng Li, T-gcn: A temporal graph convolutional network for traffic prediction,
+IEEE Trans. Intell. Transp. Syst. 21 (9) (2019) 3848–3858.

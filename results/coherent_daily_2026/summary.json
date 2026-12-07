@@ -1,0 +1,214 @@
+{
+  "model": "dyn_gcn_intertie",
+  "level": "D",
+  "dataset": "canada",
+  "period": "test2026",
+  "reserved_period": {
+    "start": "2026-10-01",
+    "end": "2026-11-30",
+    "excluded_dates": [
+      "2026-11-15"
+    ],
+    "requested_days_per_region": 60
+  },
+  "n_samples": 384,
+  "n_observations": 9216,
+  "coverage": [
+    {
+      "state": "AB",
+      "eligible_days": 53,
+      "requested_days": 60,
+      "observed_target_hours": 1272
+    },
+    {
+      "state": "BC",
+      "eligible_days": 0,
+      "requested_days": 60,
+      "observed_target_hours": 0
+    },
+    {
+      "state": "NB",
+      "eligible_days": 55,
+      "requested_days": 60,
+      "observed_target_hours": 1320
+    },
+    {
+      "state": "NL",
+      "eligible_days": 54,
+      "requested_days": 60,
+      "observed_target_hours": 1296
+    },
+    {
+      "state": "NS",
+      "eligible_days": 57,
+      "requested_days": 60,
+      "observed_target_hours": 1368
+    },
+    {
+      "state": "ON",
+      "eligible_days": 59,
+      "requested_days": 60,
+      "observed_target_hours": 1416
+    },
+    {
+      "state": "PE",
+      "eligible_days": 47,
+      "requested_days": 60,
+      "observed_target_hours": 1128
+    },
+    {
+      "state": "QC",
+      "eligible_days": 59,
+      "requested_days": 60,
+      "observed_target_hours": 1416
+    }
+  ],
+  "failures": [
+    {
+      "state": "BC",
+      "error": "Cached 2026 demand file missing (not re-downloaded): C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\external\\coherent_confirmation_2026\\BC_demand.csv"
+    }
+  ],
+  "bc_excluded": "BC HFED demand URL returned 404 (see data/external/coherent_confirmation_2026/source_failures.json); BC excluded, never manufactured.",
+  "retraining": "NONE. Frozen Stage-B checkpoints loaded with load_state_dict only; no training, fine-tuning, or weight updates. Weights: results/coherent_daily_v7/canada/dyn_gcn_intertie/D/seed_42|123|456/best.pt.",
+  "config": {
+    "name": "dyn_gcn_intertie",
+    "dilations": [
+      1,
+      2,
+      4
+    ],
+    "kernel": 3,
+    "width": 64,
+    "gru_hidden": 128,
+    "gru_layers": 1,
+    "temporal": "gru",
+    "fusion": "early",
+    "attention": false,
+    "anchor_mode": "daily",
+    "weekly_lag": false,
+    "roll_stats": false,
+    "eve_interact": true,
+    "head": "shared",
+    "dropout": 0.0,
+    "graph": "frozen",
+    "embedding_source": "frozen",
+    "lr": 0.000211,
+    "weight_decay": 3.62e-05,
+    "loss": "mae",
+    "graph_mode": "dynamic",
+    "mp_layer": "gcn",
+    "mp_adj": "intertie",
+    "mp_layers": 1
+  },
+  "scaling": "v5 cache center/scale/weather_center/weather_scale (data/processed/coherent_daily_v5/canada); never recomputed on 2026.",
+  "sample_format_note": "make_request in src/data/coherent_forecast.py produces v1-format samples (20 dynamic cols, 12-col future). This script re-implements it with the v5 15-col calendar and extends dynamic to 28 cols (23-26 zero, col 27 = evening flag x standardized demand), matching the v5 training format. anchor_weekly = anchor (fallback, ignored by predict_dynamic).",
+  "per_seed": {
+    "42": {
+      "mae": 212.35954654671215,
+      "rmse": 450.90942717395404,
+      "checkpoint_sha256": "dac89947092284aeb254027316461bc77c043448c652a22c52cd2c071584c31b",
+      "best_epoch": 37,
+      "validation_mae": 200.58845108695652
+    },
+    "123": {
+      "mae": 215.45591494001067,
+      "rmse": 455.3494091973267,
+      "checkpoint_sha256": "91caf8441241dc1f9869b2803be2188a2118d5e80e2d2e8f63587e8963fb8531",
+      "best_epoch": 39,
+      "validation_mae": 203.88182367149759
+    },
+    "456": {
+      "mae": 222.80001249954674,
+      "rmse": 469.8429880541146,
+      "checkpoint_sha256": "396e015da8ca19dc05e0e3d02d3fd6654beef9e7ab386c858e0bfec6993d17cd",
+      "best_epoch": 55,
+      "validation_mae": 201.46997282608694
+    }
+  },
+  "winner_test2026_mae_mean": 216.87182466208984,
+  "winner_test2026_mae_std_ddof1": 5.362315972029559,
+  "winner_test2026_rmse_mean": 458.70060814179845,
+  "winner_test2026_rmse_std_ddof1": 9.901658077047394,
+  "naive_test2026_mae": 327.5171378172106,
+  "naive_test2026_rmse": 676.7275390625,
+  "comparison": {
+    "winner_test2024_mae_seedmean": 175.45,
+    "winner_test2025_mae_seedmean": 227.7,
+    "winner_test2026_mae_seedmean": 216.87182466208984,
+    "delta_vs_test2024": 41.42182466208985,
+    "delta_vs_test2025": -10.828175337910153,
+    "naive_test2026_mae": 327.5171378172106,
+    "winner_vs_naive_test2026": -110.64531315512076,
+    "v1_confirmation_reference": {
+      "v1_multiscale_D_test2026_mae_seedmean": 221.12,
+      "v1_naive_test2026_mae": 327.52,
+      "note": "v1 confirmation (results/coherent_daily_v1/confirmation_2026) used v1 models on the same 384 samples; shown for context only, not reused."
+    }
+  },
+  "per_region_mae_seedmean": {
+    "AB": 152.67224493124817,
+    "NB": 59.547035851920185,
+    "NL": 47.7836632611068,
+    "NS": 68.0744345971223,
+    "ON": 437.49261451875583,
+    "PE": 11.914351302706798,
+    "QC": 662.3638196790032
+  },
+  "per_region_mae_by_seed": {
+    "AB": {
+      "42": 153.47815423159273,
+      "123": 148.97430309837085,
+      "456": 155.56427746378094
+    },
+    "NB": {
+      "42": 57.386078951875575,
+      "123": 58.44152037245079,
+      "456": 62.81350823143418
+    },
+    "NL": {
+      "42": 46.94809653731719,
+      "123": 46.96538200712087,
+      "456": 49.43751123888234
+    },
+    "NS": {
+      "42": 67.51685223164995,
+      "123": 68.91026454941843,
+      "456": 67.79618701029852
+    },
+    "ON": {
+      "42": 421.3095508473789,
+      "123": 438.0671617070062,
+      "456": 453.1011310018823
+    },
+    "PE": {
+      "42": 11.946238884257395,
+      "123": 12.048047231935898,
+      "456": 11.748767791927103
+    },
+    "QC": {
+      "42": 651.7473701616146,
+      "123": 656.7612404059308,
+      "456": 678.5828484694641
+    }
+  },
+  "source_sha256_2026": {
+    "data/external/coherent_confirmation_2026/reserved_inputs.json": "f0a2f5690a4807a94c20b1c00b5a9677eb27f0ba1c70757acb70e2443f6459a4",
+    "data/external/coherent_confirmation_2026/holidays.json": "e82b149f7949ecd4ccc07ed9879726905cfcc073e305fbf08470148a724031a4",
+    "data/external/coherent_confirmation_2026/AB_demand.csv": "c54c55f1fd16055616bfed1f2d86938251cdec18c141b71e9ce179e62b60ac1b",
+    "data/external/coherent_confirmation_2026/AB_weather.csv": "a579c4fdf63b22c22c90ab8460473152ce80c552fbe9aeb55e631488c24ac388",
+    "data/external/coherent_confirmation_2026/NB_demand.csv": "d385fffd75ec753563cf4dfd342e7f64fb652af407b09bc779c8edd380e2baa2",
+    "data/external/coherent_confirmation_2026/NB_weather.csv": "eeb140e3aee0737cd9294cb67c8159125e384c05b6729ef62be71b55854cbedf",
+    "data/external/coherent_confirmation_2026/NL_demand.csv": "55068b93fd56d0246dc6055f481e7a609e040a8ab162f307e8aa8fdcb0342701",
+    "data/external/coherent_confirmation_2026/NL_weather.csv": "a3ddd869d9bec2f5847ea96452a0f0e91f1ef304a73a6119ea2f22f7c0c1432b",
+    "data/external/coherent_confirmation_2026/NS_demand.csv": "9e2a5c3eb756be41c9b85be5b2b434783dc20525383a4c3e801888344a9b0c3b",
+    "data/external/coherent_confirmation_2026/NS_weather.csv": "3948a32207d793fbf2f352b1f7d2bace6535d3d97d35510159c7dd15c5ff98c2",
+    "data/external/coherent_confirmation_2026/ON_demand.csv": "6cc85fc31415fb15a3cdaf46da2943e491e52eb16680869bf33dd5674e844176",
+    "data/external/coherent_confirmation_2026/ON_weather.csv": "9eb4b8607db15c0bf626c8600f391493c53b53268d66269d14952865cadc913b",
+    "data/external/coherent_confirmation_2026/PE_demand.csv": "b01bc056d469cadee903452e5e486c11ab609034175cb4bb0397aeb349b0c237",
+    "data/external/coherent_confirmation_2026/PE_weather.csv": "3dcfd76816c1573225609cafddf8953212b87372aa25000a5773545adea8d057",
+    "data/external/coherent_confirmation_2026/QC_demand.csv": "d75868590243645e1040d1b9254ab258ab192749c7a47f44e7b71496a041f4e4",
+    "data/external/coherent_confirmation_2026/QC_weather.csv": "1acee841bf470ad45fac4a9eb9d78b8467f272535866aba92ddf022045dbf690"
+  },
+  "device": "cuda"
+}

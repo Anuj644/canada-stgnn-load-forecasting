@@ -1,0 +1,21 @@
+dataset,period,model,before,after,addition,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,mae_loss,B,D,Weather given calendars,-0.7292207535404697,-1.2529036724274916,-0.2585402778933749,118584,True,Exploratory support
+brazil,test2019,v2_repro,B,D,Weather given calendars,-0.801952234366895,-1.4617199258138083,-0.2804395935444999,118584,True,Exploratory support
+brazil,test2019,smoothl1,B,D,Weather given calendars,0.8195926216575325,0.26279829058298654,1.4532933647689616,118584,False,Not supported
+brazil,test2019,gru2,B,D,Weather given calendars,-0.05101860757361888,-0.9111772621754736,0.6872898794153351,118584,False,Inconclusive
+brazil,test2019,base_stgnn,B,D,Weather given calendars,-0.8949190913005145,-1.266593640424783,-0.5392941855617016,118584,True,Exploratory support
+brazil,test2020,mae_loss,B,D,Weather given calendars,-0.1345379507281286,-0.5361488657412741,0.2434978654080015,237168,False,Inconclusive
+brazil,test2020,v2_repro,B,D,Weather given calendars,-1.9325646240446461,-2.505649958636834,-1.3001301661649052,237168,False,Inconclusive
+brazil,test2020,smoothl1,B,D,Weather given calendars,-0.6572837872333867,-1.1046854681033909,-0.22731282686165744,237168,False,Inconclusive
+brazil,test2020,gru2,B,D,Weather given calendars,-0.5440530932150199,-1.0379584444805017,-0.060034289845441215,237168,False,Inconclusive
+brazil,test2020,base_stgnn,B,D,Weather given calendars,-0.9956523911167834,-1.4885474802676235,-0.5188079905839731,237168,True,Exploratory support
+canada,test2024,mae_loss,B,D,Weather given calendars,-11.10392120918318,-18.122676354295827,-5.173561052267203,30408,True,Exploratory support
+canada,test2024,v2_repro,B,D,Weather given calendars,-14.321541259143412,-20.801838620745713,-8.411795691785828,30408,True,Exploratory support
+canada,test2024,smoothl1,B,D,Weather given calendars,-10.03124828115789,-17.582000360639714,-3.7140557019638867,30408,True,Exploratory support
+canada,test2024,gru2,B,D,Weather given calendars,-7.8640420722192745,-14.600664273970185,-2.0748970723504123,30408,True,Exploratory support
+canada,test2024,base_stgnn,B,D,Weather given calendars,-5.284927439753569,-12.778144907678683,1.5184209530523622,30408,False,Inconclusive
+canada,test2025,mae_loss,B,D,Weather given calendars,-15.927565678136897,-21.36052146820173,-10.810667799179521,56088,True,Exploratory support
+canada,test2025,v2_repro,B,D,Weather given calendars,-12.756554576540253,-17.984971872681356,-7.878545112896042,56088,True,Exploratory support
+canada,test2025,smoothl1,B,D,Weather given calendars,-12.525067115740672,-18.149550392715756,-7.181295106203752,56088,True,Exploratory support
+canada,test2025,gru2,B,D,Weather given calendars,-8.74116079706872,-13.627109790848618,-4.022237004860291,56088,True,Exploratory support
+canada,test2025,base_stgnn,B,D,Weather given calendars,-7.66967869633657,-12.429391059725516,-2.932839828800431,56088,False,Inconclusive

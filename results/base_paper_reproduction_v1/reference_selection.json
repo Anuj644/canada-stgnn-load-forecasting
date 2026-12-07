@@ -1,0 +1,56 @@
+{
+  "selected_model": "grid_aware_gru",
+  "rule": "Lowest mean +24h validation MAE across declared seeds, evaluated at each paper-faithful MSE-selected checkpoint; lexical model name resolves exact ties",
+  "scope": "Select one fixed backbone for future input ablations and HFED retraining; do not switch backbones by feature level or test score",
+  "selection_uses_test_results": false,
+  "mean_validation_mae_24h": {
+    "grid_aware_lstm": 87.5891850789388,
+    "grid_aware_gru": 71.53291575113933
+  },
+  "validation_evidence": [
+    {
+      "model": "grid_aware_lstm",
+      "seed": 42,
+      "checkpoint_epoch": 18,
+      "validation_mae_24h": 88.17549133300781
+    },
+    {
+      "model": "grid_aware_gru",
+      "seed": 42,
+      "checkpoint_epoch": 29,
+      "validation_mae_24h": 72.22504425048828
+    },
+    {
+      "model": "grid_aware_lstm",
+      "seed": 123,
+      "checkpoint_epoch": 11,
+      "validation_mae_24h": 92.28801727294922
+    },
+    {
+      "model": "grid_aware_gru",
+      "seed": 123,
+      "checkpoint_epoch": 48,
+      "validation_mae_24h": 71.29379272460938
+    },
+    {
+      "model": "grid_aware_lstm",
+      "seed": 456,
+      "checkpoint_epoch": 7,
+      "validation_mae_24h": 82.30404663085938
+    },
+    {
+      "model": "grid_aware_gru",
+      "seed": 456,
+      "checkpoint_epoch": 53,
+      "validation_mae_24h": 71.07991027832031
+    }
+  ],
+  "history_sha256": {
+    "grid_aware_lstm_42_history.json": "097a7978c19f0afa4e27edb82d6656f43504cea355716cf5c1cdb8279274c904",
+    "grid_aware_gru_42_history.json": "922382188e7eb9dfdc3bfd97513f791c5dd9e8af0f96333da937fa9b2e6a84e3",
+    "grid_aware_lstm_123_history.json": "bcc8f8325b57bdbe86b6fe2c76f7952f4102a508d94672d8f8052f9a038d25b1",
+    "grid_aware_gru_123_history.json": "852af5f34e3ccda54dc2b90f1324ecb0e482226ccf41c9d820c4f2c6dc67f10d",
+    "grid_aware_lstm_456_history.json": "9d9696426848e408f28fe121eff68994995b1922b5e200bc97aaa6e6555c0cb6",
+    "grid_aware_gru_456_history.json": "6603a2e85c611296e293e9548d5125198ff02b712dede69c6c3151489bf76cec"
+  }
+}

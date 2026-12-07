@@ -1,0 +1,1008 @@
+
+=== PAGE 1 ===
+Electrical Power and Energy Systems 145 (2023) 108651
+Available online 24 September 2022
+0142-0615/© 2022 Elsevier Ltd. All rights reserved.
+Gated spatial-temporal graph neural network based short-term load 
+forecasting for wide-area multiple buses 
+Nantian Huang *, Shengyuan Wang , Rijun Wang , Guowei Cai , Yang Liu , Qianbin Dai 
+Key Laboratory of Modern Power System Simulation and Control & Renewable Energy Technology, Ministry of Education(Northeast Electric Power University), Jilin 
+132012, Jilin Province, China   
+ARTICLE INFO  
+Keywords: 
+Wide-area multiple buses 
+Short-term load forecasting 
+Spatial–temporal graph convolutional neural 
+network 
+Similar-weighted spatial–temporal graph 
+ABSTRACT  
+Existing short-term bus load forecasting methods mostly use temporal domain features, such as historical loads, 
+to forecast and do not fully consider the influence of unstructured spatial–temporal coupling correlations among 
+multiple bus loads in a wide spatial area on the forecasting results. In this paper, a wide-area multiple bus loads 
+forecasting model is proposed. First, take the rapid computation of the maximal information coefficient (Rap-
+idMIC) value between bus loads as edge features, and combine the multiple node feature set to construct a 
+similar-weighted spatial–temporal graph. The constructed similar-weighted spatial–temporal graph is not con-
+strained by geography and grid topology, and can directly reflect the degree of spatial–temporal coupling cor-
+relation between bus loads. Second, the neighboring node features of each node in the graph are extracted by the 
+spatial convolution layer (SCL) to achieve full-domain node feature enhancement. Finally, the features extracted 
+were formed into temporal series and input to the gated recurrent unit layer (GRUL) to achieve a wide-area 
+multiple buses short-term load forecast. The research was carried out by selecting the measured load data (15 
+busbars). The corresponding symmetric mean absolute percentage error (SMAPE) and mean absolute error 
+(MAE) are 3.19 % to 5.89 % and 1.83 megawatts (MW) to 9.8 MW, respectively. Compared with the SMAPE of 
+other methods, the worst evaluation metrics in the test set are improved by 1.82 % to 5.94 %, and it has better 
+robustness in the scene with abnormal load data.   
+1. Introduction 
+Modern power systems incorporate intelligence, flexibility, and 
+networking and present a complex form of diversity, flexibility, and 
+correlation [1]. In modern power systems, bus load forecasting is of 
+great significance for the safety of grid dispatch operations and the ac-
+curacy of online analysis decisions. The bus load is smaller than the 
+system load [2]. Coupled with the influence of meteorological factors 
+and the behavior of users in the power supply area, the bus load is 
+volatile and random, and changes in trends are not obvious, making it 
+difficult to forecast accurately [3]. Simultaneously, there are significant 
+differences among bus loads owing to factors such as differences in the 
+power consumption behaviors of each bus supply object, making it 
+difficult to forecast multiple bus loads using a unified forecasting model. 
+Therefore, it is necessary to construct a unified model for accurate short- 
+term load forecasting of multiple bus loads over a wide area. 
+Short-term load forecasting methods are divided into two main cat-
+egories: statistical methods and machine learning methods [4–5], such 
+as the autoregressive integrated moving average model (ARIMA) [6], 
+long short-term memory (LSTM) [7], generative adversarial network 
+(GAN) [8], and convolutional neural network (CNN) [9]. Compared 
+with statistical learning, machine learning-based load forecasting 
+methods can more effectively capture complex nonlinear data features, 
+such as load [10]. Similar electricity consumption patterns may exist if 
+the customer types in different power supply areas are similar. There-
+fore, it is more accurate and feasible to forecast the load by considering 
+the spatial–temporal coupling correlation. Melo et al. proposed a multi- 
+agent simulation-based spatial load forecasting method to forecast the 
+spatial distribution of load in different grid regions [11]. Carreno et al. 
+proposed a spatial load forecasting method based on the cellular au-
+tomaton model [12]. Wu et al. used the knowledge discovery in database 
+(KDD) approach to consider the correlation between different regions to 
+provide a useful tool for load forecasting [13]. Zhang et al. used the 
+CNN-Seq2Seq method to analyze and mine multiple load sequences in 
+Euclidean space to improve short-term load forecasting [14]. Jiang et al. 
+proposed a multi-information fusion load forecasting method based on a 
+CNN-LSTM combination to improve the forecasting effect effectively 
+[15]. Kim et al. proposed an energy consumption forecasting method 
+* Corresponding author. 
+Contents lists available at ScienceDirect 
+International Journal of Electrical Power and Energy Systems 
+journal homepage: www.elsevier.com/locate/ijepes 
+https://doi.org/10.1016/j.ijepes.2022.108651 
+Received 27 April 2022; Received in revised form 1 September 2022; Accepted 14 September 2022   
+
+=== PAGE 2 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+2
+that accounts for spatial–temporal correlation information. The fore-
+casting accuracy was improved by extracting spatial and temporal 
+domain features using CNN and LSTM [16]. Most of the existing studies 
+on load forecasting are limited by the sequential input of data in 
+Euclidean space, resulting in insufficient expression of spatial–temporal 
+correlation between different data. Thus, the model’s predictive capa-
+bility needs to be improved. In contrast, analyzing and mining multiple 
+bus loads from non-Euclidean domains are not limited to the sequential 
+input of data under Euclidean space and can directly respond to the 
+spatial–temporal coupling correlation between loads. At the same time, 
+it has certain interpretability. 
+To accurately describe the complex spatial–temporal coupling rela-
+tionship between the wide-area multiple bus loads, the coupling rela-
+tionship between the non-geographic distance and the non-grid 
+topology-constrained bus loads is mapped to a similar -weighted spa-
+tial–temporal graph. The different number of neighboring nodes for 
+each node in the similar-weighted spatial–temporal graph makes it 
+difficult to build forecasting models for them by conventional methods 
+based on Euclidean domain data (e.g., CNN, etc.) [17]. 
+Graph convolutional network (GCN) is inspired by ideas such as CNN 
+and graph embedding, using the theory of immobile points as a basis for 
+research. GCN provides a new technical route for diverse representation 
+and feature mining of data within power systems. Currently, it is used in 
+many areas of the power system [18]. Khodayar et al. combined graph 
+theory, graph convolutional neural networks, and rough sets to accu-
+rately forecast wind power [19]. Simeunovi et al. modeled multisite PV 
+power as the graph data. The GCN-based multisite PV forecasting model 
+was proposed to improve the forecasting accuracy of PV power [20]. Lin 
+et al. proposed a GCN-based residential load forecasting method to 
+improve the accuracy of load forecasting effectively [21], but the 
+method did not consider the influence of meteorological and date factors 
+on load fluctuations. GCN’s unique spatial convolution layer (SCL) can 
+directly process graph structure data consisting of nodes and edges. It 
+deeply extracts the spatial coupling relationships embedded in the bus 
+load data. Therefore, it can effectively reduce the number of outlier 
+points (in the evaluation metrics) that considerably affect scheduling in 
+bus load forecasting. However, the SCL in GCN can only mine the spatial 
+domain features among bus loads, and there exists a problem of inade-
+quate mining of the temporal domain features among the similar- 
+weighted spatial–temporal graph. 
+Aiming at the above challenges, the deep model structure designed in 
+reference [22] is used to construct a short-term load forecasting method 
+for wide-area multiple buses based on ST-GCN. Based on the original 
+model, a multi-node feature set is constructed, and the node feature 
+types in the similar-weighted spatial–temporal graph are expanded to 
+improve the accuracy of the worst evaluation metrics. It differs from the 
+node connection in the spatial–temporal graph constructed by the 
+original model. This paper constructs the similar-weighted spa-
+tial–temporal graph with weights. The RapidMIC value determines its 
+node connection relationship, and the RapidMIC value is used as the 
+edge feature in the similar-weighted spatial–temporal graph. The con-
+structed similar-weighted spatial–temporal graph can directly reflect the 
+spatial coupling and correlation degree between the buses, which 
+further increases the interpretability of the model. First, take the Rap-
+idMIC value between bus loads as edge features, and combine the 
+multiple node feature set to construct a similar-weighted spa-
+tial–temporal graph. Then, SCL is constructed to extract the high- 
+dimensional features of neighboring nodes in the similar-weighted 
+spatial–temporal graph and generate spatial aggregation features to 
+achieve full-domain node feature enhancement. Finally, spatial aggre-
+gation features at different moments are constructed into temporal se-
+ries and input into GRUL to mine its temporal domain features. Based on 
+this, the wide-area multiple buses short-term load forecasting is 
+achieved. 
+Our contributions are listed as follows. 
+(1) The constructed similar-weighted spatial–temporal graph can 
+directly reflect the coupling relationship between loads of each bus and 
+has certain interpretability. 
+(2) Mining coupling associations between specific bus loads (with 
+similar power consumption behavior) through SCL. And the spatial ag-
+gregation features are generated to realize the enhancement of full- 
+domain node features. 
+(3) The aggregated features are constructed as temporal series and 
+input to GRUL to mine their temporal domain features. Comparative 
+experiments show that the proposed method greatly reduces the worst 
+load forecast evaluation metrics. Moreover, it has better robustness 
+when containing abnormal load data. 
+2. Construction of Similar-Weighted Spatial-Temporal graph 
+considering multivariate complex correlation features 
+RapidMIC determines meteorological features that are strongly 
+correlated with the electric load to reduce the spatial–temporal 
+complexity of the ST-GCN forecasting model. To fully integrate the 
+temporal and spatial domain features, the complex spatial–temporal 
+correlations of each bus in non-Euclidean domains were inscribed by the 
+similar-weighted spatial–temporal graph. 
+2.1. RapidMIC-based node meteorological feature determination 
+Correlation measures the degree of association between variables. 
+Xuan et al. used the Pearson correlation coefficient to calculate the 
+correlation between different loads [23]. Radicioni et al. also used the 
+Pearson correlation coefficient to calculate the correlation between 
+meteorological factors and PV output power [24]. To verify the intrinsic 
+relationship between power load data and the search engine indices, Wu 
+X et al. used the Spearman correlation coefficient to perform a correla-
+tion analysis [25]. Liu et al. analyzed the correlation between meteo-
+rological and load using the Spearman correlation coefficient [26]. In 
+addition to the Pearson correlation coefficient and Spearman correlation 
+coefficient methods, the maximal information coefficient (MIC) can also 
+be extensively mined for various dependencies among variables in 
+massive data [27]. And MIC has higher generalizability compared to 
+other methods (e.g., Pearson correlation coefficient, etc.) [28]. How-
+ever, the problem of temporal consumption and low efficiency exists. In 
+contrast, RapidMIC has low time complexity and can quickly remove 
+load-independent features from high-dimensional meteorological fea-
+tures [29]. 
+X is defined as a meteorological variable (e.g., temperature, etc.), 
+and Y is defined as the load variable. RapidMIC performs dynamic 
+programming for one of the variables and equalization for the other, 
+while a POSIX parallel strategy is utilized, thus improving computa-
+tional efficiency. 
+Grid G is formed by dynamic programming and uniform partitioning 
+of the two-dimensional space consisting of X and Y in the X and Y di-
+rections, respectively. 
+I*(D, x, y)= max
+G∈Ω
+I(D|G) (1) 
+where x and y denote the division of the interval in the direction of 
+the feature variables × and y. D|G is the distribution of data D on G. I(D| 
+G) is the mutual information of D|G. max(⋅) indicates the maximum 
+value. 
+The maximum normative mutual information of each region D is 
+constructed as a matrix, and the elements of the feature matrix are 
+defined as follows: 
+M(D)x,y = I*(D, x, y) logmin{x, y} (2) 
+where min{⋅,⋅} denotes the minimum value. The RapidMIC is defined 
+as follows: 
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 3 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+3
+RapidMIC(D)= max
+x⋅y<B(n)
+M(D)x,y (3) 
+Therefore, the RapidMIC between the node meteorological feature 
+variable X and node load variable Y is as follows: 
+Rel(x)= RapidMIC(x, y) (4) 
+The correlation between the variables was positively correlated with 
+the value of RapidMIC. 
+2.2. Construction of similar-weighted spatial–temporal graph based on 
+non-euclidean structure data 
+The spatial–temporal coupling correlations between loads of each 
+busbar in the non-Euclidean space are mapped into the similar-weighted 
+spatial–temporal graph with the edge features as weights. Each bus is 
+abstracted as a node within the similar-weighted spatial–temporal 
+graph. The meteorological and other features corresponding to each bus 
+are the inter-node features within the graph. The degree of correlation 
+between bus loads is described using the edge features within the graph. 
+The adjacency matrix is constructed by combining the approach in [30], 
+as shown in Equation (5). Because of the significant differences between 
+bus loads, the inter-node connectivity relationships within the similar- 
+weighted spatial–temporal graph determined by the adjacency matrix 
+are low latitude and sparse. 
+Aij =
+{
+ε, if ε> ηi
+0, otherwise (5) 
+where ε is the value corresponding to Equation (5) between the load 
+of bus i and bus j. There are differences in the degree of correlation 
+between loads of each node. Therefore, ε it is used as the similarity 
+weight of spatial–temporal graph edge features. Threshold η deter-
+mined by the RapidMIC situation between nodes. Combined with the 
+situation of RapidMIC between nodes, the schematic diagram of the 
+adjacency matrix is shown in Fig. 1. The adjacency matrix is symmetric. 
+The partial load curves (normalized) of busbar 13 and busbar 15 are 
+selected for presentation. Among them, the RapidMIC between bus bar 
+15 and bus bar 13 is 0.9, which has a similar fluctuation trend. 
+Gt =(v1 t , v2 t, ⋯, vN t , e1, e2, ⋯, eM) (6) 
+Among them, vt N represents the Nth bus node in the similar-weighted 
+spatial–temporal graph at time t. vt N consists of the Nth power bus 
+meteorological feature set, historical load feature set, and date feature 
+set at time t. eM represents the Mth edge of the similar-weighted spa-
+tial–temporal graph, and the eM edge feature is the value between the 
+bus loads. 
+3. ST-GCN based Short-term load Spatial-temporal forecasting 
+model for Wide-area multiple buses 
+This paper proposes the ST-GCN based wide-area multiple bus loads 
+forecasting method. The new method constructs SCL to mine spatial 
+coupling associations between bus loads and generates spatial aggre-
+gation features to enhance full-domain node features within the similar- 
+weighted spatial–temporal graph. Then, the spatial aggregation features 
+are formed into a temporal series and input into GRUL to mine its 
+temporal domain features. Based on this, wide area multiple bus loads 
+forecasting is achieved. Compared with other methods (e.g., CNN, etc.) 
+based on Euclidean domain data, the new method is not limited by the 
+sequential input of data and can fully consider the influence of spa-
+tial–temporal correlation between bus loads on the forecasting results. 
+Fig. 2 shows the flow of the method proposed in this paper. 
+3.1. SCL-based full-domain multi-node features enhancement 
+Constructing SCL to extract node features within the similar- 
+weighted spatial–temporal graph. Under the constraint of node con-
+nectivity relationship and SCL feeling field, the feature extract process is 
+abstracted as the feature transfer of each node. The above process has a 
+similar operational relationship with the power flow of the power 
+system. 
+SCL focuses on node features within a K-order neighborhood 
+centered on a node. The extensive node features in the similar-weighted 
+spatial–temporal graph are extracted by stacking multiple layers of the 
+SCL. As shown in Fig. 3, considering node ① as an example, the single- 
+layer SCL can only extract features such as the load and meteorological 
+features of multiple nodes ② , ③ , ④ , and ⑤ with differences in the 
+neighborhood of extract① . After two layers of SCL, node ① obtains 
+multiple complex high-dimensional features, such as load and meteo-
+rology, with differences in the neighboring nodes ② , ③ , ④ , ⑤ , ⑥ , and 
+⑦ . 
+Combined with [22], the specific formula for the SCL-based full- 
+domain node feature enhancement is as follows: 
+H(l+1) = σ   AH(l)W(l)) (7) 
+Equation (7) is the original form of SCL in ST-GCN. The activation 
+function of SCL is ReLU, and A is the adjacency matrix, H(l) is the output 
+of the l-layer, and W(l) is the weight of the l-layer. 
+A
+⌢
+= A+ E (8) 
+Considering (8) to add a self-circulation module to the adjacency 
+matrix. 
+̃D= ∑
+j
+A
+⌢
+ij
+(9) 
+Equation (9) represents the degree matrix after the self-looping 
+module is added. 
+A=̃D   1 2 A ⌢ ̃D   1 2 (10)  
+H(l+1) = σ(̃D   1 2 A ⌢ ̃D   1 2 H(l)W(l)) (11) 
+Symmetric normalization of the current feature-enhanced nodes is 
+performed using (10). The final expression of SCL is shown by (11). 
+To prevent the phenomenon of “over-smoothing,” building a two- 
+layer SCL. The final result is shown in (12). 
+f(X
+′
+, A)= σ(̂AReLU(̂AX
+′
+W0)W1) (12) 
+where W0 is the weight from the input layer to the hidden layer, W1 is 
+the weight from the hidden layer to the output layer, ReLU is the acti-
+vation function, and X
+′
+is the node feature from the input to the ST-GCN. 
+Fig. 1. Schematic diagram of the adjacency matrix.  
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 4 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+4
+3.2. Temporal domain feature mining of similar-weighted 
+spatial–temporal graph based on GRUL 
+GRUL with a gating mechanism is built to address the problem of 
+insufficient mining of temporal domain features between similar- 
+weighted spatial–temporal graph. The high-dimensional feature vector 
+output from the SCL at each moment is used as the input to the GRUL to 
+achieve a wide-area multiple bus loads forecast. GRUL consists of two 
+multiplication gates, update gate ut and reset gate rt.GRUL outputs ht 
+using the features extracted by SCL with the hidden layer output ht-1 at 
+the moment t-1 as the input. Compared with LSTM, GRU as a variant 
+model of LSTM can solve the difficulties of the complex structure and 
+long training time of LSTM. Combined with [22], the specific equations 
+are as follows: 
+ut = σ(Wu
+[
+gc(X
+′
+t, A), ht  1
+]
++ bu) (13)  
+rt = σ
+ 
+Wr
+[
+gc(X
+′
+t, A), ht  1
+]
++ br
+)
+(14)  
+ct = tanh
+ 
+Wc
+[
+gc(X
+′
+t, A),(rt∗ ht  1)
+]
++ bc
+)
+(15)  
+ht = ut∗ ht  1+(1  ut)∗ ct (16) 
+where σ represents the sigmoid activation function, tanh is the 
+activation function, Wu is the update gate ut weight matrix, gc(⋅) rep-
+resents the graph convolution operation, X
+′
+t is the node features of the 
+SCL input, A is the adjacency matrix with edge features, ht-1 is the output 
+at time t-1, and bu、 br, and bc are the bias vectors. Wr represents the 
+weight matrix of the reset gate rt, Wc represents the weight matrix of the 
+store ct, and ht, is the output load sequence at time t. 
+The model loss function is shown below: 
+Loss=||Yt  ̂Y t||+ λL2 (17) 
+where Yt represents the actual value of the electric load, ̂Yt repre-
+sents the forecasted value of the electric load, λ is the hyperparameter, 
+Fig. 2. Shows the flow of the ST-GCN-based wide-area multi-node power load forecasting model.  
+Fig. 3. SCL receptive field with node ① as an example.  
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 5 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+5
+and L2 represents the regularization using weight decay. 
+4. Experiments and results 
+4.1. Data set and model parameter setting 
+The data set selected in this paper contains 15 busbar loads (a tem-
+poral resolution of 15 min) and meteorological data in a region in 
+Northeast China in 2018. Bus loads in this region fluctuate drastically 
+throughout the year with significant variability and high randomness. 
+The training and test sets were divided into a 9:1 ratio. The hyper-
+parameters of the method proposed in this paper are determined con-
+cerning [22]. The model is greatly affected by the hidden units 
+parameter. When the hidden units are larger than a certain level, the 
+model complexity and computational difficulty will significantly in-
+crease, resulting in overfitting the training data. In 32, 64, 100, and 128, 
+multiple tests were performed to select the optimal value, and finally, it 
+was determined that when the hidden units were 128, the effect was the 
+best. The batch size is set to 128, and the learning rate is set to 0.01, 
+considering the model’s convergence and training speed. The epoch is 
+1500. The Number of SCL layers is determined according to the litera-
+ture [22], and the number of layers is two. The method proposed in this 
+paper is tested on a platform with Intel(R) Xeon(R) Platinum 8255C 
+CPU, 32G memory, and GeForce RTX 3090 graphics card. The pro-
+gramming language is Python 3.8, and the deep learning framework is 
+Tensorflow 2.4. 
+4.2. Evaluation metrics 
+Currently, the commonly used metrics in load forecasting are 
+SMAPE, MAPE, RMSE, and MAE. The literature [31] selected MAPE and 
+MAE as evaluation metrics. MAPE evaluates the load forecasting results 
+from the perspective of error percentage. The effects of MAE and RMSE 
+are similar in that they evaluate the load forecasting results from the 
+perspective of error values. SMAPE is a correction metric of MAPE, 
+which can better avoid the actual value in the calculation being too 
+small, which makes it difficult for MAPE to accurately reflect the ac-
+curacy of the day-ahead load forecast and better meet the needs of the 
+grid. Therefore, this paper selects SMAPE and MAE as the final evalua-
+tion metrics. The specific formula is as follows. 
+SMAPE= 1 m ∑m i=1 |̂Yt  Yt| (|̂Y t|  |Yt|)/2 × 100% (18)  
+MAE= 1 m ∑m i=1 |(̂Y t  Yt)| (19) 
+where Yt represents the actual value of the bus load, ̂Yt represents 
+the forecasted value of the bus load, and m is the number of samples in 
+the test set. 
+4.3. Experimental results 
+1) Model input features determination: RapidMIC is used to identify the 
+meteorological feature variables that are strongly coupled to the electric 
+load. The RapidMIC for each meteorological variable and load, calcu-
+lated using Equations (1) to (4), is shown in Table 1. 
+As shown in Table 1, there are differences in the correlations be-
+tween each meteorological factor and the load. The highest correlation 
+with load is for temperature, with a RapidMIC of 0.51. The rest of the 
+meteorological features are weakly correlated with the load. Therefore, 
+the average temperature 24 h before the forecast day, the average 
+temperature on the forecast day, the maximum temperature on the 
+forecast day, and the minimum temperature on the forecast day are the 
+nodal meteorological features. 
+Three types of features (historical load features, date features, and 
+meteorological features) are identified as types of input features by 
+referring to existing literature [32–33]. Therefore, weekdays [32], hol-
+idays [32], months [34], historical loads (seven days before the day to 
+be forecasted) [35], and days of the week [34] are considered in the date 
+feature set and historical load feature set. While there are differences in 
+the degree of correlation between the load and different meteorological 
+features (such as temperature and other features) [36], the temperature 
+was finally identified as a strongly correlated feature by the RapidMIC 
+method. The model input features are shown in the following table. 
+All input features of the forecast model are shown in Table 2, where 
+the set of historical load features consists of the historical load values for 
+hour i before the day to be forecasted. The date feature sets consist of the 
+holiday(HOL), workday(Wd), week(Wt), and month(M), where HOL is 
+indicated by 0/1, whether it is a holiday, and Wd is indicated by 0/1, 
+whether it is a weekday. Wt from 1 to 7 indicates the day of the week, 
+and M from 1 to 12 indicates January to December; the set of meteo-
+rological features consists of the average temperature ̃Td for 24 h before 
+the day to be forecasted, the maximum temperature T
+′
+max for the day to 
+be forecasted, the minimum temperature T
+′
+min for the day to be fore-
+casted, and the average temperature ̃T
+′
+d and maximum temperature 
+difference T
+′
+max  min for the day to be forecasted. In addition, the edge 
+features were the RapidMIC values of the connected nodes in the similar- 
+weighted spatial–temporal graph. The model input features were 
+consistent with the above features for all subsequent experiments and 
+were subjected to standard normalization. 
+2) Wide-area multiple buses short-term load spatial–temporal forecast: 
+To compare the forecasting performance of the ST-GCN method with 
+other methods, CNN-LSTM [16], GRU [37], SVR, and ST-GCN* (without 
+adding meteorological and holiday features) were selected to carry out 
+the comparison experiments. The relevant parameters were determined 
+by referring to the above literature parameter determination method, 
+and the input features of the comparison experiments were consistent 
+with the ST-GCN similar-weighted spatial–temporal graph node 
+features. 
+The box-line diagram (Fig. 4) shows the distribution of metrics for 
+each method’s forecast results from the perspective of a multiple buses 
+holistic, with each box containing 15 buses of 32 days forecast metrics 
+(480 sets of data in total). Compared with the CNN-LSTM, GRU, and SVR 
+methods, the ST-GCN method has a significantly lower box structure 
+than the other methods in the SMAPE metrics: small values of outlier 
+nodes, low values of lower along the line, and the mean line with upper 
+Table 1 
+RapidMIC values between multiple meteorology and load.  
+Meteorological features RapidMIC 
+Temperature  0.51 
+Rainfall  0.21 
+Pressure  0.25 
+Wind speed  0.28  
+Table 2 
+Input feature sets of the ST-GCN forecast model.  
+Features type Features set name Variable 
+Node features Historical load features set {L1,L2, …,Li}
+Date features set HOT 
+Wd 
+Wt 
+M 
+Meteorological features set ̃Td 
+T
+′
+max 
+T
+′
+min 
+̃T
+′
+d 
+T
+′
+max  min 
+Edge feature Weight features set εij  
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 6 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+6
+and lower quadrature lines. Compared with the ST-GCN* (without 
+meteorological and date features), the ST-GCN can effectively improve 
+the load forecasting accuracy after accounting for complex multivariate 
+features. The new method forecasts the load of 15 buses simultaneously 
+with a model training time of about 23 min (equivalent to 1.5 min per 
+bus). 
+The actual dispatching process of the power grid is strongly influ-
+enced by the worst metrics (i.e., maximum anomaly) of the forecasted 
+load. Because the ST-GCN method performs convolution in the non- 
+Euclidean domain, it fully extracts and mines the features of each 
+node within the spatial–temporal graph. Therefore, this method has 
+fewer and lower value outliers. The maximum outlier buses corre-
+sponding to ST-GCN*, CNN-LSTM, GRU, and SVR were buses 13, 11, and 
+2, respectively. An analysis of the buses corresponding to the maximum 
+outliers of each method is shown in Fig. 5. As can be seen from Fig. 5, the 
+maximum outlier values of ST-GCN and ST-GCN* in bus 13 are 8.78 % 
+and 14.72 %, and the maximum outlier values of ST-GCN and CNN- 
+LSTM in bus 11 are 8.70 %, and 10.87 % and the maximum outlier 
+values of ST-GCN, GRU, and SVR in bus 2 are 10.07 %, 11.89 %, and 
+12.08 %. Compared with the SMAPE of other methods, the worst eval-
+uation metrics in the test set are improved by 1.82 % to 5.94 %. 
+Each evaluation metric of CNN-LSTM, GRU, SVR, and ST-GCN* were 
+used as the baseline. Table 3 presents the mean values of the evaluation 
+metrics for each method. Fig. 6 shows the metrics for each bus for each 
+method. The absolute values of the SMAPE and MAE errors of the ST- 
+GCN methods decreased by 0.25 % to 0.64 % (i.e., corresponding to 
+an error percentage decrease of 5.36 % to 12.67 %) and 0.5 MW to 1.05 
+MW (i.e., corresponding to an error percentage decrease of 6.48 % to 
+12.70 %), respectively. 
+Fig. 7 shows the degree of influence of each bus by date and mete-
+orological factors. Bus 4 is the least affected by date, meteorology, and 
+the difference in SMAPE between the ST-GCN* and ST-GCN methods are 
+0.04 % (corresponding to a 0.97 % reduction in the percentage of 
+SMAPE of the ST-GCN method, using the ST-GCN* method as the 
+baseline). Bus 15 was the most affected, with a SMAPE difference of 
+0.85 % between the ST-GCN* method and the ST-GCN method (corre-
+sponding to a 17.4 % reduction in the percentage of SMAPE of the ST- 
+GCN method, using the ST-GCN* method as the baseline). 
+To further investigate the effect of different node features on the 
+proposed method, the forecasting is developed with the inclusion of 
+different types of node features. The results are shown in the above 
+table. SMAPE’s range is the range of SMAPE metrics for each bus fore-
+casting result in the test set. The average of SMAPE represents the 
+average value. Compared with adding only historical load features, 
+adding date and historical load features, as well as adding date features, 
+meteorological features, and historical load features, can all improve the 
+forecasting accuracy. However, adding date, meteorological and his-
+torical load features together improves the forecasting effect to a greater 
+extent. 
+The GRU and SVR methods can only explain the temporal domain 
+fluctuations of the bus loads. However, they cannot consider the effect of 
+the complex spatial–temporal coupling relationship on the forecasting 
+Symmetric Mean Absolute Percentage Error(%)
+SMAPEBus 13
+Bus 11
+Bus 2
+Bus 2
+Fig. 4. The distribution of metrics for each bus in the test set for each method 
+(32 days * 15 buses). 
+Bus 13
+ST-GCN
+ST-GCN*
+0 4 8 12 16
+ST-GCN
+GRU
+ST-GCN
+SVR
+Bus 2Bus 2 Bus 11
+Fig. 5. Distribution of maximum outlier points corresponding to bus indexes 
+for each method. 
+Table 3 
+SMAPE and MAE index values by method.   
+SMAPE(%) MAE(MW) 
+SVR  5.05  8.27 
+GRU  5.02  8.19 
+CNN-LSTM  4.66  7.72 
+ST-GCN*  4.79  7.88 
+ST-GCN  4.41  7.22  
+3.18
+3.57
+3.96
+4.36
+4.75
+5.14
+5.53
+5.92
+6.32
+6.71
+7.100
+SMAPE(%)
+ST-GCN
+ST-GCN*
+CNN-LSTM
+GRU
+SVR
+1.80
+2.96
+4.11
+5.27
+6.42
+7.58
+8.73
+9.89
+11.04
+12.20
+13.35
+MAE(MW)
+ST-GCN
+ST-GCN*
+CNN-LSTM
+GRU
+SVR
+15
+10
+5
+1
+15
+10
+5
+1
+Fig. 6. SMAPE and MAE evaluation metrics for each bus.  
+Table 4 
+Evaluation metrics in the case of different node feature types.  
+Feature type SMAPE’s 
+range(%) 
+Average of 
+SMAPE(%) 
+Historical load features set [1.88, 14.72]  4.79 
+Historical load features set、 Date features set [1.71, 12.06]  4.62 
+Historical load features set、 Date features 
+set、 Meteorological features set 
+[1.56, 9.58]  4.41  
+Fig. 7. Decrease in percentage conversion of ST-GCN* relative to ST-GCN 
+method SMAPE index (The values in Fig. 7 are determined by [(ST-GCN* 
+(SMAPE)-ST-GCN(SMAPE))/ST-GCN*(SMAPE)]*100%.). 
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 7 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+7
+effect. The CNN-LSTM method analyzes the spatial–temporal correla-
+tions at each bus but does not fully exploit the pairwise connection re-
+lationships at the buses in non-Euclidean space. In contrast, the ST-GCN 
+method effectively fuses spatial structural data with temporal data by 
+constructing an unstructured similar-weighted spatial–temporal graph. 
+It achieves full-domain node feature enhancement using SCL. On this 
+basis, GRUL is used to realize temporal domain feature mining and 
+finally realize a wide-area multiple buses short-term load forecast. 
+Furthermore, ST-GCN with historical load features, date features, and 
+temperature features showed better forecasting results than ST-GCN, 
+which only considered load features. The ST-GCN method effectively 
+considers the spatial–temporal correlation of the multiple bus loads and 
+the influence of meteorological and date features on load forecasting 
+results. The method effectively improves the accuracy of load fore-
+casting and overcomes the shortcomings of the previous method, which 
+only considers the temporal domain. It can forecast and explain the load 
+fluctuation more reasonably and accurately, reflecting the load fluctu-
+ation of each busbar. 
+Table 5 compares the proposed load forecasting method and existing 
+methods in this paper. Qin J et al. used a load forecasting method based 
+on attention-LSTM with multi-task learning to forecast a single sub-
+station’s active and reactive loads [38]. It was validated in the load 
+dataset of five substations. In the test set (31 days) covering more sce-
+narios, the MAPE ranged from 2.32 % to 5.27 % (active load) and 4.36 % 
+to 5.83 % (reactive load). Mao T et al. proposed a multi-node load 
+forecasting method based on modal feature extraction and multi-task 
+learning [39]. In the substation load dataset, the method forecasts the 
+load of nine substations simultaneously. In the test set (seven days) 
+covering more scenarios, its MAPE ranged from 1.1 % to 4.81 % (nine 
+substations). 
+Compared with the literature [38], the load forecasting method 
+proposed in this paper can model 15 substation bus loads in a unified 
+manner. It can consider the effect of the existence of complex coupling 
+correlations between bus loads of specific substations on the forecasting 
+results. The literature [39] also considers the spatial–temporal coupling 
+correlation between loads. However, the method proposed in this paper 
+can mine the spatial–temporal coupling correlation between specific bus 
+loads (with similar power consumption patterns) in the similar-weighted 
+spatial–temporal graph. In addition, more feature types are considered 
+in this paper compared to the literature [39]. 
+The five load data sets (a temporal resolution of 15 min) selected in 
+the literature [38] are from 2018.7.1 to 2018.12.31, and the test set with 
+the most coverage days is December (31 days). In the literature [39], 
+nine substation load data (a temporal resolution of 30 min) from 
+2008.12.8 to 2009.1.7 were selected as the training set, and the test set 
+with the most coverage days is 2009.1.15 to 2009.1.21 (seven days). In 
+contrast, the data selected in this paper are 15 substation bus loads for 
+the whole year of 2018 (a temporal resolution of 15 min). It covers a 
+larger number of substations and a larger dataset size, which validates 
+the reliability of the proposed method in more scenarios. And the test set 
+(32 days) was randomly selected throughout the year with a MAPE of 
+3.17 % to 5.89 %. 
+According to [40], interpretable techniques in deep models fall into 
+two main categories. One type is the direct use of human readable and 
+understandable representations in the design process of interpretable 
+models. For example, graph structure (non-Euclidean domain data), tree 
+structure data, and other methods visually represent the computational 
+model process. And the similar-weighted spatial–temporal graph con-
+structed in this paper belongs to the graph structure and reconstructs the 
+spatial connection relationship between buses. It directly demonstrates 
+the degree of spatial–temporal coupling correlation between bus loads, 
+breaking through the limitations of previous methods and enhancing the 
+model’s interpretability. 
+3) Robustness evaluation under abnormal load data scenarios: Power 
+load data originating from SCADA systems are affected by channel er-
+rors, measurement errors, and unexpected accidents, resulting in 
+abnormal load data [41]. Achieving fine-grained abnormal load iden-
+tification and repair in practical engineering applications is often chal-
+lenging. In addition, there is variability in the abnormal load 
+identification and repair results in different scenarios, and all of the 
+above factors affect the accuracy of short-term load forecasting. There-
+fore, the robustness of the new method in scenarios with abnormal load 
+data must be evaluated. 
+The scenarios with abnormal load data were simulated by con-
+structing a zero point, continuous constant value load, and abnormal 
+step load in real situations without any abnormal load identification and 
+processing. The experiments were divided into six groups, and the per-
+centage of abnormal load data in the test set was increased from 5 % to 
+30 %. The percentage of each abnormal load data type was randomized. 
+Table 6 shows each method’s 15 bus SMAPE metrics under different 
+abnormal load percentage scenarios. When the respective evaluation 
+metrics of CNN-LSTM, GRU, and SVR comparison methods as the 
+baseline were used, the absolute value of SMAPE error for the ST-GCN 
+method decreased by 0.1 % to 0.75 % (the corresponding error per-
+centage decreased by 1.92 % to 14.07 %). The ST-GCN method proved to 
+be robust compared to other methods in the case of data containing 
+abnormal loads. 
+Table 5 
+Comparison with existing methods.  
+Work Method Type of data Temporal 
+resolution 
+Number of 
+substations 
+Largest test set 
+size 
+Feature type 
+[38] Multi-task attention-LSTM (Single 
+region forecasting) 
+Euclidean Domain 
+Data 
+15 min 5 substations 31 days 
+(Consecutive 
+selection) 
+Load features, meteorological 
+features, date features 
+[39] Multi-task learning with modal 
+feature extraction 
+(Multiple region forecasting) 
+Euclidean Domain 
+Data 
+30 min 9 substations 7 days 
+(Consecutive 
+selection) 
+Load features 
+Proposed 
+method 
+ST-GCN 
+(Multiple region forecasting) 
+Non-Euclidean 
+Domain Data 
+15 min 15 substations 32 days 
+(Randomly 
+selection) 
+Load features, meteorological 
+features, date features  
+Table 6 
+SMAPE metrics for 15 buses of each method in the scenario with abnormal load 
+data.   
+SMAPE(%) 
+ST-GCN CNN-LSTM GRU SVR 
+0 %  4.41  4.66  5.02  5.05 
+5 %  4.58  4.83  5.20  5.33 
+10 %  4.78  5.05  5.32  5.40 
+15 %  4.92  5.11  5.51  5.59 
+20 %  5.09  5.19  5.59  5.68 
+25 %  5.15  5.48  5.74  5.84 
+30 %  5.39  5.70  5.91  5.96  
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 8 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+8
+5. Conclusion 
+This paper uses GCN for wide-area multiple buses short-term load 
+spatial–temporal forecasting. The reconfiguration of multiple buses 
+spatial connection relationships without grid topological constraints and 
+geospatial limitations is realized by constructing the similar-weighted 
+spatial–temporal graph. In addition, the proposed method considers 
+the spatial and temporal coupling correlation between bus load data in 
+the forecasting process. Comparative experiments show that the fore-
+casting results of the proposed method are more reliable. The corre-
+sponding SMAPE and MAE are 3.19 % to 5.89 % and 1.83 MW to 8 MW, 
+respectively. Compared with the SMAPE of other methods, the absolute 
+value of the worst evaluation metrics in the test set is improved by 1.82 
+% to 5.94 %, and it has better robustness in the scene with abnormal load 
+data. In future work, the training time of the model will be further 
+optimized from the perspective of energy consumption. At the same 
+time, more meteorological categories will be considered for correlation 
+with bus load, and suitable meteorological features will be selected for 
+bus load forecasting. 
+CRediT authorship contribution statement 
+Nantian Huang: Conceptualization, Methodology, Validation, 
+Funding acquisition, Writing – review & editing. Shengyuan Wang: 
+Data curation, Writing – original draft, Formal analysis, Software, 
+Methodology, Visualization. Rijun Wang: Data curation, Formal anal-
+ysis. Guowei Cai: Data curation, Visualization. Yang Liu: Formal 
+analysis, Methodology. Qianbin Dai: Visualization. 
+Declaration of Competing Interest 
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper. 
+Data availability 
+The authors do not have permission to share data. 
+Acknowledgments 
+This work was supported by the key research and development 
+projects of the Jilin Provincial Science and Technology Development 
+Plan (20210201126GX). 
+References 
+[1] Kong W, Dong Z, Jia Y, Hill DJ, Xu Y, Zhang Y. Short-term residential load 
+forecasting based on LSTM recurrent neural network. IEEE Trans Smart Grid 2019; 
+10(1):841–51. https://doi.org/10.1109/TSG.2017.2753802. 
+[2] Shi T, Mei F, Lu J, Lu J, Pan Y, Zhou C, et al. Phase space reconstruction algorithm 
+and deep learning-based very short-term bus load forecasting. Energies 2019;12 
+(22):4349. https://doi.org/10.3390/en12224349. 
+[3] Panapakidis IP. Clustering based day-ahead and hour-ahead bus load forecasting 
+models. Int J Electr Power Energy Syst 2016;80:171–8. https://doi.org/10.1016/j. 
+ijepes.2016.01.035. 
+[4] Hamad Z, Abdulrahman I. Deep learning-based load forecasting considering data 
+reshaping using MATLAB\Simulink. International Journal of Energy and 
+Environmental Engineering 2022;13:853–69. https://doi.org/10.1007/s40095- 
+022-00480-x. 
+[5] Hu Y, Qu B, Wang J, Liang J, Wang Y, Yu K, et al. Short-term load forecasting using 
+multi-modal evolutionary algorithm and random vector functional link network 
+based ensemble learning. Appl Energy 2021;285:116415. https://doi.org/ 
+10.1016/j.apenergy.2020.116415. 
+[6] Kim Y, Son H, Kim S. Short term electricity load forecasting for institutional 
+buildings. Energy Rep 2019;5:1270–80. https://doi.org/10.1016/j. 
+egyr.2019.08.086. 
+[7] Lin J, Ma J, Zhu J, Cui Y. Short-term load forecasting based on LSTM networks 
+considering attention mechanism. Int J Electr Power Energy Syst 2022;137: 
+107818. https://doi.org/10.1016/j.ijepes.2021.107818. 
+[8] Huang N, He Q, Qi J, Hu Q, Wang R, Cai G, et al. Multinodes interval electric 
+vehicle day-ahead charging load forecasting based on joint adversarial generation. 
+Int J Electr Power Energy Syst 2022;143:108404. https://doi.org/10.1016/j. 
+ijepes.2022.108404. 
+[9] Tudose AM, Picioroaga II, Sidea DO, Bulac C, Boicea VA. Short-term load 
+forecasting using convolutional neural networks in COVID-19 context: the 
+Romanian case study. Energies 2021;14(13):4046. https://doi.org/10.3390/ 
+en14134046. 
+[10] Wang Y, Chen J, Chen X, Zeng X, Kong Y, Sun S, et al. Short-term load forecasting 
+for industrial customers based on TCN-LightGBM. IEEE Trans Power Syst 2021;36 
+(3):1984–97. 
+[11] Melo JD, Carreno EM, Padilha-Feltrin A. Multi-agent simulation of urban social 
+dynamics for spatial load forecasting. IEEE Trans Power Syst 2012;27(4):1870–8. 
+https://doi.org/10.1109/TPWRS.2012.2190109. 
+[12] Carreno EM, Rocha RM, Padilha-Feltrin A. A cellular automaton approach to 
+spatial electric load forecasting. IEEE Trans Power Syst 2011;26(2):532–40. 
+https://doi.org/10.1109/TPWRS.2010.2061877. 
+[13] Wu H, Lu C. A data mining approach for spatial modeling in small area load 
+forecast. IEEE Trans Power Syst 2002;17(2):516–21. https://doi.org/10.1109/ 
+TPWRS.2002.1007927. 
+[14] Zhang G, Bai X, Wang Y. Short-time multi-energy load forecasting method based on 
+CNN-Seq2Seq model with attention mechanism. Machine Learning with 
+Applications 2021;5:100064. https://doi.org/10.1016/j.mlwa.2021.100064. 
+[15] Jiang L, Wang X, Li W, Wang L, Yin X, Jia L. Hybrid multitask multi-information 
+fusion deep learning for household short-term load forecasting. IEEE Trans Smart 
+Grid 2021;12(6):5362–72. https://doi.org/10.1109/TSG.2021.3091469. 
+[16] Kim TY, Cho SB. Predicting residential energy consumption using CNN-LSTM 
+neural networks. Energy 2019;182:72–81. https://doi.org/10.1016/j. 
+energy.2019.05.230. 
+[17] Liu Y, Wang Q, Wang X, Zhang F, Geng L, Wu J, et al. Community enhanced graph 
+convolutional networks. Pattern Recogn Lett 2020;138:462–8. https://doi.org/ 
+10.1016/j.patrec.2020.08.015. 
+[18] Liao W, Bak-Jensen B, Pillai JR, Wang Y, Wang Y. A review of graph neural 
+networks and their applications in power systems. J Mod Power Syst Clean Energy 
+2022;10(2):345–60. https://doi.org/10.35833/MPCE.2021.000058. 
+[19] Khodayar M, Wang J. Spatial-temporal graph deep neural network for short-term 
+wind speed forecasting. IEEE Trans Sustainable Energy 2018;10(2):670–81. 
+https://doi.org/10.1109/TSTE.2018.2844102. 
+[20] Simeunovic J, Schubnel B, Alet PJ, Carrillo RE. Spatio-temporal graph neural 
+networks for multi-site PV power forecasting. IEEE Trans Sustainable Energy 2022; 
+13(2):1210–20. https://doi.org/10.48550/arXiv.2107.13875. 
+[21] Lin W, Wu D, Boulet B. Spatial-temporal residential short-term load forecasting via 
+graph neural networks. IEEE Trans Smart Grid 2021;12(6):5373–84. https://doi. 
+org/10.1109/TSG.2021.3093515. 
+[22] Zhao L, Song Y, Zhang C, Liu Y, Wang P, Lin T, et al. T-GCN: a temporal graph 
+convolutional network for traffic prediction. IEEE Trans Intell Transp Syst 2020;21 
+(9):3848–58. https://doi.org/10.1109/TITS.2019.2935152. 
+[23] Wang X, Wang S, Zhao Q, Wang S, Fu L. A multi-energy load prediction model 
+based on deep multi-task learning and ensemble approach for regional integrated 
+energy systems. Int J Electr Power Energy Syst 2021;126:106583. https://doi.org/ 
+10.1016/j.ijepes.2020.106583. 
+[24] Radicioni M, Lucaferri V, De Lia F, Laudani A, Lo Presti R, Lozito GM, et al. Power 
+forecasting of a photovoltaic plant located in ENEA Casaccia Research Center. 
+Energies 2021;14(3):707. https://doi.org/10.3390/en14030707. 
+[25] Wu X, Dou C, Yue D. Electricity load forecast considering search engine indices. 
+Electr Power Syst Res 2021;199:107398. https://doi.org/10.1016/j. 
+epsr.2021.107398. 
+[26] Liu R, Chen L, Hu W, Huang Q. Short-term load forecasting based on LSTNet in 
+power system. International Transactions on Electrical Energy Systems 2021;31 
+(12):e13164. https://doi.org/10.1002/2050-7038.13164. 
+[27] Reshef DN, Reshef YA, Finucane HK, Grossman SR, Mcvean G, Turnbaugh PJ, et al. 
+Detecting novel associations in large data sets. Science 2011;334(6062):1518–24. 
+https://doi.org/10.1126/science.1205438. 
+[28] Pan W. Feature selection algorithm based on maximum information coefficient. in 
+Proc. IEEE 5th Advanced Information Technology, Electronic and Automation 
+Control Conference (IAEAC): IEEE;2021.p.2600-3. https://doi.org/10.1109/ 
+IAEAC50856.2021.9390868. 
+[29] Tang D, Wang M, Zheng W, Wang H. RapidMic: rapid computation of the maximal 
+information coefficient. Evolutionary Bioinformatics 2014;10:11–6. https://doi. 
+org/10.4137/EBO.S13121. 
+[30] Li C, Dong Z, Chen G, Zhou B, Zhang J, Yu X. Data-driven planning of electric 
+vehicle charging infrastructure: a case study of Sydney. Australia IEEE Transactions 
+on Smart Grid 2021;12(4):3289–304. https://doi.org/10.1109/ 
+TSG.2021.3054763. 
+[31] Che J, Wang J. Short-term load forecasting using a kernel-based support vector 
+regression combination model. Appl Energy 2014;132:602–9. https://doi.org/ 
+10.1016/j.apenergy.2014.07.064. 
+[32] Fan S, Liu X, Ma W, Zhang W. Ultra-short-term bus load forecasting method based 
+on multi-source data and hybrid neural network. in Proc. IEEE 4th Conference on 
+Energy Internet and Energy System Integration (EI2): IEEE;2020.p.2976-80. 
+https://doi.org/10.1109/EI250167.2020.9346822. 
+[33] Panapakidis IP. Application of hybrid computational intelligence models in short- 
+term bus load forecasting. Expert Syst Appl 2016;54:105–20. https://doi.org/ 
+10.1016/j.eswa.2016.01.034. 
+[34] Hernandez L, Baladron C, Aguiar JM, Carro B, Sanchez-Esguevillas AJ, Lloret J. 
+Short-term load forecasting for microgrids based on artificial neural networks. 
+Energies 2013;6:1385–408. https://doi.org/10.3390/en6031385. 
+N. Huang et al.                                                                                                                                                                                                                                  
+
+=== PAGE 9 ===
+International Journal of Electrical Power and Energy Systems 145 (2023) 108651
+9
+[35] Shen Y, Ma Y, Deng S, Huang CJ, Kuo PH. An ensemble model based on deep 
+learning and data preprocessing for short-term electrical load forecasting. 
+Sustainability 2021;13(4):1694. https://doi.org/10.3390/su13041694. 
+[36] Wang Y, Zhang N, Chen X. A short-term residential load forecasting model based 
+on LSTM recurrent neural network considering weather features. Energies 2021;14 
+(10):2737. https://doi.org/10.3390/en14102737. 
+[37] Zor K, Bulus¸ K. A benchmark of GRU and LSTM networks for short-term electric 
+load forecasting. In: in Proc. International Conference on Innovation and 
+Intelligence for Informatics, Computing, and Technologies (3ICT); IEEE;2021. 
+p.598-602.. https://doi.org/10.1109/3ICT53449.2021.9581373. 
+[38] Qin J, Zhang Y, Fan S, Hu X, Huang Y, Lu Z, et al. Multi-task short-term reactive 
+and active load forecasting method based on attention-LSTM model. Int J Electr 
+Power Energy Syst 2022;135:107517. https://doi.org/10.1016/j. 
+ijepes.2021.107517. 
+[39] Tan M, Hu C, Chen J, Wang L, Li Z. Multi-node load forecasting based on multi-task 
+learning with modal feature extraction. Eng Appl Artif Intell 2022;112:104856. 
+https://doi.org/10.1016/j.engappai.2022.104856. 
+[40] Gao Y, Miyata S, Akashi Y. Interpretable deep learning models for hourly solar 
+radiation prediction based on graph neural network and attention. Appl Energy 
+2022;312:119288. https://doi.org/10.1016/j.apenergy.2022.119288. 
+[41] Chen X, Kang C, Tong X, Xia Q, Yang J. Improving the accuracy of bus load 
+forecasting by a two-stage bad data identification method. IEEE Trans Power Syst 
+2014;29(4):1634–41. https://doi.org/10.1109/TPWRS.2014.2298463. 
+NANTIAN HUANG obtained his B. Sc. from Harbin Institute of Technology in 2003, M. Sc. 
+degree from Dalian University of Technology in 2006 and Ph. D from Harbin Institute of 
+Technology in 2012. Now, he is an professor and M. Sc. supervisor in Northeast Electric 
+Power University. His research directions are electric vehicle charging load forecasting 
+and optimization scheduling. 
+SHENGYUAN WANG received a bachelor’s degree in engineering. Graduated from 
+Northeast Electric Power University with a bachelor’s degree in 2020, and is currently a 
+graduate student at Northeast Electric Power University. His main research interest is load 
+forecasting. 
+RIJUN WANG obtained his B. BA. from Northeast Electric Power University in 2017, M. 
+BA. degree from Northeast Electric Power University in 2021. Now, he is an assistant 
+experimenter in Northeast Electric Power University. His research directions are the 
+market transaction mechanism and pricing strategy of electric auxiliary services. 
+GUOWEI CAI obtained his B. Sc. from Northeast China Institute of Electric Power in 1990, 
+M. Sc. degree from Northeast China Institute of Electric Power in 1993 and Ph.D from 
+Harbin Institute of Technology in 2003. Now, he is an professor and Ph.D. supervisor in 
+Northeast Electric Power University. His research directions are the research work of 
+Power system operation analysis. 
+YANG LIU received a bachelor’s degree in engineering. Graduated from Northeast Electric 
+Power University with a bachelor’s degree in 2020, and is currently a graduate student at 
+Northeast Electric Power University. His main research interest is distribution network 
+fault location based on graph neural network. 
+QIANBIN DAI received a bachelor’s degree in engineering. Graduated from Shenyang 
+Institute of Technology with a bachelor’s degree in 2020, and is currently a graduate 
+student at Northeast Electric Power University. The main research direction is wind power 
+prediction. 
+N. Huang et al.                                                                                                                                                                                                                                  

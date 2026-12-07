@@ -1,0 +1,46 @@
+{
+  "data": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\external\\grid_aware",
+  "output": "results\\grid_aware_confirm_v2",
+  "models": [
+    "grid_aware_lstm",
+    "grid_aware_gru",
+    "seasonal_identity",
+    "seasonal_grid_aware",
+    "residual_identity"
+  ],
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "epochs": 200,
+  "patience": 10,
+  "sample_batch": 32,
+  "residual_batch_times": 32,
+  "include_2020": true,
+  "cuda_graphs": true,
+  "capture_steps": 16,
+  "device": "cuda",
+  "selection": "training objective on Jan-Jun 2019 only; no test evaluation during fit",
+  "data_md5": "f5003d072297deea746f63ff59ed4e47",
+  "splits": {
+    "train": [
+      "2017-01-01",
+      "2019-01-01"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2019-07-01"
+    ],
+    "test": [
+      "2019-07-01",
+      "2020-01-01"
+    ]
+  },
+  "information_difference": "Residual uses seven days of direct lags and known target calendar; paper baseline uses 24h history.",
+  "environment": {
+    "torch": "2.6.0+cu124",
+    "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  }
+}

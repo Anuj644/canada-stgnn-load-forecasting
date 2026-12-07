@@ -1,0 +1,1021 @@
+
+=== PAGE 1 ===
+A regional short-term load forecasting model based on a cross-attention 
+causal spatio-temporal convolutional network
+Tie Chen a,b
+ , Liping Li a,b,*
+ , Youyuan Fan a,b, Yue Liu a,b, Jie Xu a,b
+a Hubei Provincial Key Laboratory for Operation and Contral of Cascaded Hydropower Station, China Three Gorges University, Yichang 443002, China
+b College of Electrical and New Energy, China Three Gorges University, Yichang 443002, China
+ARTICLE INFO
+Keywords:
+Regional short-term load forecasting
+Graph convolutional networks
+Informer
+Fast Causal Inference
+Cross-attention mechanism
+Spatio-temporal feature fusion
+ABSTRACT
+Accurate prediction of regional short-term load is crucial for optimizing power dispatch and renewable energy 
+integration. Existing methods overlook the causal characteristics of load flow between different regions. This 
+paper proposes a regional short-term load prediction model that combines Graph Convolutional Network (GCN) 
+and Informer for spatio-temporal feature fusion. In terms of spatial feature extraction, the model first performs 
+Seasonal-Trend Decomposition using Loess (STL) on regional load data to obtain high-frequency components, 
+then conducts Fast Causal Inference (FCI) on these high-frequency components to derive a dynamic adjacency 
+matrix that captures spatial causal features, and finally employs a two-layer Graph Convolutional Network (GCN) 
+to extract spatial causal features. For temporal feature extraction, Informer and one-dimensional convolutional 
+layers are used to capture load temporal features across different time scales. Finally, a cross-attention mecha-
+nism is used to dynamically integrate spatial and temporal features. Experiments were conducted using real load 
+data from the New England region of the United States, and comparisons with other state-of-the-art models 
+showed reductions of at least 5.34 MW in RMSE, 4.84 MW in MAE, and 0.3 % in MAPE. The experimental results 
+validate the effectiveness of the proposed forecasting model.
+1. Introduction
+Globally, the penetration rate of renewable energy continues to rise, 
+posing significant challenges to power grid operation in maintaining the 
+balance between energy supply and demand, primarily stemming from 
+the integration of intermittent energy sources and uncertainties in en-
+ergy demand [1]. Short-Term Load Forecasting (STLF), a pivotal tool for 
+optimizing power supply and dispatching [2], plays a crucial role in 
+mitigating these challenges [3]. STLF refers to the prediction of elec-
+trical load with a time horizon ranging from 1 h to 1 week. Its forecasting 
+accuracy directly impacts the efficiency of power generation planning 
+[4], load smoothing and peak shaving [5], optimal resource allocation 
+[6], power grid security assessment [7], and market transaction 
+decision-making [8]. A conservative estimate indicates that for a 10- 
+gigawatt utility, a mere 1 % reduction in forecasting error can result 
+in annual savings of up to 1.6 million U.S. dollars [9].
+Affected by multiple factors such as regional economic activities, 
+population migration, and climate change, load variations across re-
+gions exhibit increasingly prominent multi-scale spatio-temporal dy-
+namic characteristics [10]. STLF methods often assume that regional 
+loads are isolated “islands” or that their interconnections remain fixed. 
+This neglects the causal transmission mechanism underlying cross- 
+regional load flow, leading to the loss of spatial characteristic informa-
+tion and a decline in forecasting accuracy [11]. How to effectively 
+characterize the causal relationships of loads and conduct an in-depth 
+analysis of their time-varying properties has become a critical chal-
+lenge in STLF.
+Currently, mainstream load forecasting methods include statistical 
+methods, machine learning methods, and deep learning methods. 
+Among these, statistical methods such as multiple linear regression [12], 
+exponential smoothing [13], Kalman filtering [14], and autoregressive 
+analysis [15] estimate load through mathematical modeling, offering 
+high computational efficiency and strong interpretability. However, 
+their performance is limited when handling complex load data with 
+strong nonlinear and multivariate characteristics. In contrast, machine 
+learning methods such as support vector machines [16], random forests 
+[17], generalized regression neural networks[18] and decision trees[19] 
+can effectively handle complex feature relationships and improve pre-
+diction accuracy. Nevertheless, they face issues of reduced computa-
+tional efficiency and limited accuracy when dealing with large-scale 
+* Corresponding author.
+E-mail address: 202308580121112@ctgu.edu.cn (L. Li). 
+Contents lists available at ScienceDirect
+International Journal of Electrical Power and Energy Systems
+journal homepage: www.elsevier.com/locate/ijepes
+https://doi.org/10.1016/j.ijepes.2025.111275
+Received 11 June 2025; Received in revised form 21 September 2025; Accepted 15 October 2025  
+Electrical Power and Energy Systems 172 (2025) 111275 
+Available online 21 October 2025 
+0142-0615/© 2025 The Authors. Published by Elsevier Ltd. This is an open access article under the CC BY-NC license ( http://creativecommons.org/licenses/by- 
+nc/4.0/ ). 
+
+=== PAGE 2 ===
+samples. Deep learning, through end-to-end data-driven modeling, can 
+automatically learn complex features in data and uncover hidden pat-
+terns, boasting stronger feature representation and generalization ca-
+pabilities, which in turn result in higher prediction accuracy [20]. 
+Current deep learning forecasting methods primarily include Long 
+Short-Term Memory Networks (LSTM), Gated Recurrent Units (GRU), 
+Temporal Convolutional Networks (TCN), and Transformers. As typical 
+recurrent neural network models, LSTM [21] and GRU [22] have low 
+training efficiency due to their sequential structure and are prone to 
+issues such as gradient vanishing or insufficient model memory capacity 
+in long-sequence forecasting tasks. TCN performs poorly in capturing 
+relationships between distant time points [23], while Transformer faces 
+significant time and space complexity challenges in long-sequence 
+forecasting [24]. In contrast, Informer, through its sparse self- 
+attention mechanism, avoids the temporal limitations of traditional 
+convolutional methods and is better suited for handling multi-regional, 
+large-scale time series data in spatio-temporal forecasting [25].
+The aforementioned forecasting methods primarily achieve load 
+forecasting by capturing dependencies in the temporal dimension. Load 
+changes in one region may influence neighboring regions or similar user 
+groups. As a result, existing research has begun to explore incorporating 
+spatial-dimensional information—such as user electricity consumption 
+patterns and socioeconomic factors—into modeling alongside temporal 
+features to enhance the comprehensiveness and accuracy of forecasts 
+[26]. By introducing graph structures, power load regions are treated as 
+nodes in a graph, with edges describing correlations between regions, 
+thereby constructing a Spatio-Temporal Graph Neural Network 
+(STGNN) framework for the joint modeling and prediction of spatio- 
+temporal evolution patterns of power load [27].
+In terms of spatial feature representation, mainstream research often 
+constructs adjacency matrices based on geographical location, electrical 
+distance, or the correlation of load data. For example, Reference [28] 
+establishes a static adjacency matrix based on geographical proximity; 
+Reference [29] constructs a static adjacency matrix through screening 
+via electrical distance thresholds; and Reference [30] defines a static 
+adjacency matrix based on the Pearson correlation coefficient between 
+regions. However, static adjacency matrices struggle to dynamically 
+capture the evolving flow characteristics of regional load over time. To 
+address this, Reference [31] employs a graph attention network mech-
+anism to dynamically adjust the weights of the adjacency matrix. 
+Reference [32] introduces a learnable adjacency matrix structure that 
+allows for the progressive optimization of the adjacency matrix in pre-
+diction tasks. In [33], researchers use a time series attention mechanism 
+to dynamically generate the connection strength between regions over 
+time. Nevertheless, due to mutual influence, the flow of load between 
+regions exhibits temporal causality [34], and the aforementioned 
+methods all rely on correlation analysis, failing to capture their causal 
+characteristics.
+In terms of spatio-temporal feature fusion, Reference [35] uses 
+feature concatenation to combine spatial outputs with temporal fea-
+tures, Reference [36] designs a parallel structure to directly perform 
+weighted summation of the two for fusion, and Reference [37] proposes 
+a gating mechanism-based fusion method to dynamically adjust the 
+weighted proportions of features from the spatial and temporal modules. 
+The aforementioned methods process temporal and spatial features 
+independently before fusing the results, failing to deeply model the 
+potential interactive relationships between temporal and spatial fea-
+tures. In contrast, a fusion strategy based on cross-attention mechanisms 
+can adaptively learn the intrinsic patterns of each feature and their in-
+teractions with other features, significantly enhancing the model’s 
+ability to model complex load evolution patterns and improve predic-
+tion accuracy on a global scale [38].
+Building on the above research, this paper proposes a regional short- 
+term load forecasting model based on Spatio-Temporal Graph Neural 
+Networks (STGNN), which enhances prediction accuracy and efficiency 
+by capturing the spatial causal relationships and temporal dynamics of 
+regional loads. For spatial feature extraction, Seasonal-Trend Decom-
+position using Loess (STL), Fast Causal Inference (FCI), and a two-layer 
+Graph Convolutional Network (GCN) are employed to effectively extract 
+spatial causal features. For temporal features, Informer, combined with 
+one-dimensional convolutions, is used for temporal feature representa-
+tion, effectively capturing both short-term and long-term temporal 
+characteristics of the load while reducing computational costs. A cross- 
+attention mechanism is utilized to dynamically integrate spatio- 
+temporal features, preventing information loss during feature fusion. 
+The proposed model can fully exploit spatial correlations and temporal 
+dynamics across multiple regions without requiring external features. 
+Each region operates independently, preserving data locality and 
+scalability.
+The main contributions of this paper are as follows: 
+(1) A regional short-term load forecasting model based on STGNN is 
+proposed, which combines a two-layer GCN, Informer, and cross- 
+attention mechanism to dynamically fuse spatio-temporal fea-
+tures without external variables, effectively capturing the spatial 
+causality and temporal dependencies of multi-regional loads.
+(2) STL and FCI are utilized in conjunction with a sliding window 
+mechanism to dynamically extract spatial causal features of 
+regional load, characterizing cross-regional causal dependencies 
+and spatial mobility of load.
+(3) An efficient temporal feature extraction module is designed, 
+which combines Informer and one-dimensional convolutions to 
+capture long-term and short-term temporal patterns in load se-
+quences, significantly reducing computational costs while main-
+taining high prediction accuracy.
+(4) Experimental evaluations are conducted using real load data from 
+the New England region of the United States to validate the 
+effectiveness of the proposed model.
+The remainder of the paper is organized as follows: Section 2 in-
+troduces the methods, including an overview of spatio-temporal short- 
+term load forecasting and spatio-temporal graph neural networks. Sec-
+tion 3 details the model components, including the model overview, 
+spatial feature extraction, temporal feature extraction, and spatio- 
+temporal feature fusion. Section 4 presents the experimental studies in 
+detail. Section 5 summarizes the work and outlines future research 
+directions.
+2. Method
+2.1. Spatio-temporal short-term load forecasting
+In short-term load forecasting, apart from exploring the temporal 
+dependencies in historical load data, existing research has begun to 
+investigate the spatial correlations between loads. Researchers have 
+constructed forecasting models based on this and refer to them as spatio- 
+temporal short-term load forecasting models [39].
+The spatio-temporal short-term load forecasting model is applied to 
+regional load forecasting, with the input being a sequence of regional 
+load matrices over the past T consecutive time steps {Xt  T, Xt  T+1, ...
+, Xt  1}∈ RT×N where t represents the current time step, T denotes the 
+time step length, and N is the number of regions. Additionally, regional 
+correlation features such as distance weight matrices can be incorpo-
+rated as auxiliary inputs. By training the mapping function, the model 
+outputs a prediction matrix of the forecasted loads for all regions over 
+the next k consecutive time steps {Yt, Yt+1,..., Yt+k  1}= f({
+Xt  T, Xt  T+1, ... , Xt  1})∈Rk×N,k≥ 1.
+2.2. Spatio-temporal graph neural network framework
+In regional short-term load forecasting, inter-regional correlations 
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+2 
+
+=== PAGE 3 ===
+are determined not only by geographical proximity but also by multiple 
+factors such as economic activity and population distribution. Tradi-
+tional Euclidean correlations struggle to capture such complex re-
+lationships. In contrast, graph neural networks have proven to be an 
+effective method for identifying and leveraging non-Euclidean correla-
+tions in power load data [40].
+STGNN combines graph convolutions and temporal modeling to 
+jointly capture the spatial dependencies and temporal dynamics of load 
+data. When applied to regional load forecasting, regions are typically 
+represented by nodes V, and the connections between regions are rep-
+resented by edges E, transforming regional load data into a graph 
+structure G = (V, E). As shown in Fig. 1, the nodes in the graph 
+correspond to each load region r (r = 1, 2, 3, …, N), and the edges to the 
+spatial connections between load regions. Graph convolutions extract 
+spatial features from the adjacency matrix of the graph structure, after 
+which recurrent neural networks, temporal convolutions, or attention 
+mechanisms are used to model the temporal dependencies of historical 
+loads. Finally, spatial and temporal features are fused to predict load 
+changes in future periods, thereby effectively improving prediction 
+accuracy.
+Therefore, this paper proposes a regional short-term load forecasting 
+model based on spatio-temporal graph neural networks, with the model 
+structure illustrated in Fig. 2.
+Firstly, the node features of each time step Xt are fed into the linear 
+mapping layer to obtain the initial node representation H(0): 
+H(0) = ReLU(LayerNorm(XtW0+ b0)) (1) 
+Spatial feature extraction is then performed using a two-layer con-
+volutional neural network: 
+H(1) = ReLU(AH(0)W1), H(2) = ReLU(AH(1)W2) (2) 
+The spatial embedding feature Hs = H(2) integrating high-order 
+neighborhood information is obtained. Meanwhile, the original histor-
+ical load sequence X undergoes a convolution module to extract local 
+temporal trends: 
+Xconv = Conv1D(X) (3) 
+Furthermore, it is input into the Informer encoder, which employs a 
+sparse attention mechanism to extract long-term dependency features in 
+the temporal dimension and outputs the temporal embedding repre-
+sentation Ht: 
+Ht = InformerEncoder(Xconv) (4) 
+Fig. 1. Time and Space Load Infographic.
+Fig. 2. Schematic diagram of model structure.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+3 
+
+=== PAGE 4 ===
+Then, the cross-attention module is used to integrate the spatial 
+embedding feature Hs and the temporal embedding feature Ht. With Ht 
+as the query term, and Hs as the key and value, the fused representation 
+Hf is obtained: 
+Hf = CrossAttention(Q= Ht, K= Hs, V= Hs) (5) 
+To enhance feature stability and preserve the original temporal 
+structure, this paper introduces a residual connection mechanism that 
+adds the cross-attention output to the original temporal embedding 
+features to generate the final fused representation: 
+Hfused = Hf+ Ht (6) 
+Finally, the fused representation is projected through a fully con-
+nected output layer to generate predictions for multiple future steps: 
+Y= Linear(ReLU(Hfused)) (7) 
+3. Cross-Attention causal Spatio-Temporal Network model
+3.1. Spatial feature extraction
+This paper uses STL to extract residual sequences, then employs a 
+sliding window combined with the FCI algorithm to calculate and 
+analyze these residual sequences, forming a dynamic adjacency matrix 
+that maps the spatial causal characteristics of loads between regions. 
+Finally, a two-layer GCN is utilized to mine the spatial causal relation-
+ships of loads.
+3.1.1. Forming a dynamic adjacency matrix
+The adjacency matrix is a core component of graph structures, used 
+to quantify the connection relationships and their strengths between 
+nodes, typically represented as A= [aij]N×N, where aij denotes the 
+connection weight between node i and node j. The proper construction 
+of the adjacency matrix is crucial for accurately capturing spatial de-
+pendency relationships [41]. Regional load data exhibit significant pe-
+riodic and trend characteristics, which can obscure the true causal 
+relationships underlying load flows between regions [42]. Compared to 
+other methods, STL can more accurately separate cyclical and trend 
+components while maintaining low computational complexity. FCI is a 
+method that does not require strong assumptions about data distribu-
+tion, can handle potential confounding variables, and can directly 
+identify causal relationships between variables through conditional in-
+dependence tests. It can accurately distinguish between direct causal 
+effects and indirect associations, avoiding misjudgments caused by 
+spurious correlations in traditional methods. 
+A. Seasonal-Trend decomposition using Loess
+This paper performs STL decomposition on the input data D∈ RT×N 
+to extract the residual sequence R∈ RT×N. For each region i’s load 
+sequence D [:, i], a seasonal-trend decomposition with a period of 24 is 
+applied to decompose it into trend, seasonal, and residual components: 
+D[:, i]= Ti(t)+ Si(t)+ R[:, i] (8) 
+Where Ti(t) is the trend term, Si(t) is the seasonal term, and R [:, i] is 
+the residual term. The residual sequence R [:, i] is used in subsequent 
+causal analysis to eliminate the interference of periodicity and trend on 
+causal relationships. 
+B. FCI algorithm for generating the adjacency matrix
+FCI uses conditional independence testing to identify directed causal 
+relationships between variables and generate a causal graph G and edge 
+set E. Specifically, the FCI algorithm calculates the causal dependency 
+between regions and at a significance level of α = 0.01, outputting the 
+following types of edges:
+(1) Xi→Xj: denotes that Xi has a unidirectional causal effect on Xj.
+(2) Xi ↔ Xj: Indicates a bi-directional causal relationship.
+(3) XO i →Xj: A relationship expressing uncertainty about the direction 
+of cause and effect.
+Based on the edge information of the causal graph, an adjacency 
+matrix A∈ RN×N is constructed. The initial matrix is set as a zero matrix 
+and filled according to the edge type: 
+A[i, j]=
+⎧
+⎪⎪⎨
+⎪⎪⎩
+1, Xi→Xj or XO i →Xj
+1, Xi ↔ Xj (A[j, i]= 1)
+0, Other
+(9) 
+To ensure the symmetry and self-connectivity of the matrix, further 
+processing is required: 
+A= max(A, AT), A[i, i]= 1, ∀i (10) 
+The final generated matrix A is a 0–1 matrix, where element A [i, j] 
+= 1 indicates that there is a causal coupling relationship between re-
+gions i and j, and A [i, j] = 0 indicates that there is no direct coupling 
+relationship between regions i and j. 
+C. Selection of dynamic adjacency matrix
+The dynamic adjacency matrix is generated by segmenting and 
+analyzing residual data using a sliding window approach, aiming to 
+capture the time-varying characteristics of causal relationships within 
+load intervals. Considering that the number of data samples in the 
+prediction window Wpred is too small to support the FCI algorithm, a 
+window multiplier M is defined to calculate the size of the causal 
+analysis window: 
+WFCI = Wpred× M (11) 
+With WFCI as the step size, sliding from t= WFCI to T  WFCI generates 
+a series of time windows {(ts, te)} , where ts = k• WFCI, te = k+ WFCI, 
+k= 1,2,.... For each window, a subset of residuals is extracted: 
+Fig. 3. Flowchart for Dynamic Adjacency Matrix Selection.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+4 
+
+=== PAGE 5 ===
+Rwindow = R[ts : te, :]∈ RWPC×N (12) 
+For each window’s residual subset Rwindow, the FCI algorithm is 
+applied for causal analysis, generating a causal graph and edge set 
+within the window to construct a dynamic adjacency matrix 
+A(ts,te) dynamic ∈ RWPC×N. The adjacency matrices for all windows are stored in 
+the dictionary Adynamic, with the key being the window range (ts, te). 
+During model execution, as illustrated in Fig. 3, the adjacency matrix is 
+dynamically selected based on the current time step t:
+If t< W1 FCI, to address the issue of insufficient data volume in the first 
+window for the FCI algorithm, a static adjacency matrix is selected. This 
+involves calculating and generating the static adjacency matrix Astatic 
+using the complete data prior to sliding window processing, following 
+the steps outlined in (1) and (2) above.
+If t≥ W1 FCI, calculate the window corresponding to the current time 
+and select the corresponding matrix A(ts,te) dynamic from Adynamic. If (ts, te) has 
+not been generated, select the window matrix closest in time.
+3.1.2. Two-layer convolutional network mining spatial features
+GCN is a computational method that performs convolution directly 
+on graph-structured data. Its core idea is to aggregate the features of 
+each node and its neighboring nodes to update node representations 
+[43], thereby learning spatial dependencies in graph-structured data. 
+Compared to the high computational overhead of Graph Attention 
+Network (GAT), the loss of sampled information in Graph Sample and 
+Aggregate (GraphSAGE), and the poor dynamic adaptability of spectral 
+methods, GCN has a simple structure, is easy to optimize, and extracts 
+high-order neighborhood features through multi-layer convolutions, 
+resulting in strong generalization capabilities. It can effectively repre-
+sent the complex spatial patterns of regional loads [44] and significantly 
+improve prediction accuracy. As shown in Fig. 4, the basic computa-
+tional principle of GCN is to perform weighted aggregation of node 
+features, expressed by the following formula: 
+H(l + 1) = σ(̃D   1 2̃ÃD   1 2H(l)W(l)) (13) 
+where Hl is the node feature matrix of layer l, ̃A= A+I is the adja-
+cency matrix of the added self-loop, I is the unit weight matrix, ̃D is the 
+degree matrix of ̃A, σ(•) is the activation function, and W(l) is the layer l 
+weight matrix.
+The spatial features are extracted by GCN and correlations between 
+regions are aggregated using Afinal. The input feature matrix Xwindow∈
+RB×T×D is first passed through the projection layer: 
+Xproj = ReLU(LayerNorm(WinWwindow)), Xproj ∈ RB×T×D (14) 
+Where Xin ∈ RB×D , D is the model dimension, and the layer 
+normalized LayerNorm and ReLU activations enhance the feature rep-
+resentation. Then, two layers of GCN are applied to spatially aggregate 
+Afinal, and the graph convolution operation is: 
+H(1) spatial = ReLU(BN(Conv2d(Xproj, Afinal))) (15) 
+H(2) spatial = ReLU(BN(Conv2d(H(1) spatial, Afinal))) (16) 
+The spatial features capture the dynamic dependencies between 
+nodes through Afinal, reflecting the spatial distribution characteristics of 
+loads.
+3.2. Time-series feature extraction
+Informer extracts medium- and long-term features and combines 
+them with a one-dimensional convolutional model to extract local 
+temporal features. Fig. 5 shows its structure. Informer uses the Prob-
+Sparse self-attention mechanism to select highly correlated attention 
+Fig. 4. Schematic diagram of spatial features extracted by two-layer GCN.
+Fig. 5. Informer Structure Diagram.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+5 
+
+=== PAGE 6 ===
+scores and gradually reduces the feature length through self-attention 
+distillation. By modifying the decoder structure, the entire prediction 
+sequence can be generated in one go, avoiding the gradient vanishing 
+problem of traditional recurrent neural networks and the high compu-
+tational cost of traditional Transformers when processing large-scale 
+long-sequence data [45]. By integrating the advantages of one- 
+dimensional convolutional models at short time scales, the proposed 
+model effectively reduces redundant computations, significantly 
+improving prediction stability and efficiency.
+Thus, in this model, time features are extracted through convolution 
+and Informer modules to explore the temporal dependencies of load 
+sequences. The input Xproj first undergoes one-dimensional convolution: 
+H(1) temp = Conv1d(Xporj, kernel size= 3, padding= 1) (17) 
+The Informer module then handles temporal dependencies: 
+H(2) temp = informer(H(1) temp) (18) 
+Informer employs a multi-attention mechanism to capture long-term 
+and short-term patterns in the time dimension.
+3.3. Spatio-temporal feature fusion
+The cross-attention mechanism captures the dependency relation-
+ship between the two from different perspectives, linking target features 
+with source features. Compared to other feature fusion methods, it can 
+capture complex cross-modal dependency patterns, avoiding informa-
+tion loss and modeling deficiencies caused by traditional fusion methods 
+that independently process features or statically combine them [46].
+The cross-attention mechanism treats temporal features as queries 
+(Q), spatial features as keys (K), and values (V). It divides the feature 
+axis into h subspaces along the dimensions of Q, K, and V, performs 
+attention calculations independently for each subspace, generates cor-
+responding outputs, and dynamically integrates all outputs into the final 
+feature representation.
+Thus, this paper designs a cross-attention module to integrate spatial 
+and temporal features: 
+Hfused = CrossAttention(H(2) spatial, H(2) temp) (19) 
+Cross-attention Hfused is defined as: 
+Hfused = MultiheadAttention(query= H(2) temp, key= H(2) spatial, value
+= H(2) spatial)+ H(2) temp (20) 
+Temporal features are used as queries, spatial features as keys and 
+values, fused to enhance stability by residual concatenation, and output 
+Hfused, and to fit the prediction task, the last time step feature 
+Hfused[:,  1, :] is taken, and the prediction result is generated by a 
+multilayer fully-concatenated projection: 
+Y= Linear(ReLU(Linear(Hfused[:,  1, :])),[B, R× P]) (21) 
+Where: p is the number of prediction steps and the final output is Y.
+4. Experiment and analysis
+4.1. Data description and preprocessing
+This paper uses the ISO New England [47] dataset to validate the 
+effectiveness of all models. The data includes actual load values from 
+eight load zones in the New England region of the United States, with a 
+sampling interval of 1 h. Data from January 1, 2018, to December 31, 
+2018, was selected to form the sample values. The dataset is divided into 
+a training set (80 %) and a test set (20 %) in an 8:2 ratio. The Min-
+MaxScaler method is used to normalize the dataset, with the expression 
+as follows: 
+̂Xt = Xt  Xmin
+Xmax  Xmin
+(22) 
+Where: Xmax and Xmin are the maximum and minimum values of the 
+input raw data, respectively, and Xt and ̂Xt are the original and 
+normalized data at time t, respectively.
+4.2. Loss function and evaluation metrics
+In order to make the load forecast values as close to the actual values 
+as possible while maintaining the robustness and generalization ability 
+of the model, this paper chose to minimize the prediction error and add 
+regularization as the loss function. The mathematical expression is 
+defined as follows: 
+L=‖yi  ̂yi‖+ λLreg (23) 
+Where: yi denotes the real value, ̂yi denotes the predicted value, 
+Lreg =∑ jθ2 j denotes the L2 regularization term, and λ is the hyper-
+parameter, which controls the weight of the regularization term. In this 
+paper, the root mean square error RMSE, the mean absolute error MAE 
+and the mean absolute percentage error MAPE are selected as the basis 
+for evaluating the prediction effect of various models. Their calculation 
+formulas are as follows: 
+RMSE=
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+1
+N
+∑N
+n=1
+(̂yn  yn)2
+√√√√ (24) 
+MAE= 1 N ∑N n=1 |̂yn  yn| (25) 
+MAPE= 1 N ∑N n=1 ⃒⃒⃒⃒ ̂yn  yn yn ⃒⃒⃒⃒ (26) 
+Where: yn and ̂yn represent the real and predicted values at time t, 
+respectively, and N is the length of the prediction sequence. Since the 
+prediction object is eight load zones, considering the overall accuracy 
+assessment of the prediction method, all the assessment results in this 
+paper are the average value of each error index of the eight load zones.
+4.3. Experimental settings
+To ensure model consistency, this paper employs a unified data 
+loader, and all model optimizers are trained using the Adam optimizer. 
+The prediction model uniformly adopts a multi-step prediction strategy, 
+utilizing historical data from the past 24 h to predict load values for the 
+next 4 h. This paper uses the PyTorch deep learning framework to 
+construct the proposed model and comparison models, with hardware 
+configurations including Intel® Core™ i9-14900KF and NVIDIA 
+GeForce RTX 4090D.
+4.4. Causality testing experiments
+To further analyze whether there are significant causal dependencies 
+between different load areas and provide a theoretical basis for the 
+construction of the adjacency matrix, this paper designed a causal 
+verification experiment based on original load data and high-frequency 
+residual data.
+4.4.1. Data smoothness test
+Since the Granger causality test relies on a Vector Autoregression 
+(VAR) model, it requires that the input time series be stationary. 
+Therefore, before conducting causality analysis, it is necessary to test the 
+stationarity of the original series and high-frequency residual series for 
+each load zone first. This paper employs the ADF test to conduct unit 
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+6 
+
+=== PAGE 7 ===
+root tests on the load sequences and residual sequences of each region. 
+The null hypothesis H0 is that the sequence contains a unit root, i.e., it is 
+non-stationary, while the alternative hypothesis H1 is that the sequence 
+is a stationary time series. The significance level is set at α = 0.05. When 
+the p-value is less than 0.05, the null hypothesis is rejected, and the 
+sequence is deemed to be stationary.
+(The significance indicator “*” indicates that the null hypothesis is 
+rejected at a significance level of α = 0.05, and the sequence is sta-
+tionary. The critical value is the confidence threshold.).
+The results of the ADF test are presented in Table 1 and Table 2. The 
+ADF statistics of the original sequences and residual sequences in all 
+regions are below the 5 % significance threshold, and the p-values are 
+significantly less than 0.05, indicating that all sequences are stationary 
+time series and satisfy the prerequisites for the Granger causality test.
+4.4.2. Granger causality test
+Under the premise of ensuring the smoothness of the data, this paper 
+further uses the Granger causality test to analyze whether there is a 
+statistically significant causal effect between the load zones. For any two 
+zones i and j, this paper uses two-way Granger causality test to test the 
+following two hypotheses:
+(1) Hi→j 0 : The region i has no Granger causality for region j.
+(2) Hj→i 0 : The region j has no Granger causality for region i.
+To capture short-term dependencies in hourly load sequences, the lag 
+order l is set to 24, indicating that load fluctuations over the past 24 h 
+may affect the current moment. Each group of regions returns the p- 
+value corresponding to the F-statistic after testing. When the p-value is 
+less than the significance level α = 0.01, the null hypothesis is rejected, 
+and a Granger causality relationship is assumed to exist.
+As shown in Fig. 6, there are significant causal relationships between 
+the original sequences and residual sequences of each load zone, with p- 
+values all below the significance level. The degree of influence varies 
+among load zones, where darker colours in the figure indicate stronger 
+causal relationships. However, when conducting causal analysis on the 
+original sequences, the presence of extensive trend and cyclical com-
+ponents makes it difficult to clearly distinguish the strength of causal 
+dependencies, thereby hindering accurate characterisation of the dif-
+ferences in influence between load zones. In contrast, high-frequency 
+residual sequences better highlight the strength of causal relationships 
+Table 1 
+ADF Stationarity Test Results of the Original Sequence.
+Node number ADF Statistic p-value Critical Value (1 %) Critical Value (5 %) Critical Value (10 %) Significance
+1   7.18011 < 0.0001   3.4311   2.8618   2.5669 *
+2   8.37735 < 0.0001   3.4311   2.8618   2.5669 *
+3   7.69038 < 0.0001   3.4311   2.8618   2.5669 *
+4   8.03941 < 0.0001   3.4311   2.8618   2.5669 *
+5   6.5436 < 0.0001   3.4311   2.8618   2.5669 *
+6   5.80871 < 0.0001   3.4311   2.8618   2.5669 *
+7   8.76601 < 0.0001   3.4311   2.8618   2.5669 *
+8   7.88581 < 0.0001   3.4311   2.8618   2.5669 *
+Table 2 
+ADF Stationarity Test Results of the Residual Sequence.
+Node number ADF Statistic p-value Critical Value (1 %) Critical Value (5 %) Critical Value (10 %) Significance
+1 –22.5901 < 0.0001   3.4311   2.8618   2.5669 *
+2   20.9119 < 0.0001   3.4311   2.8618   2.5669 *
+3 –23.0248 < 0.0001   3.4311   2.8618   2.5669 *
+4   21.4364 < 0.0001   3.4311   2.8618   2.5669 *
+5 –22.2054 < 0.0001   3.4311   2.8618   2.5669 *
+6   24.1187 < 0.0001   3.4311   2.8618   2.5669 *
+7   21.1074 < 0.0001   3.4311   2.8618   2.5669 *
+8   20.8974 < 0.0001   3.4311   2.8618   2.5669 *
+Fig. 6. Heatmap of Causal Correlations Between Original Sequences and Residual Sequences.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+7 
+
+=== PAGE 8 ===
+between regions. The above results demonstrate the feasibility of con-
+structing spatial correlations based on the degree of causal dependence 
+between residual sequences of load zones.
+4.5. Ablation experiment
+To fully validate the contribution of each component of the proposed 
+methodology to regional load forecasting performance, this section de-
+signs ablation experiments to analyze their impact on forecasting ac-
+curacy by removing or adjusting key modules of the model one by one. 
+The ablation experiments consist of the following two main aspects:
+To validate the effectiveness of the proposed strategy for construct-
+ing an adjacency matrix using STL and FCI, four comparative variants 
+are designed: (1) The method proposed in Reference [28], which con-
+structs an adjacency matrix based on whether nodes are geographically 
+adjacent. If adjacent, the corresponding position in the adjacency matrix 
+is set to 1; otherwise, it is set to 0. This method is denoted as M1; (2) The 
+method proposed in Reference [48], which sets the adjacency matrix 
+based on whether the electrical distance between nodes reaches a 
+threshold. If the distance exceeds the threshold, the corresponding po-
+sition in the adjacency matrix is set to 0; otherwise, it is set to 1. This 
+method is denoted as M2; (3) Drawing on the methodology proposed in 
+Reference [49], we employed an adaptive adjacency matrix—specifi-
+cally, one generated through fully data-driven adaptive learning. This 
+approach is denoted as M3; (4) An adjacency matrix is constructed using 
+FCI based on the original historical load data. This method is denoted as 
+M4.
+To evaluate the effectiveness of the cross-attention mechanism, a 
+variant is designed in this paper: (5) the spatial features extracted by 
+graph convolution and the temporal features mined by the Informer 
+module are spliced and fed into the fully-connected layer, which is 
+denoted as M5. The prediction method proposed in this paper is denoted 
+as M6, and the results of the ablation experiments are given in Table 3.
+The experimental results indicate that the predictive performance of 
+the proposed model M6 is significantly superior to that of the baseline 
+variants, with RMSE, MAE, and MAPE values of 95.45 MW, 74.39 MW, 
+and 4.64 %, respectively. Compared to static adjacency matrix methods 
+based on geographical proximity (M1) and electrical distance (M2), M3, 
+M4, and M6, which utilise dynamic adjacency matrices, exhibit lower 
+errors, indicating that dynamically updating spatial correlations en-
+hances prediction accuracy. Compared to the data-driven adaptive ad-
+jacency matrix of M3, the causal inference-based method of M6 can 
+more accurately represent spatial correlations, further improving pre-
+diction accuracy. Compared to M4 (based on the FCI of raw data), M6 
+removes periodic and trend-related interference through STL decom-
+position, avoiding spurious correlation interference, and more accu-
+rately captures the spatial causal features of time-varying loads, thereby 
+reducing prediction errors. M5, which replaces cross-attention with 
+feature concatenation, outperforms M1-M4 but underperforms M6 due 
+to its neglect of spatio-temporal feature dynamic interactions, validating 
+the superiority of the cross-attention mechanism in capturing cross- 
+modal dependencies through multi-head attention. Based on the above 
+analysis, the core modules proposed in this paper synergistically func-
+tion within the model, collectively supporting its effectiveness in 
+improving prediction accuracy for regional load multi-step prediction 
+tasks.
+4.6. Comparison experiment
+To validate the effectiveness of the method proposed in this paper, 
+this section conducted comparative experiments with four benchmark 
+methods, including: (1) Informer, which only uses sparse self-attention 
+mechanisms to mine temporal features, denoted as CM1; (2) GCN, 
+which uses graph convolutional networks to extract spatial features, 
+denoted as CM2; (3) STGCN, which combines graph convolutions and 
+temporal convolutions to model spatio-temporal dependencies, denoted 
+as CM3; (4) GAT, which captures spatial relationships between nodes 
+through a graph attention mechanism, denoted as CM4; (5) Gated 
+Spatial-Temporal Graph Neural Network (GSTGNN), as described in 
+Reference [25], which uses a gated graph convolutional network to 
+aggregate spatial dependency features between regions and captures 
+temporal dynamic patterns through gated recurrent units, integrating 
+spatio-temporal features via a gating mechanism, denoted as CM5; (6) 
+Convolutional Dual Attention LSTM (Conv-DA-LSTM), as described in 
+Reference [50], which uses a convolutional layer to extract local spatio- 
+temporal features and optimises representations via a dual attention 
+module, while modelling time-dependent sequences using LSTM, 
+denoted as CM6; (7) Spatial-Temporal Dynamic Graph Transformer 
+(SDGT), Reference [51], which captures spatial interactions between 
+regions through dynamic graph structure learning and uses a multi-scale 
+Transformer encoder to mine multi-periodic patterns in time series. It 
+fuses spatio-temporal features using a self-attention mechanism, deno-
+ted as CM7.
+Table 4 displays the prediction evaluation results for various models 
+across different prediction step lengths. In the table, Step is the predic-
+tion window size, and t is the time required for one iteration.
+As shown in Table 4, the M6 method proposed in this paper yields the 
+lowest errors under different prediction step lengths, followed by CM7, 
+CM5, CM6, CM3, CM4, and CM1, with CM2 performing the worst. In 
+Table 3 
+Ablation experiment predicts evaluation results.
+RMSE(MW) MAE(MW) MAPE(%)
+M1 135.07 97.27 6.04
+M2 122.42 88.05 5.54
+M3 118.91 84.54 5.44
+M4 106.37 81.76 5.21
+M5 100.70 80.89 5.08
+M6 95.45 74.39 4.64
+Table 4 
+Multi-Step Prediction Comparison Experiment Predicts Evaluation Results.
+Comparison Model Step(h) RMSE(MW) MAE(MW) MAPE(%) t(s)
+CM1 1 108.33 68.43 4.32 18
+2 113.81 89.63 5.12 18
+3 120.28 100.84 5.66 18
+4 134.76 112.04 6.29 18
+CM2 1 113.91 91.69 4.71 22
+2 126.75 104.79 5.08 22
+3 132.64 117.88 6.16 22
+4 148.44 130.98 6.73 22
+CM3 1 81.41 60.21 3.60 46
+2 87.33 68.81 4.11 46
+3 99.24 77.41 4.63 46
+4 109.16 86.01 5.13 46
+CM4 1 86.94 63.94 3.71 41
+2 99.36 73.07 4.31 41
+3 111.78 82.21 4.77 41
+4 114.20 91.34 5.30 41
+CM5 1 79.13 59.87 3.53 63
+2 81.15 68.39 3.95 63
+3 90.73 75.50 4.46 63
+4 102.20 84.98 4.94 63
+CM6 1 74.66 55.75 3.52 70
+2 86.65 64.8 3.81 70
+3 89.27 68.02 4.51 70
+4 103.85 79.23 4.99 70
+CM7 1 69.82 55.4 3.29 85
+2 80.09 59.92 3.86 85
+3 89.93 69.49 4.46 85
+4 100.79 83.82 4.97 85
+M6 1 66.82 48.07 3.25 62
+2 76.36 59.51 3.71 62
+3 85.91 66.95 4.18 62
+4 95.45 74.39 4.64 62
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+8 
+
+=== PAGE 9 ===
+Fig. 7. Comparative Curves of 72-Hour Load Forecasting for Each Node.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+9 
+
+=== PAGE 10 ===
+multi-step predictions, CM3, CM4, CM5, CM6, CM7, and M6 exhibit 
+lower prediction errors compared to CM1 (which only considers tem-
+poral dependencies) and CM2 (which only considers spatial de-
+pendencies), demonstrating that the fusion of spatio-temporal features 
+can more comprehensively capture the dynamic patterns of load 
+changes. Compared to CM3 and CM4, which do not dynamically update 
+spatial features, CM5, CM6, CM7, and M6 significantly reduce predic-
+tion errors by dynamically updating the spatial feature extraction pro-
+cess. M6 employs two-layer graph convolution based on load spatial 
+causal features to mine spatial dependencies, combined with Informer 
+and one-dimensional convolution to capture long-term and local tem-
+poral dependencies, achieving higher prediction accuracy than the latest 
+models CM5, CM6, and CM7. Additionally, by optimizing computational 
+overhead through Informer’s sparse self-attention and one-dimensional 
+convolutions, M6 achieves shorter iteration times per step, balancing 
+accuracy and efficiency to enhance practicality in multi-step prediction 
+tasks. Compared to the latest models CM5, CM6, and CM7, M6 shows 
+smaller overall error growth in both single-step and multi-step pre-
+dictions, indicating superior learning efficiency of the proposed model.
+To further evaluate the model performance, the 72-hour prediction 
+results of all nodes are selected for visualization and analysis, and the 
+results are shown in Fig. 7. As can be seen in Fig. 7, there are significant 
+differences in the prediction performance of different models across 
+various load zones. CM1 exhibits inconsistent stability across different 
+load zones; for example, the prediction accuracy in Figures (a) and (c) is 
+significantly lower than in other regions. CM2 shows notable prediction 
+errors when handling short-term continuous fluctuations in load, such as 
+the fluctuation segment around 60 h in Figure (a). CM4 demonstrates 
+significant prediction deviations at peak and trough points, such as the 
+marked error in the peak prediction around 65 h in Figure (a). Compared 
+to other methods, CM3 and the model proposed in this paper exhibit 
+higher prediction stability across all load zones, but CM3 still has some 
+errors at certain troughs. CM5 shows good trend consistency in areas 
+with continuous load changes, yet it has limitations when dealing with 
+violent fluctuations or long-term dependencies—for instance, the 
+obvious prediction deviation at the trough between 20 and 30 h in 
+Figure (h). In Figures (c) and (h), CM6 generally aligns well with the 
+overall trend of actual load. However, it has shortcomings in capturing 
+sudden fluctuations or long-term dependencies, such as the noticeable 
+deviation at the peaks and troughs of the 60–70 h segment in Figure (f). 
+CM7 demonstrates strong tracking capabilities in high-load regions, 
+such as the 40-hour segment in Figure (a), but when handling short-term 
+dynamic changes (e.g., the fluctuation segment at 60 h in Figure (c)), the 
+prediction error increases significantly. In contrast, the M5 model, 
+leveraging the synergistic effects of the dynamic adjacency matrix and 
+cross-attention mechanism, exhibits superior adaptability and accuracy 
+in node-level predictions—particularly in complex load pat-
+terns—outperforming CM5, CM6, and CM7 significantly. This further 
+validates the effectiveness and innovation of the proposed method. 
+Overall, the model proposed in this paper demonstrates strong stability 
+in prediction performance across all load zones, especially maintaining 
+relatively stable prediction results in scenarios involving peak loads, 
+trough loads, and short-term continuous load changes.
+This paper visualizes the inference results in the form of a graph 
+structure, generating the undirected causal graphs shown in Fig. 8, 
+which intuitively reveal the dynamic spatial causality between load 
+zones.
+4.7. Diebold-Mariano test
+Since the differences in prediction errors between some of the above 
+models may not be significant, this paper uses the DM test to help 
+determine the differences in the predictive performance of the models. 
+Pairwise tests were conducted between the above comparison models 
+and the model proposed in this paper, and the results are shown in 
+Table 5.
+When comparing Model A and Model B, if the DM value is less than 0, 
+it indicates that the average error of Model A is smaller than that of 
+Model B, and Model A has better predictive performance. If the p-value 
+is less than the significance level, it indicates that Model A’s predictive 
+performance is significantly better than that of Model B. As shown in 
+Table 3, the DM values of all compared models in this study are less than 
+0, and the p-values are all less than 0.05, indicating that the predictive 
+ability of the model in this study is superior to that of the other com-
+parison models.
+5. Conclusions
+This paper proposes a regional short-term load forecasting frame-
+work based on spatio-temporal feature fusion, designing a causality- 
+driven cross-attention spatio-temporal network model to achieve effi-
+cient modeling of multi-regional load spatio-temporal dynamics. The 
+main conclusions are as follows: 
+(1) Compared with static methods, seasonal trend decomposition, 
+fast causal inference, and two-layer graph convolutions can 
+effectively extract spatial causal features of load dynamics, 
+thereby improving prediction accuracy.
+(2) By extracting spatial causal features from the high-frequency 
+components obtained through seasonal trend decomposition, 
+the influence of load periodicity and trendiness can be effectively 
+eliminated, avoiding spurious correlations and reducing predic-
+tion errors.
+(3) The cross-attention mechanism dynamically integrates spatial 
+and temporal features, reducing feature information loss and 
+effectively improving overall prediction accuracy and robustness.
+(4) Compared to the latest models, the proposed model exhibits 
+smaller comprehensive error growth in both single-step and 
+multi-step predictions and stronger learning efficiency.
+Future research could further explore temporal feature modeling, 
+node dynamic evolution graph construction, and model lightweight 
+deployment to accommodate the complex demands of more practical 
+power systems.
+CRediT authorship contribution statement
+Tie Chen: Writing – review & editing, Supervision, Resources, 
+Conceptualization. Liping Li: Writing – original draft, Visualization, 
+Validation, Supervision, Methodology. Youyuan Fan: Supervision, 
+Investigation. Yue Liu: Supervision. Jie Xu: Supervision.
+Fig. 8. W1 FCI and W2 FCI Undirected causal outcome diagram.
+Table 5 
+DM test results.
+Comparative Mode DM p-value significance
+M5-CM1   56.16 0.0000 **
+M5-CM2   70.07 0.0000 **
+M5-CM3   10.74 0.0016 *
+M5-CM4   18.18 0.0092 *
+(* indicates p < 0.05, ** indicates p < 0.01, *** indicates p < 0.001.).
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+10 
+
+=== PAGE 11 ===
+Declaration of competing interest
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper.
+Data availability
+Data will be made available on request.
+References
+[1] Nebey AH. Recent advancement in demand side energy management system for 
+optimal energy utilization. Energy Rep 2024;11:5422–35. https://doi.org/ 
+10.1016/j.egyr.2024.05.028.
+[2] Ahmad A, Xiao X, Mo H, Dong D. TFTformer: a novel transformer based model for 
+short-term load forecasting. Int J Electr Power Energy Syst 2025;166:110549. 
+https://doi.org/10.1016/j.ijepes.2025.110549.
+[3] Tziolis G, Livera A, Theocharides S, Lopez-Lorente J, Makrides G, Georghiou GE. 
+Net load forecasting: a comprehensive literature review. Sustain Energy Technol 
+Assess 2025;82:104450. https://doi.org/10.1016/j.seta.2025.104450.
+[4] Zhang J, Wei YM, Li D, Tan Z, Zhou J. Short term electricity load forecasting using 
+a hybrid model. Energy 2018;158:774–81. https://doi.org/10.1016/j. 
+energy.2018.06.012.
+[5] Zhou M, Zhu Z, Hu F, Symonds G, Fraser S. Short-term commercial load forecasting 
+based on peak-valley features with the TSA-ELM model. Energy Sci Eng 2022;10 
+(8):2622–36. https://doi.org/10.1002/ese3.1203.
+[6] Zhu G, Chow TT, Tse N. Short-term load forecasting coupled with weather profile 
+generation methodology. Build Serv Eng Res Technol 2018;39(3):310–27. https:// 
+doi.org/10.1177/0143624417740858.
+[7] Salgado R, Berizzi A. A new second-order method for branch contingency analysis 
+and static voltage security. Electr Pow Syst Res 2015;123:137–46. https://doi.org/ 
+10.1016/j.epsr.2015.02.009.
+[8] Ding J, Wang M, Ping Z, Fu D, Vassiliadis VS. An integrated method based on 
+relevance vector machine for short-term load forecasting. Eur J Oper Res 2020;287 
+(2):497–510. https://doi.org/10.1016/j.ejor.2020.04.007.
+[9] Pinheiro MG, Madeira SC, Francisco AP. Short-term electricity load forecasting—A 
+systematic approach from system level to secondary substations. Appl Energy 
+2023;332:120493. https://doi.org/10.1016/j.apenergy.2022.120493.
+[10] Giordano J, Bikson M, Kappenman ES, Clark VP, Coslett HB, Hamblin MR, et al. 
+Mechanisms and effects of transcranial direct current stimulation. Dose-Response 
+2017;15(1):1559325816685467. https://doi.org/10.1177/1559325816685467.
+[11] Li K, Mu Y, Yang F, Wang H, Yan Y, Zhang C. A novel short-term multi-energy load 
+forecasting method for integrated energy system based on feature separation- 
+fusion technology and improved CNN. Appl Energy 2023;351:121823. https://doi. 
+org/10.1016/j.apenergy.2023.121823.
+[12] Kaytez F, Taplamacioglu MC, Cam E, Hardalac F. Forecasting electricity 
+consumption: a comparison of regression analysis, neural networks and least 
+squares support vector machines. Int J Electr Power Energy Syst 2015;67:431–8. 
+https://doi.org/10.1016/j.ijepes.2014.12.036.
+[13] de Oliveira EM, Oliveira FLC. Forecasting mid-long term electric energy 
+consumption through bagging ARIMA and exponential smoothing methods. Energy 
+2018;144:776–88. https://doi.org/10.1016/j.energy.2017.12.049.
+[14] Takeda H, Tamura Y, Sato S. Using the ensemble Kalman filter for electricity load 
+forecasting and analysis. Energy 2016;104:184–98. https://doi.org/10.1016/j. 
+energy.2016.03.070.
+[15] Mbamalu GAN, El-Hawary ME. Load forecasting via suboptimal seasonal 
+autoregressive models and iteratively reweighted least squares estimation. IEEE 
+Trans Power Syst 1993;8(1):343–8. https://doi.org/10.1109/59.221222.
+[16] Dai Y, Zhao P. A hybrid load forecasting model based on support vector machine 
+with intelligent methods for feature selection and parameter optimization. Appl 
+Energy 2020;279:115332. https://doi.org/10.1016/j.apenergy.2020.115332.
+[17] Deng S, Dong X, Tao L, Wang Y, Wang S, Xia Y. Multi-type load forecasting model 
+based on random forest and density clustering with the influence of noise and load 
+patterns. Energy 2024;307:132635. https://doi.org/10.1016/j. 
+energy.2024.132635.
+[18] Liang Y, Niu D, Hong WC. Short term load forecasting based on feature extraction 
+and improved general regression neural network model. Energy 2019;166:653–63. 
+https://doi.org/10.1016/j.energy.2018.10.119.
+[19] Hanak DP, Powell D, Manovic V. Techno-economic analysis of oxy-combustion 
+coal-fired power plant with cryogenic oxygen storage. Appl Energy 2017;191: 
+193–203. https://doi.org/10.1016/j.apenergy.2017.01.049.
+[20] Dong J, Jiang Y, Chen P, Li J, Wang Z, Han S. Short-term power load forecasting 
+using bidirectional gated recurrent units-based adaptive stacked autoencoder. Int J 
+Electr Power Energy Syst 2025;165:110459. https://doi.org/10.1016/j. 
+ijepes.2025.110459.
+[21] Tian Z, Liu W, Zhang J, Li X, Wang J, Li Y. EDformer family: End-to-end multi-task 
+load forecasting frameworks for day-ahead economic dispatch[J]. Appl Energy 
+2025;383:125319. https://doi.org/10.1016/j.apenergy.2025.125319.
+[22] Xiao JW, Cui XY, Liu XK, Wu Y, Wang Y. Improved 3D LSTM: a video prediction 
+approach to long sequence load forecasting. IEEE Trans Smart Grid 2024;15: 
+3458989. https://doi.org/10.1109/TSG.2024.3458989.
+[23] Liu M, Xia C, Xia Y, Deng S, Wang Y. TDCN: a novel temporal depthwise 
+convolutional network for short-term load forecasting. Int J Electr Power Energy 
+Syst 2025;165:110512. https://doi.org/10.1016/j.ijepes.2025.110512.
+[24] Chen Y, Lin C, Zhang Y, Xu X, Li J, Wang J. Day-ahead load forecast based on 
+Conv2D-GRU_SC aimed to adapt to steep changes in load. Energy 2024;302: 
+131814. https://doi.org/10.1016/j.energy.2024.131814.
+[25] Huang N, Wang S, Wang R, Cai G, Liu Y, Dai Q. Gated spatial-temporal graph 
+neural network based short-term load forecasting for wide-area multiple buses. Int 
+J Electr Power Energy Syst 2023;145:108651. https://doi.org/10.1016/j. 
+ijepes.2022.108651.
+[26] Peplinski MK, Dilkina B, Chen M, Balducci PJ, Duan Q, Ringwelski M. A machine 
+learning framework to estimate residential electricity demand based on smart 
+meter electricity, climate, building characteristics, and socioeconomic datasets. 
+Appl Energy 2024;357:122413. https://doi.org/10.1016/j.apenergy.2023.122413.
+[27] Wei C, Pi D, Ping M, Tharmarasa R, Kirubarajan T. Short-term load forecasting 
+using spatial-temporal embedding graph neural network. Electr Pow Syst Res 2023; 
+225:109873. https://doi.org/10.1016/j.epsr.2023.109873.
+[28] Cao J, Liu C, Chen CL, Ma L, Li H. A short-term load forecasting method for 
+integrated community energy system based on STGCN. Electr Pow Syst Res 2024; 
+232:110265. https://doi.org/10.1016/j.epsr.2024.110265.
+[29] Qiu X, Qian J, Wang H, Li X. An attentive Copula-based spatio-temporal graph 
+model for multivariate time-series forecasting. Appl Soft Comput 2024;154: 
+111324. https://doi.org/10.1016/j.asoc.2024.111324.
+[30] Kim GB, Cayetano RDA, Park J, Salim I, Jung JS, Kim SH. Impact of thermal 
+pretreatment on anaerobic digestion of dewatered sludge from municipal and 
+industrial wastewaters and its economic feasibility. Energy 2022;254:124345. 
+https://doi.org/10.1016/j.energy.2022.124345.
+[31] Zhao P, Hu W, Cao D, Huang Q, Su C, Huang Q, et al. Enhancing multivariate, 
+multi-step residential load forecasting with spatiotemporal graph attention- 
+enabled transformer. Int J Electr Power Energy Syst 2024;160:110074. https://doi. 
+org/10.1016/j.ijepes.2024.110074.
+[32] Zhang Q, Chang J, Meng G, Symoneaux G, Qahtan A, Zhou T. Spatio-temporal 
+graph structure learning for traffic forecasting. In: In: Proceedings of the AAAI 
+conference on artificial intelligence; 2020. p. 1177–85.
+[33] Zhao L, Feng R, Che C, Zhao B, Li M. Numerical simulation calculation analysis of 
+very fast transient overvoltage arcing. In: In: 2021 IEEE 2nd China International 
+Youth Conference on Electrical Engineering (CIYCEE). IEEE; 2021. p. 1–5. https:// 
+doi.org/10.1109/CIYCEE53554.2021.9676786.
+[34] Deng X, Lv T, Xu J, Hou X, Liu F. Assessing⋅ the integration effect of inter-regional 
+transmission on variable power generation under renewable energy consumption 
+policy in China. Energy Policy 2022;170:113219. https://doi.org/10.1016/j. 
+enpol.2022.113219.
+[35] Chung WH, Gu YH, Yoo SJ. District heater load forecasting based on machine 
+learning and parallel CNN-LSTM attention. Energy 2022;246:123350. https://doi. 
+org/10.1016/j.energy.2022.123350.
+[36] Chen Y, Wang M, Wei Y, Li X, Li H. Multi-encoder spatio-temporal feature fusion 
+network for electric vehicle charging load prediction. J Intell Rob Syst 2024;110 
+(3):94. https://doi.org/10.1007/s10846-024-02125-z.
+[37] Feng D, Li D, Zhou Y, Liu Z, Zhang Y. STGNet: short-term residential load 
+forecasting with spatial-temporal gated fusion network. Energy Sci Eng 2024;12 
+(3):541–60. https://doi.org/10.1002/ese3.1633.
+[38] Qin J, Zhang Y, Fan S, Hu X, Huang Y, Lu Z, et al. Multi-task short-term reactive 
+and active load forecasting method based on attention-LSTM model. Int J Electr 
+Power Energy Syst 2022;135:107517. https://doi.org/10.1016/j. 
+ijepes.2021.107517.
+[39] Yin XC, Gao ZZ, Cheng YM, Hao YC, You ZH. An ultra-short-term forecasting 
+method for multivariate loads of user-level integrated energy systems in a 
+microscopic perspective: based on multi-energy spatio-temporal coupling and dual- 
+attention mechanism. Front Energy Res 2024;Volume:11–2023. https://doi.org/ 
+10.3389/fenrg.2023.1296037.
+[40] Wu Z, Pan S, Long G, Jiang J, Chang X, Zhang C. Connecting the dots: Multivariate 
+time series forecasting with graph neural networks. In: Proc 26th ACM SIGKDD Int 
+Conf Knowl Discov Data Mining; 2020. p. 753–63. https://doi.org/10.48550/ 
+arXiv.2005.11650.
+[41] He G, Huang W, Zhu Y, Huang M. Adaptive spatial-temporal dependence graph 
+convolution neural network for traffic flow prediction. Expert Syst Appl 2025;281: 
+127564. https://doi.org/10.1016/j.eswa.2025.127564.
+[42] Li Z, Xiao T, Cao J, Ye P, Tan S, Han C. Hybrid prediction model of electric vehicle 
+charging load based on STL decomposition and multi-branch neural network. 
+Electr Pow Syst Res 2025;249:112061. https://doi.org/10.1016/j. 
+epsr.2025.112061.
+[43] Aslam A, Yang X, Qureshi KN, Hussain A, Ghafoor KZ. GST-former: GCN-based 
+spatial temporal transformer model for interaction-aware vehicle trajectory 
+prediction. J Eng Res 2025;100345. https://doi.org/10.1016/j.jer.2025.07.005.
+[44] Yeh CH, Lien CM, Zhan ZX, Tsai FH, Chen MJ. Graph convolutional network for 
+fast video summarization in compressed domain. Neurocomputing 2025;617: 
+128945. https://doi.org/10.1016/j.neucom.2024.128945.
+[45] Li H, Tang Y, Liu D. A CrossInformer model based on dual-layer decomposition and 
+interpretability for short-term electricity load forecasting. Alexandria Eng J 2025; 
+129:117–27. https://doi.org/10.1016/j.aej.2025.05.089.
+[46] Jiang L, Wang Y. A wind power forecasting model based on data decomposition 
+and cross-attention mechanism with cosine similarity. Electr Pow Syst Res 2024; 
+229:110156. https://doi.org/10.1016/j.epsr.2024.110156.
+[47] ISO new England demand reports, https://www.iso-ne.com/isoexpress/web/ 
+reports/load-and-demand/-/tree/zone-info.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+11 
+
+=== PAGE 12 ===
+[48] Wei M, Wen M, Zhang Y. A novel spatial electric load forecasting method based on 
+LDTW and GCN. IET Gener Transm Distrib 2024;18(3):491–505. https://doi.org/ 
+10.1049/gtd2.13088.
+[49] Wu H, Xu Z. Multi-Energy load forecasting in Integrated Energy Systems: a Spatial- 
+Temporal Adaptive Personalized Federated Learning Approach. IEEE Trans Ind Inf 
+2024;20(10):12262–74. https://doi.org/10.1109/TII.2024.3417297.
+[50] Belletreche M, Bailek N, Abotaleb M. Hybrid attention-based deep neural networks 
+for short-term wind power forecasting using meteorological data in desert regions. 
+Sci Rep 2024;14:21842. https://doi.org/10.1038/s41598-024-73076-6.
+[51] Gan W, Zhao Z, Wang Y, Zou Y, Zhou S, Wu Z. UDGAN: a new urban design 
+inspiration approach driven by using generative adversarial networks. J Comput 
+Des Eng 2024;11:305–24. https://doi.org/10.1093/jcde/qwae014.
+T. Chen et al.                                                                                                                                                                                                                                    International Journal of Electrical Power and Energy Systems 172 (2025) 111275 
+12 

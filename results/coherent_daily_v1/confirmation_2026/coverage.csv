@@ -1,0 +1,8 @@
+dataset,period,state,forecast_days,observed_hours
+canada,test2026,AB,53,1272
+canada,test2026,NB,55,1320
+canada,test2026,NL,54,1296
+canada,test2026,NS,57,1368
+canada,test2026,ON,59,1416
+canada,test2026,PE,47,1128
+canada,test2026,QC,59,1416

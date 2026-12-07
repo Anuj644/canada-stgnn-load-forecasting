@@ -1,0 +1,16 @@
+{
+  "residual5_geographic": {
+    "mae": 184.76578512217569,
+    "rmse": 403.92001983112976,
+    "mape": 2.9990080680303812,
+    "mape_n_excluded": 0,
+    "n_obs": 30923
+  },
+  "residual2_geographic": {
+    "mae": 185.39451576532306,
+    "rmse": 406.3777101093221,
+    "mape": 3.007572071057029,
+    "mape_n_excluded": 0,
+    "n_obs": 30923
+  }
+}

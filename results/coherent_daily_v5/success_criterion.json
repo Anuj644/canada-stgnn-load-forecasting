@@ -1,0 +1,89 @@
+{
+  "criterion": "PRIMARY: one v5 config beats the v4 winner mae_loss on BOTH Canada test periods at level D (seed-mean raw-MW MAE), paired 95% CI entirely below zero, and does not lose in Brazil beyond seed noise (not worse than mae_loss by more than +3 MW in either Brazil test period at level D). SECONDARY: a v5 config beats base_stgnn on Ontario hours 15-19 in at least one Canada test period (seed-mean MAE, level D) WITHOUT losing overall vs mae_loss on that period (overall Canada test MAE, seed-mean, level D, not worse than mae_loss). Judged in report_coherent_benchmark_v5.py from the stage-B test predictions. If no config meets either, report the best found with exact margins; do not lower the bar.",
+  "verdicts": [
+    {
+      "candidate": "mae_trained_enc",
+      "canada_test2024_D_vs_mae_loss_mw": -6.48196542530368,
+      "canada_test2024_D_vs_mae_loss_ci": [
+        -9.019056398219895,
+        -3.7540871437585728
+      ],
+      "canada_test2025_D_vs_mae_loss_mw": -2.635580258201067,
+      "canada_test2025_D_vs_mae_loss_ci": [
+        -5.243820046099729,
+        0.1434346924341853
+      ],
+      "canada_test2024_D_vs_base_mw": -27.706094951569106,
+      "canada_test2025_D_vs_base_mw": -28.34883114693432,
+      "brazil_test2019_D_vs_mae_loss_mw": -0.20848775098128317,
+      "brazil_test2020_D_vs_mae_loss_mw": 1.1852726008816319,
+      "ontario_15_19_test2024_mae": 578.705738636573,
+      "ontario_15_19_test2024_base_mae": 581.453691399512,
+      "ontario_15_19_test2025_mae": 667.5942899038891,
+      "ontario_15_19_test2025_base_mae": 676.2755636595675,
+      "primary_criterion_met": false,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_periods": [
+        "test2024",
+        "test2025"
+      ],
+      "secondary_criterion_met": true
+    },
+    {
+      "candidate": "mae_eve_interact",
+      "canada_test2024_D_vs_mae_loss_mw": -2.2095294740736535,
+      "canada_test2024_D_vs_mae_loss_ci": [
+        -3.785606518289324,
+        -0.6583148610099812
+      ],
+      "canada_test2025_D_vs_mae_loss_mw": -3.1949812358564844,
+      "canada_test2025_D_vs_mae_loss_ci": [
+        -4.702167920724876,
+        -1.742463579281315
+      ],
+      "canada_test2024_D_vs_base_mw": -23.433659000339084,
+      "canada_test2025_D_vs_base_mw": -28.908232124589738,
+      "brazil_test2019_D_vs_mae_loss_mw": 0.5136421830159771,
+      "brazil_test2020_D_vs_mae_loss_mw": 0.9931895370797355,
+      "ontario_15_19_test2024_mae": 581.2362718477262,
+      "ontario_15_19_test2024_base_mae": 581.453691399512,
+      "ontario_15_19_test2025_mae": 659.6379737543183,
+      "ontario_15_19_test2025_base_mae": 676.2755636595675,
+      "primary_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_periods": [
+        "test2024",
+        "test2025"
+      ],
+      "secondary_criterion_met": true
+    },
+    {
+      "candidate": "mae_dil1248",
+      "canada_test2024_D_vs_mae_loss_mw": -2.170422182968588,
+      "canada_test2024_D_vs_mae_loss_ci": [
+        -3.538106095721814,
+        -0.6465871733407585
+      ],
+      "canada_test2025_D_vs_mae_loss_mw": -2.349637831210259,
+      "canada_test2025_D_vs_mae_loss_ci": [
+        -3.648863472594472,
+        -1.0667345957247478
+      ],
+      "canada_test2024_D_vs_base_mw": -23.39455170923402,
+      "canada_test2025_D_vs_base_mw": -28.062888719943512,
+      "brazil_test2019_D_vs_mae_loss_mw": -0.28026149811505774,
+      "brazil_test2020_D_vs_mae_loss_mw": 0.2682475472277272,
+      "ontario_15_19_test2024_mae": 580.1684565709825,
+      "ontario_15_19_test2024_base_mae": 581.453691399512,
+      "ontario_15_19_test2025_mae": 666.8217109522013,
+      "ontario_15_19_test2025_base_mae": 676.2755636595675,
+      "primary_criterion_met": true,
+      "brazil_guardrail_met": true,
+      "secondary_criterion_periods": [
+        "test2024",
+        "test2025"
+      ],
+      "secondary_criterion_met": true
+    }
+  ]
+}

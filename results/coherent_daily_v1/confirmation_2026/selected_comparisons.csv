@@ -1,0 +1,5 @@
+dataset,period,candidate_level,reference,reference_level,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+canada,test2026,D,xgboost,D,-7.084679381190553,-17.351507582631697,3.1140148711313365,9216,False,Inconclusive
+canada,test2026,D,lstm,D,-30.802094245243907,-41.865885395336235,-20.132119076095456,9216,True,Exploratory support
+canada,test2026,D,naive,-,-106.39724067928927,-138.945336298828,-72.48514524372054,9216,True,Exploratory support
+canada,test2026,D,single_scale_stgnn,D,-1.6192437181410932,-2.990203234689642,-0.24058842351888574,9216,False,Inconclusive

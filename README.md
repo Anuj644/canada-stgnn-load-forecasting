@@ -2,6 +2,41 @@
 
 End-to-end electricity demand forecasting system for Canadian regions using the Statistics Canada High-Frequency Electricity Data (HFED) dataset, spatio-temporal graph neural networks, and baseline models.
 
+## Active daily-curve study
+
+The current dashboard uses six sections: Forecast, Datasets, Methods and
+Evaluation, EDA and Variable Study, Models, and Results. Its active scope is
+daily naive, XGBoost, temporal LSTM, the validation-selected base-paper GAT–GRU,
+and **Multi-Scale Temporal STGNN**. Older CNN, weekly-naive, calibration and
+ensemble experiments are retained for provenance but excluded from active pages.
+
+Both datasets use 23:00 issuance, the latest 24 completed input intervals, and
+the next day's full 24-hour curve. A–D compare demand, calendar and historical
+temperature/humidity/wind inputs. Brazil-only E is a separate full-input
+day-ahead reference. No weekly lags or extra days of history are included.
+
+```powershell
+.venv/Scripts/python.exe scripts/run_logged.py results/coherent_daily_v1.log scripts/run_coherent_benchmark.py all
+.venv/Scripts/python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1
+```
+
+The runner freezes the plan and data caches, trains the full declared matrix,
+selects configurations using validation MAE, then evaluates matched keys. It
+saves per-seed forecasts, MAE/RMSE/MAPE, regional/peak/ramp diagnostics, paired
+date-block intervals and hypothesis assessments under `results/coherent_daily_v1/`.
+Re-running resumes checkpoints/completed fits; the frozen plan must match.
+Existing endpoint reproductions remain under `results/base_paper_reproduction_v1/`.
+
+The Brazilian daily task uses fixed UTC−3 from the upstream load documentation;
+the curated cross-source time join remains a recorded uncertainty. Upstream
+state loads are allocated from four regional ONS profiles using EPE annual
+weights, not independently metered hourly curves for all states. Canadian
+coverage differs by province. Historical evaluation periods have already been
+inspected, so new confirmatory claims require untouched data. No model win or
+novelty claim is presumed.
+
+The earlier workflow below documents the preserved historical experiments.
+
 ---
 
 ## Project Overview
