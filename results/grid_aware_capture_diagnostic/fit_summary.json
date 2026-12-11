@@ -1,0 +1,26 @@
+[
+  {
+    "model": "grid_aware_lstm",
+    "seed": 42,
+    "epochs": 1,
+    "best_epoch": 1,
+    "best_validation_loss": 0.008653150348308611,
+    "session_seconds": 20.814226627349854
+  },
+  {
+    "model": "grid_aware_gru",
+    "seed": 42,
+    "epochs": 1,
+    "best_epoch": 1,
+    "best_validation_loss": 0.013073714791596636,
+    "session_seconds": 12.220268249511719
+  },
+  {
+    "model": "seasonal_grid_aware",
+    "seed": 42,
+    "epochs": 1,
+    "best_epoch": 1,
+    "best_validation_loss": 0.127819457822282,
+    "session_seconds": 13.516738891601562
+  }
+]

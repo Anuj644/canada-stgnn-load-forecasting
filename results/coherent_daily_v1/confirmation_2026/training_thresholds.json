@@ -1,0 +1,36 @@
+{
+  "canada": {
+    "AB": {
+      "high_demand_90pct_mw": 10798.3916015625,
+      "absolute_hourly_ramp_90pct_mw": 273.3080749511719
+    },
+    "BC": {
+      "high_demand_90pct_mw": 8957.0,
+      "absolute_hourly_ramp_90pct_mw": 424.0
+    },
+    "NB": {
+      "high_demand_90pct_mw": 2220.0,
+      "absolute_hourly_ramp_90pct_mw": 95.0
+    },
+    "NL": {
+      "high_demand_90pct_mw": 1315.958251953125,
+      "absolute_hourly_ramp_90pct_mw": 54.899959564208984
+    },
+    "NS": {
+      "high_demand_90pct_mw": 1623.0391845703125,
+      "absolute_hourly_ramp_90pct_mw": 73.3048324584961
+    },
+    "ON": {
+      "high_demand_90pct_mw": 18472.44921875,
+      "absolute_hourly_ramp_90pct_mw": 881.5
+    },
+    "PE": {
+      "high_demand_90pct_mw": 234.10609436035156,
+      "absolute_hourly_ramp_90pct_mw": 15.00250244140625
+    },
+    "QC": {
+      "high_demand_90pct_mw": 29175.740234375,
+      "absolute_hourly_ramp_90pct_mw": 1045.8831787109375
+    }
+  }
+}

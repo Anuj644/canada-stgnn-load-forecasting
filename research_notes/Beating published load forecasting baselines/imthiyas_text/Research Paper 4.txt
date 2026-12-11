@@ -1,0 +1,591 @@
+=== PAGE 1 ===
+Energy Consumption Prediction Model for Fresh Air and Air
+Conditioning System Based on STGNN-TA
+Chao Xu1, Xiaoli Li1,2*, Kang Wang1
+1. School of Information Science and Technology, Beijing University of Technology, Beijing 100124
+E-mail: lixiaolibjut@bjut.edu.cn
+2. Beijing Key Laboratory of Computational Intelligence and Intelligent System, Beijing 100124
+Abstract: In recent years, in pursuit of a more comfortable indoor environment, an increasing number of facilities have started
+using fresh air–air conditioning systems, operating in coordination to complement each other. However, the introduction of fresh
+air systems can also lead to an increase in building operational energy consumption. Against this backdrop, there is an urgent
+need to optimize and reduce their energy consumption. This paper proposes a spatiotemporal graph neural network prediction
+model based on STGNN-TA temporal attention to predict the energy consumption of air conditioning systems with fresh air
+systems. Compared to traditional methods, it more comprehensively considers the temporal features and spatial relationships of
+energy consumption data. This study constructed relevant relational graphs and optimized the STGNN. The results show that,
+compared with traditional methods such as LSTM and GRU, STGNN-TA achieves significant breakthroughs across multiple key
+metrics.
+Key Words: Fresh Air-Air Conditioning System, Energy Consumption Forecasting, STGNN-TA, Data-driven
+1 Introduction
+With the development of the times, people’s demand for
+comfortable indoor environments is increasing. Introducing
+a fresh air system in central air conditioning systems can ef-
+fectively improve indoor air quality[1], but at the same time,
+the introduction of a fresh air system also increases the build-
+ing’s operational energy consumption. To further optimize
+the overall energy consumption of the fresh air-air condi-
+tioning system, suitable methods are needed for energy con-
+sumption prediction. Therefore, this paper proposes a spa-
+tiotemporal graph neural network prediction model based on
+STGNN-TA temporal attention, with the main goal of assist-
+ing users in formulating effective energy scheduling strate-
+gies, promoting the rational use of resources, and reducing
+energy waste and environmental impact. Traditional energy
+consumption prediction methods often overlook the correla-
+tions between features, leading to incomplete consideration
+of their impacts. Therefore, improving the accuracy and sta-
+bility of energy consumption prediction models has become
+a new focus of research.
+In the field of energy consumption prediction re-
+search, commonly used methods include Recurrent Neu-
+ral Networks (RNN), Long Short-Term Memory Networks
+(LSTM), Convolutional Neural Networks (CNN), and Gen-
+erative Adversarial Networks (GAN)[2]. RNNs pass histor-
+ical information through recurrent structures to handle time
+series data but cannot capture the spatial correlations across
+multiple areas of a building. LSTMs address these issues
+but are more complex to train and tune. CNNs have the ad-
+vantage of parameter sharing, which reduces the number of
+parameters, but their fixed kernel width makes them sensi-
+tive to the location of energy peaks. GANs learn features
+through adversarial training but face challenges such as un-
+stable training that can lead to mode collapse.
+Traditional energy consumption prediction mainly relies
+This study is supported by the National Natural Science Foundation
+of China (62373012). *The corresponding author of this paper: Xiaoli Li,
+lixiaolibjut@bjut.edu.cn.
+on classical statistical methods to obtain the variation func-
+tion of energy consumption through linear regression. This
+approach represents the current mainstream trend in energy
+consumption prediction research, which is simple to calcu-
+late and highly interpretable, but difficult to handle complex
+nonlinear relationships [3]. Statistical methods mainly use
+time series model, regression model and gray model to pre-
+dict energy consumption. When it comes to predictive per-
+formance, different methods applied to the same dataset can
+make a significant difference.
+Machine learning methods [4] are the mainstream meth-
+ods today. This approach involves preprocessing the dataset,
+selecting the appropriate model for training, evaluating and
+adjusting the model, and finally predicting and validating.
+It demonstrates its ability to provide accurate energy con-
+sumption predictions. Zhou et al. [5] proposed a two-stage
+hybrid model of ISSA-LSTM, which verified the superiority
+and effectiveness of the model in the short-term prediction of
+energy consumption of building air conditioning through ex-
+amples, but the computational efficiency and real-time per-
+formance of the two-stage structure may face challenges,
+and the generalization ability under different building types
+and climatic conditions needs to be further verified. Nabavi
+et al. [6] proposed a hybrid model DWT-LSTM that com-
+bines discrete wavelet transform and long short-term mem-
+ory network, which provides a powerful technical tool for
+improving the refinement of power system scheduling and
+energy management, but does not fully consider the coupling
+impact of non-stationarity and emergencies in power data.
+Liu Cun et al. [7] introduced the DDPG algorithm G algo-
+rithm in deep reinforcement learning into the energy con-
+sumption prediction of chillers in the high-energy consump-
+tion scenario of semiconductor factories, which provides a
+new idea for chiller energy consumption management, but
+there may be problems such as slow strategy convergence
+and hyperparameter sensitivity in dynamic and complex in-
+dustrial environments. Yuzgec et al. [8] proposed a hybrid
+model combining empirical modal decomposition and echo
+2026 lEEE 15th Data Driven Control and Learning Systems Conference 
+May 8-11, 2026, Jishou, China
+DDCLS'26
+979-8-3195-2191-0/26/$31.00 ©2026 IEEE
+155
+2026 IEEE 15th Data Driven Control and Learning Systems (DDCLS) | 979-8-3195-2191-0/26/$31.00 ©2026 IEEE | DOI: 10.1109/DDCLS71227.2026.11610522
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+state network for wind speed power prediction, using EMD
+to decompose complex raw wind power signals into a series
+of relatively stable eigenmodulus functions.However, echo
+state networks are highly dependent on the reservoir param-
+eters, and there is still room for improvement in their long-
+term prediction stability and interpretability.
+To overcome these challenges, this paper enhances the ex-
+isting Spatio-Temporal Graph Neural Network (STGNN) by
+integrating a graph construction module. This method was
+originally designed to handle spatial and temporal dependen-
+cies in spatio-temporal data modeling, but it is also effective
+in capturing complex relationships. This paper proposes a
+prediction model based on STGNN-TA, which considers the
+spatio-temporal dependencies of variables and incorporates
+a graph construction module to capture nonlinear relation-
+ships and complex dependencies, thereby accelerating the
+model’s convergence. The STGNN-TA model was evaluated
+using three sets of data from different stages and compared
+with widely used prediction models, demonstrating its supe-
+riority.
+2 Introduction to Air Conditioning Systems with
+Fresh Air
+2.1 Sources of energy consumption in air conditioning
+systems
+The energy consumption of the air conditioning system is
+mainly composed of the following parts:
+1) Chiller energy consumption: As the core cooling source
+of the system, its energy consumption accounts for about
+40% to 60% of the total system energy consumption, mainly
+including the power consumption of components such as the
+compressor, evaporator, and condenser.
+2) Fresh air system energy consumption: This includes the
+fan energy consumption of the fresh air unit and the energy
+consumption for heating and cooling load handling. Espe-
+cially under extreme weather conditions, the fresh air load
+significantly affects the total system energy consumption.
+3) Water pump and cooling tower energy consumption:
+Responsible for the transportation of chilled water and cool-
+ing water and for heat dissipation, their energy consumption
+dynamically changes with system load and operating strat-
+egy.
+4) Terminal equipment energy consumption: Such as fan
+coil units and air handling units, which have relatively low
+energy consumption but are widely distributed.
+These components are strongly coupled. For example, the
+operating efficiency of the chiller is affected by multiple fac-
+tors such as cooling water temperature and chilled water flow
+rate, while the introduction of a fresh air system changes the
+system load characteristics, further affecting the chiller’s op-
+erating status. Therefore, accurately predicting the system
+energy consumption requires fully considering the interac-
+tions between components and the effects of external envi-
+ronmental factors.
+2.2 Chiller Working Mechanism
+The chiller achieves cooling output through the refrig-
+eration cycle, which mainly includes four stages: com-
+pression, condensation, throttling, and evaporation. The
+compressor consumes electrical energy to compress the
+low-temperature, low-pressure refrigerant gas into high-
+temperature, high-pressure gas, which is the primary source
+of energy consumption in the unit. The high-temperature,
+high-pressure refrigerant exchanges heat with the cooling
+water in the condenser and condenses into high-pressure liq-
+uid refrigerant. The pressure and temperature of the refrig-
+erant are then reduced through an expansion valve, forming
+low-temperature, low-pressure liquid refrigerant, which then
+passes through the evaporator to absorb heat from the chilled
+water, evaporating into low-temperature, low-pressure re-
+frigerant gas, completing the cooling output. The mecha-
+nism of the entire system is shown in Figure 1.
+Fig. 1: Mechanism diagram of an air conditioning system
+The coefficient of performance (COP) of a unit is a key in-
+dicator for measuring its energy efficiency, defined as the ra-
+tio of cooling capacity to input power. COP is influenced by
+multiple factors such as operating load, inlet temperature of
+cooling water, and outlet temperature of chilled water, show-
+ing significant nonlinear characteristics. Under variable op-
+erating conditions, the energy consumption characteristics
+of chillers are complex, making them difficult to accurately
+represent using traditional statistical methods. In this con-
+text, data-driven spatiotemporal modeling methods provide
+a new approach for addressing this challenge.
+3 Suggested method
+To address the challenges of spatiotemporal dynamics in
+predicting the energy consumption of central air condition-
+ing systems, this paper proposes a spatiotemporal graph neu-
+ral network integrated with temporal attention.
+This method integrates temporal attention (TA) into
+spatio-temporal graph neural networks (STGNN)[9] to cre-
+ate an energy consumption prediction system for central air
+conditioning systems. The temporal attention mechanism
+analyzes long-term temporal dependencies in energy con-
+sumption data, dynamically focusing on key time points,
+while the STGNN abstracts each feature variable in the
+model input as a node in the graph, calculates the Pear-
+son correlation coefficient between every pair of variables,
+and uses it as the edge weight to construct an adjacency
+DDCLS'26
+156Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+matrix, thereby representing higher-order coupling relation-
+ships in the feature space. The combination of temporal at-
+tention mechanism and STGNN produces an efficient ap-
+proach that can simultaneously capture dynamic temporal
+patterns in energy consumption data and topological rela-
+tionships between features[10]. The model fine-tunes learn-
+ing rate, hidden layer size, and time window parameters
+through Bayesian optimization, significantly improving pre-
+diction accuracy and computational efficiency. This frame-
+work can process relevant data from inside and outside build-
+ings in real time, providing accurate and efficient energy
+consumption predictions for energy management systems.
+3.1 Core Design and Selection Criteria for Graph Con-
+volution
+Mainstream graph convolutional architectures include
+Graph Convolutional Networks (GCN), GraphSAGE, and
+Graph Attention Networks (GAT). The main reasons for
+choosing GCN in this study include[11-12]:
+1) The graph structure used in the study is clearly defined
+and stable, In subsequent work, the adjacency matrix con-
+structed based on the Pearson correlation coefficient can ad-
+equately reflect the physical coupling relationships between
+feature variables;
+2) Building energy prediction requires real-time perfor-
+mance, and GCN’s low computational cost is well-suited to
+engineering needs;
+3) The research goal focuses on fully leveraging existing
+definite relationships rather than discovering potential dy-
+namic correlations;
+4) The model already incorporates attention mechanisms
+in the temporal branch for dynamic weighting, so the spatial
+branch does not need to include additional complex mecha-
+nisms.
+GraphSAGE is a spatial-based method that generates node
+embeddings by sampling neighbors and applying aggrega-
+tion functions[13]. It has inductive learning capability and
+can scale to large graphs. However, sampling can lead to
+partial structural information loss, and the choice of ag-
+gregation function significantly affects performance, so it
+was not adopted. Similarly, GAT can adaptively adjust the
+importance of neighboring nodes through learned attention
+weights and does not require strict graph structure priors.
+However, its flexibility can easily lead to overfitting when
+the dataset is limited, and the increase in parameters adds
+computational burden[14].
+3.2 Model Architecture
+The spatiotemporal graph neural network with temporal
+attention (STGNN-TA) proposed in this paper consists of
+three core design layers:
+1) Spatial graph convolution layer. Using a two-layer fully
+connected network (16 →32→32 dimensions) and a virtual
+adjacency matrix to model each building as a single-node
+graph, it extracts spatial correlations between features;
+2) Temporal attention layer configured with a 4-head self-
+attention mechanism (32 dimensions), dynamically analyz-
+ing the importance weights of 24 historical time steps to
+address the long-term memory decay problem of traditional
+RNNs;
+3) Feature fusion layer compresses the 768-dimensional
+spatiotemporal features (32 dimensions × 24 time steps)
+through a two-layer fully connected network (768 →64→1
+dimension), ultimately outputting the energy consumption
+prediction for the next hour.
+This architecture jointly models the spatial correlations
+and temporal dynamics of energy consumption patterns
+through the collaboration of spatial graph convolution and
+temporal attention mechanisms. The virtual adjacency ma-
+trix is designed to provide an interface for multi-building ex-
+pansion, and the hierarchical feature fusion strategy balances
+the model’s expressive power and computational efficiency.
+The complete structural flowchart is shown in Figure 2.
+Fig. 2: STGNN-TA Structural Flowchart
+3.3 Spatial branch
+The spatial branch first extracts short-term temporal fea-
+tures through Temporal Convolution and then uses a Graph
+Convolution Network (GCN) to explore the spatial depen-
+dencies between feature variable nodes.In the graph convo-
+lution layer, the input features can be represented as:
+Spatial attention formula as formula (13).:
+αt ij = eReLU(||U t i −V t j ||2) PN
+k=1 eReLU(||U t i −V t k ||2) (1)
+In a graph convolutional layer, the input features can be
+represented as:
+H∈ R N× C (2)
+The adjacency matrix is denoted as:
+A∈ R N× N (3)
+The network structure uses a two-layer Graph Convolu-
+tional Network . The first layer maps the feature dimension
+from 16 to 32, while the second layer maintains 32 dimen-
+sions. Each GCN layer operates according to the propaga-
+tion rule:
+H= σ (AHW ) (4)
+DDCLS'26
+157Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+whereW = RC×C is a learnable weight matrix and σ(·)
+is an activation function. In practical implementation, A can
+be constructed according to the spatial adjacency relation-
+ships between feature variables, similarity measures, or prior
+knowledge, and it can further be normalized to improve nu-
+merical stability. In this way, GCN can perform weighted
+aggregation of each node’s representation with the features
+of its neighbors, thereby explicitly modeling spatial depen-
+dencies.
+3.4 Temporal branch
+The temporal branch first acquires basic local tempo-
+ral features through Temporal Convolution, and then intro-
+duces a Multi-Head Temporal Attention mechanism to cap-
+ture long-range temporal dependencies. For the input se-
+quence X, it is linearly mapped to obtain the query vector Q,
+key vector K, and value vector V:
+Q = XW Q, K = XW K, V = XW V (5)
+where WQ, WK, WV are learnable weight matrices. The
+formula for calculating attention weights is:
+Attention(Q, K, V) = softmax
+ QK T
+√dk
+
+(6)
+where is the scaling factor. Multi-head attention concate-
+nates the results from multiple subspaces to enhance the
+model’s representation capability. Finally, through residual
+connections and linear mapping, temporal dependency infor-
+mation is integrated into the node feature representations.
+Afterward, features obtained from the spatial and tempo-
+ral branches are concatenated along the node and time di-
+mensions:
+ht =Function (hs, Ht)(7)
+whereH s represents spatial features, H t represents tem-
+poral features, and Fusion(·) represents a fusion module con-
+sisting of a fully connected layer and a nonlinear activation
+layer.
+3.5 STGNN-TA
+This article proposes a spatio-temporal graph neural net-
+work with a temporal attention mechanism (STGNN-TA).
+The model overall adopts a dual-branch structure: the spa-
+tial branch is responsible for capturing the topological de-
+pendencies between feature variable nodes, while the tem-
+poral branch utilizes an attention mechanism to capture the
+dynamic correlations of the time series. Finally, the spatial
+features and temporal features are combined through a fea-
+ture fusion module to achieve energy consumption predic-
+tion.
+The model input is a four-dimensional tensor:
+X = RB×T ×A×C (8)
+where B represents the batch size, T is the time step, N is
+the number of nodes, and C is the input feature dimension.
+The adjacency matrix is another key input that is indepen-
+dent of the input tensor, used to describe the relationships
+between nodes, that is, the coupling relationships among the
+16 feature variables:
+A = RN ×N (9)
+Finally, the spatiotemporally fused features are mapped to
+the target output dimension through a fully connected pre-
+diction layer. The fully connected layer linearly transforms
+the input features and passes them to the next layer. Each
+input feature is multiplied by a weight, added to a bias, and
+then undergoes a nonlinear transformation through an activa-
+tion function. The output dimension of the fully connected
+layer is determined by the number of columns in the weight
+matrix. In STGNN-TA, several fully connected layers and
+activation layers are used to linearly transform input features
+and pass them to subsequent layers for further processing
+and prediction. Implementation of energy consumption pre-
+diction:
+ˆy = FC(Ht) (10)
+4 Experimental setup
+For scenarios such as fresh air-conditioning systems that
+involve multiple variables with strong coupling, relying
+solely on temporal dimension modeling can result in the loss
+of crucial spatial interaction information, thereby limiting
+prediction accuracy. To validate the advantage of STGNN-
+TA in capturing spatiotemporal dependencies, the experi-
+ments compare the system performance of LSTM, GRU,
+Random Forest (RF), and STGNN-TA.
+4.1 Dataset collection
+The proposed method uses data from the open-source
+dataset ’DeST’. This study utilizes three datasets from the
+DeST simulation platform, focusing on the energy consump-
+tion characteristics of fresh air and air conditioning sys-
+tems. The simulations cover multiple seasons and opera-
+tional strategies, with a sampling interval of 1 minute, en-
+compassing a full year of typical meteorological cycles.
+Each dataset contains 16 key input parameters. Before con-
+structing the graph-structured inputs, these 16 indicators are
+extracted from each time series to create an adjacency ma-
+trix representing the relationships between variables, thereby
+capturing the potential coupling relationships among them.
+4.2 Data preprocessing
+During the data preprocessing stage, we sequentially car-
+ried out the following key operations: first, cyclic encod-
+ing of hourly information; then, selecting sixteen core fea-
+tures, including temperature and humidity, the number of
+devices and personnel, time encoding, and the target load;
+next, applying Z-score normalization to each feature to elim-
+inate dimensional effects; finally, constructing samples us-
+ing a 24-hour sliding window—each sample contains an 16-
+dimensional input sequence for the past 24 hours and the
+actual energy consumption for the next hour.
+4.3 Implementation details
+This experiment used a building energy consumption pre-
+diction dataset, which was divided into three independent
+data groups. Within each group, the training and test sets
+were split at a ratio of 8:2. The model input uses a 24-hour
+historical time series to predict energy consumption for the
+next hour. Each time step has a feature dimension of 16,
+DDCLS'26
+158Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 5 ===
+including 14 original features and 2 time encoding features
+represented by sine and cosine of the hour. The output di-
+mension is a one-dimensional energy consumption predic-
+tion value.
+In the temporal branch, we designed a multi-head tempo-
+ral attention mechanism with 4 attention heads, each with a
+dimension of 32, and applied a dropout rate of 0.1 to prevent
+overfitting. In the spatial branch, the graph convolution mod-
+ule uses 32-dimensional input and output features and mod-
+els spatial relationships using the modified adjacency matrix.
+The features from the two branches are integrated through a
+feature fusion module, which contains a 64-dimensional hid-
+den layer and a dropout rate of 0.2, ultimately outputting a
+32-dimensional fused feature representation.
+During training, the mean squared error (MSE) was used
+as the loss function, and the Adam optimizer was employed
+for parameter optimization. The initial learning rate was set
+to 0.008, the batch size was 64, and the model was trained
+for a total of 50 epochs. The model’s weight files were saved
+every 5 epochs. A random seed of 42 was used during train-
+ing to ensure reproducibility, and GPU memory usage was
+monitored in real time. The training hyperparameters are
+shown in Table 1.
+Hyperparameter Size
+Number of hidden layers 7
+Number of hidden layer units 32
+Batch size 64
+Learning rate 0.008
+Number of attention heads in multi-head attention 4
+Training epochs 50
+Table 1: Training hyperparameters
+Evaluation Metrics: Due to the inherent temporal correla-
+tions and trend patterns in the operational data of air condi-
+tioning systems, we select metrics that can evaluate the ac-
+curacy of predictions to assess the model’s performance. We
+use three metrics to evaluate the proposed method: Mean
+Squared Error (MSE), Mean Absolute Error (MAE), and the
+Coefficient of Determination (R²). These metrics provide
+researchers with comprehensive information, revealing the
+model’s prediction accuracy for the power consumption of
+the air conditioning system from different perspectives.
+RMSE represents the average of the squared differences
+between the model’s predicted values and the actual ob-
+served values, calculated as shown in Equation (11).
+RMSE=
+vuut 1
+n
+NX
+i=1
+(yi −ˆ yi)2 (11)
+MAE represents the average absolute error of the model,
+and its calculation method is shown in equation (12). For
+practical applications of air conditioning system power con-
+sumption, the smaller the MSE and the lower the MAE, the
+more accurate the model’s predictions are for each observa-
+tion point.
+MAE= 1 n
+NX
+i=1
+|yi −ˆ yi|(12)
+R² evaluates the goodness of fit between the model and
+the data, ranging from 0 to 1. Its calculation is shown in
+Equations (10), (11), and (13). The closer R² is to 1, the
+better the model fits the observed data.
+R2 = 1−
+PN
+i=1(yi −ˆ yi)2 PN
+i=1(yi −¯ y)2
+(13)
+5 Experimental Results and Analysis
+The experimental results indicate that the STGNN-TA
+model demonstrates outstanding performance in building en-
+ergy consumption prediction tasks.As shown in Figures 3 .
+Fig. 3: Using STGNN-TA, LSTM, GRU, and RF to predict
+the loss and determination coefficients of three datasets
+Compared with individual LSTM and GRU benchmark
+models, STGNN-TA achieves significant improvements in
+key metrics: RMSE on three datasets remains stable in the
+range of 0.58-0.63, MAE is controlled within 0.43-0.46,
+markedly lower than LSTM (RMSE: 1.04-1.41, MAE: 0.83-
+1.12) and GRU (RMSE: 0.81-1.35, MAE: 0.93-0.98); R²
+consistently exceeds 0.97 (up to 0.982), significantly outper-
+forming LSTM (0.52-0.90) and GRU (0.64-0.84). This per-
+formance advantage comes from the model’s unique capabil-
+ity for spatiotemporal joint modeling, effectively capturing
+complex spatiotemporal correlations between environmental
+factors such as temperature and humidity and human activi-
+ties and equipment operations.
+Figure 4 shows the convergence dynamics of each model
+over 50 training epochs. STGNN-TA reaches stable con-
+vergence by the 15th epoch (MSE ≈0.015), converging 1.3
+times faster than LSTM and 1.4 times faster than GRU. This
+DDCLS'26
+159Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 6 ===
+efficient convergence is due to the design of the temporal at-
+tention mechanism, which adaptively focuses on key time
+steps and avoids the gradient vanishing problem of tradi-
+tional RNNs. The spatial graph convolution layer enhances
+feature interactions, increasing the feature interaction gain
+by 38.2%, significantly improving the model’s ability to cap-
+ture sudden energy consumption patterns.
+Fig. 4: MSE loss between STGNN-TA and 2 variants with-
+out the graph
+The final prediction result is shown in Figure 5. A visual
+comparison of the predicted results with the actual values
+further demonstrates that in complex operating scenarios,
+such as morning start-ups and midday energy consumption
+fluctuations, STGNN-TA’s predicted curves closely match
+the real energy consumption curves. This confirms that the
+spatiotemporal attention mechanism can effectively capture
+the transient changes in building energy usage, providing
+more reliable data support and a basis for decision-making
+in smart building energy management.
+Fig. 5: Energy consumption prediction results
+6 Conclusion
+In this article, we propose an STGNN-TA model to ad-
+dress the limitations of existing models in leveraging spa-
+tiotemporal dependencies. Compared with traditional meth-
+ods, STGNN-TA integrates a graph construction module,
+which helps to more effectively capture the relationships be-
+tween feature parameters and achieve accurate energy con-
+sumption prediction. Experimental results demonstrate the
+superiority and practical potential of this model, providing
+significant implications for data center and HV AC system
+management.
+References
+[1] A review of information on buildings’ energy consumption,
+Building, 2024, (02):46-59.
+[2] P ´erez-Lombard L, Ortiz J, Pout C. A review on buildings en-
+ergy consumption information. Energy and buildings, . 2008,
+40(3): 394-398.
+[3] Zhang C, Ma L, Han X, et al. Reconstituted data-driven
+air conditioning energy consumption prediction system em-
+ploying occupant-orientated probability model as input and
+swarm intelligence optimization algorithms. Energy , 2024,
+288: 129799.
+[4] Hall T, Rasheed K. A survey of machine learning methods
+for time series prediction[J]. Applied Sciences, 2025, 15(11):
+5957.
+[5] Zhou M, Wang L, Hu F, et al. ISSA-LSTM: A new data-driven
+method of heat load forecasting for building air conditioning.
+Energy and Buildings, 2024, 321: 114698.
+[6] Nabavi S A, Mohammadi S, Motlagh N H, et al. Deep learn-
+ing modeling in electricity load forecasting: Improved accu-
+racy by combining DWT and LSTM. Energy Reports, 2024,
+12: 2873-2900.
+[7] Cun L, Huanxin C, Hengda C, et al. Energy Consumption Pre-
+diction of Semiconductor Factory Chillers Based on Deep De-
+terministic Policy Gradient. Energy and Buildings, 2024, 321:
+114698.
+[8] Yuzgec U, Dokur E, Balci M. A novel hybrid model based
+on empirical mode decomposition and echo state network for
+wind power forecasting. Energy, 2024, 300: 131546.
+[9] Yin J, Qiu A, Fang L, et al. STGNN: A Novel Spatial-
+Temporal Graph Neural Network for Predicting Compli-
+cated Business Process Performance under Multi-Event Par-
+allelism. Expert Systems with Applications , 2025: 128391.
+[10] Zhu J, Wang D, Chen S, et al. stGNN: Spatially Informed
+Cell-Type Deconvolution Based on Deep Graph Learning and
+Statistical Modeling. Interdisciplinary Sciences: Computa-
+tional Life Sciences, 2025: 1-16.
+[11] Graham B. Spatially-sparse convolutional neural networks[J].
+arXiv preprint arXiv:1409.6070, 2014.
+[12] Zhao L, Song Y , Zhang C, et al. T-GCN: A temporal graph
+convolutional network for traffic prediction. IEEE trans-
+actions on intelligent transportation systems , 2019, 21(9):
+3848-3858.
+[13] Liu J, Ong G P, Chen X. GraphSAGE-based traffic speed fore-
+casting for segment network with sparse data. IEEE Trans-
+actions on Intelligent Transportation Systems , 2020, 23(3):
+1755-1766.
+[14] Velickovic P, Cucurull G, Casanova A, et al. Graph attention
+networks. stat, 2017, 1050(20): 10-48550.
+DDCLS'26
+160Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:23:22 UTC from IEEE Xplore.  Restrictions apply. 

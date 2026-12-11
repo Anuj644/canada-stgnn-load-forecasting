@@ -1,0 +1,61 @@
+{
+  "rule": "Per dataset: lowest validation MAE (seed-mean, level D) across variants x 8 hyperparameter configs; 'none' if no variant beats the uncorrected validation MAE. Selection computed before any test prediction is touched.",
+  "datasets": {
+    "canada": {
+      "variant": "bias_calendar_atlantic",
+      "hyper": "D_lr03",
+      "hyperparams": {
+        "n_estimators": 150,
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "min_child_weight": 1,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8
+      },
+      "validation_mae": 205.57981538031436,
+      "delta_vs_uncorrected": -2.410062661089029,
+      "feature_names": [
+        "region_AB",
+        "region_BC",
+        "region_NB",
+        "region_NL",
+        "region_NS",
+        "region_ON",
+        "region_PE",
+        "region_QC",
+        "horizon",
+        "dow",
+        "is_weekend",
+        "lag1_partner",
+        "lag3_partner"
+      ],
+      "medians": {
+        "region_AB": 0.0,
+        "region_BC": 0.0,
+        "region_NB": 0.0,
+        "region_NL": 0.0,
+        "region_NS": 0.0,
+        "region_ON": 0.0,
+        "region_PE": 0.0,
+        "region_QC": 0.0,
+        "horizon": 12.5,
+        "dow": 3.0,
+        "is_weekend": 0.0,
+        "lag1_partner": 0.8056157485821329,
+        "lag3_partner": 1.0812520298576362
+      },
+      "uncorrected_validation_mae": 207.9898780414034
+    },
+    "brazil": {
+      "variant": "none",
+      "hyper": null,
+      "hyperparams": null,
+      "validation_mae": 41.401910377864056,
+      "delta_vs_uncorrected": 0.0,
+      "feature_names": null,
+      "medians": null,
+      "uncorrected_validation_mae": 41.401910377864056
+    }
+  }
+}

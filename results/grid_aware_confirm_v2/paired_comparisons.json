@@ -1,0 +1,226 @@
+[
+  {
+    "period": "test2019",
+    "candidate": "seasonal_grid_aware",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 57.65337041296471,
+    "reference_mean_mae": 77.12689213054661,
+    "improvement_percent": 25.248679390089524,
+    "paired_mae_difference": -19.4735217175819,
+    "week_block_95pct_ci": [
+      -23.46349773770055,
+      -15.739666401970265
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "seasonal_grid_aware",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 57.65337041296471,
+    "reference_mean_mae": 77.06164697647887,
+    "improvement_percent": 25.185390301141688,
+    "paired_mae_difference": -19.408276563514157,
+    "week_block_95pct_ci": [
+      -23.890085843269866,
+      -15.456547186532077
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "seasonal_identity",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 57.972198150249206,
+    "reference_mean_mae": 77.12689213054661,
+    "improvement_percent": 24.835298624344627,
+    "paired_mae_difference": -19.154693980297406,
+    "week_block_95pct_ci": [
+      -23.14714083295085,
+      -15.424823184524355
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "seasonal_identity",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 57.972198150249206,
+    "reference_mean_mae": 77.06164697647887,
+    "improvement_percent": 24.771659541686464,
+    "paired_mae_difference": -19.08944882622966,
+    "week_block_95pct_ci": [
+      -23.52035945380595,
+      -15.101831339446612
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "residual_identity",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 50.301195546761214,
+    "reference_mean_mae": 77.12689213054661,
+    "improvement_percent": 34.78124924102951,
+    "paired_mae_difference": -26.825696583785405,
+    "week_block_95pct_ci": [
+      -30.455169303830203,
+      -23.596127140082793
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "residual_identity",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 50.301195546761214,
+    "reference_mean_mae": 77.06164697647887,
+    "improvement_percent": 34.72603101499454,
+    "paired_mae_difference": -26.76045142971766,
+    "week_block_95pct_ci": [
+      -30.982586267121945,
+      -23.3074540746357
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2019",
+    "candidate": "seasonal_grid_aware",
+    "reference": "seasonal_identity",
+    "horizon": 24,
+    "candidate_mean_mae": 57.65337041296471,
+    "reference_mean_mae": 57.972198150249206,
+    "improvement_percent": 0.5499666175468709,
+    "paired_mae_difference": -0.3188277372844961,
+    "week_block_95pct_ci": [
+      -0.5767543046676408,
+      -0.06633902394175648
+    ],
+    "lower_mae_each_seed": false,
+    "n_observations_per_seed": 117963
+  },
+  {
+    "period": "test2020",
+    "candidate": "seasonal_grid_aware",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 65.8152238948195,
+    "reference_mean_mae": 126.69917572364393,
+    "improvement_percent": 48.05394469307711,
+    "paired_mae_difference": -60.88395182882444,
+    "week_block_95pct_ci": [
+      -68.71938051979197,
+      -53.65857176691579
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "seasonal_grid_aware",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 65.8152238948195,
+    "reference_mean_mae": 99.51683567890761,
+    "improvement_percent": 33.86523652422673,
+    "paired_mae_difference": -33.7016117840881,
+    "week_block_95pct_ci": [
+      -37.80196216909722,
+      -29.411154308696844
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "seasonal_identity",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 66.163085797611,
+    "reference_mean_mae": 126.69917572364393,
+    "improvement_percent": 47.779387340351896,
+    "paired_mae_difference": -60.53608992603292,
+    "week_block_95pct_ci": [
+      -68.62200814768994,
+      -53.137446922027564
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "seasonal_identity",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 66.163085797611,
+    "reference_mean_mae": 99.51683567890761,
+    "improvement_percent": 33.51568571664891,
+    "paired_mae_difference": -33.3537498812966,
+    "week_block_95pct_ci": [
+      -37.44387143453086,
+      -29.054199803334775
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "residual_identity",
+    "reference": "grid_aware_lstm",
+    "horizon": 24,
+    "candidate_mean_mae": 56.75892957517586,
+    "reference_mean_mae": 126.69917572364393,
+    "improvement_percent": 55.201816230455705,
+    "paired_mae_difference": -69.94024614846808,
+    "week_block_95pct_ci": [
+      -78.11984248194902,
+      -62.24963078928356
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "residual_identity",
+    "reference": "grid_aware_gru",
+    "horizon": 24,
+    "candidate_mean_mae": 56.75892957517586,
+    "reference_mean_mae": 99.51683567890761,
+    "improvement_percent": 42.96550007045109,
+    "paired_mae_difference": -42.757906103731735,
+    "week_block_95pct_ci": [
+      -46.63674939225213,
+      -38.87665166965389
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  },
+  {
+    "period": "test2020",
+    "candidate": "seasonal_grid_aware",
+    "reference": "seasonal_identity",
+    "horizon": 24,
+    "candidate_mean_mae": 65.8152238948195,
+    "reference_mean_mae": 66.163085797611,
+    "improvement_percent": 0.5257643270381918,
+    "paired_mae_difference": -0.3478619027915004,
+    "week_block_95pct_ci": [
+      -0.6969315910733117,
+      0.016855994937664466
+    ],
+    "lower_mae_each_seed": true,
+    "n_observations_per_seed": 235899
+  }
+]

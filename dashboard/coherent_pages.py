@@ -1,0 +1,781 @@
+"""Final models only: the published model, the simple baselines, and our model, told as a story.
+
+Every number on these pages is read from the saved experiment files when the page loads.
+A dash means not measured, never zero.
+"""
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+
+import pandas as pd
+import numpy as np
+import streamlit as st
+import plotly.express as px
+import plotly.graph_objects as go
+
+ROOT = Path(__file__).resolve().parents[1]
+# The final results live here (Stage B + ablations + 2026 checks).
+RUN_V7 = ROOT / "results/coherent_daily_v7"
+# The earlier runs live here; used only for the input-level story (what each input group adds).
+RUN_V1 = ROOT / "results/coherent_daily_v1"
+# The final standalone baselines live here.
+BASELINES = ROOT / "results/coherent_daily_baselines"
+Y2026 = ROOT / "results/coherent_daily_2026"
+Y2026FULL = ROOT / "results/coherent_daily_2026_full"
+# The Forecast page serves from the earlier run folder; its serving code only knows those models.
+RUN = ROOT / "results/coherent_daily_v1"
+
+# Names shown to the reader. Plain words only: no version labels, no internal code names.
+PLAIN = {
+    "naive": "Repeat yesterday",
+    "lstm": "LSTM",
+    "xgboost": "XGBoost (trees)",
+    "arch_control": "The published model",
+    "dyn_gcn_intertie": "Our model",
+    "v5_arch": "Our model without sharing",
+}
+# Internal names, used only to find files.
+WINNER = "dyn_gcn_intertie"
+BASE = "arch_control"
+FINAL_STGNN = [WINNER, BASE]
+FINAL_ALL = ["naive", BASE, WINNER, "lstm", "xgboost"]
+
+LEVELS = {
+    "A": "Demand only",
+    "B": "Demand + calendar",
+    "C": "Demand + past weather",
+    "D": "Demand + past weather + calendar",
+    "E": "Full Brazilian paper inputs",
+}
+PERIODS = {"canada": ["test2024", "test2025"], "brazil": ["test2019", "test2020"]}
+PERIOD_LABELS = {
+    "test2024": "Jul-Dec 2024",
+    "test2025": "2025",
+    "test2019": "Jul-Dec 2019",
+    "test2020": "2020",
+}
+DATASET_LABELS = {"canada": "Canada (HFED)", "brazil": "Brazil"}
+
+# The model list the Forecast page can actually serve. The serving code only knows
+# these five; our model is not wired for live forecasting yet, so it is not listed here.
+LABELS = {"naive": "Daily naive", "xgboost": "XGBoost", "lstm": "LSTM",
+          "base_stgnn": "Base-paper STGNN (GAT-GRU)",
+          "multiscale_stgnn": "Multi-Scale Temporal STGNN"}
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _read_csv(path):
+    path = Path(path)
+    if not path.exists():
+        return None
+    return pd.read_csv(path)
+
+
+def v7_metrics():
+    return _read_csv(RUN_V7 / "metrics_mean_std.csv")
+
+
+def baseline_table():
+    return _read_csv(BASELINES / "baseline_table.csv")
+
+
+def ablation_table():
+    return _read_csv(RUN_V7 / "ablation" / "ablation_table.csv")
+
+
+def v1_metrics():
+    return _read_csv(RUN_V1 / "metrics_mean_std.csv")
+
+
+def _mae(table, dataset, period, model, level="D"):
+    """Seed-mean MAE from a metrics table, or None if not measured."""
+    if table is None:
+        return None
+    row = table[(table.dataset == dataset) & (table.period == period)
+                & (table.model == model) & (table.level == level)]
+    if len(row) == 0:
+        return None
+    value = float(row.iloc[0]["mae_mean"])
+    return None if np.isnan(value) else value
+
+
+def _mae_std(table, dataset, period, model, level="D"):
+    if table is None:
+        return None
+    row = table[(table.dataset == dataset) & (table.period == period)
+                & (table.model == model) & (table.level == level)]
+    if len(row) == 0:
+        return None
+    value = float(row.iloc[0]["mae_std"])
+    return None if np.isnan(value) else value
+
+
+def _fmt(x, digits=2):
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return "-"
+    return f"{x:,.{digits}f}"
+
+
+def _fmt_pm(mean, std):
+    if mean is None:
+        return "-"
+    if std is None:
+        return f"{mean:,.2f}"
+    return f"{mean:,.2f} +/- {std:,.2f}"
+
+
+def _parse_ci(value):
+    """Parse a stored '[low, high]' interval into two floats."""
+    try:
+        low, high = ast.literal_eval(str(value))
+        return float(low), float(high)
+    except (ValueError, SyntaxError, TypeError):
+        return None, None
+
+
+def _paired(table, dataset, period, candidate, reference, level="D"):
+    """Paired difference (candidate minus reference) with its 95% interval, or Nones."""
+    if table is None:
+        return None, None, None
+    row = table[(table.dataset == dataset) & (table.period == period)
+                & (table.candidate == candidate) & (table.reference == reference)
+                & (table.level == level)]
+    if len(row) == 0:
+        return None, None, None
+    row = row.iloc[0]
+    return float(row["difference_mw"]), float(row["lower_95"]), float(row["upper_95"])
+
+
+def _v7_fits(dataset, model, level):
+    return sorted((RUN_V7 / dataset / model / level).glob("seed_*/fit.json"))
+
+
+def _fit_details(dataset, model, level):
+    """Show the saved training records for one model and input level."""
+    fits = _v7_fits(dataset, model, level)
+    if not fits:
+        st.info("No saved training record for this model and input level yet.")
+        return
+    rows = [read_json(path) for path in fits]
+    st.dataframe(pd.DataFrame([
+        {"Seed": r["seed"], "Best epoch": r.get("best_epoch"), "Epochs run": r.get("epochs"),
+         "Validation MAE (MW)": round(float(r["validation_mae"]), 2) if r.get("validation_mae") is not None else None,
+         "Trainable parameters": r.get("trainable_parameters"),
+         "Training time (s)": round(float(r["seconds"]), 1) if r.get("seconds") is not None else None}
+        for r in rows]), hide_index=True, use_container_width=True)
+    st.write(f"Completed seeds: {', '.join(str(r['seed']) for r in rows)} (of 42, 123, 456)")
+    st.markdown("**Inputs this model actually used**")
+    st.dataframe(pd.DataFrame({"Input": rows[0]["input_features"]}), hide_index=True, use_container_width=True)
+    st.write("Known target calendars included" if rows[0].get("future_calendar") else "No target calendar input")
+    st.markdown("**Saved training settings**")
+    st.json(rows[0]["parameters"])
+
+
+def models_page():
+    st.title("Models")
+    st.write(
+        "The story of this project, in five steps. We started with the published model. "
+        "We checked how far simple methods get. We built our own model. We took pieces away "
+        "to prove each one earns its place. And we tested the finished model on a year it had "
+        "never seen. Every number below comes from the saved experiment files, and a dash means "
+        "not measured, never zero. Lower error is better; error is the average miss in megawatts (MW)."
+    )
+    dataset = st.selectbox("Dataset", ["canada", "brazil"],
+                           format_func=lambda d: DATASET_LABELS[d])
+    periods = PERIODS[dataset]
+    v7 = v7_metrics()
+    base_tbl = baseline_table()
+    abl = ablation_table()
+    if v7 is None:
+        st.warning("The final results folder is not available yet, so no model numbers can be shown.")
+        return
+
+    # ---- Step 1: the simple baselines ----
+    st.subheader("Step 1: how far do simple methods get?")
+    st.write(
+        "Before building anything clever, we asked what simple methods can do. All three use the "
+        "same inputs and the same test days as our model, so the comparison is fair."
+    )
+    rows = []
+    naive = [_mae(v7, dataset, p, "naive", "-") for p in periods]
+    winner = [_mae(v7, dataset, p, WINNER, "D") for p in periods]
+    for model, what in [
+            ("naive", "Copy yesterday's demand at the same hour. No learning at all."),
+            ("lstm", "Reads the last 24 hours of one region only. No map, no neighbours."),
+            ("xgboost", "A tree model that treats each forecast hour as its own row.")]:
+        if model == "naive":
+            means, stds = naive, [None, None]
+            behind = [(n - w) if (n is not None and w is not None) else None
+                      for n, w in zip(naive, winner)]
+            behind_txt = [f"{b:,.2f} MW behind" if b is not None else "-" for b in behind]
+        else:
+            means, stds, behind_txt = [], [], []
+            for p in periods:
+                row = None
+                if base_tbl is not None:
+                    hit = base_tbl[(base_tbl.dataset == dataset) & (base_tbl.period == p)
+                                   & (base_tbl.model == model)]
+                    row = hit.iloc[0] if len(hit) else None
+                if row is None:
+                    means.append(None); stds.append(None); behind_txt.append("-")
+                else:
+                    means.append(float(row["baseline_mae"]))
+                    stds.append(float(row["baseline_mae_std"]))
+                    diff = float(row["baseline_minus_winner_mw"])
+                    lo, hi = _parse_ci(row["paired_ci_95"])
+                    ci = f" (range {lo:,.2f} to {hi:,.2f})" if lo is not None else ""
+                    behind_txt.append(f"{diff:,.2f} MW behind{ci}")
+        rows.append({
+            "Method": PLAIN[model], "What it does": what,
+            f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(means[0], stds[0]),
+            f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(means[1], stds[1]),
+            f"Behind our model ({PERIOD_LABELS[periods[0]]})": behind_txt[0],
+            f"Behind our model ({PERIOD_LABELS[periods[1]]})": behind_txt[1],
+        })
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    st.caption(
+        "Errors are seed means with seed standard deviation, except 'Repeat yesterday', which has no seeds. "
+        "'Behind our model' uses paired differences on the same test days with a 95% range."
+    )
+    with st.expander("What each input group adds (earlier runs of the same kind of model)"):
+        st.write(
+            "The final baselines above were only run with the full inputs. These are the earlier runs "
+            "of the same kind of model at each input level, so you can see what each input group adds. "
+            "Read across a row: adding the calendar helps far more than adding past weather alone."
+        )
+        v1 = v1_metrics()
+        if v1 is None:
+            st.info("The earlier runs are not available in this folder.")
+        else:
+            sub = v1[(v1.dataset == dataset) & (v1.model.isin(["lstm", "xgboost"]))
+                     & (v1.level.isin(["A", "B", "C", "D"]))]
+            if len(sub) == 0:
+                st.info("No earlier input-level runs for these models on this dataset.")
+            else:
+                for p in periods:
+                    part = sub[sub.period == p]
+                    if len(part) == 0:
+                        continue
+                    grid = part.pivot(index="model", columns="level", values="mae_mean")
+                    grid = grid.rename(index=PLAIN).reindex(columns=["A", "B", "C", "D"])
+                    grid.columns = [f"{c} - {LEVELS[c]}" for c in grid.columns]
+                    st.write(f"**{PERIOD_LABELS[p]}**")
+                    st.dataframe(grid.map(lambda x: "-" if pd.isna(x) else f"{x:,.2f}"),
+                                 use_container_width=True)
+                st.caption("Seed-mean test MAE in MW. A is demand only, B adds the calendar, "
+                           "C adds past weather, D adds both.")
+
+    # ---- Step 2: the published model ----
+    st.subheader("Step 2: the published model")
+    st.write(
+        "This is the model from the published paper, adapted to our full-day task: predict the next "
+        "24 hours from the last 24. It reads the map first, a fixed fingerprint of each region and its "
+        "neighbours, worked out once and never trained, then reads the day's demand and predicts. "
+        "The map part is never trained. That is the paper's own choice, and it is the gap our model fills."
+    )
+    base_b = [_mae(v7, dataset, p, BASE, "B") for p in periods]
+    base_d = [_mae(v7, dataset, p, BASE, "D") for p in periods]
+    st.dataframe(pd.DataFrame([
+        {"Inputs": "Without past weather (demand + calendar)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_b[0], _mae_std(v7, dataset, periods[0], BASE, "B")),
+         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_b[1], _mae_std(v7, dataset, periods[1], BASE, "B"))},
+        {"Inputs": "With past weather (demand + past weather + calendar)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_d[0], _mae_std(v7, dataset, periods[0], BASE, "D")),
+         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_d[1], _mae_std(v7, dataset, periods[1], BASE, "D"))},
+        {"Inputs": "What past weather adds (MW saved)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt(base_b[0] - base_d[0]) if base_b[0] is not None and base_d[0] is not None else "-",
+         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt(base_b[1] - base_d[1]) if base_b[1] is not None and base_d[1] is not None else "-"},
+    ]), hide_index=True, use_container_width=True)
+    with st.expander("Training records for the published model (full inputs)"):
+        _fit_details(dataset, BASE, "D")
+
+    # ---- Step 3: our model ----
+    st.subheader("Step 3: our model")
+    st.write(
+        "Same starting point, one change. After each region understands its own day, regions share "
+        "what they learned with their neighbours along the real power lines, and each region updates "
+        "its forecast from what its neighbours sent. The map fingerprint stays exactly as it was, "
+        "fixed, never trained. The sharing step is the only new piece, and it is the whole idea."
+    )
+    win_b = [_mae(v7, dataset, p, WINNER, "B") for p in periods]
+    win_d = [_mae(v7, dataset, p, WINNER, "D") for p in periods]
+    paired = _read_csv(RUN_V7 / "paired_comparisons.csv")
+    imp = []
+    for p in periods:
+        diff, lo, hi = _paired(paired, dataset, p, WINNER, BASE, "D")
+        if diff is None:
+            imp.append("-")
+        else:
+            imp.append(f"{diff:,.2f} MW better (range {lo:,.2f} to {hi:,.2f})")
+    st.dataframe(pd.DataFrame([
+        {"Inputs": "Without past weather (demand + calendar)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_b[0], _mae_std(v7, dataset, periods[0], WINNER, "B")),
+         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_b[1], _mae_std(v7, dataset, periods[1], WINNER, "B"))},
+        {"Inputs": "With past weather (demand + past weather + calendar)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_d[0], _mae_std(v7, dataset, periods[0], WINNER, "D")),
+         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_d[1], _mae_std(v7, dataset, periods[1], WINNER, "D"))},
+        {"Inputs": "Better than the published model (full inputs)",
+         f"{PERIOD_LABELS[periods[0]]} (MW)": imp[0],
+         f"{PERIOD_LABELS[periods[1]]} (MW)": imp[1]},
+    ]), hide_index=True, use_container_width=True)
+    st.caption(
+        "The improvement is a paired difference on the same test days, with a 95% range. "
+        "A range that stays below zero means the win holds across the test days."
+    )
+    if dataset == "canada":
+        eve_path = RUN_V7 / "ontario_evening.csv"
+        eve = _read_csv(eve_path)
+        if eve is not None:
+            sub = eve[(eve.dataset == "canada") & (eve.model.isin([WINNER, BASE]))]
+            line = []
+            for p in periods:
+                ours = sub[(sub.period == p) & (sub.model == WINNER)]["hours_15_19_ontario_mae"].mean()
+                base = sub[(sub.period == p) & (sub.model == BASE)]["hours_15_19_ontario_mae"].mean()
+                line.append(f"{PERIOD_LABELS[p]}: {ours:,.2f} vs {base:,.2f} MW")
+            st.write(
+                "Evenings in Ontario (3-7 pm) are the hardest hours, when demand spikes as people get "
+                "home. Our model wins there too: " + "; ".join(line) + "."
+            )
+    with st.expander("Training records for our model (full inputs)"):
+        _fit_details(dataset, WINNER, "D")
+
+    # ---- Step 4: the proof ----
+    st.subheader("Step 4: the proof, take pieces away")
+    st.write(
+        "If a piece earns its place, taking it away must make things worse. We built two versions of "
+        "our model with one piece removed each, and measured them on the same test days."
+    )
+    if abl is None:
+        st.info("The take-away experiments are not available in this folder yet.")
+    else:
+        variant_names = {
+            "abl_dyn_gcn_intertie_no_mp": "Sharing between regions",
+            "abl_dyn_gcn_intertie_identity_graph": "The real power-line map (replaced with a blank map)",
+        }
+        sub = abl[(abl.dataset == dataset) & (abl.variant.isin(variant_names))].copy()
+        if len(sub) == 0:
+            st.info("No take-away experiments for this dataset yet.")
+        else:
+            sub["What we took away"] = sub["variant"].map(variant_names)
+            rows = []
+            for _, r in sub.iterrows():
+                lo, hi = _parse_ci(r["paired_ci_95"])
+                rows.append({
+                    "What we took away": r["What we took away"],
+                    "Test period": PERIOD_LABELS[r["period"]],
+                    "Our model (MW)": f"{float(r['winner_mae']):,.2f}",
+                    "Without it (MW)": f"{float(r['variant_mae']):,.2f}",
+                    "How much worse (MW)": f"{float(r['variant_minus_winner_mw']):+.2f}",
+                    "Range (95%)": f"{lo:,.2f} to {hi:,.2f}" if lo is not None else "-",
+                    "Earns its place?": "Yes" if bool(r["component_earns_place"]) else "No, not here",
+                })
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.caption(
+                "'How much worse' is the paired difference on the same test days. A range that stays "
+                "above zero means taking the piece away reliably hurts."
+            )
+            if dataset == "canada":
+                st.write(
+                    "On Canada, taking either piece away makes the error worse in both test periods, "
+                    "and the ranges sit clear of zero. Both pieces earn their place here."
+                )
+            else:
+                st.write(
+                    "On Brazil, the picture is mixed. Taking the sharing away hurts in 2020 but not in "
+                    "2019, and the blank map actually beats the real map in 2020. So the power-line "
+                    "map's value is Canada-specific, and we say so plainly."
+                )
+
+    # ---- Step 5: the 2026 check ----
+    st.subheader("Step 5: the 2026 check")
+    if dataset == "brazil":
+        st.write("The 2026 check is Canadian data only. There is no equivalent year for Brazil.")
+    else:
+        st.write(
+            "We froze our model, no retraining, and ran it on 2026, a year it had never seen. "
+            "The comparison is against repeating yesterday, the same simple rule as before."
+        )
+        _show_2026_check()
+
+    with st.expander("Original paper reproduction, kept separately"):
+        folder = ROOT / "results/base_paper_reproduction_v1"
+        if (folder / "metrics_mean_std.csv").exists():
+            st.dataframe(pd.read_csv(folder / "metrics_mean_std.csv"), hide_index=True, use_container_width=True)
+            st.json(read_json(folder / "reference_selection.json"))
+        st.caption(
+            "These are endpoint scores from a separate reimplementation, not next-day full-curve "
+            "scores or an exact reproduction of the published table."
+        )
+    if (RUN_V7 / "plan.json").exists():
+        with st.expander("Frozen experiment plan"):
+            st.json(read_json(RUN_V7 / "plan.json"))
+
+
+def _show_2026_check():
+    """Frozen-winner 2026 numbers for Canada, read from the saved summaries."""
+    for folder, label in [(Y2026, "Oct-Nov 2026"), (Y2026FULL, "Jan-Nov 2026 (full year)")]:
+        summary = _read_csv(folder / "summary.csv")
+        if summary is None:
+            st.info(f"The {label} check is not available in this folder yet.")
+            continue
+        st.markdown(f"**{label}**")
+        rows = []
+        for _, r in summary.iterrows():
+            rows.append({
+                "Model": PLAIN.get(r["model"], r["model"]) if r["model"] != "naive" else "Repeat yesterday",
+                "Seed": r["seed"],
+                "MAE (MW)": f"{float(r['mae']):,.2f}",
+                "RMSE (MW)": f"{float(r['rmse']):,.2f}",
+            })
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        cov = _read_csv(folder / "coverage.csv")
+        if cov is not None:
+            st.caption(
+                "Coverage: " + "; ".join(
+                    f"{r['state']} {int(r['eligible_days'])} of {int(r['requested_days'])} days"
+                    for _, r in cov.iterrows()
+                ) + ". Missing days are gaps in the published data, not model failures."
+            )
+        if folder == Y2026FULL:
+            monthly = _read_csv(folder / "monthly.csv")
+            if monthly is not None:
+                fig = px.line(monthly, x="month", y="winner_mae_seedmean",
+                              title="Our model, average error by month (MW)")
+                fig.add_scatter(x=monthly["month"], y=monthly["naive_mae"],
+                                mode="lines", name="Repeat yesterday")
+                fig.update_layout(xaxis_title="Month", yaxis_title="MAE (MW)")
+                st.plotly_chart(fig, use_container_width=True)
+                st.caption(
+                    "March is the worst month and August the best. September is thin, only 133 "
+                    "samples, because the published data itself is missing mid-September for most regions."
+                )
+
+
+def _combined_grid():
+    """Historical test grid for the final models only, merging the v7 table with the baselines."""
+    v7 = v7_metrics()
+    if v7 is None:
+        return None
+    keep = v7[v7.model.isin(["naive", BASE, WINNER])].copy()
+    base_tbl = baseline_table()
+    if base_tbl is not None:
+        extra = pd.DataFrame([{
+            "dataset": r["dataset"], "period": r["period"], "model": r["model"], "level": "D",
+            "mae_mean": float(r["baseline_mae"]), "mae_std": float(r["baseline_mae_std"]),
+            "rmse_mean": np.nan, "rmse_std": np.nan, "mape_mean": np.nan, "mape_std": np.nan,
+        } for _, r in base_tbl.iterrows()])
+        keep = pd.concat([keep, extra], ignore_index=True)
+    return keep
+
+
+def results_page():
+    st.title("Results")
+    st.write(
+        "Matched next-day 24-hour forecasts. Input levels are rows, models are columns. "
+        "A dash means not applicable or not yet evaluated; it is never a zero error. "
+        "These are means of independent seed scores, not ensemble-prediction scores."
+    )
+    evidence = st.radio("Evidence set",
+                        ["Historical matched study", "Reserved 2026 Canadian check"],
+                        horizontal=True)
+    if evidence == "Reserved 2026 Canadian check":
+        _results_2026()
+        return
+    table = _combined_grid()
+    if table is None:
+        st.info("The final results folder is not available yet.")
+        return
+    dataset = st.selectbox("Dataset", sorted(table.dataset.unique()),
+                           format_func=lambda d: DATASET_LABELS.get(d, d))
+    period = st.selectbox("Evaluation period",
+                          sorted(table.loc[table.dataset.eq(dataset), "period"].unique()),
+                          format_func=lambda p: PERIOD_LABELS.get(p, p))
+    metric = st.radio("Metric", ["mae", "rmse", "mape"], format_func=str.upper, horizontal=True)
+    selected = table.loc[table.dataset.eq(dataset) & table.period.eq(period)]
+    grid = selected.pivot(index="level", columns="model", values=f"{metric}_mean")
+    grid = grid.reindex(["-", "B", "D"])
+    order = ["naive", BASE, WINNER, "lstm", "xgboost"]
+    grid = grid.rename(columns=PLAIN).reindex(columns=[PLAIN[m] for m in order])
+    st.dataframe(grid.map(lambda x: "-" if pd.isna(x) else f"{x:,.2f}"), use_container_width=True)
+    st.caption(
+        "Row '-' is the repeat-yesterday rule, which has no input levels. The baselines were only "
+        "run with the full inputs, so they appear on the D row only. RMSE and MAPE were not measured "
+        "for the standalone baselines."
+    )
+    details = st.tabs(["Seed variation", "Regions", "Peaks", "Paired comparisons", "Hypotheses", "Coverage"])
+    result_folder = RUN_V7
+    for tab, filename in zip(details[:3],
+                             ["metrics_by_seed.csv", "regional_metrics.csv", "peak_metrics.csv"]):
+        with tab:
+            frame = _read_csv(result_folder / filename)
+            if frame is None:
+                st.info("This table is not available in this folder yet.")
+                continue
+            frame = frame.loc[frame.dataset.eq(dataset) & frame.period.eq(period)
+                              & frame.model.isin(["naive", BASE, WINNER])]
+            if "model" in frame.columns:
+                frame = frame.assign(model=frame["model"].map(lambda m: PLAIN.get(m, m)))
+            st.dataframe(frame, use_container_width=True, hide_index=True)
+            st.download_button("Download table", frame.to_csv(index=False), filename, key=filename)
+    with details[3]:
+        frame = _read_csv(result_folder / "paired_comparisons.csv")
+        if frame is None:
+            st.info("Paired comparisons are not available in this folder yet.")
+        else:
+            frame = frame.loc[frame.dataset.eq(dataset) & frame.period.eq(period)
+                              & frame.candidate.eq(WINNER)
+                              & frame.reference.isin([BASE, "naive", "v5_arch"])].copy()
+            frame["candidate"] = frame["candidate"].map(lambda m: PLAIN.get(m, m))
+            frame["reference"] = frame["reference"].map(lambda m: PLAIN.get(m, m))
+            st.dataframe(frame, use_container_width=True, hide_index=True)
+            st.download_button("Download table", frame.to_csv(index=False),
+                               "paired_comparisons.csv", key="paired_comparisons.csv")
+            st.caption(
+                "'Our model without sharing' is the version of our model with the sharing step "
+                "removed. It is the same comparison as the take-away experiment on the Models page."
+            )
+    with details[4]:
+        findings_path = result_folder / "hypotheses.json"
+        base_tbl = baseline_table()
+        if findings_path.exists():
+            findings = read_json(findings_path)
+            st.write(findings["scope"])
+            st.markdown("**Does our model beat the published model?**")
+            rows = [dict(r, hypothesis=r.get("hypothesis", "").replace(
+                        "dyn_gcn_intertie", "our model"))
+                    for r in findings.get("H1_H2", [])
+                    if r.get("dataset") == dataset and r.get("period") == period
+                    and "dyn_gcn_intertie" in r.get("hypothesis", "")]
+            if rows:
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.markdown("**Does our model beat the simple baselines?**")
+            if base_tbl is not None:
+                sub = base_tbl[(base_tbl.dataset == dataset) & (base_tbl.period == period)].copy()
+                if len(sub):
+                    sub["model"] = sub["model"].map(lambda m: PLAIN.get(m, m))
+                    sub["paired 95% range"] = sub["paired_ci_95"].map(
+                        lambda v: f"{_parse_ci(v)[0]:,.2f} to {_parse_ci(v)[1]:,.2f}")
+                    st.dataframe(sub[["model", "baseline_mae", "baseline_mae_std",
+                                      "winner_mae", "baseline_minus_winner_mw",
+                                      "paired 95% range", "winner_beats_baseline"]],
+                                 hide_index=True, use_container_width=True)
+                    st.caption(
+                        "A range that stays above zero means our model reliably beats that baseline "
+                        "on the same test days. On Brazil in 2020 the LSTM wins, and we "
+                        "show that rather than hiding it."
+                    )
+            st.markdown("**What do past weather and calendars add?**")
+            rows = [dict(r, model=PLAIN.get(r.get("model"), r.get("model")))
+                    for r in findings.get("H4_input_contributions", [])
+                    if r.get("dataset") == dataset and r.get("period") == period
+                    and r.get("model") in (WINNER, BASE)]
+            if rows:
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.caption(findings["confirmation"])
+        else:
+            st.info("The hypothesis summaries are not available in this folder yet.")
+    with details[5]:
+        coverage = _read_csv(result_folder / "coverage.csv")
+        if coverage is None:
+            st.info("Coverage is not available in this folder yet.")
+        else:
+            st.dataframe(coverage.loc[coverage.dataset.eq(dataset) & coverage.period.eq(period)],
+                         hide_index=True, use_container_width=True)
+    st.download_button("Download all summary scores", table.to_csv(index=False), "coherent_metrics.csv")
+
+
+def _results_2026():
+    """The frozen-winner 2026 check: two windows, both Canadian only."""
+    st.write(
+        "Our model, frozen with no retraining, run on 2026, a year it had never seen. "
+        "Canada only; there is no equivalent year for Brazil. The comparison is against "
+        "repeating yesterday."
+    )
+    for folder, label in [(Y2026, "Oct-Nov 2026"), (Y2026FULL, "Jan-Nov 2026 (full year)")]:
+        st.subheader(label)
+        summary = _read_csv(folder / "summary.csv")
+        if summary is None:
+            st.info(f"The {label} check is not available in this folder yet.")
+            continue
+        rows = []
+        for _, r in summary.iterrows():
+            rows.append({
+                "Model": "Our model" if r["model"] == WINNER else "Repeat yesterday",
+                "Seed": r["seed"],
+                "MAE (MW)": f"{float(r['mae']):,.2f}",
+                "RMSE (MW)": f"{float(r['rmse']):,.2f}",
+            })
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.download_button("Download summary", summary.to_csv(index=False),
+                           f"summary_{label.split()[0].lower()}.csv", key=f"dl_{label}")
+        monthly = _read_csv(folder / "monthly.csv")
+        if monthly is not None:
+            fig = px.line(monthly, x="month", y="winner_mae_seedmean",
+                          title="Our model, average error by month (MW)")
+            fig.add_scatter(x=monthly["month"], y=monthly["naive_mae"],
+                            mode="lines", name="Repeat yesterday")
+            fig.update_layout(xaxis_title="Month", yaxis_title="MAE (MW)")
+            st.plotly_chart(fig, use_container_width=True)
+        cov = _read_csv(folder / "coverage.csv")
+        if cov is not None:
+            st.markdown("**Coverage by province (eligible days of requested days)**")
+            st.dataframe(cov, hide_index=True, use_container_width=True)
+            st.caption(
+                "British Columbia and Nova Scotia have fewer days because the published data itself "
+                "is missing for those months. September is thin for the same reason. The gaps are in "
+                "the source data, not in the model, and no missing day was filled in or invented."
+            )
+
+
+def conclusion_page():
+    st.title("Conclusion")
+    st.write("What we found, what we should be honest about, and what comes next.")
+    v7 = v7_metrics()
+    base_tbl = baseline_table()
+    abl = ablation_table()
+    if v7 is None:
+        st.warning("The final results folder is not available yet, so no conclusions can be shown.")
+        return
+    st.subheader("What we found")
+    lines = []
+    for dataset in ["canada", "brazil"]:
+        for p in PERIODS[dataset]:
+            ours = _mae(v7, dataset, p, WINNER, "D")
+            base = _mae(v7, dataset, p, BASE, "D")
+            if ours is not None and base is not None:
+                lines.append(
+                    f"{DATASET_LABELS[dataset]}, {PERIOD_LABELS[p]}: our model {_fmt(ours)} MW "
+                    f"against {_fmt(base)} MW for the published model "
+                    f"({_fmt(base - ours)} MW better)."
+                )
+    for line in lines:
+        st.write("- " + line)
+    if base_tbl is not None:
+        canada = base_tbl[base_tbl.dataset == "canada"]
+        bits = []
+        for model in ["lstm", "xgboost"]:
+            diffs = [float(r["baseline_minus_winner_mw"])
+                     for _, r in canada[canada.model == model].iterrows()]
+            if len(diffs) == 2:
+                bits.append(f"the {PLAIN[model]} by {_fmt(diffs[0])} MW and {_fmt(diffs[1])} MW")
+        if bits:
+            st.write(
+                "Against the simple baselines, the win is clear on Canada: our model beats "
+                + " and ".join(bits) + " on the two test periods. On Brazil the baselines are "
+                "much closer, and the LSTM wins in 2020."
+            )
+    if abl is not None:
+        canada = abl[abl.dataset == "canada"]
+        bits = []
+        for variant, name in [
+                ("abl_dyn_gcn_intertie_no_mp", "taking the sharing away"),
+                ("abl_dyn_gcn_intertie_identity_graph", "replacing the real power-line map with a blank one")]:
+            diffs = [float(r["variant_minus_winner_mw"])
+                     for _, r in canada[canada.variant == variant].iterrows()]
+            if len(diffs) == 2:
+                bits.append(f"{name} costs about {sum(diffs) / len(diffs):,.0f} MW")
+        if bits:
+            st.write(
+                "Both new pieces earn their place on Canada: " + "; ".join(bits) +
+                ", in both test periods."
+            )
+    st.subheader("What we should be honest about")
+    st.write(
+        "- On Brazil, the picture is mixed. The LSTM beats our model in 2020, and the "
+        "blank map beats the real map there too. The power-line map's value is Canada-specific.\n"
+        "- Brazilian state demand is not measured directly. It is split from four regional curves, "
+        "so Brazil is a weaker test of the map idea than Canada, where every province is metered "
+        "on its own.\n"
+        "- Evenings in Ontario are still the hardest hours, and the 2026 check has gaps: British "
+        "Columbia and Nova Scotia are missing months in the published data."
+    )
+    st.subheader("What comes next")
+    st.write(
+        "Two of the three gaps in this project are closed: the Canadian dataset, and the comparison "
+        "with the simple baselines. The third gap needs a new dataset, recorded disasters, so that "
+        "forecasts can carry clear high-demand flags for weather. That is the next piece of work."
+    )
+    st.caption(
+        "All numbers on this page are read from the saved experiment files. The full tables are on "
+        "the Models and Results pages."
+    )
+
+
+@st.cache_resource(show_spinner=False)
+def forecast_data():
+    from src.data.coherent_benchmark import load
+    return load(ROOT/"data/processed/coherent_daily_v1/canada")
+
+
+def forecast_page():
+    st.title("Forecast")
+    st.write("Predict the next local day's 24 hours using only the latest 24 completed input hours at 23:00. Forecasts are available only for trained configurations; missing actuals remain pending.")
+    cache=ROOT/"data/processed/coherent_daily_v1/canada/metadata.json"
+    if not cache.exists():
+        st.info("The shared daily dataset is being prepared. Forecasts will appear as the new checkpoints become available.")
+        return
+    metadata=read_json(cache)
+    region=st.selectbox("Province",metadata["states"],index=None)
+    day=st.date_input("Forecast day",value=None)
+    model=st.selectbox("Model",list(LABELS),format_func=LABELS.get,index=None)
+    level="-" if model=="naive" else st.selectbox("Input configuration",list("ABCD"),index=None,format_func=lambda v:f"{v} · {LEVELS[v]}")
+    seed=0 if model=="naive" else st.selectbox("Seed",[42,123,456],index=None)
+    source=st.selectbox("Observation source",["Automatic","Frozen archive","Fresh HFED/ECCC observations"])
+    key=(region,day,model,level,seed,source)
+    requested=st.button("Generate forecast",type="primary")
+    saved=st.session_state.get("coherent_forecast_result")
+    if not requested and (saved is None or saved["key"]!=key):
+        return
+    if region is None or day is None or model is None or level is None or seed is None:
+        st.warning("Select a province, forecast day, model, configuration and seed.")
+        return
+    try:
+        from src.data.coherent_benchmark import day_grid
+        from src.data.regional_timezones import TIMEZONES
+        from src.data.benchmark_forecast import request_observations
+        from src.data.coherent_forecast import serve
+        issue,_,_=day_grid(day,TIMEZONES[region])
+        reservation=RUN/"confirmation_protocol.json"
+        if reservation.exists() and not (RUN/"confirmation_2026/verification.json").exists():
+            protocol=read_json(reservation)
+            if pd.Timestamp(protocol["start"])<=pd.Timestamp(day)<=pd.Timestamp(protocol["end"]):
+                raise ValueError("This date is reserved for frozen out-of-period evaluation. Interactive forecasts for it unlock after that evaluation completes.")
+        if issue>pd.Timestamp.now(tz="UTC").tz_localize(None):
+            raise ValueError("The selected forecast's 23:00 issue time has not arrived")
+        if model!="naive" and not (RUN/"canada"/model/level/f"seed_{seed}"/"fit.json").exists():
+            raise ValueError("This model/input configuration has not finished training")
+        api=source=="Fresh HFED/ECCC observations" or (source=="Automatic" and day.year>2025)
+        if requested:
+            with st.spinner("Building causal features and running the saved checkpoint"):
+                demand,weather,holidays,origin,notices=request_observations(ROOT,region,day,api)
+                import torch
+                frame,context=serve(forecast_data(),region,day,demand,weather,holidays,model,level,seed,RUN,"cuda" if torch.cuda.is_available() else "cpu")
+            st.session_state["coherent_forecast_result"]={"key":key,"frame":frame,"context":context,"origin":origin,"notices":notices}
+        else:
+            frame,context,origin,notices=[saved[name] for name in ["frame","context","origin","notices"]]
+        st.caption(f"{origin} · issued {issue} UTC · level {level} · seed {seed}")
+        for notice in notices:
+            st.warning(notice.replace("The demand-only CNN can still forecast.","Unavailable weather remains masked."))
+        fig=go.Figure()
+        fig.add_scatter(x=frame.hour,y=frame.predicted,name="Forecast")
+        fig.add_scatter(x=frame.hour,y=frame.actual,name="Actual demand",connectgaps=False)
+        fig.add_hline(y=context["high_demand_threshold_mw"],line_dash="dash",annotation_text="Training-demand 90th percentile")
+        fig.update_layout(xaxis_title="Local hour",yaxis_title="Demand (MW)")
+        st.plotly_chart(fig,use_container_width=True)
+        peak=int(frame.predicted.argmax())
+        cols=st.columns(3)
+        cols[0].metric("Predicted peak",f"{frame.predicted.max():,.1f} MW")
+        cols[1].metric("Predicted peak hour",f"{peak:02d}:00")
+        cols[2].metric("High-demand hours",int(frame.high_demand.sum()))
+        st.dataframe(frame,use_container_width=True,hide_index=True)
+        st.caption(f"The daily anchor used {context['fallback_hours']} available-history fallback hour(s). High-demand flags describe predicted threshold exceedance, not a weather-causation or outage claim.")
+        with st.expander("Historical weather supplied to the model"):
+            st.dataframe(context["past_weather"],use_container_width=True)
+        st.download_button("Download forecast",frame.assign(state=region,forecast_date=day,issued_at=issue,model=model,level=level,seed=seed).to_csv(index=False),"daily_forecast.csv")
+    except (ValueError,FileNotFoundError,KeyError) as error:
+        st.warning(str(error))

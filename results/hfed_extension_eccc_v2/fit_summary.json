@@ -1,0 +1,59 @@
+[
+  {
+    "model": "grid_aware_lstm",
+    "seed": 42,
+    "best_epoch": 52,
+    "epochs": 62,
+    "validation_loss": 0.0015772199656745552
+  },
+  {
+    "model": "grid_aware_gru",
+    "seed": 42,
+    "best_epoch": 45,
+    "epochs": 55,
+    "validation_loss": 0.0017359957077168378
+  },
+  {
+    "model": "seasonal_identity",
+    "seed": 42,
+    "best_epoch": 40,
+    "epochs": 50,
+    "validation_loss": 0.1241892736055488
+  },
+  {
+    "model": "seasonal_grid_aware",
+    "seed": 42,
+    "best_epoch": 40,
+    "epochs": 50,
+    "validation_loss": 0.12505345761075354
+  },
+  {
+    "model": "residual_identity",
+    "seed": 42,
+    "best_epoch": 35,
+    "epochs": 45,
+    "validation_loss": 0.11241114884570769
+  },
+  {
+    "model": "xgboost",
+    "seed": 42,
+    "epochs": 500,
+    "best_epoch": 500,
+    "validation_loss": 256.2133446999551,
+    "n_features": 86
+  },
+  {
+    "model": "naive_day_available",
+    "seed": 42,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  },
+  {
+    "model": "naive_week",
+    "seed": 42,
+    "epochs": 0,
+    "best_epoch": 0,
+    "validation_loss": null
+  }
+]

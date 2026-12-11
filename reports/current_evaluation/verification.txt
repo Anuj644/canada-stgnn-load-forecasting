@@ -1,0 +1,3 @@
+Frozen research assets verified.
+Verified 44 aggregate rows against their per-seed metrics.
+This verifies saved score aggregation; predictions and model inference are not replayed.

@@ -1,0 +1,1034 @@
+
+PAGE 1
+Graph Neural Networks for Electricity Load Forecasting
+Eloi Campagnea,b,∗, Yvenn Amara-Oualib, Yannig Goudeb, Itai Zehavia,b, Argyris Kalogeratosa
+aCentre Borelli, Ecole Normale Supérieure Paris-Saclay, Gif-sur-Yvette, France
+bEDF Lab, Palaiseau, France
+Abstract
+Forecasting electricity demand is increasingly challenging as energy systems become more decen-
+tralized and intertwined with renewable sources. Graph Neural Networks (GNNs) have recently
+emerged as a powerful paradigm to model spatial dependencies in load data while accommodat-
+ing complex non-stationarities. This paper introduces a comprehensive framework that integrates
+graph-based forecasting with attention mechanisms and ensemble aggregation strategies to en-
+hance both predictive accuracy and interpretability. Several GNN architectures—including Graph
+Convolutional Networks, GraphSAGE, APPNP, and Graph Attention Networks—are systemati-
+cally evaluated on synthetic, regional (France), and fine-grained (UK) datasets. Empirical results
+demonstrate that graph-aware models consistently outperform conventional baselines such as Feed
+Forward Neural Networks and foundation models like TiREX. Furthermore, attention layers provide
+valuable insights into evolving spatial interactions driven by meteorological and seasonal dynamics.
+Ensemble aggregation, particularly through bottom-up expert combination, further improves ro-
+bustness under heterogeneous data conditions. Overall, the study highlights the complementarity
+between structural modeling, interpretability, and robustness, and discusses the trade-offs between
+accuracy, model complexity, and transparency in graph-based electricity load forecasting.
+Keywords:Attention mechanisms, Expert aggregation, Interpretability, Spatial-temporal models,
+Graph-based models
+1. Introduction
+The stability of power systems depends critically on maintaining an equilibrium between gen-
+eration and demand, a task complicated by the fact that electricity cannot be stored efficiently
+and must therefore be produced in real time. While ongoing research explores ways to enhance
+the flexibility of various generation technologies, including nuclear energy (Beja-Battais, Grossetête
+& Vayatis, 2025), accurate short-term demand forecasts remain indispensable for market partici-
+pants and system operators. The transition toward decentralized grid architectures introduces novel
+sources of uncertainty, adding complexity to forecasting tasks. At the same time, the growing share
+of intermittent renewable resources, such as wind and solar power, amplifies variability at multiple
+spatial scales due to the heterogeneous distribution of production sites. External shocks, notably
+the Covid-19 crisis and subsequent economic downturn, have further disrupted traditional load
+∗Corresponding author
+Email address:eloi.campagne@ens-paris-saclay.fr(Eloi Campagne)
+arXiv:2507.03690v3  [cs.LG]  3 Nov 2025
+
+PAGE 2
+patterns, underscoring the importance of methods capable of handling non-stationary behaviors
+(Alasali, Nusair, Alhmoud & Zarour, 2021). Fortunately, the increasing availability of geolocated
+and disaggregated load data provides new opportunities for models that can leverage such infor-
+mation to reduce forecast uncertainty (Obst, De Vilmarest & Goude, 2021; de Vilmarest & Goude,
+2021). Parallel advances in adaptive forecasting techniques have also shown promise, demonstrat-
+ing measurable improvements in predictive accuracy for aggregate electricity demand (Brégère &
+Huard, 2022; Antoniadis, Gaucher & Goude, 2022). In this work, we present a unified framework
+that integrates graph-based forecasting, attention mechanisms, and ensemble aggregation strategies
+for electricity demand prediction. Our contributions are threefold:
+•we benchmark a broad range of GNN architectures—including GCN, GraphSAGE, APPNP,
+andattention-basedvariants—onsynthetic, regional(France), andfine-grained(UK)datasets;
+•we analyze the explanatory power of attention weights, highlighting evolving patterns of
+spatial interactions linked to external drivers;
+•we show that ensemble aggregation consistently enhances robustness of forecasts, with learned
+bottom-up strategies systematically outperforming naive baselines.
+This study thus bridges the gap between predictive performance, interpretability, and robustness,
+providing insights for the deployment of graph-based methods in operational forecasting.
+Reproducibility and Open Resources.All experiments, datasets, and hyperparameter configurations
+used in this study are made openly available. The complete implementation, including data pre-
+processing scripts, graph construction pipelines, and training procedures, is hosted on GitHub.
+Processed datasets (French regional load and UK residential subsets), along with synthetic bench-
+marks, can be accessed via Zenodo. The codebase is built around thePyTorch Geometriclibrary
+(Fey & Lenssen, 2019; Fey, Sunil, Nitta, Puri, Shah, Stojanovič, Bendias, Barghi, Kocijan, Zhang
+et al., 2025), which provides modular and efficient implementations of graph neural network layers
+and message passing schemes.
+2. Related W ork
+Forecasting electricity demand and renewable generation is a central task for energy system
+management, as accurate predictions guide decisions on market operations and grid optimization.
+Probabilisticapproacheshavebeenwidelyinvestigatedinthiscontext. GeneralizedAdditiveModels
+(GAMs) have long been effective for conditional mean forecasting (Fan & Hyndman, 2010, 2011;
+Pierrot & Goude, 2011), and extensions such as quantile GAMs (Fasiolo, Wood, Zaffran, Nedellec
+& Goude, 2021) or Generalized Additive Models for Location Scale and Shape (GAMLSS) (Gilbert,
+Browell & Stephen, 2023) allow the modeling of entire distributions. While these models perform
+well under stationary conditions, recent structural shifts—including the Covid-19 crisis (Jiang,
+Van Fan & Klemeš, 2021) and the surge in European electricity prices (Doumèche, Allioux, Goude
+& Rubrichi, 2023)—highlight their limitations in highly dynamic environments. To address this
+issue, adaptive extensions of GAMs combining online learning and filtering techniques have been
+proposed, improving robustness to evolving data regimes (de Vilmarest, Browell, Fasiolo, Goude &
+Wintenberger, 2023). Nevertheless, these approaches are primarily designed for aggregated demand,
+whereas the increasing decentralization of electricity networks calls for methods capable of handling
+spatially distributed signals (Williams & Short, 2020).
+2
+
+PAGE 3
+Deep learning has proven highly versatile for energy applications, particularly when rich and
+heterogeneous datasets are available (Massaoudi, Abu-Rub, Refaat, Chihi & Oueslati, 2021). Re-
+current Neural Networks (RNNs), and in particular Long Short-Term Memory (LSTM) models,
+have achieved strong performance by capturing temporal dependencies in load series (Shi, Xu &
+Li, 2017; Marino, Amarasinghe & Manic, 2016). Yet, these models do not explicitly incorporate
+the structural relations between load nodes, which has motivated the exploration of Graph Neu-
+ral Networks (GNNs). GNNs have demonstrated their ability to capture complex spatio-temporal
+dependencies in various domains, such as traffic forecasting (Guo, Lin, Feng, Song & Wan, 2019;
+Chen, Chen, Lai, Jin, Liu, Li, Wei, Wang, Tang, Huang et al., 2020), and have recently been
+applied to power systems. Notable contributions include hybrid GNN frameworks for wind power
+forecasting (Jiang, Han & Wang, 2023) and more comprehensive graph-based models integrating
+external drivers (Jiang, Dong, Dong & Wang, 2024).
+Building upon these developments, hybrid approaches have emerged to combine the inter-
+pretability of classical statistical models with the expressive power of deep learning. Neural Additive
+Models (NAMs) (Agarwal, Melnick, Frosst, Zhang, Lengerich, Caruana & Hinton, 2021) extend the
+transparency of GAMs within a neural architecture, offering feature-wise decomposition while re-
+taining non-linear flexibility. Their probabilistic variants further enable distributional forecasting
+in a data-driven framework (Thielmann, Kruse, Kneib & Säfken, 2024). These methods exemplify a
+broader effort to reconcile predictive accuracy and interpretability in complex forecasting systems.
+In parallel, recent advances in GNN architectures explicitly address spatial reasoning and tem-
+poral dynamics through attention and multi-scale mechanisms. The GAT-LSTM model (Orji, Çiçek
+Güven & Stowell, 2025) integrates graph attention with recurrent units to jointly capture correla-
+tionsbetweennodesandtemporalevolutioninloadprofiles, whileembeddingphysicallineattributes
+(e.g. capacities, losses) directly in the attention mechanism. The Multi-Resolution Graph Neural
+Network (MRGNN) (Mo, Yao, Yang, Wang, Fan, Liu & Mo, 2025) leverages frequency-domain
+filtering and multi-scale aggregation to enhance robustness against noise and multi-timescale vari-
+ability. Meanwhile, the Spatial-Temporal Dynamic Graph Transformer (SDGT) (Zhu, Gao, Zhu
+& Deng, 2025) introduces an adaptive Transformer capable of updating graph topology based on
+evolving temporal and semantic dependencies, emphasizing dynamic and structure-aware modeling.
+Beyond graph-based architectures, the advent of foundation models has opened new perspec-
+tives for time-series forecasting. These large-scale pretrained architectures aim to generalize across
+heterogeneous temporal domains while retaining adaptability to local contexts. In the energy sec-
+tor, PriceFM (Yu, Gu, Stiasny, Wen, Dilov, Qi & Cremer, 2025) is a spatio-temporal foundation
+model designed for probabilistic electricity price forecasting in Europe. It embeds a graph-based
+inductive bias to represent market interconnections, and incorporates a distance-based graph de-
+cay to learn spatial dependencies across interconnected regions. More broadly, models such as
+TimesFM, TimeGPT-1, Aurora, and GridFM illustrate the transition toward unified, pretrained,
+and multimodal forecasting paradigms Ferdaus, Dam, Sarkar, Uddin & Anavatti (2025).
+Overall, this body of research highlights a growing convergence between interpretable statisti-
+cal modeling, graph-based learning, and foundation-level transfer architectures. The present work
+builds upon this evolution by systematically evaluating GNN architectures for electricity load fore-
+casting, emphasizing interpretability, robustness, and reproducibility in an operational context.
+3
+
+PAGE 4
+3. Preliminaries and Background
+We denote a graph byG= (V,E), whereVis the set of nodes andEthe set of edges. An
+edge(u, v)∈ Eencodes a relationship or interaction between nodesuandv. Graphs can be
+represented by a binary adjacency matrixA∈R N×N, whereA uv = 1indicates the presence of
+an edge, or more generally by a weighted adjacency matrixW, whereWuv quantifies the strength
+of the connection. The neighborhood of a nodevis writtenN v ={u∈ V |W uv >0}. GNNs
+operate through message passing, an iterative process where nodes update their representations by
+aggregating information from their neighbors. At layerℓ+ 1, the hidden representation of nodev,
+denotedh (ℓ+1) v , is computed as
+h(ℓ+1) v =UPDATE (ℓ+1)
+
+h(ℓ) v ,AGGREGATE (ℓ+1)  h(ℓ) u |u∈ Nv  ,h (0) v =X v,
+whereAGGREGATEis typically a permutation-invariant operator (e.g.sum,mean, ormax), and
+UPDATEapplies a nonlinear transformation. By stackingLlayers, a node can incorporate informa-
+tion from itsL-hop neighborhood, progressively expanding its receptive field. This formulation can
+be viewed as a generalization of convolutional operations to irregular domains. The message passing
+mechanism acts as a graph convolution, extracting localized relational features while preserving the
+underlying topological structure of the data. As illustrated in Figure 1, a message passing layer
+operates at three interconnected levels—nodeVℓ, edgeE ℓ, and globalUℓ —that are jointly updated
+through propagation and update functions. The propagation operatorsρdefine how information is
+aggregated across the graph, for instance from nodes to edgesρVℓ→Eℓ, from edges to nodesρEℓ→Vℓ,
+or from both to the global representationρVℓ→Uℓ,ρ Eℓ→Uℓ. The update functionsΦ = (ϕ v, ϕe, ϕu)
+then transform these aggregated messages into new latent representations for nodes, edges, and
+the global graph state, respectivelyV ℓ+1 =ϕ v(Vℓ, ρEℓ→Vℓ, Uℓ),E ℓ+1 =ϕ e(Eℓ, ρVℓ→Eℓ, Uℓ)and
+Uℓ+1 =ϕ u(Uℓ, ρVℓ→Uℓ, ρEℓ→Uℓ). A classical example of this formulation is the Graph Convolutional
+Network (GCN), where the propagation operator aggregates neighboring node features through the
+normalized adjacency matrix ˜A, and the update function is a linear transformation followed by a
+non-linearity:
+h(ℓ+1) v =σ
+
+ X
+u∈Nv∪{v}
+˜Auv W(ℓ)h(ℓ) u
+
+ =σ
+
+ρEℓ→Vℓ
+
+h(ℓ)
+
+W(ℓ)
+
+,
+whereρ Eℓ→Vℓ corresponds to the normalized neighborhood aggregation, andϕ v(·) =σ(·W (ℓ))
+defines the update function.
+This hierarchical formulation provides a unified and differentiable framework that captures
+multi-scale dependencies across nodes, edges, and the global graph, making GNNs particularly ef-
+fective for structured learning tasks such as spatial forecasting and relational time-series prediction.
+4. Methodology
+4.1. Graph-based representation of electricity networks
+A central step in GNNs to electricity demand forecasting lies in the definition of an appropri-
+ate graph structure. In such representations, nodes correspond to load entities—such as regions,
+substations, or feeders—while edges capture spatial or statistical dependencies between them. The
+4
+
+PAGE 5
+Vℓ
+Eℓ
+Uℓ
+Vℓ+1
+Eℓ+1
+Uℓ+1
+ϕv
+ϕe
+ϕu
+ρVℓ→Eℓ
+ρEℓ→Vℓ
+ρEℓ→Uℓ
+Message passing layer
+Figure 1: Example of a message passing layer in a GNN.Vℓ,E ℓ andU ℓ respectively refer to node, edge, and global
+level at layerℓ.ϕandρare respectively update and propagation functions.
+choice of graph topology is not trivial: while physical grids are naturally graph-structured, the
+objective in forecasting is not to reproduce the transmission network itself, but rather to con-
+struct a representation that best reflects the correlations driving demand patterns. An intuitive
+strategy is to construct graphs based on spatial proximity: the connection strength between two
+nodes,uandvis given by the geodesic distancedist(u, v), kernelized through a Gaussian kernel
+asd(u, v) = exp
+n
+− dist(u,v)2 σ2 b o , whereσ b is the kernel bandwidth controlling the rate of decay. The
+final weighted adjacency matrix is then given by thresholdingd(u, v)by a given levelλ:
+W λ = (W uv)u,v∈V =d(u, v)·1{d(u, v)≥λ}.(1)
+In practice,λis picked so that the graph induced byWλ is minimally connected, andσb is set equal
+to the median pairwise geodesic distance. By tuning the kernel bandwidth and connectivity thresh-
+old, one obtains sparse yet connected graphs that reflect the spatial contiguity of administrative or
+physical regions (Williams & Short, 2020). Although simple, this approach may overlook structural
+barriers across the terrain, e.g. mountains or coasts, which can alter demand correlations.
+A second family of methods derives graphs from meteorological and load signals. Regional load
+curves or weather time-series (e.g. temperature, cloud cover, wind speed) can be aggregated and
+compared across nodes using distance or similarity measures. Techniques such as Dynamic Time
+Warping (DTW), correlation matrices, or precision matrices (inverse covariance) provide weighted
+adjacency structures that emphasize regions exhibiting similar load responses to external drivers.
+Comparedto purely geographical graphs, these data-drivenconstructions offerthe advantageof cap-
+turing latent dependencies beyond physical distance. Hybrid strategies have also been considered,
+combining spatial kernels with correlation-based graphs or spectral methods such as GL3SR (Hum-
+bert, Le Bars, Oudre, Kalogeratos & Vayatis, 2021), in order to balance physical interpretability
+with statistical efficiency. Synthetic datasets, where spatial and temporal correlations are artifi-
+cially imposed, further allow benchmarking the ability of these constructions to recover meaningful
+edges before applying them to real data. In this work, we adopt a comparative perspective, evalu-
+ating multiple graph inference strategies—geographical, correlation-based, and hybrid—on French
+regional and UK residential datasets. This enables us to assess not only their impact on forecasting
+performance but also their contribution to the interpretability of learned spatial dependencies.
+5
+
+PAGE 6
+4.2. Graph Neural Networks architectures
+Once a suitable graph structure has been defined, the next step is to select appropriate Graph
+NeuralNetwork(GNN)architecturesforforecastingtasks. GNNsoperatebyiterativelypropagating
+information across the nodes of a graph through a process known as message passing. At each layer,
+a node updates its representation by aggregating information from its neighbors and combining it
+with its own features. Stacking multiple layers extends the receptive field, allowing the model to
+capture interactions at increasingly larger scales. This approach can be seen as an extension of
+convolution to non-Euclidean domains, tailored to exploit relational inductive biases in the data.
+Several GNN variants have been proposed in the literature, differing primarily in their aggregation
+and propagation mechanisms:
+•Graph Convolutional Networks(GCNs). GCNs generalize the classical convolution op-
+erator to graphs by normalizing and aggregating neighboring features Kipf & Welling (2017).
+They provide a computationally efficient baseline and remain competitive in many forecasting
+tasks, though their fixed aggregation scheme limits expressiveness;
+•GraphSAGE. The Graph SAmple and aggreGatE framework (Hamilton, Ying & Leskovec,
+2017) extends GCNs by learning inductive functions that generate node embeddings from
+sampled neighborhoods. The choice of aggregation function (mean, max-pooling, LSTM)
+controls the balance between model complexity and flexibility. GraphSAGE is particularly
+well suited to settings where new nodes may appear over time, a common occurrence in
+dynamic energy networks;
+•Approximate Personalized Propagation of Neural Predictions(APPNP). APPNP
+(Gasteiger, Bojchevski & Günnemann, 2018) decouples feature transformation from informa-
+tion diffusion by applying a personalized PageRank scheme (Page, Brin, Motwani & Wino-
+grad, 1999). This design mitigates over-smoothing and provides a stable way to propagate
+information across multiple hops, making it robust in scenarios with sparse or noisy data;
+•Graph Attention Networks(GATs). Building on attention mechanisms (Veličković, Cu-
+curull, Casanova, Romero, Liò & Bengio, 2018), GATs assign learnable weights to each edge
+during aggregation, allowing the model to focus selectively on the most relevant neighbors.
+This flexibility enhances performance on heterogeneous graphs and provides interpretable at-
+tention scores that can reveal evolving interaction patterns. Recent extensions such as GATv2
+(Brody, Alon & Yahav, 2021) and TransformerConv (Shi, Huang, Feng, Zhong, Wang & Sun,
+2020) further increase expressiveness by addressing limitations of the original formulation;
+•Spectral and topology-adaptive models. Architectures such as ChebConv (Defferrard,
+Bresson & Vandergheynst, 2016) or TAGConv (Du, Zhang, Wu, Moura & Kar, 2017) leverage
+polynomial filters of the graph Laplacian to capture information at multiple neighborhood
+depths. These methods provide a flexible trade-off between spectral and spatial approaches,
+particularly effective when long-range dependencies are important.
+Inthisstudy, webenchmarkawidespectrumoftheseGNNarchitectures. Bycomparingconvolution-
+based, attention-based, and diffusion-based models, we aim to disentangle the trade-offs between
+predictive accuracy, robustness, and interpretability in the context of electricity demand forecasting.
+6
+
+PAGE 7
+4.3. Interpretability
+Forecasting models for energy applications must not only achieve highly accurate predictions,
+but also provide insights about the factors shaping their predictions. Interpretability is crucial
+for operational adoption, as system operators require models that can be audited, trusted, and
+are aligned with expert knowledge. In the context of GNNs, there are several complementary
+approaches for this objective.
+GNNExplainer.AwidelyusedapproachisGNNExplainer(Ying, Bourgeois, You, Zitnik&Leskovec,
+2019), which identifies the subgraphs and node features that influence a model’s decision the most.
+The method optimizes the mutual information between the forecast and a compact explanatory
+subgraph, distinguishing relevant from irrelevant connections. In practice, this produces a mask
+over the adjacency matrix and feature space, highlighting which regional links and covariates con-
+tribute most to the prediction. For electricity demand, GNNExplainer can uncover correlations
+between areas (e.g. climatic zones with similar load behaviors) that are not explicitly encoded in
+the input graph.
+Attention-based interpretability.Attention mechanisms in GATs provide another perspective by
+assigning learnable weights to neighbors during message passing. These coefficients quantify the
+relative importance of edges and evolve dynamically over time. Since raw attention scores may not
+always provide reliable explanations (Jain & Wallace, 2019), we complement them with dimension-
+ality reduction: sequences of attention matrices are projected into lower dimensions using PCA
+or UMAP. This makes it possible to identify recurrent spatio-temporal patterns, such as seasonal
+groupings of regions or structural shifts during exceptional weather conditions. The resulting pro-
+jections transform complex attention dynamics into interpretable structures aligned with known
+system behaviors.
+ALE plots.At the feature level, ALE plots (Apley & Zhu, 2020) offer an effective tool to assess how
+variations in explanatory variables affect model outputs. Unlike partial dependence methods, ALE
+avoids extrapolation in sparse regions of the input space, ensuring more faithful interpretations.
+In energy forecasting, this technique helps in quantifying the impact of factors such as tempera-
+ture or cloud cover on predicted load, complementing the relational explanations obtained from
+GNNExplainer and attention analysis.
+Taken together, these approaches—subgraph extraction (GNNExplainer), dynamic edge weight-
+ing (attention), and feature-level effects (ALE)—form a comprehensive framework for interpreting
+forecasts produced by GNNs.
+4.4. Expert aggregation
+A simple yet effective way to quantify uncertainty in neural networks is to train multiple models
+independently with different random initializations, and then aggregate their predictions (Lakshmi-
+narayanan, Pritzel & Blundell, 2017). This approach, known as Deep Ensembles, captures epistemic
+uncertainty —i.e. uncertainty stemming from limited knowledge or data— by leveraging the vari-
+ability in predictions induced by different parameter configurations. It is particularly well- suited
+when models exhibit high variance, than can happen if small amounts of data are available or the
+variables are highly correlated. Given that each forecasting model carries distinct strengths and in-
+ductive biases, we further exploit their complementarity through expert aggregation. In particular,
+we employ the ML-Poly algorithm (Gaillard, Stoltz & Van Erven, 2014), a robust online learning
+7
+
+PAGE 8
+method that dynamically adjusts expert weights based on past forecasting performance. Formally,
+for time stept, letxj,t denote the forecast of expertjandp j,t its weight; the aggregated prediction
+is given bybyt = PK j=1 pj,txj,t whereKis the number of experts. To avoid overfitting and reduce
+model selection complexity, we also consider uniform aggregation that simply averages over all ex-
+pert forecasts. Despite its simplicity, this baseline often performs competitively —sometimes even
+outperforming the best individual expert— thanks to the regularizing effect of ensemble averaging
+which reduces the variance of predictions.
+5. Experiments
+This section details the experimental design used to evaluate the proposed graph-based fore-
+casting framework. We describe the datasets, data preprocessing and normalization, the training
+procedures, and the benchmark models against which the GNN architectures are compared.
+5.1. Datasets
+French Regional Load Dataset.We evaluate GNN models on regional electricity load data provided
+by RTE (Réseau de Transport d’Électricité), the French electricity transmission system operator.
+The dataset spans from January2015to December2019and includes various features relevant to
+electricity demand and meteorological conditions across French administrative regions. Calendar-
+related features include a trend index, multiple date encodings, month and year indicators, time-
+of-day and day-of-year information, week numbers, day type (weekday, weekend, public holiday),
+specific holiday periods (e.g. Christmas, summer, national holidays), and a daylight saving time
+indicator. Meteorological features (e.g. temperature, wind, solar irradiance) are averaged across the
+32national weather stations and spatially aggregated by administrative region, providing region-
+level summaries of environmental conditions. The target variable is the national electricity load (in
+megawatts). We also include lagged load features, as detailed in Sec. 5.2.
+UK Power Networks Dataset.The UK dataset1 consists of aggregated half-hourly residential elec-
+tricity load data collected via smart meters by four UK Distribution Network Operators (DNOs).
+Currently, dataareavailablefromthetwolargestDNOs, ScottishandSouthernElectricityNetworks
+(SSEN)andNationalGridElectricityDistribution(NGED),coveringapproximately2millionsmart
+meters,120,000low voltage feeders, and50,000substations, starting from January2024(NGED)
+and February2024(SSEN), with updates subject to publication delays of5to30days. The data
+primarily cover regions such as Northern Scotland, the Midlands, South Wales, South West Eng-
+land, and Southern England. In our experiments, we use only calendar-based features (e.g. day of
+the week, time of day) and lagged load values, consistent with our setup for the French dataset.
+The target variable corresponds to the electricity demand measured at residential substations.
+Synthetic Datasets.To systematically evaluate the performance and interpretability of graph neural
+networks (GNNs), we generate synthetic datasets with controlled spatial and temporal dependen-
+cies. This approach allows us to establish a lower bound on model performance and to investigate
+attention mechanisms in a controlled setting. In the first type of synthetic data, node-level temper-
+ature and load series are generated to mimic real-world variability. LetTgen j (t)andL gen j (t)denote
+the generated temperature and load at nodejand timet, withTgen j (t) =at+b j(cosω 1t+ cosω 2t),
+1https://weave.energy/
+8
+
+PAGE 9
+whereais a linear trend coefficient,ω1 andω 2 encode daily and yearly cycles, andb= (bj)1≤j≤N ∼
+N( ˆµ, ˆC)with empirical mean ˆµand covariance ˆCestimated from observed temperatures. Tem-
+peratures are rescaled to match observed regional minima and maxima. Loads are then derived
+via a cubic spline mappingLgen j (t) = ˜fj(T gen j )(t) +ε j(t), with ˜fj fitted to the observed data and
+ε∼ N(0,Σ). Two covariance structures are considered:Σ=Ifor independent regions, and
+Σ=ρ(W λ)to model pairwise spatial interactions. In the second type, designed to study attention
+mechanisms, each dataset comprisesNnode-level time-series formed by a smooth trend, a periodic
+component, and strong high-frequency noise to prevent trivial per-node fitting. Node interactions
+are introduced by multiplying the input matrixX∈R N×T with a coupling matrixA∈R N×N.
+Three variations are generated:
+•Single coupling: a fixed, sparse, full-rank matrixAis applied at all time steps.
+•Explicit switching: two distinct matricesA 1 andA 2 are alternated according to a binary
+switching signal provided as an additional input.
+•Ambiguous switching: the same alternation occurs, but two categorical inputs encode the
+active coupling only jointly, mimicking latent factors that are not directly observable.
+The supervised task is to reconstruct the original signals, ensuring that predictive performance
+relies on leveraging the inter-node dependencies encoded inA.
+5.2. Experimental settings
+We conduct our experiments within a supervised regression framework, where the objective is
+to forecast electricity load at multiple nodes of a power network using temporal and meteorological
+features. Twocomplementaryforecastingsettingsareconsidered, correspondingtotheexperimental
+frameworks of our previous studies.
+Single-step regression setup.This corresponds to adirect regressionapproach, commonly adopted
+in electricity load forecasting when the emphasis is placed on exogenous explanatory factors rather
+than temporal autocorrelation. Electricity demand at each time steptis forecast based solely on
+exogenouscovariatesobservedatthesametime. Thiscorrespondstoapointwiseregressionproblem,
+where the model learns a mappingΦθ : (G, ˜Xt)7→ ˆyt, with ˜Xt ∈R N×d representing normalized
+features for allNnodes anddcovariates. The features include calendar indicators, weather-related
+variables, and regional characteristics, allowing the model to capture spatial dependencies encoded
+in the graph structureG. The model parametersθare optimized by minimizing the MSE between
+predicted and observed loads.
+Sequence-to-sequence forecasting setup.This extends the previous formulation to a temporal predic-
+tion task, where the model is trained to forecast the next day’s load profile based on the preceding
+day’s data. Specifically, each input sequence covers the past48half-hourly intervals (i.e.24hours),
+and the model predicts the load values for the following48intervals. The forecasting task is thus
+framed as a sequence-to-sequence regression problem:
+ˆyt:t+h−1 = Φθ(G, ˜Xt ∪y t−w:t−1),
+wherew=h= 48. This formulation enables the model to capture both spatial dependencies
+(via the graph structure) and temporal dependencies (through the inclusion of lagged load values).
+It also better reflects real-world operational settings where short-term load forecasts are required
+based on recent historical patterns.
+9
+
+PAGE 10
+F rench Dataset
+Train Val Test
+Jan ’15 Jan ’18 Jan ’19 Jan ’20
+UK Dataset
+Train Val Test
+Feb 13 Feb 22 Feb 23 Feb 26
+Figure 2: Temporal splits for training, validation, and testing on the French and UK datasets.
+Training Procedure.In both setups, the feature tensor˜X∈R N×d×T and the corresponding targets
+y∈R N×T are normalized to the range[0,1], both nodewise and channelwise. Parameters are
+optimized by minimizing the MSE loss using the Adam optimizer (Kingma & Ba, 2014), with
+early stopping based on validation error. For the French dataset, the training, validation, and test
+periods respectively span2015–2017,2018, and2019. For the UK dataset, we adopt a shorter
+temporal window: training from February13–21,2024, validation on February22, and testing from
+February23–25,2024. The models are trained using mini-batch stochastic gradient descent with
+non-overlapping input/output windows to ensure independence between training samples.
+Evaluation Metrics.Forecasting accuracy is evaluated using two complementary metrics: the Mean
+Absolute Percentage Error (MAPE) and the Root Mean Square Error (RMSE).
+MAPE(y, ˆy) = 1 T TX t=1  PN i=1 yi,t −ˆyi,t PN i=1 yi,t  ,RMSE(y, ˆy) = vuut 1 T TX t=1  NX i=1 yi,t −ˆyi,t !2 .(2)
+MAPE offers an interpretable percentage-based measure of relative error, facilitating comparison
+across datasets and scales, while RMSE penalizes large deviations and is thus more sensitive to
+peak load mispredictions (Hyndman et al., 2006). Together, the two metrics provide a balanced
+evaluation of accuracy and robustness, consistent with best practices in the forecasting literature.
+Baseline Models.In the context of simple regression, we compared basic GNNs (GCN & SAGE)
+with GAMs. In the sequence-to-sequence forecasting case, we evaluated three baseline forecasting
+strategies to predict the aggregated electricity demand at multiple load nodes.
+Thefirstbaselineapproachtrainsaseparatefeedforwardneuralnetworkforeachnodetoforecast
+the next48half-hourly values (i.e. the next day), using all available information up to time
+t−1. The second baseline is a simple yet competitive persistence method, where the forecast for
+each time slot is directly copied from the same half-hour either on the previous day (D−1) or
+the previous week (D−7), a common benchmark in load forecasting studies (Hyndman & Fan,
+2010). The third baseline utilizes TiREX (Auer, Podest, Klotz, Böck, Klambauer & Hochreiter,
+2025), a state-of-the-art foundation model pre-trained on a vast corpus of time-series, which has
+demonstrated top-ranking performance on energy benchmarks such asgiftevalat the time of
+this study. We implement two variations of this model, both without using exogenous covariates:
+(i) a bottom-up approach that independently forecasts the next48half-hourly values for each
+node, and (ii) an aggregated approach that forecasts the same horizon for the sum of all nodes.
+These baselines provide a diverse set of references spanning machine learning, statistical, and naive
+10
+
+PAGE 11
+Table 1: Hyperparameters of the GNN models for the French and the UK dataset in the sequence-to-sequence
+forecasting setup.
+Dataset Model Graph structurebatch_size n_layers hidden_channels lrOther HP
+GCN Space 16 1 1703·10 −3 None
+SAGE Correlation 16 2 4014·10 −4 None
+GAT GL3SR 16 3 3641·10 −3 heads= 2
+GATv2 Space 16 2 3594·10 −4 heads= 2
+Transformer DistSplines 16 1 3353·10 −3 heads= 2
+TAG DTW 16 3 3293·10 −4 K= 1
+Cheby DistSplines 16 1 2496·10 −4 K= 3
+APPNP Space 16 1 1062·10 −3 (K, α) = (1,0.93)
+GCN Correlation 128 1 965·10 −3 None
+SAGE Correlation 32 5 2077·10 −4 None
+GAT Correlation 16 1 1723·10 −3 heads= 1
+GATv2 Precision 128 3 712·10 −3 heads= 1
+Transformer Correlation 32 5 3544·10 −4 heads= 1
+TAG DTW 64 1 703·10 −3 K= 4
+Cheby Correlation 32 4 1186·10 −2 K= 10
+APPNP Precision 64 3 4542·10 −2 (K, α) = (8,0.85)
+forecasting paradigms. While GAMs are widely used in electricity forecasting for their ability
+to model nonlinear effects of multiple covariates, we did not include them here due to the limited
+availability of informative exogenous features in our setting —particularly in the UK dataset, where
+only calendar features and lagged load values are available. In such contexts, the strength of GAMs
+in capturing smooth covariate effects becomes less relevant, and simpler autoregressive strategies
+often suffice (Haben, Giasemidis, Ziel & Arora, 2018).
+Parametrization.To ensure fair and consistent comparisons across the various graph-based archi-
+tectures, model hyperparameters were optimized using the Optuna library (Akiba, Sano, Yanase,
+Ohta & Koyama, 2019). The search space included core architectural and training parameters com-
+mon to all models: the number of layers (n_layers), hidden channels per layer (hidden_channels),
+batch size (batch_size), and learning rate (lr). Each parameter plays a distinct functional role
+—n_layersdetermines the model depth and receptive field,hidden_channelsregulates repre-
+sentational capacity,batch_sizeimpacts training stability and generalization, andlrgoverns
+convergence dynamics. Model-specific hyperparameters were also tuned to account for architec-
+tural diversity. For spectral and spatial models such as ChebConv and TAGConv, we optimized
+the polynomial order or neighborhood size, which control the locality of information propagation.
+For attention-based architectures (GAT, GATv2, TransformerConv), we tuned the number of at-
+tention heads to modulate the diversity of subspace projections. Finally, for diffusion-based models
+such as APPNP, we optimized the number of propagation stepsKand the teleportation proba-
+bilityα, which jointly balance local and global signal diffusion. All experiments employed early
+stopping based on the validation loss, with each configuration evaluated through multiple random
+seeds to ensure robustness. The selected hyperparameters are reported in Table 1, and correspond
+to the configurations yielding the lowest validation RMSE. Notably, graph construction strategies
+were adapted to each dataset: in the French case, regional aggregation made spatially informed
+graphs (based on proximity or meteorological similarity) meaningful, whereas for the UK data,
+data-driven graphs proved more suitable since that dataset exhibits finer spatial granularity and
+noisier correlations.
+11
+
+PAGE 12
+6. Results
+6.1. Numerical Results
+We report here the main empirical findings obtained across two experimental frameworks: the
+single-step regression setup and the sequence-to-sequence forecasting setup. Together, these ex-
+periments shed light on how graph construction, architectural choices, and aggregation strategies
+influence the forecasting accuracy of GNNs under different spatial and temporal conditions.
+Single-step regression setup.The single-step regression experiments primarily aim to assess the con-
+tribution of graph-based models in structured versus unstructured settings, rather than to compete
+on mere forecasting accuracy. Using both synthetic and real datasets, we investigate how the pres-
+ence or absence of inter-regional dependencies influences the relative importance of GNNs within a
+mixture-of-experts framework. On the French national dataset, where load and meteorological vari-
+ables are aggregated at the regional level, graph-based models demonstrate clear relevance. While
+overall performance differences between architectures remain moderate, models exploiting spatial
+or correlation-based connectivity systematically outperform those relying on pure autoregression
+(i.e. identity adjacency matrices). This confirms that regional interactions encode meaningful pre-
+dictive structure, and that incorporating them yields measurable gains in model generalization.
+Synthetic experiments further isolate the effect of these dependencies. When spatial correlations
+are artificially introduced between regions, GNNs achieve larger performance improvements over
+classical non-graph baselines such as GAMs. Conversely, in uncorrelated settings, their advantage
+diminishes and variance increases, reflecting the absence of useful relational signals to exploit. This
+contrast illustrates that GNNs derive their strength not from overparameterization, but from their
+ability to model relevant structured relationships present in the data.
+The expert aggregation analysis displayed in Figure 3 reinforces this interpretation: even when
+their standalone performance is not dominant, GNNs contribute complementary information within
+the ensemble, improving the overall RMSE by approximately 200 MW compared to mixtures ex-
+cluding them. Their weights within the aggregation also exhibit temporal variability, decreasing
+during summer and increasing in winter, which suggests that the relevance of spatial dependen-
+cies fluctuates with seasonal demand patterns. The best-performing graph constructions, obtained
+using the DTW similarity measure and the GL3SR graph inference approach.
+Taken together, these results emphasize that the primary value of GNNs in this setting lies
+in their structural interpretability and their contribution to ensemble diversity, rather than in
+standalone predictive dominance. When data exhibit explicit inter-node dependencies, graph-based
+learning becomes a principled way to integrate such information within hybrid forecasting systems.
+Sequence-to-sequence forecasting setup.When extending to a temporal forecasting horizon of48
+half-hour intervals, we observe consistent trends across the French and UK datasets. On the French
+dataset, characterized by aggregated regional signals, the performance among GNN architectures
+is relatively homogeneous. Averaged over ten random seeds, SAGE achieves the best RMSE (873
+MW) and a competitive MAPE (1.12%), while the vanilla GAT attains the lowest MAPE (1.11%),
+confirming its strong balance between expressiveness and stability. Simpler models such as GCN
+and TAG remain highly competitive, whereas more complex architectures like GATv2 and Trans-
+formerConvoffermarginalornoimprovements. Theseresultssuggestthat, inmedium-scalesettings
+with stable aggregated targets, architectural simplicity and strong inductive biases can match or
+even surpass the performance of more sophisticated designs. In the more granular and noisier UK
+12
+
+PAGE 13
+Figure 3: Weights associated with the experts on the synthetic datasets in the single-step regression setup.Σ=
+ρ(Wλ)(left),Σ=I(right). GAM is the main expert, followed by mutliple SAGE-gl3srand SAGE-dtw.
+dataset, which contains residential-level signals, learning becomes more sensitive to data scarcity. In
+this context, APPNP achieves the best trade-off between accuracy and robustness, with the lowest
+MAPE (6.54%) and RMSE (12.61MW), followed by GAT (7.79%,14.13MW) and SAGE (8.19%,
+14.87MW). Complex attention-based variants such as GATv2 and TransformerConv tend to over-
+fit, reflecting their higher parameterization relative to the available data. The strong performance
+of APPNP can be attributed to its diffusion mechanism with teleportation, which regularizes in-
+formation propagation and mitigates overfitting. Finally, the choice of aggregation strategy plays a
+decisive role. On the French dataset, bottom aggregation consistently yields the best results (MAPE
+= 1.01%, RMSE= 789MW), suggesting that combining node-level forecasts before aggregation
+better captures regional patterns. On the UK dataset, where signals are heterogeneous and sparse,
+bottom aggregation again outperforms other strategies (MAPE= 7.68%, RMSE= 14.35MW),
+confirming its advantage in handling fine-grained spatial variability. In contrast, top aggregation
+performed after summation systematically underperforms, particularly in the UK setting. While
+uniform aggregation remains competitive in simpler models, adaptive aggregation shows systematic
+gains, reinforcing the benefit of data-driven combination strategies in ensemble GNN forecasting.
+Overall, these results demonstrate that GNN-based architectures consistently outperform tra-
+ditional baselines such as feedforward networks, or persistence models, and even foundation models
+such as TiREX, particularly in terms of RMSE. They further highlight the trade-off between model
+complexity and data availability: simpler GNNs (e.g. GCN, SAGE, APPNP) often achieve the
+best generalization, while attention-based models offer valuable interpretability without significant
+performance loss. This confirms the importance of balancing expressiveness, inductive bias, and
+data efficiency in the design of graph-based forecasting models.
+6.2. Interpretability Results
+Understanding the internal mechanisms of GNNs is essential to assess their reliability and to
+connect learned representations with meaningful physical or structural properties of the system
+under study. We therefore investigate model interpretability under both experimental setups: in
+the single-step regression framework, we focus on localized and feature-level explanations, while
+13
+
+PAGE 14
+Table 2: Average and best test performance per model – ‘Unif.’ indicates uniform averaging of expert predictions,
+‘Agg.’ refers to online aggregation using the MLPol algorithm. ‘Bottom’ aggregation aggregates at the node level
+before summation, while ‘Top’ aggregation first sums expert predictions and then aggregates. ‘*’ means the models
+were only ran once as as their training procedure is deterministic.Boldand underlinerespectively highlight best
+and second per section.
+Model
+French Dataset UK Dataset
+MAPE (%) RMSE (MW) MAPE (%) RMSE (MW)
+Avg.±Std Best Avg.±Std Best Avg.±Std Best Avg.±Std Best
+Baseline models
+FF1.63±0.82 1.41 1192±676 1044 14.62±0.65 13.01 27.27±865 25.16
+TiREX (top) 3.61∗ 3.61 2648∗ 2648 8.94∗ 8.94 16.21∗ 16.21
+TiREX (bottom)3.57 ∗ 3.57 2633 ∗ 2633 10.78∗ 10.78 18.05 ∗ 18.05
+Persistence–1 5.79∗ 5.79 4512∗ 4512 8.58∗ 8.58 17.20∗ 17.20
+Persistence–7 6.03 ∗ 6.03 4656 ∗ 4656 10.03∗ 10.03 17.21 ∗ 17.21
+Graph-based models
+GCN 1.75±0.51 1.21 1255±359 903 9.52±1.39 6.91 16.68±2.27 12.13
+Unif. 1.21 895 8.63 15.09
+Agg. 1.09 839 8.51 14.91
+SAGE1.30±0.09 1.14 998±72 862 8.63±0.84 6.95 15.61±1.49 13.10
+Unif.1.12 873 8.19 14.87
+Agg.1.14 898 8.07 14.85
+GAT 1.42±0.23 1.13 1052±136 888 10.01±1.80 6.59 18.11±2.96 12.79
+Unif. 1.11 883 7.79 14.13
+Agg. 1.08 871 8.29 14.72
+GATv21.64±0.34 1.22 1165±200 937 11.32±1.48 8.21 20.22±2.53 15.23
+Unif.1.14 888 8.78 16.44
+Agg.1.14 902 8.94 16.40
+Transformer 1.50±0.17 1.28 1123±118 950 11.93±1.41 9.69 21.24±2.41 16.61
+Unif. 1.14 883 8.36 15.32
+Agg. 1.15 910 8.48 15.53
+TAG1.36±0.17 1.22 1022±107 925 10.63±1.16 7.69 18.35±1.81 14.21
+Unif.1.14 884 9.23 15.79
+Agg.1.14 881 9.41 16.19
+Cheby 1.39±0.14 1.23 1036±91 925 9.49±1.12 7.95 18.38±1.83 15.66
+Unif. 1.16 878 8.60 17.23
+Agg. 1.15 876 8.93 17.37
+APPNP1.48±0.17 1.23 1091±114 931 8.31±1.53 6.01 15.41±2.73 11.01
+Unif.1.22 944 6.54 12.61
+Agg.1.20 943 7.60 14.13
+Aggregation of graph-based models
+Uniform1.06 836 8.10 14.74
+Bottom Aggregation1.01 789 7.68 14.35
+Top Aggregation1.02 817 8.33 15.04
+in the sequence-to-sequence setting, we analyze the attention mechanisms emerging from temporal
+and spatial dependencies.
+Single-step regression setup.To interpret the behavior of graph-based models trained on the French
+dataset, we employ GNNExplainer (Ying et al., 2019), which identifies the most influential sub-
+graphs contributing to the prediction of each region. For each season (January, June, August,
+November), we aggregate daily explanatory subgraphs by summing and normalizing them over all
+half-hour intervals. Two datasets are considered: the real regional dataset and the synthetic dataset
+with correlated nodes (Σ=ρ(W λ)). The learned maskMdefines a relevance-weighted subgraph
+Wλ⊙σ(M), where⊙denotes the Hadamard product andσa sigmoid normalization mapping values
+to[0,1] N×N. The resulting subgraphs reveal strong and interpretable spatial patterns. Connections
+between coastal regions along the Atlantic seaboard, as well as between geographically close regions
+such as Hauts-de-France, Normandy, and Île-de-France, emerge consistently across periods. These
+results indicate that the autoregressive (self-dependent) component is less dominant than initially
+14
+
+PAGE 15
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+January
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+February
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+March
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+April
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+May
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+June
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+July
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+August
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+September
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+October
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+November
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+December
+0.28
+0.30
+0.32
+0.34
+0.36
+Edge importance (mean edge_mask)
+Explanation Graph (model)  GATConv
+Figure 4: Explanation graphs for the GAT convolutional layer on the French dataset.
+expected, and that neighboring representations play a decisive role in explaining load variations.
+Interestingly, regions with lower load levels, such as Centre-Val-de-Loire, show higher variability in
+their explanatory weights, reflecting greater prediction uncertainty.
+For the synthetic datasets, we complement graph-level interpretability with feature-level analy-
+sis through Accumulated Local Effects (ALE) plots (Apley & Zhu, 2020). These reveal smooth and
+monotonic relations between temperature and load, as expected from the data generation process,
+but also highlight nonlinear thresholds that vary across nodes, consistent with the imposed corre-
+lation structure. Together, GNNExplainer and ALE analyses demonstrate that GNNs can recover
+both spatial and functional dependencies consistent with domain knowledge.
+Sequence-to-sequence forecasting setup.In the multi-step setting, we leverage the internal attention
+mechanisms of GAT-based architectures to gain insight into how temporal and spatial dependencies
+are encoded. For each time step, the model computes a full attention matrix describing the relative
+importance of inter-regional interactions for forecasting the next day’s load. To analyze the latent
+structure of these matrices, we apply dimensionality reduction techniques—Principal Component
+Analysis(PCA)andUniformManifoldApproximationandProjection(UMAP)—whichrespectively
+capture linear variance and non-linear manifold structure. As shown in Figure 6, both projections
+reveal a clear seasonal organization: clusters corresponding to winter, summer, and transitional
+periods emerge naturally, indicating that the attention mechanism implicitly tracks physical drivers
+such as temperature, daylight variation, and regional activity cycles.
+We further evaluate interpretability on synthetic datasets with known coupling matrices. In the
+single-coupling setting, attention weights remain stable over time but do not directly mirror the
+15
+
+PAGE 16
+Figure 5: Spline (dashed line) and predicted (scatter plot) effects. The distribution of the generated temperatures is
+represented in gray.
+true adjacency, confirming that attention scores capture task-relevant rather than purely physical
+dependencies. In the explicit switching scenario, where two coupling matrices alternate and the
+active mode is indicated by a binary variable, PCA projections of attention vectors form two
+well-separated clusters, showing that GATs can adapt their internal representations to changing
+interaction regimes. Finally, in the ambiguous switching scenario—where the active coupling is only
+indirectlyencodedbycategoricalinputs—attentiondistributionsprogressivelydisentanglethelatent
+regimes across layers: the first layer shows mixed clusters, intermediate layers partially separate
+them, and the final layer recovers the two hidden modes. This hierarchical refinement demonstrates
+the ability of attention-based GNNs to infer underlying structure even when exogenous information
+is noisy or incomplete. In real-world energy forecasting, such capacity is crucial, as many contextual
+variables (e.g. weather indicators, behavioral patterns) are imperfect proxies of the true generative
+factors. Overall, these findings highlight the complementarity of local and structural interpretability
+tools: while GNNExplainer and ALE reveal node-level and feature-level effects, attention analysis
+uncovers global, dynamic organization in learned representations, providing valuable insights into
+both model behavior and the underlying energy system.
+7. Conclusion
+This work investigated the use of Graph Neural Networks for electricity load forecasting, com-
+bining methodological developments and interpretability analysis. We proposed strategies for con-
+structing and refining graph structures tailored to regional energy data, showing that incorporating
+spatial and correlation-based dependencies significantly enhances forecasting accuracy compared
+16
+
+PAGE 17
+(a) PCA.
+ (b) UMAP.
+Figure 6: PCA and UMAP projections of attention matrices on the French dataset reveal seasonal clustering: spring
+(green), summer (blue), and winter (red).
+(a) Explicit coupling: Layer2.
+(b) Implicit coupling: Layer0.
+ (c) Implicit coupling: Layer1.
+ (d) Implicit coupling: Layer2.
+Figure 7: PCA of attention matrices on the synthetic dataset with two coupling modes (A1 orA 2). Colors reflect
+the coupling matrix in effect. (a) Explicit coupling information: the mode is explicitly given to the model as a binary
+input. (b—d) Implicit coupling information: the mode in effect is indicated implicitly by the combined values of two
+input binary variables. The subfigures show the PCA of attention matrices across GAT layers.
+to purely autoregressive approaches. Beyond predictive performance, our results underline the in-
+terpretative value of graph-based models. On synthetic and real datasets, explanatory tools such
+as GNNExplainer, Accumulated Local Effects, and attention-weight analyses reveal that GNNs
+can recover meaningful spatial and temporal patterns, consistent with domain knowledge about
+regional and seasonal variability. In particular, attention mechanisms provide a structured lens to
+analyze evolving dependencies between regions, thereby bridging predictive modeling and physical
+17
+
+PAGE 18
+interpretability. From a modeling perspective, our findings highlight the importance of architec-
+tural simplicity and strong inductive biases. Models such as SAGE or APPNP achieve competitive
+or superior performance relative to more complex architectures like GATv2 or TransformerConv,
+particularly in data-scarce and heterogeneous contexts. Moreover, ensemble techniques (notably
+bottom-up aggregations) consistently improve robustness and generalization across datasets. De-
+spite this work remained focused on the significant problem of electricity load forecasting, which
+required also certain choices in the experimental setup, we believe a great part of our benchmark-
+ing framework and empirical findings can be also relevant to other spatio-temporal forecasting
+problems.
+Limitations and perspectives.Despite these encouraging results, a limitation of the present frame-
+work lies in the use of explicitly static graph structures. In real-world power systems, spatial and
+statistical dependencies evolve continuously due to changing load behaviors, demand-side flexibility,
+and meteorological variability. Although the attention mechanisms employed in our models already
+introduce a form of implicit adaptivity (by dynamically reweighting the influence of neighboring
+nodes over time) the underlying adjacency matrices remain fixed throughout training and infer-
+ence. This static backbone may still underrepresent structural regime changes, for instance during
+extreme weather events or abrupt behavioral shifts, where the effective topology of inter-regional de-
+pendencies changes more fundamentally. To overcome this limitation, future work could investigate
+explicitly dynamic graph representations, where both edge weights and connectivity evolve jointly
+with temporal context. Promising directions include Temporal Graph Networks (TGN), Dynamic
+Graph Neural Networks (DGNNs), or hybrid approaches combining attention-based adaptivity with
+data-driven graph updates. Such approaches would enable the model to capture long-term struc-
+tural drifts while retaining the interpretability and stability of attention mechanisms.
+Another limitation concerns the deterministic nature of most graph-based models, which pro-
+vides point forecasts but no explicit quantification of predictive uncertainty. For operational fore-
+casting, confidence estimates are crucial to support risk-aware decision-making and to ensure trans-
+parency for system operators. While ensemble aggregation partially captures epistemic uncertainty,
+this remains an indirect approach. A natural next step is therefore to develop probabilistic GNNs,
+e.g. through Bayesian message passing, graph-based quantile regression, or stochastic diffusion
+mechanisms. Such models could propagate uncertainty across nodes and graph layers, thereby
+enhancing the interpretability and trustworthiness of graph-based forecasters in operational envi-
+ronments.
+Future work will focus on explicitly integrating temporal dependencies within the graph formu-
+lation, as well as developing adaptive or season-specific models to better capture structural changes
+in load behavior. More broadly, extending this framework to multimodal energy data and inves-
+tigating its scalability to higher-resolution grids constitute promising research directions toward
+transparent, probabilistic, and reliable forecasting systems.
+Disclosure of Interests.The authors have no competing interests to declare that are relevant to the
+content of this article.
+References
+Agarwal, R., Melnick, L., Frosst, N., Zhang, X., Lengerich, B., Caruana, R., & Hinton, G. E.
+(2021). Neural additive models: Interpretable machine learning with neural nets.Advances in
+neural information processing systems,34, 4699–4711.
+18
+
+PAGE 19
+Akiba, T., Sano, S., Yanase, T., Ohta, T., & Koyama, M. (2019). Optuna: A Next-Generation
+Hyperparameter Optimization Framework. InThe 25th ACM SIGKDD International Conference
+on Knowledge Discovery & Data Mining.
+Alasali, F., Nusair, K., Alhmoud, L., & Zarour, E. (2021). Impact of the COVID-19 pandemic on
+electricity demand and load forecasting.Sustainability,13, 1435.
+Antoniadis, A., Gaucher, S., & Goude, Y. (2022). Hierarchical transfer learning with applications
+for electricity load forecasting.
+Apley, D. W., & Zhu, J. (2020). Visualizing the effects of predictor variables in black box supervised
+learning models.Journal of the Royal Statistical Society Series B: Statistical Methodology,82,
+1059–1086.
+Auer, A., Podest, P., Klotz, D., Böck, S., Klambauer, G., & Hochreiter, S. (2025). Tirex: Zero-shot
+forecasting across long and short horizons. In1st ICML Workshop on Foundation Models for
+Structured Data.
+Beja-Battais, P., Grossetête, A., & Vayatis, N. (2025). Enhancing Nuclear Reactor Core Simulation
+through Data-Based Surrogate Models. InProceedings of the International Congress on Advances
+in Nuclear Power Plants.
+Brégère, M., & Huard, M. (2022). Online hierarchical forecasting for power consumption data.
+International Journal of Forecasting,38, 339–351.
+Brody, S., Alon, U., & Yahav, E. (2021). How attentive are graph attention networks?
+Chen, K., Chen, F., Lai, B., Jin, Z., Liu, Y., Li, K., Wei, L., Wang, P., Tang, Y., Huang, J. et al.
+(2020). Dynamic spatio-temporal graph-based CNNs for traffic flow prediction.
+Defferrard, M., Bresson, X., & Vandergheynst, P. (2016). Convolutional neural networks on graphs
+with fast localized spectral filtering.Advances in neural information processing systems,29.
+Doumèche, N., Allioux, Y., Goude, Y., &Rubrichi, S.(2023). Humanspatialdynamicsforelectricity
+demand forecasting: the case of france during the 2022 energy crisis.
+Du, J., Zhang, S., Wu, G., Moura, J. M., & Kar, S. (2017). Topology adaptive graph convolutional
+networks.
+Fan, S., & Hyndman, R. J. (2010). Forecast short-term electricity demand using semi-parametric
+additive model. In20th Australasian Universities Power Engineering Conference.
+Fan, S., & Hyndman, R. J. (2011). Short-term load forecasting based on a semi-parametric additive
+model.IEEE Transactions on Power Systems,27, 134–141.
+Fasiolo, M., Wood, S. N., Zaffran, M., Nedellec, R., & Goude, Y. (2021). Fast calibrated additive
+quantile regression.Journal of the American Statistical Association,116, 1402–1412.
+Ferdaus, M. M., Dam, T., Sarkar, M. R., Uddin, M., & Anavatti, S. G. (2025). Foundation models
+for clean energy forecasting: A comprehensive review.
+19
+
+PAGE 20
+Fey, M., & Lenssen, J. E. (2019). Fast graph representation learning with PyTorch Geometric. In
+ICLR Workshop on Representation Learning on Graphs and Manifolds.
+Fey, M., Sunil, J., Nitta, A., Puri, R., Shah, M., Stojanovič, B., Bendias, R., Barghi, A., Kocijan,
+V., Zhang, Z. et al. (2025). PyG 2.0: Scalable learning on real world graphs. InTemporal Graph
+Learning Workshop @KDD.
+Gaillard, P., Stoltz, G., & Van Erven, T. (2014). A second-order bound with excess losses. In
+Conference on Learning Theory. PMLR.
+Gasteiger, J., Bojchevski, A., & Günnemann, S. (2018). Predict then propagate: Graph neural
+networks meet personalized pagerank. InInternational Conference on Learning Representations.
+Gilbert, C., Browell, J., & Stephen, B. (2023). Probabilistic load forecasting for the low voltage
+network: Forecast fusion and daily peaks.Sustainable Energy, Grids and Networks,34, 100–998.
+Guo, S., Lin, Y., Feng, N., Song, C., & Wan, H. (2019). Attention based spatial-temporal graph
+convolutional networks for traffic flow forecasting. InProceedings of the AAAI Conference on
+Artificial Intelligence.
+Haben, S., Giasemidis, G., Ziel, F., & Arora, S. (2018). Short term load forecasts of low voltage
+demand and the effects of weather.
+Hamilton, W., Ying, Z., & Leskovec, J. (2017). Inductive representation learning on large graphs.
+Advances in neural information processing systems,30.
+Humbert, P., Le Bars, B., Oudre, L., Kalogeratos, A., & Vayatis, N. (2021). Learning laplacian
+matrix from graph signals with sparse spectral representation.Journal of Machine Learning
+Research,22, 1–47.
+Hyndman, R. J., & Fan, S. (2010). Density forecasting for long-term peak electricity demand.IEEE
+Transactions on Power Systems, .
+Hyndman, R. J. et al. (2006). Another look at forecast-accuracy metrics for intermittent demand.
+Foresight: The International Journal of Applied Forecasting, .
+Jain, S., & Wallace, B. C. (2019). Attention is not Explanation. InProceedings of NAACL-HLT.
+Jiang, H., Dong, Y., Dong, Y., & Wang, J. (2024). Power load forecasting based on spatial–temporal
+fusion graph convolution network.Technological Forecasting and Social Change,204, 123–435.
+Jiang, J., Han, C., & Wang, J. (2023). Buaa_bigscity: Spatial-Temporal Graph Neural Network
+for Wind Power Forecasting in Baidu KDD CUP 2022.
+Jiang, P., Van Fan, Y., & Klemeš, J. J. (2021). Impacts of covid-19 on energy demand and
+consumption: Challenges, lessons and emerging opportunities.Applied energy,285, 116–441.
+Kingma, D. P., & Ba, J. (2014). Adam: A method for stochastic optimization.
+Kipf, T. N., & Welling, M. (2017). Semi-Supervised Classification with Graph Convolutional Net-
+works.
+20
+
+PAGE 21
+Lakshminarayanan, B., Pritzel, A., & Blundell, C. (2017). Simple and scalable predictive uncer-
+tainty estimation using deep ensembles.Advances in neural information processing systems,30.
+Marino, D. L., Amarasinghe, K., & Manic, M. (2016). Building energy load forecasting using deep
+neural networks. InAnnual conference of the IEEE industrial electronics society.
+Massaoudi, M., Abu-Rub, H., Refaat, S. S., Chihi, I., & Oueslati, F. S. (2021). Deep Learning in
+Smart Grid Technology: A Review of Recent Advancements and Future Prospects.
+Mo, S., Yao, Z., Yang, C., Wang, H., Fan, S., Liu, R., & Mo, Y. (2025). MRGNN: Multi-resolution
+graph neural network for electricity load forecasting.Energy Reports,13, 4624–4634.
+Obst, D., De Vilmarest, J., & Goude, Y. (2021). Adaptive methods for short-term electricity
+load forecasting during Covid-19 lockdown in France.IEEE transactions on power systems,36,
+4754–4763.
+Orji, U., Çiçek Güven, & Stowell, D. (2025). Enhanced Load Forecasting with GAT-LSTM: Lever-
+aging Grid and Temporal Features.
+Page, L., Brin, S., Motwani, R., & Winograd, T. (1999).The PageRank citation ranking: Bringing
+order to the web. Technical Report Stanford infolab.
+Pierrot, A., & Goude, Y. (2011). Short-term electricity load forecasting with generalized additive
+models. InProceedings of ISAP power.
+Shi, H., Xu, M., & Li, R. (2017). Deep learning for household load forecasting—A novel pooling
+deep RNN.IEEE transactions on smart grid,9, 5271–5280.
+Shi, Y., Huang, Z., Feng, S., Zhong, H., Wang, W., & Sun, Y. (2020). Masked label prediction:
+Unified message passing model for semi-supervised classification.
+Thielmann, A. F., Kruse, R.-M., Kneib, T., & Säfken, B. (2024). Neural additive models for
+location scale and shape: A framework for interpretable neural regression beyond the mean. In
+International Conference on Artificial Intelligence and Statistics. PMLR.
+Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., & Bengio, Y. (2018). Graph
+attention networks. InInternational Conference on Learning Representations.
+de Vilmarest, J., Browell, J., Fasiolo, M., Goude, Y., & Wintenberger, O. (2023). Adaptive prob-
+abilistic forecasting of electricity (net-) load.IEEE Transactions on Power Systems,39, 4154–
+4163.
+de Vilmarest, J., & Goude, Y. (2021). State-Space Models Win the IEEE DataPort Competition
+on Post-covid Day-ahead Electricity Load Forecasting.
+Williams, S., & Short, M. (2020). Electricity demand forecasting for decentralised energy manage-
+ment.Energy and Built Environment,1, 178–186.
+Ying, Z., Bourgeois, D., You, J., Zitnik, M., & Leskovec, J. (2019). GNNExplainer: Generating
+explanations for graph neural networks.Advances in neural information processing systems,32.
+21
+
+PAGE 22
+Yu, R., Gu, C., Stiasny, J., Wen, Q., Dilov, W. S., Qi, L., & Cremer, J. L. (2025). PriceFM:
+Foundation model for probabilistic electricity price forecasting.
+Zhu, L., Gao, J., Zhu, C., & Deng, F. (2025). Short-term power load forecasting based on spatial-
+temporal dynamic graph and multi-scale Transformer.J. Comput. Des. Eng.,12, 92–111.
+22

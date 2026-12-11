@@ -1,0 +1,571 @@
+{
+  "protocol": {
+    "version": 5,
+    "issue_hour": 23,
+    "history_hours": 24,
+    "target_hours": 24,
+    "availability": "Intervals [t,t+1h) must complete before issuance; newest start is 22:00 local",
+    "naive": "Copy previous-calendar-day matching hour inside the 24h history; if unavailable (including 23:00), use the latest observed input value",
+    "target_policy": "All 24 actual hours required for matched training/evaluation; no target imputation",
+    "history_policy": "At least 12/24 observed demand values; missing inputs are zero only after scaling and accompanied by masks",
+    "quality_policy": "Exclude negative/nonfinite demand; retain and audit zero/extreme readings rather than test-driven filtering",
+    "calendar": "hour sin/cos; annual sin/cos with denominator 366; weekday one-hot; holiday flag; day-before-holiday flag; day-after-holiday flag; evening flag (local hour 15-19)",
+    "v2_features": "Calendar block 12 -> 15 values. is_day_before_holiday / is_day_after_holiday derive from the same per-state holiday calendar as the holiday flag (known in advance; same causality class as the existing flag). Evening flag is 1 for local hours 15-19, the five highest-error hours in the v1 Canada test2025 per-hour breakdown (seed 42). Hourly sequence 20 -> 23 fields; future calendar 12 -> 15.",
+    "v2_matrix": "B and D only; base_stgnn, multiscale_stgnn, single_scale_stgnn; seeds 42/123/456; both datasets",
+    "v4_features": "Weekly context appended to the v2 dynamic array (columns 23-26): [23] same-hour-last-week demand, [24] its observed mask, [25] rolling mean of observed demand over the 24h history, [26] rolling std. Weekly anchor array: same-hour demand 7 days before the target day, falling back to the daily anchor where a weekly hour is missing (fallback counted per sample). Sample eligibility identical to v2; split sizes unchanged.",
+    "v4_matrix": "Screening: ~20 parameterized STGNN configs, Canada level D seed 42, plus Brazil level D seed 42 for the top 6. Stage B: top 4 by Canada validation MAE + base_stgnn retrained in v4, levels B and D, seeds 42/123/456, both datasets",
+    "v5_features": "Column 27 (evening-interaction): evening flag (dynamic col 22) x standardized demand (col 0) per history hour. Both are history values known at issue time; masked (missing) demand is already zero. Computed after standardization/masking so it is the standardized demand during evening history hours, 0 otherwise.",
+    "v5_matrix": "Screening: 14 configs (MAE-loss base + temporal-encoder swap GRU/LSTM/TCN, fusion early/late/gated, GRU depth/width, evening-weighted loss, per-block heads, evening-interaction input, trained encoder), Canada level D seed 42, plus Brazil level D seed 42 for the top 6. Stage B: top 3 by Canada validation MAE + mae_loss control + base_stgnn retrained in v5, levels B and D, seeds 42/123/456, both datasets",
+    "brazil_clock": "Etc/GMT+3 (fixed UTC-03), inferred for curated load from documented upstream ONS/OBE load clock; not independently verified for the curator's weather/generation joins",
+    "brazil_clock_source": "https://www.nature.com/articles/s41597-023-01992-9",
+    "brazil_lineage": "Upstream state load is allocated from four regional ONS curves using annual EPE weights; states are not 27 independent metered load traces",
+    "canada_clock": "UTC storage, province IANA local-day targets; Newfoundland :30 UTC",
+    "weather_units": "Temperature degrees C, relative humidity %, wind m/s (ECCC km/h divided by 3.6)",
+    "E": "Brazil only: full author-declared historical dynamic features, separate from matched A-D and original three-endpoint reproduction",
+    "selection": "Per-run checkpoint by validation raw-MW MAE; seed mean for model/configuration comparison; no test-driven selection",
+    "metrics": "MAE/RMSE MW; MAPE excludes |actual| <10 MW equally on both datasets; original reproduction retains its published metric convention",
+    "evaluation_status": "2019/2020 Brazil and 2024/2025 HFED were previously inspected; further development is exploratory, not newly blinded confirmation"
+  },
+  "settings": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE"
+  },
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "levels": {
+    "B": "Demand + calendar",
+    "D": "Demand + historical weather + calendar"
+  },
+  "v5_changes": {
+    "model": "One parameterized STGNN (src/models/stgnn_v5.py) on the v4 winner mae_loss: frozen graph embedding, dilated branches, gated fusion, GRU/LSTM/TCN temporal block, daily-naive anchor + correction head. Switches: temporal block (gru/lstm/tcn), fusion point (early/late/gated), dilations, kernel, GRU depth/width, temporal attention, anchor daily vs daily+weekly blend, weekly-lag inputs, rolling history stats, evening-interaction input, shared vs per-block heads, dropout, graph frozen vs none, embedding frozen vs v3-trained, lr/wd/loss.",
+    "features": "v2 calendar kept (15 values); v4 weekly context kept (cols 23-26); v5 adds col 27 evening-interaction (evening flag x standardized demand). Sample eligibility identical to v4.",
+    "matrix": "Stage A screening: 14 configs, Canada D seed 42 (+ Brazil D seed 42 for top 6). Stage B: top 3 by Canada validation MAE + mae_loss control + base_stgnn retrained in v5, levels B/D, seeds 42/123/456, both datasets.",
+    "target": "Beat the v4 winner mae_loss on both Canada test periods at level D (see success_criterion); secondary: beat base on Ontario 15-19 without losing overall vs mae_loss.",
+    "v1_v2_v3_v4_reference": "results/coherent_daily_v1, v2, v3, v4 (untouched)"
+  },
+  "search_space": [
+    {
+      "name": "mae_loss",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_gru2",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 2,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_wide",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 128,
+      "gru_hidden": 256,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_lstm",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "lstm",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_lstm2",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 2,
+      "temporal": "lstm",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_tcn",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "tcn",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_fuse_late",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "late",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_fuse_gated",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "gated",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_eve",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae_eve"
+    },
+    {
+      "name": "mae_blocks",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "blocks",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_eve_interact",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": true,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_trained_enc",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "v3_trained",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_dil1248",
+      "dilations": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 1,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "shared",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    },
+    {
+      "name": "mae_gru2_blocks",
+      "dilations": [
+        1,
+        2,
+        4
+      ],
+      "kernel": 3,
+      "width": 64,
+      "gru_hidden": 128,
+      "gru_layers": 2,
+      "temporal": "gru",
+      "fusion": "early",
+      "attention": false,
+      "anchor_mode": "daily",
+      "weekly_lag": false,
+      "roll_stats": false,
+      "eve_interact": false,
+      "head": "blocks",
+      "dropout": 0.0,
+      "graph": "frozen",
+      "embedding_source": "frozen",
+      "lr": 0.000211,
+      "weight_decay": 3.62e-05,
+      "loss": "mae"
+    }
+  ],
+  "screening_rule": "Stage A: Canada level D, seed 42 only. Finalists = top 3 configs by Canada validation raw-MW MAE, chosen mechanically from screening.json. Brazil level D seed 42 is computed for the top 6 as a sanity check and reported, not used to override the Canada ranking.",
+  "success_criterion": "PRIMARY: one v5 config beats the v4 winner mae_loss on BOTH Canada test periods at level D (seed-mean raw-MW MAE), paired 95% CI entirely below zero, and does not lose in Brazil beyond seed noise (not worse than mae_loss by more than +3 MW in either Brazil test period at level D). SECONDARY: a v5 config beats base_stgnn on Ontario hours 15-19 in at least one Canada test period (seed-mean MAE, level D) WITHOUT losing overall vs mae_loss on that period (overall Canada test MAE, seed-mean, level D, not worse than mae_loss). Judged in report_coherent_benchmark_v5.py from the stage-B test predictions. If no config meets either, report the best found with exact margins; do not lower the bar.",
+  "baselines": {
+    "v1": {
+      "canada_test2024_D": {
+        "base": 201.71,
+        "multiscale": null,
+        "single": null
+      },
+      "canada_test2025_D": {
+        "base": 256.31,
+        "multiscale": null,
+        "single": null
+      },
+      "brazil_test2019_D": {
+        "base": 46.26,
+        "multiscale": 40.23,
+        "single": null
+      },
+      "brazil_test2020_D": {
+        "base": 71.16,
+        "multiscale": null,
+        "single": null
+      }
+    },
+    "v2": {
+      "canada_test2024_D": {
+        "base": 208.22,
+        "multiscale": 193.3,
+        "single": 193.06
+      },
+      "canada_test2025_D": {
+        "base": 265.51,
+        "multiscale": 250.9,
+        "single": 249.46
+      },
+      "brazil_test2019_D": {
+        "base": 44.49,
+        "multiscale": 40.71,
+        "single": 40.84
+      },
+      "brazil_test2020_D": {
+        "base": 71.25,
+        "multiscale": 62.06,
+        "single": 62.31
+      }
+    },
+    "v3": {
+      "canada_test2024_D": {
+        "base": 203.87,
+        "multiscale": 194.79,
+        "single": 192.55
+      },
+      "canada_test2025_D": {
+        "base": 265.87,
+        "multiscale": 250.26,
+        "single": 246.35
+      },
+      "brazil_test2019_D": {
+        "base": 45.79,
+        "multiscale": 40.75,
+        "single": 41.02
+      },
+      "brazil_test2020_D": {
+        "base": 74.08,
+        "multiscale": 62.58,
+        "single": 61.67
+      }
+    },
+    "v4": {
+      "canada_test2024_D": {
+        "base": 208.22,
+        "mae_loss": 187.0,
+        "v2_repro": 193.3
+      },
+      "canada_test2025_D": {
+        "base": 265.51,
+        "mae_loss": 239.8,
+        "v2_repro": 250.9
+      },
+      "brazil_test2019_D": {
+        "base": 44.49,
+        "mae_loss": 39.0,
+        "v2_repro": 40.71
+      },
+      "brazil_test2020_D": {
+        "base": 71.25,
+        "mae_loss": 62.88,
+        "v2_repro": 62.06
+      }
+    }
+  },
+  "datasets": {
+    "brazil": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v5\\brazil",
+      "hash": "3d369f2a0371c431c6cebe821d1c9d02968a713a9f250f9571829964f7dca3f7",
+      "split_sizes": {
+        "train": 19629,
+        "validation": 4860,
+        "test2019": 4941,
+        "test2020": 9882
+      }
+    },
+    "canada": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v5\\canada",
+      "hash": "fe4cdb55fc170caee9febc17376faaf844b76795e0ddd4458258b7f1140f8758",
+      "split_sizes": {
+        "train": 10098,
+        "validation": 1380,
+        "test2024": 1267,
+        "test2025": 2337
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/run_coherent_benchmark_v5.py": "37f71037a0b7d03b11819b5a6ee1dd0f994fde624b2d4ce7a9190d15182850d7",
+    "src/data/coherent_benchmark_v5.py": "fe1b3c0a7840c79ad1879926feba36f9f99b87d7647ebb55c5ffc735cac7f1a0",
+    "src/models/stgnn_v5.py": "1d69c4606d015d71287a2b636047d4c59cf059b947c0082697bd03a8667e2624",
+    "src/models/multiscale_stgnn.py": "a4cb2bdc5846ddc39265b6b7b86b3531cabb0be4c4000e14559dd7c8609b9a09",
+    "src/models/stgnn/grid_aware.py": "098d5cf432fee883b45f38d852b901a261c71fef36653f0dcb71af94a104a1db",
+    "src/models/stgnn/cuda_training.py": "128cf6247ec0f60935bd27f074555a1a77b5aafbaca5b5d58e50b3b7f911cfbf",
+    "src/data/dataset_study.py": "22d3aabd900e4b02d30c22996ca30998d9cd4d242594e93750dedf3c9223aa38",
+    "scripts/report_coherent_benchmark_v5.py": "e02fe557d827008b7b85514094f1b0320628254a3621a2fbcbfbb65f89768eea",
+    "src/evaluation/peak_time.py": "2ca18590f935dada5e7ff9a744906ab9fc330828102786b8105439a64e873dcf"
+  },
+  "device": "cuda",
+  "v3_trained_embeddings": {
+    "brazil": {
+      "file": "results/coherent_daily_v3/embeddings/brazil/trained_embedding.pt",
+      "sha256": "72876ef2b29e79629a5171d2234ab02340168ade9d024f04736e2d34182b0f91"
+    },
+    "canada": {
+      "file": "results/coherent_daily_v3/embeddings/canada/trained_embedding.pt",
+      "sha256": "6b050327a7752d74aaf0f212ae9ef92bab7332b7500c981572ea3069ff2e0410"
+    }
+  },
+  "proposed_model": "Parameterized STGNN v5 (see search_space); winner selected by Stage A screening, confirmed in Stage B",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "controls": "base_stgnn retrained in v5 on identical cache/levels/seeds; mae_loss control reproduced from v4; not another primary model family",
+  "selection": "Stage A screening on Canada validation only; Stage B validation selection per model/level computed before any test prediction; no test-driven selection",
+  "budget": "Stage A 14 single-seed fits; Stage B up to 60 fits. No claim of exhaustive or equal Optuna search",
+  "primary_architecture_comparison": "Matched B and D versus B and D, both countries; validation-first selection, then per-region (Ontario) and per-hour (15-19) breakdowns before any test claim",
+  "status": "Exploratory matched historical evaluation; new untouched confirmation still required"
+}

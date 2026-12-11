@@ -1,0 +1,10 @@
+{
+  "ms_per_step_gather": 1.7,
+  "ms_per_step_forward": 11.3,
+  "ms_per_step_backward_step": 34.4,
+  "ms_per_step_total": 47.4,
+  "validation_pass_seconds": 0.44,
+  "checkpoint_save_seconds": 0.03,
+  "train_steps_per_epoch": 454,
+  "est_sec_per_epoch": 22.0
+}

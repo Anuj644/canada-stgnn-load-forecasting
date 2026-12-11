@@ -1,0 +1,1256 @@
+{
+  "canada": {
+    "validation": {
+      "demand_daily": {
+        "n_regions": 8,
+        "n_obs": 180,
+        "mean_abs_r": 0.7793431963947336,
+        "median_abs_r": 0.8239466449127824,
+        "max_abs_r": 0.9764980996509774,
+        "frac_abs_r_gt_0.3": 1.0,
+        "frac_abs_r_gt_0.5": 0.9285714285714286,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.976
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.971
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.967
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.958
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.939
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 180,
+        "mean_abs_r": 0.15245989499178014,
+        "median_abs_r": 0.0835282814664976,
+        "max_abs_r": 0.7085730411889465,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.709
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.522
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.47
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.424
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.31
+          }
+        ],
+        "seedmean_mae": 207.99
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4320,
+        "mean_abs_r": 0.12782374513773834,
+        "median_abs_r": 0.05377091237760277,
+        "max_abs_r": 0.6532981620982014,
+        "frac_abs_r_gt_0.3": 0.14285714285714285,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.653
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.528
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.489
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.395
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.258
+          }
+        ]
+      },
+      "mae_loss_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 180,
+        "mean_abs_r": 0.15133158929900478,
+        "median_abs_r": 0.08095891516477338,
+        "max_abs_r": 0.7043393306617147,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.704
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.527
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.465
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.404
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.309
+          }
+        ],
+        "seedmean_mae": 210.795
+      },
+      "mae_loss_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4320,
+        "mean_abs_r": 0.1278549018739338,
+        "median_abs_r": 0.0526984382073994,
+        "max_abs_r": 0.6537688957441693,
+        "frac_abs_r_gt_0.3": 0.14285714285714285,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.654
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.542
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.482
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.393
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.262
+          }
+        ]
+      },
+      "base_stgnn_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 180,
+        "mean_abs_r": 0.15542794841238147,
+        "median_abs_r": 0.06433563290957284,
+        "max_abs_r": 0.717805081704824,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.718
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.568
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.504
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.49
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.305
+          }
+        ],
+        "seedmean_mae": 229.704
+      },
+      "base_stgnn_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4320,
+        "mean_abs_r": 0.13816594634452004,
+        "median_abs_r": 0.05165963521025479,
+        "max_abs_r": 0.6759055083905681,
+        "frac_abs_r_gt_0.3": 0.14285714285714285,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.676
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.548
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.523
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.433
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.263
+          }
+        ]
+      }
+    },
+    "test2024": {
+      "demand_daily": {
+        "n_regions": 8,
+        "n_obs": 182,
+        "mean_abs_r": 0.6102060565380426,
+        "median_abs_r": 0.6579485301400809,
+        "max_abs_r": 0.9794700203664576,
+        "frac_abs_r_gt_0.3": 0.8214285714285714,
+        "frac_abs_r_gt_0.5": 0.6428571428571429,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.979
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.96
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.93
+          },
+          {
+            "a": "NB",
+            "b": "NL",
+            "r": 0.914
+          },
+          {
+            "a": "NL",
+            "b": "QC",
+            "r": 0.908
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 182,
+        "mean_abs_r": 0.1853266584875785,
+        "median_abs_r": 0.1248826789298907,
+        "max_abs_r": 0.5600291985035266,
+        "frac_abs_r_gt_0.3": 0.21428571428571427,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.56
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.557
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.482
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.354
+          },
+          {
+            "a": "BC",
+            "b": "ON",
+            "r": 0.326
+          }
+        ],
+        "seedmean_mae": 180.94
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4368,
+        "mean_abs_r": 0.1359527194857296,
+        "median_abs_r": 0.10269512282366076,
+        "max_abs_r": 0.49783070037605326,
+        "frac_abs_r_gt_0.3": 0.10714285714285714,
+        "frac_abs_r_gt_0.5": 0.0,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.498
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.429
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.361
+          },
+          {
+            "a": "BC",
+            "b": "ON",
+            "r": 0.239
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.237
+          }
+        ]
+      },
+      "mae_loss_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 182,
+        "mean_abs_r": 0.18403211781981574,
+        "median_abs_r": 0.12901727729624388,
+        "max_abs_r": 0.5683399571782989,
+        "frac_abs_r_gt_0.3": 0.21428571428571427,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.568
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.546
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.517
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.346
+          },
+          {
+            "a": "BC",
+            "b": "ON",
+            "r": 0.345
+          }
+        ],
+        "seedmean_mae": 184.294
+      },
+      "mae_loss_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4368,
+        "mean_abs_r": 0.13587785035806685,
+        "median_abs_r": 0.09190199045681532,
+        "max_abs_r": 0.501699337922989,
+        "frac_abs_r_gt_0.3": 0.10714285714285714,
+        "frac_abs_r_gt_0.5": 0.03571428571428571,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.502
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.429
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.374
+          },
+          {
+            "a": "BC",
+            "b": "ON",
+            "r": 0.252
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.247
+          }
+        ]
+      },
+      "base_stgnn_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 182,
+        "mean_abs_r": 0.1791128726208919,
+        "median_abs_r": 0.14095871967803453,
+        "max_abs_r": 0.6496035099250301,
+        "frac_abs_r_gt_0.3": 0.25,
+        "frac_abs_r_gt_0.5": 0.07142857142857142,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.65
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.508
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.486
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.372
+          },
+          {
+            "a": "NB",
+            "b": "NL",
+            "r": 0.348
+          }
+        ],
+        "seedmean_mae": 203.944
+      },
+      "base_stgnn_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 4368,
+        "mean_abs_r": 0.147821868762635,
+        "median_abs_r": 0.11257026827663928,
+        "max_abs_r": 0.5200629296471082,
+        "frac_abs_r_gt_0.3": 0.14285714285714285,
+        "frac_abs_r_gt_0.5": 0.03571428571428571,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.52
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.455
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.394
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.32
+          },
+          {
+            "a": "NB",
+            "b": "NL",
+            "r": 0.284
+          }
+        ]
+      }
+    },
+    "test2025": {
+      "demand_daily": {
+        "n_regions": 8,
+        "n_obs": 362,
+        "mean_abs_r": 0.7323924121631001,
+        "median_abs_r": 0.8478281391817442,
+        "max_abs_r": 0.9766488053837377,
+        "frac_abs_r_gt_0.3": 0.9285714285714286,
+        "frac_abs_r_gt_0.5": 0.7857142857142857,
+        "top_pairs": [
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.977
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.969
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.957
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.956
+          },
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.954
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 362,
+        "mean_abs_r": 0.16344513622336956,
+        "median_abs_r": 0.0708205884845341,
+        "max_abs_r": 0.6900658380903325,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.69
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.676
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.623
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.368
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.316
+          }
+        ],
+        "seedmean_mae": 231.883
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 8688,
+        "mean_abs_r": 0.14837386711461295,
+        "median_abs_r": 0.06234687943552161,
+        "max_abs_r": 0.6596276618053782,
+        "frac_abs_r_gt_0.3": 0.14285714285714285,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.66
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.618
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.612
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.34
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.295
+          }
+        ]
+      },
+      "mae_loss_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 362,
+        "mean_abs_r": 0.16306168002226729,
+        "median_abs_r": 0.061129168066435716,
+        "max_abs_r": 0.6925171877543749,
+        "frac_abs_r_gt_0.3": 0.21428571428571427,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.693
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.682
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.643
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.373
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.333
+          }
+        ],
+        "seedmean_mae": 236.005
+      },
+      "mae_loss_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 8688,
+        "mean_abs_r": 0.14773725555394926,
+        "median_abs_r": 0.06800103505424049,
+        "max_abs_r": 0.6656465384587874,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.666
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.628
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.628
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.347
+          },
+          {
+            "a": "ON",
+            "b": "QC",
+            "r": 0.308
+          }
+        ]
+      },
+      "base_stgnn_resid_daily": {
+        "n_regions": 8,
+        "n_obs": 362,
+        "mean_abs_r": 0.16454008191355887,
+        "median_abs_r": 0.051527512311161726,
+        "max_abs_r": 0.7524410453977131,
+        "frac_abs_r_gt_0.3": 0.21428571428571427,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.752
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.671
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.638
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.439
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.393
+          }
+        ],
+        "seedmean_mae": 261.089
+      },
+      "base_stgnn_resid_pooled": {
+        "n_regions": 8,
+        "n_obs": 8688,
+        "mean_abs_r": 0.15470807516209958,
+        "median_abs_r": 0.05447712576337595,
+        "max_abs_r": 0.7000635554354748,
+        "frac_abs_r_gt_0.3": 0.17857142857142858,
+        "frac_abs_r_gt_0.5": 0.10714285714285714,
+        "top_pairs": [
+          {
+            "a": "NS",
+            "b": "PE",
+            "r": 0.7
+          },
+          {
+            "a": "NB",
+            "b": "NS",
+            "r": 0.614
+          },
+          {
+            "a": "NB",
+            "b": "PE",
+            "r": 0.611
+          },
+          {
+            "a": "NB",
+            "b": "QC",
+            "r": 0.4
+          },
+          {
+            "a": "PE",
+            "b": "QC",
+            "r": 0.351
+          }
+        ]
+      }
+    }
+  },
+  "brazil": {
+    "validation": {
+      "demand_daily": {
+        "n_regions": 27,
+        "n_obs": 180,
+        "mean_abs_r": 0.7471234482615272,
+        "median_abs_r": 0.779228238750449,
+        "max_abs_r": 0.9999999999995167,
+        "frac_abs_r_gt_0.3": 1.0,
+        "frac_abs_r_gt_0.5": 0.7777777777777778,
+        "top_pairs": [
+          {
+            "a": "MG",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "RJ",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "MG",
+            "b": "RJ",
+            "r": 1.0
+          },
+          {
+            "a": "PR",
+            "b": "RS",
+            "r": 1.0
+          },
+          {
+            "a": "RS",
+            "b": "SC",
+            "r": 1.0
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 27,
+        "n_obs": 180,
+        "mean_abs_r": 0.542920126649349,
+        "median_abs_r": 0.4595787612968126,
+        "max_abs_r": 0.9993382720171856,
+        "frac_abs_r_gt_0.3": 0.7863247863247863,
+        "frac_abs_r_gt_0.5": 0.35327635327635326,
+        "top_pairs": [
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "PB",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PB",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "MG",
+            "b": "RJ",
+            "r": 0.998
+          }
+        ],
+        "seedmean_mae": 41.402
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 27,
+        "n_obs": 4320,
+        "mean_abs_r": 0.5053071969283273,
+        "median_abs_r": 0.4154119688918956,
+        "max_abs_r": 0.9991383227656206,
+        "frac_abs_r_gt_0.3": 0.7236467236467237,
+        "frac_abs_r_gt_0.5": 0.33618233618233617,
+        "top_pairs": [
+          {
+            "a": "BA",
+            "b": "PB",
+            "r": 0.999
+          },
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "PB",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.998
+          },
+          {
+            "a": "MG",
+            "b": "RJ",
+            "r": 0.997
+          }
+        ]
+      }
+    },
+    "test2019": {
+      "demand_daily": {
+        "n_regions": 27,
+        "n_obs": 183,
+        "mean_abs_r": 0.8249015507095742,
+        "median_abs_r": 0.7990206897997874,
+        "max_abs_r": 0.9999999999993672,
+        "frac_abs_r_gt_0.3": 1.0,
+        "frac_abs_r_gt_0.5": 1.0,
+        "top_pairs": [
+          {
+            "a": "MG",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "RJ",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "MG",
+            "b": "RJ",
+            "r": 1.0
+          },
+          {
+            "a": "PR",
+            "b": "RS",
+            "r": 1.0
+          },
+          {
+            "a": "PR",
+            "b": "SC",
+            "r": 1.0
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 27,
+        "n_obs": 183,
+        "mean_abs_r": 0.48998967591229864,
+        "median_abs_r": 0.3245895023098026,
+        "max_abs_r": 0.9994548517642521,
+        "frac_abs_r_gt_0.3": 0.5441595441595442,
+        "frac_abs_r_gt_0.5": 0.3162393162393162,
+        "top_pairs": [
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "PB",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PB",
+            "r": 0.999
+          },
+          {
+            "a": "PE",
+            "b": "RN",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.998
+          }
+        ],
+        "seedmean_mae": 38.653
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 27,
+        "n_obs": 4392,
+        "mean_abs_r": 0.46514295687392343,
+        "median_abs_r": 0.2886098481326401,
+        "max_abs_r": 0.9987731921457786,
+        "frac_abs_r_gt_0.3": 0.4586894586894587,
+        "frac_abs_r_gt_0.5": 0.25925925925925924,
+        "top_pairs": [
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PB",
+            "r": 0.999
+          },
+          {
+            "a": "DF",
+            "b": "MG",
+            "r": 0.998
+          },
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.998
+          },
+          {
+            "a": "PB",
+            "b": "PE",
+            "r": 0.998
+          }
+        ]
+      }
+    },
+    "test2020": {
+      "demand_daily": {
+        "n_regions": 27,
+        "n_obs": 366,
+        "mean_abs_r": 0.8139386765718765,
+        "median_abs_r": 0.8632643659072489,
+        "max_abs_r": 0.9999999999995944,
+        "frac_abs_r_gt_0.3": 1.0,
+        "frac_abs_r_gt_0.5": 0.9487179487179487,
+        "top_pairs": [
+          {
+            "a": "MG",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "RJ",
+            "b": "SP",
+            "r": 1.0
+          },
+          {
+            "a": "MG",
+            "b": "RJ",
+            "r": 1.0
+          },
+          {
+            "a": "PR",
+            "b": "RS",
+            "r": 1.0
+          },
+          {
+            "a": "PR",
+            "b": "SC",
+            "r": 1.0
+          }
+        ]
+      },
+      "mae_eve_interact_resid_daily": {
+        "n_regions": 27,
+        "n_obs": 366,
+        "mean_abs_r": 0.6159658067931862,
+        "median_abs_r": 0.5933493209882067,
+        "max_abs_r": 0.9994297820591976,
+        "frac_abs_r_gt_0.3": 0.9515669515669516,
+        "frac_abs_r_gt_0.5": 0.6866096866096866,
+        "top_pairs": [
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "PE",
+            "b": "RN",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "RN",
+            "r": 0.999
+          },
+          {
+            "a": "RN",
+            "b": "SE",
+            "r": 0.999
+          }
+        ],
+        "seedmean_mae": 63.054
+      },
+      "mae_eve_interact_resid_pooled": {
+        "n_regions": 27,
+        "n_obs": 8784,
+        "mean_abs_r": 0.6120684852799881,
+        "median_abs_r": 0.6116074066246857,
+        "max_abs_r": 0.9994861829475687,
+        "frac_abs_r_gt_0.3": 0.9202279202279202,
+        "frac_abs_r_gt_0.5": 0.6239316239316239,
+        "top_pairs": [
+          {
+            "a": "BA",
+            "b": "PE",
+            "r": 0.999
+          },
+          {
+            "a": "MA",
+            "b": "TO",
+            "r": 0.999
+          },
+          {
+            "a": "BA",
+            "b": "RN",
+            "r": 0.999
+          },
+          {
+            "a": "PE",
+            "b": "RN",
+            "r": 0.999
+          },
+          {
+            "a": "CE",
+            "b": "PB",
+            "r": 0.999
+          }
+        ]
+      }
+    }
+  },
+  "mae_sanity_check": [
+    {
+      "dataset": "canada",
+      "model": "mae_eve_interact",
+      "seed": 42,
+      "fit_json_validation_mae": 207.126,
+      "recomputed_validation_mae": 207.126,
+      "diff": 0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "mae_eve_interact",
+      "seed": 123,
+      "fit_json_validation_mae": 215.547,
+      "recomputed_validation_mae": 215.547,
+      "diff": -0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "mae_eve_interact",
+      "seed": 456,
+      "fit_json_validation_mae": 212.336,
+      "recomputed_validation_mae": 212.336,
+      "diff": -0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "mae_loss",
+      "seed": 42,
+      "fit_json_validation_mae": 212.098,
+      "recomputed_validation_mae": 212.098,
+      "diff": -0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "mae_loss",
+      "seed": 123,
+      "fit_json_validation_mae": 217.391,
+      "recomputed_validation_mae": 217.391,
+      "diff": 0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "mae_loss",
+      "seed": 456,
+      "fit_json_validation_mae": 212.788,
+      "recomputed_validation_mae": 212.788,
+      "diff": 0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "base_stgnn",
+      "seed": 42,
+      "fit_json_validation_mae": 229.933,
+      "recomputed_validation_mae": 229.933,
+      "diff": 0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "base_stgnn",
+      "seed": 123,
+      "fit_json_validation_mae": 234.207,
+      "recomputed_validation_mae": 234.207,
+      "diff": -0.0
+    },
+    {
+      "dataset": "canada",
+      "model": "base_stgnn",
+      "seed": 456,
+      "fit_json_validation_mae": 235.451,
+      "recomputed_validation_mae": 235.451,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_eve_interact",
+      "seed": 42,
+      "fit_json_validation_mae": 41.886,
+      "recomputed_validation_mae": 41.886,
+      "diff": 0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_eve_interact",
+      "seed": 123,
+      "fit_json_validation_mae": 41.908,
+      "recomputed_validation_mae": 41.908,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_eve_interact",
+      "seed": 456,
+      "fit_json_validation_mae": 42.257,
+      "recomputed_validation_mae": 42.257,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_loss",
+      "seed": 42,
+      "fit_json_validation_mae": 42.45,
+      "recomputed_validation_mae": 42.45,
+      "diff": 0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_loss",
+      "seed": 123,
+      "fit_json_validation_mae": 41.997,
+      "recomputed_validation_mae": 41.997,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "mae_loss",
+      "seed": 456,
+      "fit_json_validation_mae": 41.395,
+      "recomputed_validation_mae": 41.395,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "base_stgnn",
+      "seed": 42,
+      "fit_json_validation_mae": 45.807,
+      "recomputed_validation_mae": 45.807,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "base_stgnn",
+      "seed": 123,
+      "fit_json_validation_mae": 44.462,
+      "recomputed_validation_mae": 44.462,
+      "diff": -0.0
+    },
+    {
+      "dataset": "brazil",
+      "model": "base_stgnn",
+      "seed": 456,
+      "fit_json_validation_mae": 46.076,
+      "recomputed_validation_mae": 46.076,
+      "diff": -0.0
+    }
+  ]
+}

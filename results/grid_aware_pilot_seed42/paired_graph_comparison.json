@@ -1,0 +1,29 @@
+[
+  {
+    "seed": "42",
+    "horizon": 1,
+    "grid_minus_identity_mae_mw": 0.02728073112666607,
+    "95pct_week_block_ci": [
+      -0.2308535847812891,
+      0.23851600922644137
+    ]
+  },
+  {
+    "seed": "42",
+    "horizon": 6,
+    "grid_minus_identity_mae_mw": -0.12988625466823578,
+    "95pct_week_block_ci": [
+      -0.42853821739554404,
+      0.1888776298612354
+    ]
+  },
+  {
+    "seed": "42",
+    "horizon": 24,
+    "grid_minus_identity_mae_mw": 0.09743400663137436,
+    "95pct_week_block_ci": [
+      -0.10511817373335361,
+      0.29868200272321693
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+# Compatibility entry point: benchmark dependencies are in the main requirements.
+-r requirements.txt

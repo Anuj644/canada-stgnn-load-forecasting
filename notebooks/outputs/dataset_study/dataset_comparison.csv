@@ -1,0 +1,15 @@
+Aspect,Brazil V2,Canada
+Geographic units,27 states / federal units,8 provinces
+Archive period,2017–2020 in updated dynamic file,2019–2025 requested; actual coverage differs by province
+Demand,load; state-level MW,"demand_mw; selected provincial HFED variables, MW"
+Weather,"22 mean/std columns, 11 meteorological measurements","3 historical variables, one selected ECCC station per province"
+Wind speed,m/s column label,km/h; divide by 3.6 for comparison
+Calendar,9 supplied numerical fields; provenance/codes partly undocumented,Local timestamp derivatives and province-specific cached holidays
+Generation,"PV, onshore and offshore wind values",Sparse legacy historical columns; not current corrected benchmark inputs
+Economy,"GDP, GDP per capita, population, plant capacity",Not currently collected for the benchmark
+Node attributes,Projected x/y and renewable potentials,Regional latitude/longitude reference points
+Edges,Curated grid with capacity/efficiency/length/carrier,"Geographic <=2,000 km graph with distance"
+Time convention,Day-first timestamp; timezone not established,"UTC storage; IANA local-day targets, Newfoundland :30 alignment"
+Forecast task,"Hourly issuance; +1,+6,+24 endpoint targets",23:00 local issuance; next-day 24-hour curve
+Missingness policy,Current loader requires finite inputs; upstream filling not reconstructed,"Masked inputs, missing targets omitted from scoring"
+Splits,Train 2017–2018; validate Jan–Jun 2019; test Jul–Dec 2019 and 2020,Train before 2024; validate Jan–Jun 2024; test Jul–Dec 2024 and 2025

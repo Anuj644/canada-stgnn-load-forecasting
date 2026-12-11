@@ -1,0 +1,116 @@
+{
+  "protocol": {
+    "version": 1,
+    "issue_hour": 23,
+    "history_hours": 24,
+    "target_hours": 24,
+    "availability": "Intervals [t,t+1h) must complete before issuance; newest start is 22:00 local",
+    "naive": "Copy previous-calendar-day matching hour inside the 24h history; if unavailable (including 23:00), use the latest observed input value",
+    "target_policy": "All 24 actual hours required for matched training/evaluation; no target imputation",
+    "history_policy": "At least 12/24 observed demand values; missing inputs are zero only after scaling and accompanied by masks",
+    "quality_policy": "Exclude negative/nonfinite demand; retain and audit zero/extreme readings rather than test-driven filtering",
+    "calendar": "hour sin/cos; annual sin/cos with denominator 366; weekday one-hot; holiday flag",
+    "brazil_clock": "Etc/GMT+3 (fixed UTC-03), inferred for curated load from documented upstream ONS/OBE load clock; not independently verified for the curator's weather/generation joins",
+    "brazil_clock_source": "https://www.nature.com/articles/s41597-023-01992-9",
+    "brazil_lineage": "Upstream state load is allocated from four regional ONS curves using annual EPE weights; states are not 27 independent metered load traces",
+    "canada_clock": "UTC storage, province IANA local-day targets; Newfoundland :30 UTC",
+    "weather_units": "Temperature degrees C, relative humidity %, wind m/s (ECCC km/h divided by 3.6)",
+    "E": "Brazil only: full author-declared historical dynamic features, separate from matched A-D and original three-endpoint reproduction",
+    "selection": "Per-run checkpoint by validation raw-MW MAE; seed mean for model/configuration comparison; no test-driven selection",
+    "metrics": "MAE/RMSE MW; MAPE excludes |actual| <10 MW equally on both datasets; original reproduction retains its published metric convention",
+    "evaluation_status": "2019/2020 Brazil and 2024/2025 HFED were previously inspected; further development is exploratory, not newly blinded confirmation"
+  },
+  "settings": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE",
+    "learning_rates": {
+      "lstm": 0.000142,
+      "base_stgnn": 0.000211,
+      "multiscale_stgnn": 0.000211,
+      "single_scale_stgnn": 0.000211
+    },
+    "weight_decay": {
+      "lstm": 5.76e-05,
+      "base_stgnn": 3.62e-05,
+      "multiscale_stgnn": 3.62e-05,
+      "single_scale_stgnn": 3.62e-05
+    },
+    "xgboost": {
+      "n_estimators": 500,
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "early_stopping_rounds": 50
+    }
+  },
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "models": [
+    "xgboost",
+    "lstm",
+    "base_stgnn",
+    "multiscale_stgnn"
+  ],
+  "levels": {
+    "A": "Demand",
+    "B": "Demand + calendar",
+    "C": "Demand + historical weather",
+    "D": "Demand + historical weather + calendar"
+  },
+  "datasets": {
+    "brazil": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v1\\brazil",
+      "hash": "5a2dcf217821d5a19a3b6e98913d25e385b31012b301fe349816516f4fdbb802",
+      "split_sizes": {
+        "train": 19629,
+        "validation": 4860,
+        "test2019": 4941,
+        "test2020": 9882
+      }
+    },
+    "canada": {
+      "cache": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\processed\\coherent_daily_v1\\canada",
+      "hash": "4e6496c25dd5ccb97acd50fb45c9b6c50b6948954aab4c282ce96fbc43de3337",
+      "split_sizes": {
+        "train": 10098,
+        "validation": 1380,
+        "test2024": 1267,
+        "test2025": 2337
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/run_coherent_benchmark.py": "2da11b7a3959a9481ed18c863650b0fac13c60e32c97616bd311d7e2b418af5e",
+    "src/data/coherent_benchmark.py": "a2b38acf10a84b740ab8e2e088e2016ea4f3e4e748905113b758d1a9e5fbc9d9",
+    "src/models/multiscale_stgnn.py": "a4cb2bdc5846ddc39265b6b7b86b3531cabb0be4c4000e14559dd7c8609b9a09",
+    "src/models/stgnn/grid_aware.py": "098d5cf432fee883b45f38d852b901a261c71fef36653f0dcb71af94a104a1db",
+    "src/models/stgnn/cuda_training.py": "128cf6247ec0f60935bd27f074555a1a77b5aafbaca5b5d58e50b3b7f911cfbf",
+    "src/data/dataset_study.py": "22d3aabd900e4b02d30c22996ca30998d9cd4d242594e93750dedf3c9223aa38",
+    "scripts/report_coherent_benchmark.py": "c836dd57521f52800c2f7b43ada1c92d80d641c4a9683c15cfb371c3eebafe3c",
+    "src/evaluation/peak_time.py": "2ca18590f935dada5e7ff9a744906ab9fc330828102786b8105439a64e873dcf"
+  },
+  "device": "cuda",
+  "proposed_model": "Multi-Scale Temporal STGNN: fixed graph embedding, 1/2/4 temporal dilations, gated fusion, GRU and daily residual",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "controls": "Single-scale same-parameter STGNN at D; not another primary model family",
+  "selection": "Proposed architecture is predeclared, not chosen from test winners. Reference GRU selected in the preceding endpoint-validation experiment.",
+  "budget": "One fixed reported setting per baseline and predeclared extension; no claim of exhaustive or equal Optuna search",
+  "primary_architecture_comparison": "Matched D versus D, both countries; all A-D and subgroups reported as descriptive comparisons",
+  "status": "Exploratory matched historical evaluation; new untouched confirmation still required"
+}

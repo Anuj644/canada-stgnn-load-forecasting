@@ -1,0 +1,62 @@
+{
+  "best_candidate": "dyn_gcn_intertie",
+  "rule": "Lowest mean Canada test MAE (test2024+test2025, level D, seed-mean) among Stage-B finalists",
+  "rows": [
+    {
+      "model": "dyn_gcn_intertie",
+      "dataset": "canada",
+      "period": "test2024",
+      "mae_mean": 175.4450951885169,
+      "mae_std": 2.2846540712592094
+    },
+    {
+      "model": "dyn_gcn_intertie",
+      "dataset": "canada",
+      "period": "test2025",
+      "mae_mean": 227.69652428914935,
+      "mae_std": 2.528522299885318
+    },
+    {
+      "model": "dyn_gcn_intertie",
+      "dataset": "brazil",
+      "period": "test2019",
+      "mae_mean": 40.85571748464096,
+      "mae_std": 0.14107910221363648
+    },
+    {
+      "model": "dyn_gcn_intertie",
+      "dataset": "brazil",
+      "period": "test2020",
+      "mae_mean": 58.78640152300485,
+      "mae_std": 1.172440226738031
+    },
+    {
+      "model": "arch_control",
+      "dataset": "canada",
+      "period": "test2024",
+      "mae_mean": 189.11982476214462,
+      "mae_std": 6.013960864229533
+    },
+    {
+      "model": "arch_control",
+      "dataset": "canada",
+      "period": "test2025",
+      "mae_mean": 249.6232627743467,
+      "mae_std": 6.181802332490578
+    },
+    {
+      "model": "arch_control",
+      "dataset": "brazil",
+      "period": "test2019",
+      "mae_mean": 43.32478063697253,
+      "mae_std": 1.09512324358976
+    },
+    {
+      "model": "arch_control",
+      "dataset": "brazil",
+      "period": "test2020",
+      "mae_mean": 71.75470940462621,
+      "mae_std": 1.5087542865127777
+    }
+  ]
+}

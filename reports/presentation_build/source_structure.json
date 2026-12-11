@@ -1,0 +1,6767 @@
+[
+  {
+    "slide": 1,
+    "part": "ppt/slides/slide1.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Shape 0",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "905256"
+          },
+          {
+            "cx": "5045659",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Text 1",
+        "kind": "sp",
+        "texts": [
+          "DAY-AHEAD ELECTRICITY DEMAND · STGNN"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "905256"
+          },
+          {
+            "cx": "5045659",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Title",
+        "kind": "sp",
+        "texts": [
+          "Day-Ahead Electricity Demand Forecasting"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1371600"
+          },
+          {
+            "cx": "7315200",
+            "cy": "1371600"
+          }
+        ],
+        "sizes": [
+          "4000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Subtitle",
+        "kind": "sp",
+        "texts": [
+          "for Canadian Regions with a Spatio-Temporal Graph Neural Network"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "2834640"
+          },
+          {
+            "cx": "7315200",
+            "cy": "777240"
+          }
+        ],
+        "sizes": [
+          "2200"
+        ]
+      },
+      {
+        "id": "6",
+        "name": "Text 4",
+        "kind": "sp",
+        "texts": [
+          "What we built, what changed along the way, what failed, and what the evaluation shows"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3657600"
+          },
+          {
+            "cx": "7498080",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "7",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4274820"
+          },
+          {
+            "cx": "3058668",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4224528"
+          },
+          {
+            "cx": "3058668",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "9",
+        "name": "Badge MI",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "877824",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "10",
+        "name": "Text 8",
+        "kind": "sp",
+        "texts": [
+          "MI"
+        ],
+        "geometry": [
+          {
+            "x": "877824",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Text 9",
+        "kind": "sp",
+        "texts": [
+          "Mohammed Imthiyas"
+        ],
+        "geometry": [
+          {
+            "x": "1435608",
+            "y": "4224528"
+          },
+          {
+            "cx": "2327148",
+            "cy": "566928"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4073652",
+            "y": "4274820"
+          },
+          {
+            "cx": "2688336",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4073652",
+            "y": "4224528"
+          },
+          {
+            "cx": "2688336",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "14",
+        "name": "Badge AA",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4137660",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "15",
+        "name": "Text 13",
+        "kind": "sp",
+        "texts": [
+          "AA"
+        ],
+        "geometry": [
+          {
+            "x": "4137660",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Text 14",
+        "kind": "sp",
+        "texts": [
+          "Anuj Abhyankar"
+        ],
+        "geometry": [
+          {
+            "x": "4695444",
+            "y": "4224528"
+          },
+          {
+            "cx": "1956816",
+            "cy": "566928"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "17",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6963156",
+            "y": "4274820"
+          },
+          {
+            "cx": "2441448",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6963156",
+            "y": "4224528"
+          },
+          {
+            "cx": "2441448",
+            "cy": "566928"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "19",
+        "name": "Badge RG",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7027164",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "RG"
+        ],
+        "geometry": [
+          {
+            "x": "7027164",
+            "y": "4288536"
+          },
+          {
+            "cx": "438912",
+            "cy": "438912"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "21",
+        "name": "Text 19",
+        "kind": "sp",
+        "texts": [
+          "Raghav Gohil"
+        ],
+        "geometry": [
+          {
+            "x": "7584948",
+            "y": "4224528"
+          },
+          {
+            "cx": "1709928",
+            "cy": "566928"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5079492"
+          },
+          {
+            "cx": "6309360",
+            "cy": "868680"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Course card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5029200"
+          },
+          {
+            "cx": "6309360",
+            "cy": "868680"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "24",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1088136",
+            "y": "5303520"
+          },
+          {
+            "cx": "329184",
+            "cy": "329184"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "25",
+        "name": "Text 22",
+        "kind": "sp",
+        "texts": [
+          "ITEC 5205 F",
+          "Pre-final project presentation"
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "5029200"
+          },
+          {
+            "cx": "5212080",
+            "cy": "868680"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1800"
+        ]
+      },
+      {
+        "id": "26",
+        "name": "Shape 23",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8275320",
+            "y": "2240280"
+          },
+          {
+            "cx": "640080",
+            "cy": "960120"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Shape 24",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8915400",
+            "y": "2240280"
+          },
+          {
+            "cx": "502920",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "28",
+        "name": "Shape 25",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8915400",
+            "y": "2240280"
+          },
+          {
+            "cx": "1143000",
+            "cy": "685800"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "29",
+        "name": "Shape 26",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9418320",
+            "y": "2926080"
+          },
+          {
+            "cx": "640080",
+            "cy": "868680"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "30",
+        "name": "Shape 27",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10058400",
+            "y": "2926080"
+          },
+          {
+            "cx": "457200",
+            "cy": "960120"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "31",
+        "name": "Shape 28",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10058400",
+            "y": "1828800"
+          },
+          {
+            "cx": "457200",
+            "cy": "1097280"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "32",
+        "name": "Shape 29",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10515600",
+            "y": "3063240"
+          },
+          {
+            "cx": "411480",
+            "cy": "822960"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "33",
+        "name": "Shape 30",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10515600",
+            "y": "3886200"
+          },
+          {
+            "cx": "457200",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "34",
+        "name": "Shape 31",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10058400",
+            "y": "2926080"
+          },
+          {
+            "cx": "868680",
+            "cy": "137160"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "35",
+        "name": "Badge BC",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8001000",
+            "y": "2926080"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "36",
+        "name": "Text 33",
+        "kind": "sp",
+        "texts": [
+          "BC"
+        ],
+        "geometry": [
+          {
+            "x": "8001000",
+            "y": "2926080"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "37",
+        "name": "Badge AB",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8641080",
+            "y": "1965960"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "38",
+        "name": "Text 35",
+        "kind": "sp",
+        "texts": [
+          "AB"
+        ],
+        "geometry": [
+          {
+            "x": "8641080",
+            "y": "1965960"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "39",
+        "name": "Badge ON",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9144000",
+            "y": "3520440"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "40",
+        "name": "Text 37",
+        "kind": "sp",
+        "texts": [
+          "ON"
+        ],
+        "geometry": [
+          {
+            "x": "9144000",
+            "y": "3520440"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "41",
+        "name": "Badge QC",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9784080",
+            "y": "2651760"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "42",
+        "name": "Text 39",
+        "kind": "sp",
+        "texts": [
+          "QC"
+        ],
+        "geometry": [
+          {
+            "x": "9784080",
+            "y": "2651760"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "43",
+        "name": "Badge NL",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10241280",
+            "y": "1554480"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "44",
+        "name": "Text 41",
+        "kind": "sp",
+        "texts": [
+          "NL"
+        ],
+        "geometry": [
+          {
+            "x": "10241280",
+            "y": "1554480"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "45",
+        "name": "Badge NB",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10241280",
+            "y": "3611880"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "46",
+        "name": "Text 43",
+        "kind": "sp",
+        "texts": [
+          "NB"
+        ],
+        "geometry": [
+          {
+            "x": "10241280",
+            "y": "3611880"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "47",
+        "name": "Badge PE",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10652760",
+            "y": "2788920"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "48",
+        "name": "Text 45",
+        "kind": "sp",
+        "texts": [
+          "PE"
+        ],
+        "geometry": [
+          {
+            "x": "10652760",
+            "y": "2788920"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "49",
+        "name": "Badge NS",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "10698480",
+            "y": "4160520"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "50",
+        "name": "Text 47",
+        "kind": "sp",
+        "texts": [
+          "NS"
+        ],
+        "geometry": [
+          {
+            "x": "10698480",
+            "y": "4160520"
+          },
+          {
+            "cx": "548640",
+            "cy": "548640"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "58",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "1 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 2,
+    "part": "ppt/slides/slide3.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3152851",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "01 · PROBLEM AND GAPS"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3152851",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Where we started: problem, literature, gaps"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "6446520",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "6446520",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2015338"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2015338"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Row 1",
+        "kind": "sp",
+        "texts": [
+          "The problem. ",
+          "Operators need demand for every region and hour of the next day, issued the evening before."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "1837944"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2772461"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Text 9",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2772461"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Row 2",
+        "kind": "sp",
+        "texts": [
+          "Literature review. ",
+          "30 papers on graph-based load forecasting; only 5 forecast regional demand with a graph."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "2595067"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3529584"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3529584"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Row 3",
+        "kind": "sp",
+        "texts": [
+          "Comparability. ",
+          "Splits and metrics differ across papers, so results are rarely comparable."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "3352190"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Badge 4",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4286707"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Text 15",
+        "kind": "sp",
+        "texts": [
+          "4"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4286707"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "18",
+        "name": "Row 4",
+        "kind": "sp",
+        "texts": [
+          "Gaps. ",
+          "G1 graph value rarely isolated, G2 no Canadian full-day evidence, G3 weak evaluation, G4 outputs not validated for decisions."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "4109314"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Badge 5",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "5043830"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "5"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "5043830"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "21",
+        "name": "Row 5",
+        "kind": "sp",
+        "texts": [
+          "Our response. ",
+          "One architecture, four graphs including a no-sharing control, strong baselines, strict time-ordered evaluation."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "4866437"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "1751076"
+          },
+          {
+            "cx": "3886200",
+            "cy": "2331720"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Image card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "1700784"
+          },
+          {
+            "cx": "3886200",
+            "cy": "2331720"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "24",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7831836",
+            "y": "1837944"
+          },
+          {
+            "cx": "3200400",
+            "cy": "2057400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "4265676"
+          },
+          {
+            "cx": "3886200",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "4215384"
+          },
+          {
+            "cx": "3886200",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Badge !",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7717536",
+            "y": "4645152"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "28",
+        "name": "Text 25",
+        "kind": "sp",
+        "texts": [
+          "!"
+        ],
+        "geometry": [
+          {
+            "x": "7717536",
+            "y": "4645152"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "2000"
+        ]
+      },
+      {
+        "id": "29",
+        "name": "Text 26",
+        "kind": "sp",
+        "texts": [
+          "5 of 30",
+          "studies use a graph for regional demand; only 2 are Canadian"
+        ],
+        "geometry": [
+          {
+            "x": "8586216",
+            "y": "4215384"
+          },
+          {
+            "cx": "2560320",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "2800"
+        ]
+      },
+      {
+        "id": "37",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "2 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 3,
+    "part": "ppt/slides/slide4.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3152851",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "02 · DESIGN AND BUILD"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3152851",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Proposed solution: design and build"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "6446520",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "6446520",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2015338"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2015338"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Row 1",
+        "kind": "sp",
+        "texts": [
+          "Task. ",
+          "Forecast all 24 hours of the next day for 8 HFED regions, issued at 23:00 using only issue-time information."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "1837944"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2772461"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Text 9",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2772461"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Row 2",
+        "kind": "sp",
+        "texts": [
+          "Data and features. ",
+          "HFED demand and generation mix, lags, rolling statistics, calendar and holiday features, scaled on training data only."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "2595067"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3529584"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3529584"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Row 3",
+        "kind": "sp",
+        "texts": [
+          "One model, four graphs. ",
+          "Same STGCN with 4 graphs, 3 seeds. Only the adjacency matrix changes."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "3352190"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Badge 4",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4286707"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Text 15",
+        "kind": "sp",
+        "texts": [
+          "4"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4286707"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "18",
+        "name": "Row 4",
+        "kind": "sp",
+        "texts": [
+          "Baselines and extras. ",
+          "Seasonal naive, 192 XGBoost models, LSTM, GRU, a high-demand detector and a probabilistic bias-correction layer."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "4109314"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Badge 5",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "5043830"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "5"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "5043830"
+          },
+          {
+            "cx": "402336",
+            "cy": "402336"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "21",
+        "name": "Row 5",
+        "kind": "sp",
+        "texts": [
+          "Delivered system. ",
+          "Nine-phase pipeline in train.py, a FastAPI backend and a Streamlit dashboard."
+        ],
+        "geometry": [
+          {
+            "x": "1636776",
+            "y": "4866437"
+          },
+          {
+            "cx": "5394960",
+            "cy": "757123"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "1751076"
+          },
+          {
+            "cx": "3886200",
+            "cy": "2377440"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Image card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "1700784"
+          },
+          {
+            "cx": "3886200",
+            "cy": "2377440"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "24",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7959852",
+            "y": "1837944"
+          },
+          {
+            "cx": "2944368",
+            "cy": "2103120"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "4311396"
+          },
+          {
+            "cx": "3886200",
+            "cy": "1499616"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7488936",
+            "y": "4261104"
+          },
+          {
+            "cx": "3886200",
+            "cy": "1499616"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Text 24",
+        "kind": "sp",
+        "texts": [
+          "Four graphs, one model"
+        ],
+        "geometry": [
+          {
+            "x": "7726680",
+            "y": "4352544"
+          },
+          {
+            "cx": "3474720",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "28",
+        "name": "Pill Identity (control)",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7726680",
+            "y": "4764024"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "29",
+        "name": "Text 26",
+        "kind": "sp",
+        "texts": [
+          "Identity (control)"
+        ],
+        "geometry": [
+          {
+            "x": "7726680",
+            "y": "4764024"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "30",
+        "name": "Pill Geographic",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9509760",
+            "y": "4764024"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "31",
+        "name": "Text 28",
+        "kind": "sp",
+        "texts": [
+          "Geographic"
+        ],
+        "geometry": [
+          {
+            "x": "9509760",
+            "y": "4764024"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "32",
+        "name": "Pill Correlation",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7726680",
+            "y": "5221224"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "33",
+        "name": "Text 30",
+        "kind": "sp",
+        "texts": [
+          "Correlation"
+        ],
+        "geometry": [
+          {
+            "x": "7726680",
+            "y": "5221224"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "34",
+        "name": "Pill Interconnection",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9509760",
+            "y": "5221224"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "35",
+        "name": "Text 32",
+        "kind": "sp",
+        "texts": [
+          "Interconnection"
+        ],
+        "geometry": [
+          {
+            "x": "9509760",
+            "y": "5221224"
+          },
+          {
+            "cx": "1645920",
+            "cy": "347472"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "43",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "3 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 4,
+    "part": "ppt/slides/slide5.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2648102",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "02 · WHAT CHANGED"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2648102",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Improvements and changes across the project"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1837944"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1837944"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "Plain STGCN became residual STGCN. ",
+          "The first model forecast raw demand and failed. The final model learns the residual over the seasonal naive forecast, with observed-target masking."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "1700784"
+          },
+          {
+            "cx": "9464040",
+            "cy": "731520"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "2574036"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "2523744"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "2660904"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 11",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "2660904"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "Data rule corrected. ",
+          "Hourly coverage rule went from 50 to 10 percent: New Brunswick and Nova Scotia report at irregular sub-minute intervals and were losing too many hours."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "2523744"
+          },
+          {
+            "cx": "9464040",
+            "cy": "731520"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3396996"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3346704"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3483864"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Text 16",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3483864"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Text 17",
+        "kind": "sp",
+        "texts": [
+          "Weather handling improved. ",
+          "HFED has no weather, so generation mix was the first proxy; an extension then joined official ECCC weather observations."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "3346704"
+          },
+          {
+            "cx": "9464040",
+            "cy": "731520"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "20",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4219956"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4169664"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "22",
+        "name": "Badge 4",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "4306824"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Text 21",
+        "kind": "sp",
+        "texts": [
+          "4"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "4306824"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "24",
+        "name": "Text 22",
+        "kind": "sp",
+        "texts": [
+          "Scope grew in stages. ",
+          "A probabilistic layer and a live model retrained on fresh API data were added without disturbing the core experiment."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "4169664"
+          },
+          {
+            "cx": "9464040",
+            "cy": "731520"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5042916"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4992624"
+          },
+          {
+            "cx": "10561320",
+            "cy": "731520"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Badge 5",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "5129784"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "28",
+        "name": "Text 26",
+        "kind": "sp",
+        "texts": [
+          "5"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "5129784"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "29",
+        "name": "Text 27",
+        "kind": "sp",
+        "texts": [
+          "Evaluation hardened. ",
+          "Chronological splits, training-only fitting, leakage tests, 3 seeds per graph and a held-out 2025 test."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "4992624"
+          },
+          {
+            "cx": "9464040",
+            "cy": "731520"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "37",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "4 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 5,
+    "part": "ppt/slides/slide6.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2143354",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "03 · FAILURES"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2143354",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Failures we faced and how we tackled them"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "Plain STGCN lost to naive. ",
+          "Test MAE 421 MW vs 336 MW for naive day. Fix: predict the residual over the seasonal forecast, giving 203 MW."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "1700784"
+          },
+          {
+            "cx": "5806440",
+            "cy": "914400"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "2775204"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "2724912"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "2953512"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 11",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "2953512"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "The graph did not add accuracy. ",
+          "Geographic 202.82 MW vs identity control 202.83 MW. We kept the control: the win is residual learning, not sharing."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "2724912"
+          },
+          {
+            "cx": "5806440",
+            "cy": "914400"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3799332"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3749040"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3977640"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Text 16",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3977640"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Text 17",
+        "kind": "sp",
+        "texts": [
+          "Regional data quality. ",
+          "Saskatchewan reports daily totals only, so it is excluded; sub-minute regions needed the coverage fix."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "3749040"
+          },
+          {
+            "cx": "5806440",
+            "cy": "914400"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "20",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4823460"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4773168"
+          },
+          {
+            "cx": "6903720",
+            "cy": "914400"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "22",
+        "name": "Badge 4",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "5001768"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Text 21",
+        "kind": "sp",
+        "texts": [
+          "4"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "5001768"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "24",
+        "name": "Text 22",
+        "kind": "sp",
+        "texts": [
+          "Intervals under-cover. ",
+          "The 80 percent PBC interval covers 73.1 percent of actuals. Reported openly; a wider calibration window is future work."
+        ],
+        "geometry": [
+          {
+            "x": "1682496",
+            "y": "4773168"
+          },
+          {
+            "cx": "5806440",
+            "cy": "914400"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7946136",
+            "y": "1751076"
+          },
+          {
+            "cx": "3429000",
+            "cy": "2377440"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Image card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7946136",
+            "y": "1700784"
+          },
+          {
+            "cx": "3429000",
+            "cy": "2377440"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8083296",
+            "y": "1837944"
+          },
+          {
+            "cx": "3154680",
+            "cy": "2103120"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "28",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7946136",
+            "y": "4311396"
+          },
+          {
+            "cx": "3429000",
+            "cy": "1499616"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "29",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7946136",
+            "y": "4261104"
+          },
+          {
+            "cx": "3429000",
+            "cy": "1499616"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "30",
+        "name": "Badge ✓",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8174736",
+            "y": "4668012"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "31",
+        "name": "Text 28",
+        "kind": "sp",
+        "texts": [
+          "✓"
+        ],
+        "geometry": [
+          {
+            "x": "8174736",
+            "y": "4668012"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "2000"
+        ]
+      },
+      {
+        "id": "32",
+        "name": "Text 29",
+        "kind": "sp",
+        "texts": [
+          "421 → 203",
+          "MW test MAE after the residual fix"
+        ],
+        "geometry": [
+          {
+            "x": "9043416",
+            "y": "4261104"
+          },
+          {
+            "cx": "2103120",
+            "cy": "1499616"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "2400"
+        ]
+      },
+      {
+        "id": "40",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "5 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 6,
+    "part": "ppt/slides/slide7.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "03 · INNOVATION"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Innovations we incorporated"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1901952"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "1901952"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "A falsifiable graph test.",
+          "None of the 30 reviewed studies runs the identical architecture with an identity-graph control. Our design can prove the graph useless, and it did."
+        ],
+        "geometry": [
+          {
+            "x": "1591056",
+            "y": "1773936"
+          },
+          {
+            "cx": "4160520",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "1751076"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "1700784"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6409944",
+            "y": "1901952"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 11",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "6409944",
+            "y": "1901952"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "Residual STGCN with target masking.",
+          "The network learns only the correction to the seasonal forecast; unobserved targets are masked in training."
+        ],
+        "geometry": [
+          {
+            "x": "6986016",
+            "y": "1773936"
+          },
+          {
+            "cx": "4160520",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3122676"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3072384"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3273552"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Text 16",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "3273552"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Text 17",
+        "kind": "sp",
+        "texts": [
+          "PBC transferred to a new problem.",
+          "Probabilistic bias correction (Mouatadid et al., Nature 2026) adapted as Debias++ and Persistence++ for day-ahead demand."
+        ],
+        "geometry": [
+          {
+            "x": "1591056",
+            "y": "3145536"
+          },
+          {
+            "cx": "4160520",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "20",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "3122676"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "3072384"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "22",
+        "name": "Badge 4",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6409944",
+            "y": "3273552"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Text 21",
+        "kind": "sp",
+        "texts": [
+          "4"
+        ],
+        "geometry": [
+          {
+            "x": "6409944",
+            "y": "3273552"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "24",
+        "name": "Text 22",
+        "kind": "sp",
+        "texts": [
+          "Leakage-tested pipeline.",
+          "Scalers, graphs and thresholds are fitted on training data only, enforced by automated leakage tests."
+        ],
+        "geometry": [
+          {
+            "x": "6986016",
+            "y": "3145536"
+          },
+          {
+            "cx": "4160520",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4494276"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4443984"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Badge 5",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "4645152"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "28",
+        "name": "Text 26",
+        "kind": "sp",
+        "texts": [
+          "5"
+        ],
+        "geometry": [
+          {
+            "x": "1014984",
+            "y": "4645152"
+          },
+          {
+            "cx": "420624",
+            "cy": "420624"
+          }
+        ],
+        "sizes": [
+          "1500"
+        ]
+      },
+      {
+        "id": "29",
+        "name": "Text 27",
+        "kind": "sp",
+        "texts": [
+          "Cross-dataset validation.",
+          "Same methods run on the Brazilian Grid-Aware benchmark and on an unused 2025 HFED holdout."
+        ],
+        "geometry": [
+          {
+            "x": "1591056",
+            "y": "4517136"
+          },
+          {
+            "cx": "4160520",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "30",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "4494276"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "31",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "4443984"
+          },
+          {
+            "cx": "5166360",
+            "cy": "1225296"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "32",
+        "name": "Text 30",
+        "kind": "sp",
+        "texts": [
+          "Where the novelty sits",
+          "In the experiment design and the combinations, not in inventing a new network."
+        ],
+        "geometry": [
+          {
+            "x": "6437376",
+            "y": "4517136"
+          },
+          {
+            "cx": "4754880",
+            "cy": "1078992"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1500"
+        ]
+      },
+      {
+        "id": "40",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "6 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 7,
+    "part": "ppt/slides/slide8.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3279038",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "04 · RESULTS: HEADLINE"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3279038",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Evaluation results: headline numbers"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "10561320",
+            "cy": "3291840"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "10561320",
+            "cy": "3291840"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "9",
+        "name": "Results table",
+        "kind": "graphicFrame",
+        "texts": [
+          "Model",
+          "MAE (MW)",
+          "RMSE (MW)",
+          "MAPE",
+          "Peak MAE (MW)",
+          "Residual STGCN (geographic)",
+          "202.8",
+          "428.4",
+          "2.68%",
+          "434.6",
+          "Residual STGCN (identity control)",
+          "202.8",
+          "428.4",
+          "2.68%",
+          "434.4",
+          "PBC (on residual model)",
+          "207.2",
+          "433.8",
+          "2.65%",
+          "453.2",
+          "GRU",
+          "230.1",
+          "441.9",
+          "2.90%",
+          "621.3",
+          "LSTM",
+          "255.9",
+          "475.5",
+          "3.17%",
+          "598.7",
+          "XGBoost (192 models)",
+          "257.4",
+          "520.0",
+          "3.31%",
+          "751.2",
+          "Naive day",
+          "335.5",
+          "682.1",
+          "4.02%",
+          "661.7",
+          "Plain STGCN (first version)",
+          "421.5",
+          "781.5",
+          "6.62%",
+          "n/a",
+          "Naive week",
+          "547.2",
+          "1146.5",
+          "6.05%",
+          "1168.6"
+        ],
+        "geometry": [],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "8",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5225796"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "9",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5175504"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "10",
+        "name": "Pill −39.6%",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "941832",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Text 8",
+        "kind": "sp",
+        "texts": [
+          "−39.6%"
+        ],
+        "geometry": [
+          {
+            "x": "941832",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1700"
+        ]
+      },
+      {
+        "id": "12",
+        "name": "Text 9",
+        "kind": "sp",
+        "texts": [
+          "MAE vs naive day"
+        ],
+        "geometry": [
+          {
+            "x": "2231136",
+            "y": "5175504"
+          },
+          {
+            "cx": "1828800",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "5225796"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "14",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "5175504"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "15",
+        "name": "Pill −11.9%",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4530852",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Text 13",
+        "kind": "sp",
+        "texts": [
+          "−11.9%"
+        ],
+        "geometry": [
+          {
+            "x": "4530852",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1700"
+        ]
+      },
+      {
+        "id": "17",
+        "name": "Text 14",
+        "kind": "sp",
+        "texts": [
+          "MAE vs best recurrent (GRU)"
+        ],
+        "geometry": [
+          {
+            "x": "5820156",
+            "y": "5175504"
+          },
+          {
+            "cx": "1828800",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "18",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "5225796"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "19",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "5175504"
+          },
+          {
+            "cx": "3383280",
+            "cy": "713232"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Pill 26,221",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8119872",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "26,221"
+        ],
+        "geometry": [
+          {
+            "x": "8119872",
+            "y": "5303520"
+          },
+          {
+            "cx": "1143000",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1700"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Text 19",
+        "kind": "sp",
+        "texts": [
+          "region-hours, H2 2024 test"
+        ],
+        "geometry": [
+          {
+            "x": "9409176",
+            "y": "5175504"
+          },
+          {
+            "cx": "1828800",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "30",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "7 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 8,
+    "part": "ppt/slides/slide9.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3026664",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "04 · RESULTS: DETAIL"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "3026664",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Results in detail"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "5166360",
+            "cy": "2240280"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "5166360",
+            "cy": "2240280"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1285465",
+            "y": "1810512"
+          },
+          {
+            "cx": "4223063",
+            "cy": "2020824"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "1751076"
+          },
+          {
+            "cx": "5166360",
+            "cy": "2240280"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "9",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6208776",
+            "y": "1700784"
+          },
+          {
+            "cx": "5166360",
+            "cy": "2240280"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "10",
+        "name": "Image 1",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "6579875",
+            "y": "1810512"
+          },
+          {
+            "cx": "4424161",
+            "cy": "2020824"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4192524"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4142232"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 9",
+        "kind": "sp",
+        "texts": [
+          "Per region",
+          "MAPE runs from 1.34% (Alberta) to 4.29% (PEI); the largest absolute errors sit in Ontario and Quebec."
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4142232"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1600"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "4192524"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "15",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "4142232"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "High-demand detection",
+          "On 31,176 stored forecasts the peak detector reaches 96.5% accuracy, 84.2% precision and 77.2% recall."
+        ],
+        "geometry": [
+          {
+            "x": "4631436",
+            "y": "4142232"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1600"
+        ]
+      },
+      {
+        "id": "17",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "4192524"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "4142232"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "19",
+        "name": "Text 15",
+        "kind": "sp",
+        "texts": [
+          "External checks",
+          "2025 holdout: 244.3 MW MAE, 18.1% below XGBoost. Brazil at 24 h: 50.3 vs 57.7 MW for published models."
+        ],
+        "geometry": [
+          {
+            "x": "8220456",
+            "y": "4142232"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1618488"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1600"
+        ]
+      },
+      {
+        "id": "27",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "8 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 9,
+    "part": "ppt/slides/slide10.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "05 · EFFICIENCY"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Efficiency improvements we achieved"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Pill 210×",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "1883664"
+          },
+          {
+            "cx": "1225296",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "210×"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "1883664"
+          },
+          {
+            "cx": "1225296",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "smaller: one 676 KB model vs 142 MB of XGBoost files"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2450592"
+          },
+          {
+            "cx": "2651760",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4082796",
+            "y": "1751076"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "11",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4082796",
+            "y": "1700784"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Pill 48 / 150",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "1883664"
+          },
+          {
+            "cx": "1810512",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 11",
+        "kind": "sp",
+        "texts": [
+          "48 / 150"
+        ],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "1883664"
+          },
+          {
+            "cx": "1810512",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "epochs run: early stopping cut training compute by two thirds"
+        ],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "2450592"
+          },
+          {
+            "cx": "2651760",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3442716"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "3392424"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "17",
+        "name": "Pill −6%",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3575304"
+          },
+          {
+            "cx": "1078992",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Text 16",
+        "kind": "sp",
+        "texts": [
+          "−6%"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3575304"
+          },
+          {
+            "cx": "1078992",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Text 17",
+        "kind": "sp",
+        "texts": [
+          "MAE from weather features: 249.1 to 234.0 MW"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "4142232"
+          },
+          {
+            "cx": "2651760",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "20",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4082796",
+            "y": "3442716"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4082796",
+            "y": "3392424"
+          },
+          {
+            "cx": "3108960",
+            "cy": "1554480"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "22",
+        "name": "Pill 195.9 MW",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "3575304"
+          },
+          {
+            "cx": "1810512",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Text 21",
+        "kind": "sp",
+        "texts": [
+          "195.9 MW"
+        ],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "3575304"
+          },
+          {
+            "cx": "1810512",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "24",
+        "name": "Text 22",
+        "kind": "sp",
+        "texts": [
+          "live MAE after retraining on fresh API data (203.4 before)"
+        ],
+        "geometry": [
+          {
+            "x": "4311396",
+            "y": "4142232"
+          },
+          {
+            "cx": "2651760",
+            "cy": "713232"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "25",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5134356"
+          },
+          {
+            "cx": "6377940",
+            "cy": "676656"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5084064"
+          },
+          {
+            "cx": "6377940",
+            "cy": "676656"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Text 25",
+        "kind": "sp",
+        "texts": [
+          "Cheap inference. ",
+          "One forward pass gives all 8 regions and 24 hours; forecasts are served from stored Parquet files via the API."
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "5084064"
+          },
+          {
+            "cx": "5943600",
+            "cy": "676656"
+          }
+        ],
+        "sizes": [
+          "1300",
+          "1400"
+        ]
+      },
+      {
+        "id": "28",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7406640",
+            "y": "1751076"
+          },
+          {
+            "cx": "3968496",
+            "cy": "2331720"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "29",
+        "name": "Image card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7406640",
+            "y": "1700784"
+          },
+          {
+            "cx": "3968496",
+            "cy": "2331720"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "30",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7543800",
+            "y": "1918796"
+          },
+          {
+            "cx": "3694176",
+            "cy": "1895696"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "31",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7406640",
+            "y": "4265676"
+          },
+          {
+            "cx": "3968496",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "32",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7406640",
+            "y": "4215384"
+          },
+          {
+            "cx": "3968496",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "33",
+        "name": "Badge ↓",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7635240",
+            "y": "4645152"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "34",
+        "name": "Text 31",
+        "kind": "sp",
+        "texts": [
+          "↓"
+        ],
+        "geometry": [
+          {
+            "x": "7635240",
+            "y": "4645152"
+          },
+          {
+            "cx": "685800",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "2000"
+        ]
+      },
+      {
+        "id": "35",
+        "name": "Text 32",
+        "kind": "sp",
+        "texts": [
+          "−32%",
+          "live model vs naive baseline, Sep to Nov 2026"
+        ],
+        "geometry": [
+          {
+            "x": "8503920",
+            "y": "4215384"
+          },
+          {
+            "cx": "2642616",
+            "cy": "1545336"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "2800"
+        ]
+      },
+      {
+        "id": "43",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "9 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 10,
+    "part": "ppt/slides/slide11.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "05 · DIFFERENCE"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2395728",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "How our project differs from existing work"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "10561320",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "10561320",
+            "cy": "4059936"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Difference table",
+        "kind": "graphicFrame",
+        "texts": [
+          "Aspect",
+          "Typical published work (of 30 reviewed)",
+          "This project",
+          "Graph value test",
+          "Graph model vs weaker non-graph baselines",
+          "Identical architecture with identity-graph control",
+          "Setting",
+          "Mostly single country, non-Canadian data",
+          "8 Canadian regions, full next-day curve, HFED",
+          "Target",
+          "Raw demand predicted directly",
+          "Residual over seasonal forecast, with target masking",
+          "Output",
+          "Point forecasts only",
+          "Point forecasts, calibrated quantiles (PBC), peak flags",
+          "Validation",
+          "Single split, often random",
+          "Chronological splits, 3 seeds, 2025 holdout, Brazil benchmark, live window",
+          "Closest: Orji et al. 2025",
+          "Brazilian states, 1/6/24 h offsets, no control graph",
+          "Full 24 h curve, control graph, probabilistic layer"
+        ],
+        "geometry": [],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "10 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 11,
+    "part": "ppt/slides/slide12.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2269541",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "06 · DASHBOARD"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2269541",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Our dashboard: forecasts planners can use"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "6583680",
+            "cy": "3429000"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Dashboard card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "6583680",
+            "cy": "3429000"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "950976",
+            "y": "1837944"
+          },
+          {
+            "cx": "6309360",
+            "cy": "3286587"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "1751076"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "9",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "1700784"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "10",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "Next day, 24 hours",
+          "Built from the latest 24 completed hours at 23:00."
+        ],
+        "geometry": [
+          {
+            "x": "7827264",
+            "y": "1700784"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": [
+          "1300",
+          "1500"
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "2939796"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "2889504"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Text 10",
+        "kind": "sp",
+        "texts": [
+          "Trained configs only",
+          "Missing actuals remain pending."
+        ],
+        "geometry": [
+          {
+            "x": "7827264",
+            "y": "2889504"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": [
+          "1300",
+          "1500"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "4128516"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "15",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7626096",
+            "y": "4078224"
+          },
+          {
+            "cx": "3749040",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "16",
+        "name": "Text 13",
+        "kind": "sp",
+        "texts": [
+          "Served by the API",
+          "Stored forecasts load fast; no waiting on training."
+        ],
+        "geometry": [
+          {
+            "x": "7827264",
+            "y": "4078224"
+          },
+          {
+            "cx": "3383280",
+            "cy": "1051560"
+          }
+        ],
+        "sizes": [
+          "1300",
+          "1500"
+        ]
+      },
+      {
+        "id": "17",
+        "name": "Pill Province",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5330952"
+          },
+          {
+            "cx": "1143000",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Text 15",
+        "kind": "sp",
+        "texts": [
+          "Province"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "5330952"
+          },
+          {
+            "cx": "1143000",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "19",
+        "name": "Shape 16",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "2029968",
+            "y": "5440680"
+          },
+          {
+            "cx": "274320",
+            "cy": "164592"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Pill Forecast day",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "2377440",
+            "y": "5330952"
+          },
+          {
+            "cx": "1508760",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "21",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "Forecast day"
+        ],
+        "geometry": [
+          {
+            "x": "2377440",
+            "y": "5330952"
+          },
+          {
+            "cx": "1508760",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Shape 19",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "3959352",
+            "y": "5440680"
+          },
+          {
+            "cx": "274320",
+            "cy": "164592"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "23",
+        "name": "Pill Model",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4306824",
+            "y": "5330952"
+          },
+          {
+            "cx": "868680",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "24",
+        "name": "Text 21",
+        "kind": "sp",
+        "texts": [
+          "Model"
+        ],
+        "geometry": [
+          {
+            "x": "4306824",
+            "y": "5330952"
+          },
+          {
+            "cx": "868680",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "25",
+        "name": "Shape 22",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "5248656",
+            "y": "5440680"
+          },
+          {
+            "cx": "274320",
+            "cy": "164592"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Pill Input configuration",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "5596128",
+            "y": "5330952"
+          },
+          {
+            "cx": "2148840",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "27",
+        "name": "Text 24",
+        "kind": "sp",
+        "texts": [
+          "Input configuration"
+        ],
+        "geometry": [
+          {
+            "x": "5596128",
+            "y": "5330952"
+          },
+          {
+            "cx": "2148840",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "28",
+        "name": "Shape 25",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7818120",
+            "y": "5440680"
+          },
+          {
+            "cx": "274320",
+            "cy": "164592"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "29",
+        "name": "Pill Seed",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8165592",
+            "y": "5330952"
+          },
+          {
+            "cx": "777240",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "30",
+        "name": "Text 27",
+        "kind": "sp",
+        "texts": [
+          "Seed"
+        ],
+        "geometry": [
+          {
+            "x": "8165592",
+            "y": "5330952"
+          },
+          {
+            "cx": "777240",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "31",
+        "name": "Shape 28",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9015984",
+            "y": "5440680"
+          },
+          {
+            "cx": "274320",
+            "cy": "164592"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "32",
+        "name": "Pill Generate forecast",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "9363456",
+            "y": "5330952"
+          },
+          {
+            "cx": "1965960",
+            "cy": "384048"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "33",
+        "name": "Text 30",
+        "kind": "sp",
+        "texts": [
+          "Generate forecast"
+        ],
+        "geometry": [
+          {
+            "x": "9363456",
+            "y": "5330952"
+          },
+          {
+            "cx": "1965960",
+            "cy": "384048"
+          }
+        ],
+        "sizes": [
+          "1300"
+        ]
+      },
+      {
+        "id": "41",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "11 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 12,
+    "part": "ppt/slides/slide13.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Kicker pill",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2521915",
+            "cy": "320040"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "3",
+        "name": "Kicker",
+        "kind": "sp",
+        "texts": [
+          "06 · CONCLUSIONS"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "557784"
+          },
+          {
+            "cx": "2521915",
+            "cy": "320040"
+          }
+        ],
+        "sizes": [
+          "1200"
+        ]
+      },
+      {
+        "id": "4",
+        "name": "Text 0",
+        "kind": "sp",
+        "texts": [
+          "Conclusions"
+        ],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "914400"
+          },
+          {
+            "cx": "10241280",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "3000"
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1751076"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "6",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "1700784"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "7",
+        "name": "Badge 1",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "8",
+        "name": "Text 6",
+        "kind": "sp",
+        "texts": [
+          "1"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "9",
+        "name": "Text 7",
+        "kind": "sp",
+        "texts": [
+          "The graph question has an answer"
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "2523744"
+          },
+          {
+            "cx": "2926080",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Text 8",
+        "kind": "sp",
+        "texts": [
+          "Cross-region sharing adds no measurable accuracy: 202.82 vs 202.83 MW. A clean negative result."
+        ],
+        "geometry": [
+          {
+            "x": "1042416",
+            "y": "3255264"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1097280"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "1751076"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "12",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4402836",
+            "y": "1700784"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "13",
+        "name": "Badge 2",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "4631436",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "14",
+        "name": "Text 12",
+        "kind": "sp",
+        "texts": [
+          "2"
+        ],
+        "geometry": [
+          {
+            "x": "4631436",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Text 13",
+        "kind": "sp",
+        "texts": [
+          "The real win is the formulation"
+        ],
+        "geometry": [
+          {
+            "x": "4631436",
+            "y": "2523744"
+          },
+          {
+            "cx": "2926080",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "16",
+        "name": "Text 14",
+        "kind": "sp",
+        "texts": [
+          "Residual learning turned a failing model into the best: 202.8 MW MAE, 2.68% MAPE, 39.6% below naive."
+        ],
+        "geometry": [
+          {
+            "x": "4631436",
+            "y": "3255264"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1097280"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "17",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "1751076"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "18",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "7991856",
+            "y": "1700784"
+          },
+          {
+            "cx": "3383280",
+            "cy": "2788920"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "19",
+        "name": "Badge 3",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "8220456",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "20",
+        "name": "Text 18",
+        "kind": "sp",
+        "texts": [
+          "3"
+        ],
+        "geometry": [
+          {
+            "x": "8220456",
+            "y": "1929384"
+          },
+          {
+            "cx": "457200",
+            "cy": "457200"
+          }
+        ],
+        "sizes": [
+          "1600"
+        ]
+      },
+      {
+        "id": "21",
+        "name": "Text 19",
+        "kind": "sp",
+        "texts": [
+          "The system around the model matters"
+        ],
+        "geometry": [
+          {
+            "x": "8220456",
+            "y": "2523744"
+          },
+          {
+            "cx": "2926080",
+            "cy": "685800"
+          }
+        ],
+        "sizes": [
+          "1800"
+        ]
+      },
+      {
+        "id": "22",
+        "name": "Text 20",
+        "kind": "sp",
+        "texts": [
+          "Leakage-tested pipeline, 96.5% peak-detection accuracy, calibrated ranges, a dashboard and an API."
+        ],
+        "geometry": [
+          {
+            "x": "8220456",
+            "y": "3255264"
+          },
+          {
+            "cx": "2926080",
+            "cy": "1097280"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      },
+      {
+        "id": "23",
+        "name": "Card shadow",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4722876"
+          },
+          {
+            "cx": "10561320",
+            "cy": "1088136"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "24",
+        "name": "Card",
+        "kind": "sp",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "813816",
+            "y": "4672584"
+          },
+          {
+            "cx": "10561320",
+            "cy": "1088136"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "25",
+        "name": "Image 0",
+        "kind": "pic",
+        "texts": [],
+        "geometry": [
+          {
+            "x": "1088136",
+            "y": "5038344"
+          },
+          {
+            "cx": "365760",
+            "cy": "365760"
+          }
+        ],
+        "sizes": []
+      },
+      {
+        "id": "26",
+        "name": "Text 23",
+        "kind": "sp",
+        "texts": [
+          "Next steps",
+          "Widen the PBC calibration for interval coverage, test adaptive graphs against the same control, and keep the live model retraining on schedule."
+        ],
+        "geometry": [
+          {
+            "x": "1728216",
+            "y": "4672584"
+          },
+          {
+            "cx": "9372600",
+            "cy": "1088136"
+          }
+        ],
+        "sizes": [
+          "1400",
+          "1600"
+        ]
+      },
+      {
+        "id": "34",
+        "name": "Page number",
+        "kind": "sp",
+        "texts": [
+          "12 / 13"
+        ],
+        "geometry": [
+          {
+            "x": "10369296",
+            "y": "6236208"
+          },
+          {
+            "cx": "685800",
+            "cy": "448056"
+          }
+        ],
+        "sizes": [
+          "1400"
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 13,
+    "part": "ppt/slides/slide14.xml",
+    "shapes": [
+      {
+        "id": "2",
+        "name": "Thank you",
+        "kind": "sp",
+        "texts": [
+          "Thank you"
+        ],
+        "geometry": [
+          {
+            "x": "1219200",
+            "y": "2514600"
+          },
+          {
+            "cx": "9753600",
+            "cy": "1828800"
+          }
+        ],
+        "sizes": [
+          "8000"
+        ]
+      }
+    ]
+  }
+]

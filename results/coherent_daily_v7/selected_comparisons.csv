@@ -1,0 +1,25 @@
+dataset,period,candidate,candidate_level,reference,reference_level,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,dyn_gcn_intertie,D,arch_control,D,-2.469063152331568,-4.478613360269282,-0.3472594681696115,118584,True,Exploratory support
+brazil,test2019,dyn_gcn_intertie,D,naive,-,-110.98379490429187,-116.583969826929,-104.57485770231179,118584,True,Exploratory support
+brazil,test2019,dyn_gcn_geo_trainedenc,D,arch_control,D,-2.6806464990659604,-4.587184448435953,-0.6412216786228033,118584,True,Exploratory support
+brazil,test2019,dyn_gcn_geo_trainedenc,D,naive,-,-111.19537825102626,-116.75717180057417,-104.85032953006306,118584,True,Exploratory support
+brazil,test2019,learned_emb,D,arch_control,D,-4.009925052797991,-5.659324143998785,-2.5214976922851875,118584,True,Exploratory support
+brazil,test2019,learned_emb,D,naive,-,-112.5246568047583,-117.63297243472157,-106.59087132184447,118584,True,Exploratory support
+brazil,test2020,dyn_gcn_intertie,D,arch_control,D,-12.968307881621358,-15.461447055812078,-10.513026749662417,237168,True,Exploratory support
+brazil,test2020,dyn_gcn_intertie,D,naive,-,-85.6118389751798,-93.70320026338442,-77.49571370222931,237168,True,Exploratory support
+brazil,test2020,dyn_gcn_geo_trainedenc,D,arch_control,D,-12.384469926813809,-14.520063483354011,-10.276121330405525,237168,True,Exploratory support
+brazil,test2020,dyn_gcn_geo_trainedenc,D,naive,-,-85.02800102037222,-93.24213078562707,-76.62632955325566,237168,True,Exploratory support
+brazil,test2020,learned_emb,D,arch_control,D,-9.41365176098999,-11.130817795724058,-7.722502820726416,237168,True,Exploratory support
+brazil,test2020,learned_emb,D,naive,-,-82.0571828545484,-90.6325601829032,-73.24613794225347,237168,True,Exploratory support
+canada,test2024,dyn_gcn_intertie,D,arch_control,D,-13.674729573627758,-22.085820756022457,-6.580972282097218,30408,True,Exploratory support
+canada,test2024,dyn_gcn_intertie,D,naive,-,-138.9610761312194,-163.8160828561562,-116.76907069470421,30408,True,Exploratory support
+canada,test2024,dyn_gcn_geo_trainedenc,D,arch_control,D,-11.751499825198554,-19.69377425931705,-4.925513192526484,30408,True,Exploratory support
+canada,test2024,dyn_gcn_geo_trainedenc,D,naive,-,-137.03784638279018,-160.96595326094547,-115.99385399639905,30408,True,Exploratory support
+canada,test2024,learned_emb,D,arch_control,D,-6.576694434013603,-12.250443407050998,-1.0017132291019792,30408,False,Inconclusive
+canada,test2024,learned_emb,D,naive,-,-131.8630409916052,-153.26287312606897,-112.3988705316878,30408,True,Exploratory support
+canada,test2025,dyn_gcn_intertie,D,arch_control,D,-21.926738485197312,-30.04005464582578,-14.452930615005682,56088,True,Exploratory support
+canada,test2025,dyn_gcn_intertie,D,naive,-,-158.84890178302857,-178.65278525715226,-140.42339802436,56088,True,Exploratory support
+canada,test2025,dyn_gcn_geo_trainedenc,D,arch_control,D,-17.790394342481804,-24.570848986355593,-11.548540124904934,56088,True,Exploratory support
+canada,test2025,dyn_gcn_geo_trainedenc,D,naive,-,-154.71255764031307,-173.57321890638946,-136.83476293052962,56088,True,Exploratory support
+canada,test2025,learned_emb,D,arch_control,D,-10.993538503583155,-15.440742431948756,-6.6020074324775635,56088,True,Exploratory support
+canada,test2025,learned_emb,D,naive,-,-147.91570180141443,-165.39130846008504,-131.6266475352565,56088,True,Exploratory support

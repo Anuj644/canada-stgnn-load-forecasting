@@ -1,0 +1,22 @@
+name: Reproducibility checks
+on: [push, pull_request]
+jobs:
+  fresh-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen inputs from the checkout
+        run: python scripts/reproduce.py check --assets-only
+      - name: Test missing and corrupted asset detection
+        run: python -m unittest discover -s tests -p test_reproduce.py
+      - name: Recompute saved results without checkpoints
+        run: python scripts/reproduce.py results
+      - name: Install pinned research dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check environment and forecasting protocol
+        run: |
+          python scripts/reproduce.py check
+          python -m pytest tests/test_coherent_benchmark.py tests/test_coherent_reporting.py -q

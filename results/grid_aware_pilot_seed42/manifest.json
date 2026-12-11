@@ -1,0 +1,144 @@
+{
+  "status": "single_seed_pilot_not_exact_replication",
+  "dataset": "https://zenodo.org/records/18595751",
+  "states": [
+    "AC",
+    "AL",
+    "AM",
+    "AP",
+    "BA",
+    "CE",
+    "DF",
+    "ES",
+    "GO",
+    "MA",
+    "MG",
+    "MS",
+    "MT",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "PR",
+    "RJ",
+    "RN",
+    "RO",
+    "RR",
+    "RS",
+    "SC",
+    "SE",
+    "SP",
+    "TO"
+  ],
+  "start": "2017-01-01 00:00:00",
+  "end": "2020-12-31 23:00:00",
+  "features": [
+    "load",
+    "pv_value",
+    "on_wind_value",
+    "off_wind_value",
+    "TOTAL HOURLY RAIN (mm)_mean",
+    "TOTAL HOURLY RAIN (mm)_std",
+    "ATMOSPHERIC PRESSURE AT STATION LEVEL (mB)_mean",
+    "ATMOSPHERIC PRESSURE AT STATION LEVEL (mB)_std",
+    "GLOBAL RADIATION (KJ/m\u00c2\u00b2)_mean",
+    "GLOBAL RADIATION (KJ/m\u00c2\u00b2)_std",
+    "AIR TEMPERATURE (\u00c2\u00b0C)_mean",
+    "AIR TEMPERATURE (\u00c2\u00b0C)_std",
+    "DEW POINT TEMPERATURE (\u00c2\u00b0C)_mean",
+    "DEW POINT TEMPERATURE (\u00c2\u00b0C)_std",
+    "MAXIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_mean",
+    "MAXIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_std",
+    "MINIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_mean",
+    "MINIMUM TEMPERATURE FOR THE LAST HOUR (\u00c2\u00b0C)_std",
+    "REL HUMIDITY FOR THE LAST HOUR (%)_mean",
+    "REL HUMIDITY FOR THE LAST HOUR (%)_std",
+    "WIND DIRECTION (gr)_mean",
+    "WIND DIRECTION (gr)_std",
+    "WIND MAXIMUM GUST (m/s)_mean",
+    "WIND MAXIMUM GUST (m/s)_std",
+    "WIND SPEED (m/s)_mean",
+    "WIND SPEED (m/s)_std",
+    "year",
+    "month",
+    "day",
+    "hour",
+    "dayofweek",
+    "weekofyear",
+    "quarter",
+    "is_holiday",
+    "season",
+    "GDP (R$ billion)",
+    "GDP per capita (R$)",
+    "Population (millions)",
+    "plant_cap"
+  ],
+  "splits": {
+    "train": [
+      "2017-01-01",
+      "2019-01-01"
+    ],
+    "validation": [
+      "2019-01-01",
+      "2019-07-01"
+    ],
+    "test": [
+      "2019-07-01",
+      "2020-01-01"
+    ]
+  },
+  "samples_per_horizon": {
+    "train": 467856,
+    "validation": 116019,
+    "test": 117963
+  },
+  "horizons": [
+    1,
+    6,
+    24
+  ],
+  "lookback": 24,
+  "configuration": {
+    "data": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\data\\external\\grid_aware",
+    "output": "results\\grid_aware_pilot_seed42",
+    "models": [
+      "grid_aware_lstm",
+      "residual_identity",
+      "residual_grid"
+    ],
+    "seeds": [
+      42
+    ],
+    "epochs": 25,
+    "patience": 6,
+    "batch_times": 64,
+    "device": "cuda",
+    "audit": false
+  },
+  "deviations_from_author_snippet": [
+    "Full calendar split end dates, with targets strictly inside splits; no one-hour boundary spill.",
+    "All-node frozen embeddings cached in eval mode and checkpointed; corrected indexing.",
+    "Published best LSTM dimensions; no Optuna search; configurable batched timestamps, not batch32 samples.",
+    "Residual model uses existing modules with demand-only history and known target calendar; three endpoint losses.",
+    "No clipping predictions; all models share exact held-out keys; no 10MW MAPE exclusion.",
+    "Dataset already curated upstream; its preprocessing provenance is not independently established."
+  ],
+  "published_reference_only": {
+    "gat_lstm_24": {
+      "mae": 64.44,
+      "rmse": 151.1,
+      "mape": 3.93
+    },
+    "gat_gru_24": {
+      "mae": 63.7,
+      "rmse": 146.3,
+      "mape": 4.54
+    }
+  },
+  "files": {
+    "dynamic_data.csv": "49c408e109168c764866cd9aec355844",
+    "grid_df.csv": "3ffab5b78e17a9a972236cc1a31817d8",
+    "static_data.csv": "8c0cbb9ceeb4fcf9754c5de11debf3be",
+    "Updated_dynamic_data.csv": "f5003d072297deea746f63ff59ed4e47"
+  }
+}

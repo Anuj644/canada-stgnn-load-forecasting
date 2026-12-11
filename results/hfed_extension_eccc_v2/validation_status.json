@@ -1,0 +1,6 @@
+{
+  "status": "partial_eager_execution_diagnostic",
+  "reason": "Stopped before test prediction to adopt verified GPU replay; float-LR eager execution was not affected by the captured scheduler bug.",
+  "replacement": "results/hfed_extension_eccc_v4",
+  "test_predictions_generated": false
+}

@@ -1,0 +1,7 @@
+﻿{
+    "fix":  "Vectorised _MessagePassing over timesteps in src/models/stgnn_v7.py (identical math, batched einsum); no config, criterion, protocol or search-space change. Equivalence verified by the smoke test (vectorised vs per-timestep max abs diff \u003c 1e-5 for gcn/gat/gine).",
+    "time":  "2026-12-03",
+    "kept":  "preflight_manifest.json (v1-v6 untouched proof) and graphs/ (built by the unchanged build_graphs_v7.py; deterministic, same sha256).",
+    "reason":  "Run 1 (PID 31684) killed before any test prediction: the dynamic (day-grouped) trainer was ~30x slower per epoch than the static path (dyn_gcn_geo: 2866s for 47 epochs, 61s/epoch), making Stage B infeasible (Brazil dynamic fits would take hours each). Cause: the message-passing layer was applied in a Python loop over 24 timesteps.",
+    "discarded":  "Run-1 screening validation numbers (10 static + dyn_gcn_geo) were observed but are NOT carried forward; the whole round restarts from a fresh frozen plan with the new source hash. Static screening values are preserved only in training_run1_superseded.log for the audit trail."
+}

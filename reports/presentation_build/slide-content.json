@@ -1,0 +1,479 @@
+{
+  "changes": {
+    "1": {
+      "5": [
+        "for Canadian Regions with a Spatio-Temporal\nGraph Neural Network"
+      ],
+      "6": [
+        "Canadian full-day forecasts, controlled graph tests, and evidence from a frozen 2026 evaluation"
+      ]
+    },
+    "2": {
+      "4": [
+        "Problem, literature and project goals"
+      ],
+      "9": [
+        "The problem. ",
+        "Operators need every region's next-day demand curve, issued the evening before."
+      ],
+      "12": [
+        "Literature reference. ",
+        "We use Orji et al.'s Grid-Aware work as the base-paper reference and adapt it to full-day forecasting."
+      ],
+      "15": [
+        "Project goals. ",
+        "Canadian HFED evidence, fair comparisons with strong baselines, and weather-linked high-demand alerts."
+      ],
+      "18": [
+        "Graph question. ",
+        "Does sharing regional demand histories improve forecasts beyond the same model with identity adjacency?"
+      ],
+      "21": [
+        "Current scope. ",
+        "The Canadian dataset and baseline comparisons are complete. Weather/disaster-linked alerts remain open."
+      ],
+      "29": [
+        "3 goals",
+        "Canadian data and baseline tests delivered. Weather-event alerts need event records."
+      ]
+    },
+    "3": {
+      "4": [
+        "Our final STGNN: design and build"
+      ],
+      "9": [
+        "Forecast task. ",
+        "Use 24 completed input hours at 23:00 local to predict the next day's 24 hours for 8 Canadian regions."
+      ],
+      "12": [
+        "Inputs. ",
+        "Demand, historical temperature/humidity/wind and known calendars. Training data defines scaling."
+      ],
+      "15": [
+        "Temporal encoder. ",
+        "Dilated convolutions and a GRU encode each region's history, with a frozen region embedding."
+      ],
+      "18": [
+        "Regional sharing. ",
+        "One GCN layer exchanges temporal states over real transmission interties. A daily anchor supports the forecast head."
+      ],
+      "21": [
+        "Matched controls. ",
+        "Compare the same model with identity adjacency or no message passing, across three seeds."
+      ],
+      "27": [
+        "Interties and controls"
+      ],
+      "29": [
+        "Intertie graph"
+      ],
+      "31": [
+        "Identity graph"
+      ],
+      "33": [
+        "No message passing"
+      ],
+      "35": [
+        "3 seeds"
+      ]
+    },
+    "4": {
+      "4": [
+        "How the research changed"
+      ],
+      "9": [
+        "From early STGCN to the final STGNN. ",
+        "Residual learning improved the early model. The final extension adds regional message passing after temporal encoding."
+      ],
+      "14": [
+        "Observed weather replaced proxies.\n",
+        "Historical temperature, humidity and wind now supply the matched core inputs."
+      ],
+      "19": [
+        "From endpoint scores to a daily task. ",
+        "Both datasets now use 24 input hours and a full next-day curve. Original +1/+6/+24 reproduction stays separate."
+      ],
+      "24": [
+        "From static fingerprints to shared states. ",
+        "The frozen embedding identifies regions. The new GCN shares their changing demand representations over interties."
+      ],
+      "29": [
+        "Evaluation now uses matched targets.\n",
+        "Three seeds, validation checkpoints and paired date-block intervals. Frozen weights face 2026 data."
+      ]
+    },
+    "5": {
+      "4": [
+        "Failures, corrections and remaining gaps"
+      ],
+      "9": [
+        "Early graphs gave little benefit.\n",
+        "Static embeddings barely helped. The final model\nshares regional temporal states explicitly."
+      ],
+      "14": [
+        "The graph benefit is Canada-specific. ",
+        "On Brazil 2020, identity adjacency beats interties by 2.53 MW. LSTM also beats our model by 1.63 MW."
+      ],
+      "19": [
+        "Coverage limits the evidence.\n",
+        "Canadian provinces have missing periods. Brazil's\nstate loads come from four regional curves."
+      ],
+      "24": [
+        "Decision alerts remain open.\n",
+        "Weather-event alerts need event records and\nvalidation against actual planning decisions."
+      ],
+      "32": [
+        "9.7–9.9",
+        "MW Canadian MAE benefit over identity adjacency, 2024/2025"
+      ]
+    },
+    "6": {
+      "4": [
+        "What our extension contributes"
+      ],
+      "9": [
+        "A direct graph-value test",
+        "Identity adjacency keeps the message-passing parameters but removes regional sharing. A second control removes message passing."
+      ],
+      "14": [
+        "Demand states shared over interties",
+        "A GCN exchanges GRU representations over the transmission map. Frozen embeddings remain region fingerprints."
+      ],
+      "19": [
+        "A matched two-dataset daily task",
+        "Both countries use next-day curves. Models share target keys, input levels and seed protocols within each comparison."
+      ],
+      "24": [
+        "Causal feature construction",
+        "Training-only scaling and completed input intervals. Historical weather and known calendars respect the issue cutoff."
+      ],
+      "29": [
+        "Transparent model selection",
+        "Validation selects checkpoints and finalists. Historical test ranking informed the final choice, so those results are exploratory."
+      ],
+      "32": [
+        "Boundaries of the claim",
+        "The graph helps on Canadian historical tests. Brazil is mixed, and 2026 compares the frozen winner with naive only."
+      ]
+    },
+    "7": {
+      "4": [
+        "Matched full-day results: MAE in MW"
+      ],
+      "11": [
+        "−44.2%"
+      ],
+      "12": [
+        "vs daily naive, Canada 2024"
+      ],
+      "16": [
+        "−9.5%"
+      ],
+      "17": [
+        "vs LSTM, Canada 2024"
+      ],
+      "21": [
+        "3 seeds"
+      ],
+      "22": [
+        "Means shown. Historical tests are exploratory."
+      ]
+    },
+    "8": {
+      "4": [
+        "Where the gains hold, and where they do not"
+      ],
+      "13": [
+        "Ontario evenings",
+        "Hours 15–19 MAE (MW):\n2024: 573.58 to 550.40\n2025: 664.55 to 647.79"
+      ],
+      "16": [
+        "Brazil is mixed",
+        "Our MAE is 40.86 / 58.79 MW in 2019 / 2020. LSTM wins 2020 by 1.63 MW. Graph value varies by dataset."
+      ],
+      "19": [
+        "Canada graph controls",
+        "Identity adjacency adds 9.67 / 9.92 MW in 2024 / 2025. Both paired 95% intervals exclude zero."
+      ]
+    },
+    "9": {
+      "3": [
+        "05 · 2026 CHECK"
+      ],
+      "4": [
+        "Later-period evidence: frozen model in 2026"
+      ],
+      "8": [
+        "226.45"
+      ],
+      "9": [
+        "MW MAE for our frozen STGNN, Jan–Nov 2026"
+      ],
+      "13": [
+        "370.91"
+      ],
+      "14": [
+        "MW MAE for daily naive on the same observed targets"
+      ],
+      "18": [
+        "54,552"
+      ],
+      "19": [
+        "observed target hours across 2,273 province-days"
+      ],
+      "23": [
+        "0 updates"
+      ],
+      "24": [
+        "Three frozen seed models. No retraining or fine-tuning."
+      ],
+      "27": [
+        "Coverage limits. ",
+        "BC contributes Jan–Aug and NS Jun–Nov. Nov 15 and DST-transition days are excluded. Only naive is a 2026 comparator."
+      ],
+      "35": [
+        "−38.9%",
+        "MAE vs daily naive on matched Jan–Nov 2026 targets"
+      ]
+    },
+    "10": {
+      "4": [
+        "How our study extends the base paper"
+      ]
+    },
+    "11": {
+      "4": [
+        "Dashboard: research evidence and serving scope"
+      ],
+      "10": [
+        "Current research results",
+        "Results and Conclusion show the final STGNN, baselines and graph controls."
+      ],
+      "13": [
+        "Earlier models serve forecasts",
+        "The Forecast page still uses earlier checkpoints. Serving the final winner remains next work."
+      ],
+      "16": [
+        "Honest delivery scope",
+        "Streamlit shows the evidence. Legacy API code does not establish final-model API delivery."
+      ],
+      "18": [
+        "Datasets"
+      ],
+      "21": [
+        "Methods"
+      ],
+      "24": [
+        "EDA"
+      ],
+      "27": [
+        "Models"
+      ],
+      "30": [
+        "Results"
+      ],
+      "33": [
+        "Conclusion"
+      ]
+    },
+    "12": {
+      "9": [
+        "The graph helps in Canada"
+      ],
+      "10": [
+        "The intertie graph lowers MAE by 9.67 / 9.92 MW versus identity adjacency on the matched 2024 / 2025 tests."
+      ],
+      "15": [
+        "Evidence from 2026"
+      ],
+      "16": [
+        "Frozen 2026 MAE is 226.45 MW versus 370.91 MW for daily naive. Provincial coverage remains uneven."
+      ],
+      "21": [
+        "The limits remain visible"
+      ],
+      "22": [
+        "Brazil 2020 favours LSTM. Weather-event alerts and final-model serving remain open. No calibrated intervals are claimed."
+      ],
+      "26": [
+        "Next steps",
+        "Serve the final STGNN, add weather-event records and validate alerts. Package original checkpoints and 2026 snapshots for a complete replay."
+      ]
+    }
+  },
+  "results_table": [
+    [
+      "Model / control",
+      "Canada 2024",
+      "Canada 2025",
+      "Brazil 2019",
+      "Brazil 2020"
+    ],
+    [
+      "Our STGNN",
+      "175.45",
+      "227.70",
+      "40.86",
+      "58.79"
+    ],
+    [
+      "Same model, identity graph",
+      "185.11",
+      "237.62",
+      "40.88",
+      "56.26"
+    ],
+    [
+      "Same model, no message passing",
+      "184.79",
+      "236.60",
+      "39.51",
+      "63.87"
+    ],
+    [
+      "Matched base-paper model",
+      "189.12",
+      "249.62",
+      "43.32",
+      "71.75"
+    ],
+    [
+      "LSTM",
+      "193.77",
+      "251.39",
+      "41.86",
+      "57.15"
+    ],
+    [
+      "XGBoost",
+      "219.76",
+      "278.67",
+      "50.97",
+      "58.87"
+    ],
+    [
+      "Daily naive",
+      "314.41",
+      "386.55",
+      "151.84",
+      "144.40"
+    ]
+  ],
+  "comparison_table": [
+    [
+      "Aspect",
+      "Orji et al. reference",
+      "This study"
+    ],
+    [
+      "Forecast target",
+      "Separate +1 / +6 / +24 hour endpoints",
+      "Next-day 24-hour curve at 23:00"
+    ],
+    [
+      "Spatial computation",
+      "Static graph embedding in the main model",
+      "GRU states shared through intertie GCN"
+    ],
+    [
+      "Graph-value test",
+      "Published architecture variants",
+      "Same-model identity and no-sharing controls"
+    ],
+    [
+      "Data and baselines",
+      "Brazilian Grid-Aware benchmark",
+      "Brazil + Canadian HFED, LSTM and XGBoost"
+    ],
+    [
+      "Evaluation",
+      "Original endpoint reproduction kept separate",
+      "Matched daily tests, 3 seeds, frozen 2026 check"
+    ],
+    [
+      "Trainable parameters",
+      "Matched base: 83,160",
+      "Our extension: 203,611 (+145%)"
+    ]
+  ],
+  "notes": {
+    "1": [
+      "Introduce the question: can a graph add useful information beyond strong temporal forecasts? Explain that the Canadian conclusion changed as the architecture improved.",
+      [
+        "src/models/stgnn_v7.py; results/coherent_daily_v7/plan.json"
+      ]
+    ],
+    "2": [
+      "The three project goals come from the current agreed scope. Do not claim that the literature proves no Canadian full-day study exists. The figure reports the measured graph benefit, not a literature count.",
+      [
+        "muse-chat.txt, Muse reply: project scope; results/coherent_daily_v7/ablation/ablation_table.csv"
+      ]
+    ],
+    "3": [
+      "Final configuration: dyn_gcn_intertie, Level D, seeds 42/123/456. Frozen region embeddings are static fingerprints. Dilated temporal convolutions use 1/2/4 dilations; a GRU encodes each region and one GCN layer shares temporal states. The forecast head corrects a daily anchor. No weekly history or rolling statistics are part of this matched configuration.",
+      [
+        "src/models/stgnn_v7.py, DynamicSTGNN; results/coherent_daily_v7/plan.json; results/coherent_daily_2026_full/summary.json config"
+      ]
+    ],
+    "4": [
+      "This is a development history, not a claim that old and new scores use identical keys. Original +1/+6/+24 endpoint reproduction is a separate reference task. Current benchmark checkpoints and finalists use validation, but historical results were inspected across development.",
+      [
+        "results/coherent_daily_v7/plan.json; docs/cross_dataset_validation.md; docs/reproducibility.md"
+      ]
+    ],
+    "5": [
+      "Identity minus intertie: Canada 2024 +9.6664 MW, interval [5.9284,13.9177]; Canada 2025 +9.9242 MW, interval [5.0604,14.8287]. Brazil 2020 identity minus intertie is -2.5271 MW. LSTM minus winner there is -1.6331 MW, interval [-3.2490,-0.0633]. Historical intervals are descriptive and unadjusted.",
+      [
+        "results/coherent_daily_v7/ablation/ablation_table.csv; results/coherent_daily_baselines/baseline_table.csv"
+      ]
+    ],
+    "6": [
+      "Separate architectural improvement against arch_control from the pure graph effect against identity adjacency. three seeds do not eliminate model-selection uncertainty. two_by_two.json ranks Stage-B finalists using historical test averages, so do not claim untouched confirmation from the historical periods. Source observation publication delays and revisions are not reconstructed; the evaluation assumes interval-end availability.",
+      [
+        "results/coherent_daily_v7/plan.json; results/coherent_daily_v7/two_by_two.json; results/coherent_daily_v7/selected_comparisons.csv; dashboard/study_pages.py: information availability"
+      ]
+    ],
+    "7": [
+      "Table values are raw-MW MAE, averaged over independent seed scores, not an ensemble. Inputs are Level D for learned models. Daily naive is deterministic. Same-model controls hold the temporal architecture fixed. Canada has 30,408 and 56,088 observed targets; Brazil has 118,584 and 237,168. Historical periods were inspected; no cross-protocol comparison to the old 202.8 MW score is intended. Callouts: (314.4061713-175.4450952)/314.4061713=44.2%; (193.7747095-175.4450952)/193.7747095=9.5%.",
+      [
+        "results/coherent_daily_v7/metrics_mean_std.csv; results/coherent_daily_v7/ablation/ablation_table.csv; results/coherent_daily_baselines/baseline_table.csv; results/coherent_daily_v7/verification.json"
+      ]
+    ],
+    "8": [
+      "Ontario evening scores are for hours 15-19 and are not the training-threshold peak metric. Left chart: Canadian 2025 matched model means. Right chart: seed-average MAE by local forecast hour for winner and matched base. Brazil is a weaker test of geography because state curves are allocated from four regional profiles. No claim of universal superiority is made.",
+      [
+        "results/coherent_daily_v7/ontario_evening.csv; results/coherent_daily_v7/success_criterion.json; results/coherent_daily_v7/hourly_metrics.csv; results/coherent_daily_baselines/baseline_table.csv; results/coherent_daily_v7/ablation/ablation_table.csv"
+      ]
+    ],
+    "9": [
+      "Reserved dates span Jan 1-Nov 30 2026, excluding Nov 15 (previously inspected) and ineligible DST-transition days. Requested coverage is not complete coverage. BC contributes Jan-Aug; NS roughly June-Nov. 2,273 province-days provide 54,552 hourly targets. Seed mean MAE 226.4541, sample SD 2.9586 MW. Naive MAE 370.9141. Reduction is 38.94699%. These three frozen checkpoints use training scaling without any 2026 updates. Only daily naive is a comparator, so the later-period check does not independently isolate graph value or prove a win over LSTM/XGBoost.",
+      [
+        "results/coherent_daily_2026_full/summary.json: reserved_period, coverage_notes, retraining, per_seed, aggregate scores; results/coherent_daily_2026/summary.json"
+      ]
+    ],
+    "10": [
+      "Reference is Orji, Guven and Stowell (2025), Grid-Aware spatio-temporal graph work. Original endpoint reproduction and adapted full-day matched base are different experiments. Parameter counts compare the matched base architecture with the final extension: 83,160 versus 203,611; 144.84% more, rounded to 145%. This is not a model-size or compute saving claim. The parameter gap also includes wider temporal convolutions/head, not just the GCN.",
+      [
+        "src/models/stgnn_v7.py; dashboard/coherent_pages.py parameter-count calculation; muse-chat.txt verified parameter correction; docs/cross_dataset_validation.md"
+      ]
+    ],
+    "11": [
+      "Screenshot is an actual Canadian Results view from the provided public tunnel. The current seven-page dashboard separates research evidence from forecasting. Forecast loads coherent_daily_v1, not the final winner. The legacy FastAPI module exists but does not substantiate final-model API deployment. Do not present the screenshot as final-winner serving.",
+      [
+        "https://pirates-continuous-poll-persian.trycloudflare.com/results_page (screenshot captured 2026-12-07 America/New_York); dashboard/coherent_pages.py; dashboard/app.py; src/api/app.py; docs/reproducibility.md"
+      ]
+    ],
+    "12": [
+      "The historical Canadian controls support incremental graph benefit. Brazil 2020 prefers LSTM and identity adjacency. PBC is excluded from the active scope, and no calibrated uncertainty intervals are claimed. Decision alerts require event data and operational validation. Clone-based reproducibility remains incomplete because original checkpoints and 2026 raw snapshots are not included in Git.",
+      [
+        "results/coherent_daily_v7/ablation/ablation_table.csv; results/coherent_daily_baselines/baseline_table.csv; results/coherent_daily_2026_full/summary.json; docs/reproducibility.md; muse-chat.txt"
+      ]
+    ],
+    "13": [
+      "Invite questions about graph attribution, mixed Brazilian results, and the difference between research evaluation and model serving.",
+      [
+        "Current experiment sources are listed in the notes of the corresponding slides."
+      ]
+    ]
+  }
+}

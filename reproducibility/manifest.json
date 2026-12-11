@@ -1,0 +1,25 @@
+{
+  "description": "Frozen inputs for v7 replay. Large checkpoints are not required for the results-only path.",
+  "files": {
+    "reproducibility/assets/brazil/trained_embedding.pt": "72876ef2b29e79629a5171d2234ab02340168ade9d024f04736e2d34182b0f91",
+    "reproducibility/assets/canada/trained_embedding.pt": "6b050327a7752d74aaf0f212ae9ef92bab7332b7500c981572ea3069ff2e0410",
+    "reproducibility/assets/data_preprocessing.py": "eb39440ce2208c2fa78afa2aadded8f508cba34092a2a5879f9e9f34ce894bdc",
+    "results/coherent_daily_v7/graphs/graphs.json": "0121b1c3578dec6fb8c7977de54b02a1e9a020d0ef444b8aa253a09223cb5bd7",
+    "results/coherent_daily_v7/graphs/graphs.md": "6e3ab3fdb10d6ed5f42734ae8711a70aa03037aee6e1647f134533e856e4ac23"
+  },
+  "training_files": {
+    "data/external/hfed_holdout_2025/AB.csv": "d3c9781500c84f9c86255a9cce5e4b69bb18f54f0f63cb152f839317d60db203",
+    "data/external/hfed_holdout_2025/BC.csv": "dbceb53877b28fb85e9d5537e9f68c7a8605e2fdf970ded9c1a4364709430618",
+    "data/external/hfed_holdout_2025/NB.csv": "a5854dc94737366bed8e3c6a59a66e7f3c7b0500ddbc96e3508fd0309826ee5e",
+    "data/external/hfed_holdout_2025/NL.csv": "3f81105c9122eef4fd1a1c4cbdb6391056d673a47810e2fd79aa6cfd40e8bddc",
+    "data/external/hfed_holdout_2025/NS.csv": "91839af7a03b85499cb0f1b0ac19c0904a01184f7195311f8e06617e955f57b8",
+    "data/external/hfed_holdout_2025/ON.csv": "426af8b7eb1ca0e528d5f66da3b7817595fa1d2707c499da06aaaa0b51190c74",
+    "data/external/hfed_holdout_2025/PE.csv": "0a4b8886377367e7d98b55ef2100bdb8a3d9c58f80392b493b1467d8be5da696",
+    "data/external/hfed_holdout_2025/QC.csv": "42d4f2a12594d7172a693c70ed8285949b1c12d43f461efee39a870915f8b244",
+    "data/hfed/2019-01-01_to_2024-12-31/NL/all.csv": "28e417472e821448799c5505afbe8bb5e744488c89a1c3c3ee2f9d50681f27a7",
+    "data/holidays/canada_holidays.json": "be4f72ac442d7e39adc13275db68031ec2265dabdf4c0cfc1508e9a43fbb8b35",
+    "data/processed/hfed_processed.parquet": "cf434bb3d1dda4b5c6fbcb69b451c73745d8041e048fde08b845505c8ca6e5da",
+    "data/weather/eccc/historical_weather.parquet": "bac6465e6ab63fb71b4e59a6afe17dd31cdd4fa917ea3a2f6b43b9f753a93508",
+    "data/weather/eccc/provenance.json": "ffb23e427a7f47d2c619c5cf6b976cc3653a4d75923947344810ed305529f787"
+  }
+}

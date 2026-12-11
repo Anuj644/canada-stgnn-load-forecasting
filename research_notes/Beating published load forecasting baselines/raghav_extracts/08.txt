@@ -1,0 +1,1099 @@
+
+PAGE 1
+IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021 5373
+Spatial-Temporal Residential Short-Term Load
+Forecasting via Graph Neural Networks
+Weixuan Lin , Student Member, IEEE,D iW u , Member, IEEE, and Benoit Boulet , Senior Member, IEEE
+Abstract—Electric load forecasting, especially short-term load
+forecasting, is of signiﬁcant importance for the safe and efﬁcient
+operation of power grids. With the wide adoption of advanced
+smart meters, more attention has been paid to short-term res-
+idential load forecasting. Most of the existing load forecasting
+methods are mainly focused on using temporal information of
+historical loads, and information of neighboring houses are gen-
+erally ignored. However, houses in the same or neighboring areas
+may show similar consumption patterns due to shared conditions
+such as temperature, holiday impacts. Such information can be
+very helpful for machine learning based forecasting methods. In
+this paper, we propose to tackle the short-term residential load
+forecasting including both the individual load and aggregated
+load with a graph neural network based forecasting framework.
+The proposed framework can capture the hidden spatial depen-
+dencies of different houses without even any prior knowledge
+requirement on the geographic information for these houses.
+The proposed framework is evaluated on data sets of different
+residential houses from several areas. The experimental results
+demonstrate that the proposed framework can improve the res-
+idential forecasting accuracy by a wide margin compared with
+the baselines.
+Index Terms —Electric load forecasting, spatial-temporal,
+graph neural networks.
+NOMENCLATURE
+Parameters
+T Total number of time steps of a dataset
+H Look-back window length
+N Total number of houses
+D Total number of features
+K Total number of diffusion steps
+λ Dilation factor in a dilated causal convolution
+/Lambda1 Kernel size in a dilated causal convolution.
+Variables
+xt,d i The dth feature of the ith house at time step t
+X Spatial-temporal data
+Wk Weight for the kth step of diffusion convolution
+Manuscript received August 29, 2020; revised February 4, 2021 and May
+19, 2021; accepted June 21, 2021. Date of publication June 30, 2021; date of
+current version October 21, 2021. Paper no. TSG-01322-2020. (Weixuan Lin
+and Di Wu contributed equally to this work.) (Corresponding author: Di Wu.)
+The authors are with the Department of Electrical and Computer
+Engineering, McGill University, Montreal, OC H3A 2A7, Canada (e-mail:
+weixuan.lin@mail.mcgill.ca; di.wu5@mcgill.ca; benoit.boulet@mcgill.ca).
+Color versions of one or more ﬁgures in this article are available at
+https://doi.org/10.1109/TSG.2021.3093515.
+Digital Object Identiﬁer 10.1109/TSG.2021.3093515
+Z Output of a graph convolution layer
+E1,2 Node embeddings for the self-adaptive adjacency
+matrix
+A Adjacency matrix
+˜Aadj Self-adaptive adjacency matrix
+P Transition matrix in diffusion convolution.
+I. I NTRODUCTION
+E
+LECTRIC load forecasting can facilitate the operation
+planning, revenue projection, electricity price design, and
+energy trading for power systems [1], [2]. An inaccurate load
+forecasting can cause a tremendous ﬁnancial burden to a util-
+ity operating in time-ahead power markets [3]. It is estimated
+that an accuracy improvement of 1% can save a cost of £10
+million per year for the U.K. power system [4]. Depending
+on the forecasting horizons, load forecasting can be catego-
+rized into three groups: short-term (a few minutes or a few
+hours ahead), medium-term (a few months ahead), and long-
+term (years ahead). Among them, short-term load forecasting
+(STLF), mainly used to assist real-time energy dispatch-
+ing [5], [6], is the main focus of this paper. However, accurate
+short-term load forecasting can be very challenging. Modern
+power systems are experiencing increasing uncertainties in
+both the power generation side and power consumption side.
+Renewable energy generation is highly dependent on weather
+conditions and its output is very intermittent. Meanwhile, with
+the ever-increasing number of electric equipment, processes,
+and appliances connected to power networks, the power
+consumption patterns are becoming more and more complex.
+Different types of load forecasting methods have been
+proposed. These methods can be summarized into two main
+categories: statistical methods and machine learning methods.
+Classic statistical algorithms such as exponential smoothing,
+autoregressive moving average (ARMA), autoregressive inte-
+grated moving average (ARIMA), and fuzzy logic have been
+applied to STLF [7]–[10]. However, the forecasting accu-
+racy of statistical methods drops when a longer length of
+the prediction time horizon is needed [11]. Machine learn-
+ing methods are more capable of capturing complex nonlinear
+relationships [12]. Support vector regression (SVR) [13],
+kernel based methods [14], and feed-forward neural networks
+(FNN) [15] have shown successful applications for STLF.
+In recent years, the recurrent neural network (RNN) and
+its variants, including the long short-term memory (LSTM)
+and gated recurrent unit (GRU), have also been utilized for
+STLF [16], [17].
+1949-3053 c© 2021 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 2
+5374 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+However, most of the aforementioned methods are mainly
+focused on the temporal information, e.g., historical val-
+ues of electric load and weather information. The spatial
+information between neighboring units and the target house
+(the one we are interested in) is not well studied [18]. As
+indicated in [19], there exist low-dimensional structures and
+sparse relational patterns between different residential units.
+For instance, houses in the same neighborhood might expe-
+rience similar load consumption patterns because they might
+have similar temperature and holiday effects. The correlations
+between electric load can also be more than geographical
+since two houses in two different neighborhoods may be more
+similar than other houses in the same neighborhood if the
+human behaviors in these two houses are very similar. Non-
+Euclidean pair-wise correlations may be able to capture the
+latent relationships between different houses better.
+Investigation on the spatial correlation between different
+subareas is beneﬁcial for the urban planning and load fore-
+casting of a city [20]–[22]. Researchers have tried to study the
+spatial correlation between subareas in an electric grid through
+investigating information such as electric load growth, land use
+classiﬁcation, and so forth. Melo et al. presented a multi-agent
+model to forecast the evolution of the spatial distribution in
+an electric grid [20]. A urban planning method was proposed
+in [21] by investigating the electric load growth. Wu and
+Lu proposed a knowledge discovery-based method to capture
+the association between spatial data and load changes [22].
+This method determines the preferential “scores” of subarea
+by evaluating the information, including land use, geographic
+information such as major street, highways, nearby commer-
+cial density [22]. The works mentioned above focus on the
+spatial load distribution of a city and are mainly designed for
+city-level load forecasting. Also, extra information besides the
+load consumption is needed for these aforementioned meth-
+ods, such as land use and geographical information. Such
+information is not required for the methods proposed in this
+work which aim to learn the non-Euclidean correlations from
+the historical consumption directly.
+Recently, the graph neural network (GNN) has shown
+impressive success in capturing non-Euclidean pair-wise corre-
+lations. Models combining GNN and RNN have been success-
+fully applied to wind speed forecasting [11] and transportation
+trafﬁc forecasting [23], [24]. Compared to wind-speed and
+trafﬁc, correlations between electric loads are difﬁcult to
+predetermine quantitatively because personal behaviors, and
+social proﬁles are involved. Therefore, a learnable dependency
+between nodes is necessary for a GNN applied in spatial-
+temporal electric load forecasting. In this paper, we propose
+to use a self-adaptive Graph WaveNet [25] based load fore-
+casting framework for residential short-term load forecasting.
+With this framework, the dependency between houses is ran-
+domly initialized and adaptively updated through the training
+process. Compared to the previous works, the advantages of
+our proposed GNN based model are twofold: 1) it can learn the
+latent correlations from the historic electric load data directly
+without additional requirements for other information; 2) it
+can capture the non-Euclidean pair-wise correlations between
+different residential units. To the best of our knowledge, this
+is the ﬁrst attempt to use a GNN based model for electric load
+forecasting for both aggregated load and individual load. The
+main contribution for this paper are summarized as follow.
+1) We propose a graph formulation for short-term residen-
+tial load forecasting for both individual load forecasting
+and aggregated load forecasting.
+2) We demonstrate the ﬁrst attempt to apply graph neural
+networks on capturing spatial-temporal information for
+electric load forecasting.
+3) The proposed GNN based prediction framework is eval-
+uated on several real world datasets and has shown
+a signiﬁcant improvement on the forecasting accuracy
+against several baselines.
+The rest of the paper is organized as follows. Section II intro-
+duces technical background. The problem formulation and
+graph neural network based forecasting method are presented
+in Section III. The experimental results based on data sets
+from different areas are showcased in Section IV . The paper
+is concluded in Section V .
+II. T ECHNICAL BACKGROUND
+A. Graph Neural Networks
+The GNN was ﬁrst proposed in [26] and has been developed
+into a number of variants in recent years [27], [28]. A GNN
+processes the data represented in the form of graphs, and is
+very useful to extract non-Euclidean information.
+A graph G = (V, E) consists of a set of nodes V and a
+set of edges E, in which vi ∈ V denotes a node and eij ∈ E
+denotes an edge pointing from vi to vj. An adjacency matrix
+A is used to describe the connectedness between nodes. A is
+a N × N matrix with Aij = 1i f eij ∈ E and Aij = 0i f eij ⁄∈ E,
+where N is the total number of nodes. Besides, a graph can
+have node attributes X ∈ RN×D. X is a node feature matrix
+with xvi ∈ R1×D representing the feature vector of node vi,
+and D is the total number of features.
+Graph convolution is one of the main methods to extract
+information in graph data due to its efﬁciency and conve-
+nience for compositing with other network structures [27]. A
+number of models have been proposed to implement graph
+convolution [27], [28]. The graph convolution based meth-
+ods mainly fall into two categorie: spectral-based methods
+and spatial-based methods. Spectral-based methods treat graph
+convolution as removing noises from graph signals by using
+ﬁlters. In spatial-based methods, the central node’s repre-
+sentation is updated by convolving itself with its neighbors’
+representations. Spatial-based methods have been paid more
+attention in recent years for their high efﬁciency, ﬂexibility
+and generality over the spectral-based counterparts.
+From the perspective of the diffusion convolutional neural
+network [29], which is one implementation of spatial-based
+graph convolution methods, graph convolution is treated as a
+diffusion process. In this process, information is transferred
+between neighboring nodes by certain transition probabilities,
+and equilibrium of the information distribution is assumed to
+be reached after a number of diffusion steps. The diffusion
+convolution is deﬁned as [29]
+Hk = Wk ⊙ PkX (1)
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 3
+LIN et al.: SPATIAL-TEMPORAL RESIDENTIAL SHORT-TERM LOAD FORECASTING VIA GRAPH NEURAL NETWORKS 5375
+where ⊙ is elementwise product, Pk = A/rowsum(A) ∈
+RN×N is the probability transition matrix, X ∈ RN×D is
+the input feature matrix, Hk is the hidden output of the kth
+diffusion step, Wk ∈ RD×M is the corresponding learnable
+parameter of the kth diffusion step. The hidden outputs Hk
+of diffusion steps are independent of each other. As shown
+in [30], the ﬁnal graph convolution output can be achieved by
+summing all the hidden outputs of a ﬁnite number of diffusion
+steps which leads to
+Z =
+K∑
+k=0
+PkXWk (2)
+where Z ∈ RN×M is the output signal.
+B. Adjacency Matrix Determination
+The determination for the adjacency matrix is of crucial
+importance for the performance of a GNN model. There
+are several different methods to determine the adjacency
+matrix [23], [31]–[34]. The adjacency matrix can be set as a
+static value and predetermined when information of the rela-
+tionship between nodes is regarded as prior knowledge. For
+instance, physical neighboring information, functional simi-
+larity information and connectivity information are used to
+predetermine the adjacency matrix in spatial-temporal traf-
+ﬁc forecasting in [23]. Researchers also attempted to build
+a dynamic adjacency matrix in a graph during training. For
+instance, attention mechanism [32], Gaussian kernel [33], and
+adaptive path layer [34] are proposed to learn and update
+the weight of neighboring nodes. However, a predeﬁned
+graph structure is still necessary for these aforementioned
+approaches.
+For electric load forecasting, the relationships between elec-
+tric loads of houses are difﬁcult to predetermine quantitatively.
+The reason is that individual load proﬁles are related to social
+proﬁles, personal lifestyles, and some other factors. Therefore,
+in order to apply GNN for spatial-temporal load forecasting,
+a GNN model with a learnable adjacency matrix is preferred.
+It is also believed that with a large amount of data, the latent
+dynamic spatial dependencies are possible to be learned and
+utilized to improve model precision [27]. For instance, in
+Graph WaveNet [25], the self-adaptive adjacency matrix was
+proposed to learn the latent spatial dependency. It is deﬁned as
+˜Aadp = Q2 ( Q1 ( E1ET 2 )) (3)
+where Q 1 and Q 2 are the ReLu activation function and
+SoftMax activation function, respectively; E1 and E2 are
+source and target node embeddings (node embeddings map
+nodes to low-dimensional embeddings [35]), respectively.
+ReLu activation function is used to eliminate weak connec-
+tions and the SoftMax activation function is used to normalize
+the self-adaptive matrix. The node embedding is learnable
+and randomly initialized. This self-adaptive adjacency matrix
+˜Aadp is regarded as a transition matrix in a hidden diffu-
+sion process. Therefore, the self-adaptive adjacency matrix
+can be used as a proxy for the transition matrix shown in
+Equation (2). Thus, graph convolution can be operated with the
+diffusion convolution method when spatial dependency cannot
+be predetermined.
+C. WaveNet
+WaveNet was proposed in [36], which was originally
+designed for audio generation. WaveNet’s architecture con-
+sists of a dilated causal convolution, gated activation units, a
+residual mechanism and a skip connection mechanism. Among
+them, the main ingredient of WaveNet is dilated causal convo-
+lution, which is a temporal convolution network (TCN)-based
+approach for tackling temporal feature extraction in a non-
+recursive manner. Compared with the RNN-based approaches
+such as LSTM, causal convolutions have the advantages
+of parallel computing, stable gradients, and low memory
+requirements. Although WaveNet was originally proposed
+for audio generation, its variants have also shown impres-
+sive performance for time-series prediction [25], [37]. For
+instance, Graph WaveNet integrated graph convolution layer
+into the WaveNet architecture and tackled the spatial-temporal
+graph trafﬁc data with long-range temporal sequences efﬁ-
+ciently [25]. An introduction of Graph WaveNet is given in
+the next section.
+III. M ETHODOLOGY
+This section presents the GNN-based short-term load fore-
+casting method. First, the graph structure for spatial-temporal
+residential load forecasting modeling is presented. Second, we
+present the graph convolution layer, which learns the latent
+spatial features. Third, the gated temporal convolution network
+which extracts the temporal features of the input sequences is
+presented. Last, the Graph WaveNet framework that integrates
+the graph convolution layer and the temporal convolution
+network is introduced.
+A. Residential Houses Based Graph Structure
+Conventionally, the residential STLF models are learned on
+residential units separately without exploring the information
+of other units. Different from the conventional STLF models,
+spatial-temporal electric load forecasting tends to train a model
+with information of all units to improve the overall prediction
+accuracy by extracting the latent dependencies between dif-
+ferent residential units. Thus, spatial-temporal electric load
+forecasting can be treated as a multivariate time series forecast-
+ing problem. Let Xt = [xt 1 ··· xt N ] represent a set of historical
+values of features at the t-th time step for all N houses, where
+xt i = [xt,1 i ··· xt,D i ] represents D features of the i-th house
+recorded for t-th time step. Thus, a spatial-temporal electric
+load dataset for N houses and T time steps can be represented
+as a three-dimensional array [ X1 ··· XT ] ∈ RN×T×D.
+To embed the electric loads of houses into a graph structure,
+each house can be depicted as a node, and the connectedness
+between houses is depicted as edges. Thus, a graph G = (V, E)
+is used to represent the relationships between nodes, in which
+V is the set of all nodes and E is the set of edges. To quantita-
+tively describe the connectedness between nodes, an adjacency
+matrix A ∈ RN×N is used and it is derived from a graph, as
+introduced in Section II-A.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 4
+5376 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+Fig. 1. Graph WaveNet based load prediction framework.
+Following the above deﬁnitions, given a graph G,t h eH-step
+look-back (prediction based on the last H steps’ historical data)
+spatial-temporal electric load forecasting can be formulated as
+learning a function f : RN×H×D → RN that maps historical
+spatial-temporal data {Xt−H+1,..., Xt} to the electric load of
+each house at the next time step (t + 1), i.e.,
+{
+Xt−H+1,..., Xt, G } f(·) −→Xt+1,d (4)
+where Xt+1,d represents the d-th feature for each house at the
+(t + 1)-th interval.
+B. GCL With Self-Adaptive Adjacency Matrix
+Recently, a self-adaptive adjacency matrix has been
+proposed to explore the hidden spatial dependency between
+nodes with or without prior edge information [25]. This Graph
+WaveNet model [25] has shown to be very suitable to cap-
+ture spatial-temporal information. In this paper, we propose
+to use it to tackle short-term residential load forecasting. The
+overall framework of Graph WaveNet is shown in Figure 1,
+which mainly consists of three modules: the graph convolution
+layer (GCL) with self-adaptive adjacency matrix, the tempo-
+ral convolution network (TCN), and the framework of Graph
+WaveNet.
+For self-adaptive adjacency, the adjacency matrix is learned
+end-to-end through stochastic gradient descent, and prior
+knowledge of edges information is not required. Thus, the self-
+adaptive adjacency matrix is well-matched with the problem
+of spatial-temporal load forecasting. The self-adaptive adja-
+cency matrix is presented in Equation (3). To be speciﬁc, two
+learnable parameters E1, E2 ∈ RN×c are initialized randomly,
+where E1 is the source node embedding, E2 is the target node
+embedding, N is the total number of nodes and c is a hyper-
+paremeter deﬁning the size of node embeddings. The spatial
+dependency weight between the source and target nodes is
+derived by multiplying E1 and E2. By replacing the transition
+Fig. 2. Illustration of the dilated causal convolution operation with an input
+sequence length of 4, a kernel size of 2, and a dilation factor sequence of
+(1,2).
+matrix P in Equation (2) with self-adaptive adjacency matrix
+˜Aapt, the graph convolution can be operated by the diffusion
+convolution method and expressed as
+Z =
+K∑
+k=0
+˜Ak aptXWk. (5)
+C. Temporal Convolution Network (TCN)
+We adopt a TCN-based model, speciﬁcally, dilated casual
+convolution [36], [38], to extract temporal features of nodes
+in a graph. The main reason is that dilated causal convolution
+uses a non-recursive way to handle long-range sequences, and
+thus it enables parallel computation and mitigates the problem
+of gradient explosion. Also, gated mechanism [39] is used to
+form a Gated TCN because it shows promising performance
+in controlling information ﬂow in layers for TCNs and thus
+facilitates the model to learn complex temporal features.
+1) Dilated Causal Convolution: The dilated causal con-
+volution operates similarly with common CNNs but it skips
+values with a ﬁxed step when sliding over input sequence.
+For instance, given a sequence input X ∈ RT ,aﬁ l t e rf ∈ RK
+with a kernel size of K and a dilation factor d controlling the
+skipping distance, the dilated causal convolution operation is
+expressed as:
+X ∗ f(t) =
+K−1∑
+s=0
+f(s)X(t − d × s) (6)
+Figure 2 illustrates an example of dilated causal convolution
+operation with an input sequence length of 4, a kernel size
+of 2, and a dilation factor sequence of (1, 2).I nt h ef o l -
+lowing experiments, the dilation factor sequence is set to be
+(1, 2, 1, 2, 1, 2, 1, 2). This sequence is chosen for its success
+in spatial-temporal time-series trafﬁc prediction in [25].
+2) Gated Mechanism: We adopt a simple form of gate
+mechanism which consists only of an output gate. Let X be
+the input, the output h after a gated TCN can be expressed as
+h = g(TCNa(X)) ⊙ σ(TCNb(X)) (7)
+where g and σ are two different activation functions,
+TCNa,b(·) are two TCNs and ⊙ represents element-wise
+product.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 5
+LIN et al.: SPATIAL-TEMPORAL RESIDENTIAL SHORT-TERM LOAD FORECASTING VIA GRAPH NEURAL NETWORKS 5377
+TABLE I
+SUMMARY OF DATASETS .I N THIS PAPER ,W E STUDIED THE
+PERFORMANCE OF THE PROPOSED ALGORITHMS ON
+HOUSES FROM THREE AREAS
+D. Graph WaveNet Framework
+As illustrated in Figure 1, after the spatial-temporal
+information has been extracted by a GCL-TCN layer, a graph
+WaveNet framework is used to stack multiple spatial-temporal
+layers [25]. This framework uses a skip-connection mech-
+anism to handle spatial dependencies at various temporal
+levels [25], [36]. As illustrated in Figure 1, for a spatial-
+temporal layer, the input data is sent to a gated TCN followed
+by a GCL. Besides, the residual network is adopted in order to
+accelerate convergence and facilitate the model training [40].
+The output of each layer is sent to an external module through
+the skip connection and the ﬁnal output integrates individ-
+ual outputs of layers by ReLu activation functions and linear
+layers [25], [36]. Therefore, the skip connection mechanism
+integrates the captured spatial dependencies at different time
+levels. For instance, the output of the ﬁrst layer represents
+short-term spatial dependency, while the output of the last
+layer represents the long-term spatial dependency.
+One-hour ahead load forecasting is the goal of this paper
+and only the historical hourly load data is used. Thus, for an
+output (predicted value) ˆX ∈ RTout×N×D, the parameters are
+set as time step Tout = 1, feature number D = 1, and N equals
+the total number of houses. In addition, as the mean absolute
+error (MAE) is chosen as the training target of the model, the
+loss function can be expressed as:
+L
+(
+ˆX(t+1);/Theta1 ) = 1 N i=N∑ i=1 ⏐⏐⏐ ˆX(t+1) − X(t+1) ⏐⏐⏐. (8)
+IV . EXPERIMENTS
+A. Experiment Setup
+The proposed algorithm is evaluated upon OpenEI [41].
+The datasets include hourly historical data of electric loads
+of residential houses in various areas in the year of 2012.
+To be speciﬁc, for each house, the hourly power consump-
+tion is recorded, and there are 8760 hourly data points. In the
+following experiments, the total power consumption per hour
+of each house is used. Houses from Los Angeles (LA), New
+York (NY), and Texas (TX) are used to showcase the effec-
+tiveness of the proposed algorithm. For each city, we randomly
+select 15 houses. Table I summarizes the characteristics of the
+datasets.
+Load proﬁles of different houses in the same city can be
+very similar. For instance, Figure 3 shows the power consump-
+tion proﬁles of four houses in LA. The load patterns shown in
+dashed curves (house #1 and #2) are similar with each other,
+in which peaks repeat regularly. The proﬁles in solid curves
+(house #3 and #10) are not as regular as the dashed curves.
+Fig. 3. Power consumption of four houses in Los Angeles.
+Fig. 4. Aggregated loads in Los Angeles, when the number of houses is 5,
+10, and 15.
+And house #3 and #10 share similarity when the patterns are
+ﬂat, e.g., time span [300 , 400]. The difference between these
+two group of pattern results from the living styles, appliances
+in each houses and so forth. Besides the individual residential
+load proﬁles, the aggregated load proﬁle is of research interest
+as well. It is deﬁned as the total hourly power consumption of
+all houses in the same area. For the prediction of the aggre-
+gated load, we ﬁrst predict the individual loads, and then the
+aggregated load is calculated as the summation of the individ-
+ual loads. Figure 4 shows the aggregated load proﬁles in LA
+when the number of houses is 5, 10, and 15, respectively. The
+aggregated load proﬁles are more regular than the individual
+ones demonstrated in Figure 3.
+The data for the whole year is selected for experiments.
+The selected data is chronologically divided into training set,
+validation set, and test set by the ratio of 0 .7:0 .2:0 .1.
+All three datasets are normalized with the mean and standard
+deviation of the training set, which can be expressed as:
+ˆx = x − mean(Xtrain) std(Xtrain) (9)
+where x is the raw load consumption of a house at a given
+moment, ˆx represents the normalized x, mean (Xtrain) is the
+mean value, and std (Xtrain) is the standard deviation. In addi-
+tion, we use the latest 4-step data to predict the power
+consumption of the next step.
+Two variants of Graph WaveNet: Self-adaptive Graph
+WaveNet (Ada-GWN) and non-adaptive Graph WaveNet
+(nonAda-GWN) are evaluated. Ada-GWN has an adjacency
+matrix that is learnable. And the adjacency matrix of nonAda-
+GWN is static, i.e., an identity matrix. Compared to Ada-
+GWN, nonAda-GWN has the same WaveNet framework but
+only captures the temporal feature without using the graph
+convolutional layer (GCL) to capture spatial features. Ada-
+GWN and nonAda-GWN will be compared with ﬁve baselines,
+including feed-forward neural network (FNN), linear regres-
+sion (LR), support vector regression (SVR), fully-connected
+LSTM (LSTM), and CNN-GRU are studied. FNN has 3 hid-
+den layers with hidden units of 40, 40, and 20. Radial basis
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 6
+5378 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+TABLE II
+MAIN PARAMETERS USED IN GRAPH WA VENET
+function (RBF) kernel is chosen for SVR. LSTM follows
+the settings of [17], which is a stacked LSTM followed by
+a fully connected layer. The CNN-GRU model is a recently
+proposed spatial-temporal model based on the Euclidean con-
+volution [42], [43], in which spatial features are ﬁrst captured
+by CNN and temporal features are captured by GRU. The
+baseline CNN-GRU consists of three stacked two-dimensional
+convolution layers (with a kernel size of (2, 1)), a GRU layer
+and a fully connected layer. All hyper-parameters of these fore-
+casting algorithms have been tuned based on the performance
+on the validation set (20% of the dataset). The hyper-parameter
+sets that have the best performance, lowest mean average per-
+centage error (explained in Equation 10), on validation set
+are selected. For instance, the numbers of hidden layers and
+the numbers of hidden units of FNN is determined accord-
+ing to the performance of mean average percentage error on
+the validation set. The same hyper-parameter tuning process
+has also been implemented for other forecasting algorithms
+including determining the candidate kernels of SVR, the num-
+bers of hidden layers and hidden units of LSTM, as well
+as the kernel sizes and channel numbers of CNN-GRU. For
+more information of hyper-parameters tuning, please refer
+to [44], [45].
+In this paper, ﬁve forecasting algorithms are chosen as
+the main baseline algorithms to investigate the performance
+of the proposed forecasting algorithms. FNN, SVR, LR, and
+LSTM are typical load forecasting methods that do not cap-
+ture the spatial dependency between residential units, and
+CNN-GRU captures spatial dependencies via Euclidean convo-
+lution. Through the comparison between these baseline models
+and GWN models, it is expected that the Ada-GWN can
+show better performance because of its capability of capturing
+non-Euclidean spatial dependencies.
+B. Model Parameters and Evaluation Metrics
+Table II lists the parameters used in Ada-GWN. The
+Graph WaveNet has a sequence of dilation factor of
+(1, 2, 1, 2, 1, 2, 1, 2), and eight spatial-temporal layers are
+stacked by the skip-connection mechanism. The node embed-
+dings ( E1 and E2) are randomly initialized by a uniform
+distribution with a size of 10. The diffusion step in Equation 5
+is set as K = 2. A dropout layer with p = 0.3 is placed after
+the graph convolution layer. The model is trained by Adam
+optimizer with an initial learning rate of 0.001. The batch size
+is 64 and the epoch number is 150. In addition, nonAda-GWN
+has the same set of parameters as Ada-GWN, except that the
+TABLE III
+THE COMPUTATIONAL TIME OF EACH METHOD
+adjacency matrix in nonAda-GWN is static. The GWN models
+were implemented using PyTorch library on a desktop with a
+NVIDIA GeForce GTX 1660Ti graphics processing unit card,
+a Intel i5-9400 CPU, and 32 GB memory. Similar to the base-
+lines, the hyperparameters of Ada-GWN are tuned based on
+the performance on the validation set [44], [45]. The com-
+putational time for the training and testing phase for all the
+algorithms are presented in Table III.
+The performance on individual load is evaluated by an aver-
+age performance over all houses in one speciﬁc area. The
+aggregated load performance is computed on the aggregated
+load of one speciﬁc area. Mean absolute percentage error
+(MAPE) and mean absolute error (MAE) are used as evalua-
+tion metrics to assess the performance of each model. These
+two metrics are computed as given in Equations (10) and (11).
+MAPE = 1 H H∑ j=1 ⏐⏐⏐⏐ ˆyj − yj yj ⏐⏐⏐⏐ × 100% (10)
+MAE = 1 H H∑ j=1 ⏐⏐ˆyj − yj ⏐⏐ (11)
+where yj represents the real value at the jth time step, ˆyj is
+the corresponding predicted value, and H is the total cases (or
+time steps) in the test set.
+C. Experimental Results
+In the rest of this section, we ﬁrst demonstrate the
+performance results on individual loads forecasting when the
+number of houses is 15 in Section IV-C1. Then, Section IV-C2
+demonstrates the performance of aggregated load forecasting
+when the number of houses is 15. Finally, in Section IV-C3,
+the inﬂuence of the number of houses is demonstrated and
+discussed.
+1) Performance of Individual Load Forecasting:
+Figures 5, 6, and 7 show evaluation results of various mod-
+els’ performance for 15 houses in the areas of LA, NY and
+TX, respectively. Table IV shows the performance summary
+of MAPE and MAE on individual load and aggregated load
+forecasting. Figure 8 visualizes the information in Table IV
+for N = 15.
+We ﬁrst evaluate the performance of the models on individ-
+ual load forecasting with 15 houses. From the MAPEs of fore-
+casting for individual loads in LA demonstrated in Figure 5a),
+nonAda-GWN can slightly outperform all baselines, and Ada-
+GWN has an evident better forecasting performance over
+nonAda-GWN. In addition, this trend appears consistently TX,
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 7
+LIN et al.: SPATIAL-TEMPORAL RESIDENTIAL SHORT-TERM LOAD FORECASTING VIA GRAPH NEURAL NETWORKS 5379
+TABLE IV
+LOAD FORECASTING PERFORMANCE SUMMARY
+Fig. 5. Various models’ performance in 15 houses in Los Angeles. a) MAPE
+of individual loads; b) MAE of individual loads; c) aggregated load time
+series forecasting visualization of the best two baselines (FC-LSTM and CNN-
+GRU), Ada-GWN, and nonAda-GWN.
+as shown Figure 7a). And nonAda-GWn performs similar to
+other baselines in NY , as shown Figure 6a). Quantitatively
+speaking, from the average MAPEs of individual loads, which
+are listed in Table IV and visualized in Figure 8b), the best
+baseline is consistently FC-LSTM in LA, NY , and TX. And
+Ada-GWN improves the MAPEs of the best baselines (FC-
+LSTM) by the percentages of 24.27%, 18.68%, and 27.28%,
+LA, NY , and TX, respectively.
+The same trend appears in the evaluation metric of MAE
+as well. As shown in Figures 5b), and 7b), nonAda-GWN is
+Fig. 6. Various models’ performance in 15 houses in New York. a) MAPE
+of individual loads; b) MAE of individual loads; c) aggregated load time
+series forecasting visualization of the best two baselines (FC-LSTM and CNN-
+GRU), Ada-GWN, and nonAda-GWN.
+better than other baselines in LA and TX. And nonAda-GWN
+performs similar to other baselines, as shown in 6b). In addi-
+tion, Ada-GWN outperforms the best baselines signiﬁcantly
+in all three areas. Quantitatively speaking, from the average
+MAEs of individual loads, which are listed in Table IV and
+visualized in Figure 8d), the best baseline in LA, NY , and
+TX is consistently FC-LSTM. It is noted that in NY , CNN-
+GRU has a negligibly better Avrg. MAE of 1.16, compared
+to the Avrg. MAE of FV-LSTM of 1.18. And Ada-GWN out-
+performs the MAEs of the best baseline (FC-LSTM) by the
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 8
+5380 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+Fig. 7. Various models’ performance in 15 houses in Texas. a) MAPE
+of individual loads; b) MAE of individual loads; c) aggregated load time
+series forecasting visualization of the best two baselines (FC-LSTM and CNN-
+GRU), Ada-GWN, and nonAda-GWN.
+Fig. 8. Performance of models when the number of houses is 15. a) MAPE
+of the aggregated load forecasting; b) average MAPE of the individual load
+forecasting; c) MAE of the aggregated load forecasting; d) average MAE of
+the individual load forecasting.
+percentages of 18.33%, 17.51%, and 24.68% in LA, NY , and
+TX, respectively.
+Besides, Ada-GWN is constantly better than nonAda-GWN
+in terms of the average MAPEs or MAEs of individual loads
+in the three areas, as shown in 8b) and 8d). Quantitatively
+speaking, in terms of the average MAPEs of individual
+load forecasting from Table IV, Ada-GWN outperforms the
+MAPEs of nonAda-GWN by percentages of 12.34%, 16.51%,
+and 17.67% in LA, NY , and TX, respectively. In terms
+of the average MAEs of individual load forecasting shown
+in Table IV, Ada-GWN can outperform nonAda-GWN on
+MAE by percentages of 11.6%, 16.65%, and 20.44%, in
+LA, NY , and TX, respectively. These comparisons mean that
+although nonAda-GWN can already slightly improve the fore-
+casting performance over all other baselines, the self-adaptive
+adjacency matrix can further improve the performance of a
+Graph WaveNet. Therefore, compared to other approaches,
+Ada-GWN is a very powerful tool for short-term load fore-
+casting for individual loads.
+2) Performance of Aggregated Load Forecasting: We eval-
+uate models’ performance on predicting aggregated loads (total
+hourly power consumption of houses in the same area) in
+this subsection. Compared with other approaches, Ada-GWN
+shows signiﬁcant improvement in the aggregated load fore-
+casting. Figures 5c), 6c) and 7c) visualize the aggregated load
+forecasting of the best two baselines (FC-LSTM and CNN-
+GRU), nonAda-GWN, and Ada-GWN in each area. Ada-GWN
+demonstrates the best capability of capturing the trend of the
+aggregated load proﬁles. For example, In Figure 6c), Ada-
+GWN’s prediction clearly excels others especially at the rising
+edges, i.e., at time step intervals of [420 , 425] and [445, 447].
+In Figure 7c), the falling edges, i.e., time step intervals of
+[413, 415] and [437, 442], also intuitively demonstrate a better
+performance of Ada-GWN in the aggregated load forecasting
+than other models.
+Quantitatively, as shown in Table IV and Figure 8a), Ada-
+GWN has achieved the best MAPEs of aggregated loads in
+all three areas. It shows relative MAPE improvements over the
+best baseline (CNN-GRU) by 30.73%, 18.8%, and 35.04% for
+LA, NY , and TX, respectively. Also, as shown in Table IV and
+Figure 8c), Ada-GWN has achieved signiﬁcant MAE improve-
+ments over the best baseline (CNN-GRU) by percentages of
+26.36%, 16.13%, and 28.97% in LA, NY , and TX, respectively.
+Besides, Ada-GWN consistently shows better performance
+on MAPE and MAE for aggregated load forecasting than the
+nonAda-GWN. For instance, when comparing the performance
+on MAPE, as shown in Table IV, Ada-GWN outperforms the
+MAPEs of nonAda-GWN by percentages of 17.9% in LA,
+33.16% in NY , and 34.33% in TX, respectively. In terms
+of MAEs, as show in Table IV, Ada-GWN outperforms the
+MAEs of nonAda-GWN by percentages of 20.72% in LA,
+33.49% in NY , and 37.9% in TX, respectively. These compar-
+isons show that nonAda-GWN can have a similar performance
+of aggregated load forecasting compared with the best base-
+line (CNN-GRU), and Ada-GWN consistently outperforms the
+baselines. Thus, the self-adaptive adjacency matrix is a nec-
+essary component for a Graph WaveNet in order to achieve
+signiﬁcant improvement in aggregated load forecasting.
+3) Impact Analysis for the Number of Houses: To analyze
+the performance of the ﬁnal performance, we further evaluate
+the performance of the proposed algorithm with the num-
+ber of houses as 5 and 10. To quantitatively describe the
+improvement from the best baselines (FC-LSTM and CNN-
+GRU) to Ada-GWN for a various number of houses, the
+relative improvement percentage has been calculated, which is
+deﬁned by (eBaseline−eAdaGWN)/eBaseline×100%, where e is an
+evaluation metric. Figure 9 demonstrates the relative improve-
+ments of Ada-GWN over these two top baselines (Figure 9a)
+for FC-LSTM, and Figure 9b) for CNN-GRU) for all areas.
+The results show that the proposed forecasting method can
+achieve consistent and signiﬁcant forecasting improvements
+with different number of houses.
+The individual load forecasting in LA is further studied,
+as an example, to showcase the beneﬁt of Ada-GWN over
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 9
+LIN et al.: SPATIAL-TEMPORAL RESIDENTIAL SHORT-TERM LOAD FORECASTING VIA GRAPH NEURAL NETWORKS 5381
+Fig. 9. Relative improvement percentage from a) FC-LSTM to Ada-GWN
+and b) CNN-GRU to Ada-GWN, in terms of MAPE of aggregated load fore-
+casting (Aggr. MAPE), average MAPE of individual load forecasting (Avrg.
+MAPE), MAE of aggregated load forecasting (Aggr. MAE) and average MAE
+of individual load forecasting (Avrg. MAE).
+TABLE V
+MAPE OF INDIVIDUAL LOAD FORECASTING BY NON ADA-GWN OF THE
+FIRST 5H OUSES IN LA, W HEN A DIFFERENT NUMBER OF HOUSES IS
+APPLIED IN THE DATASET. N IST H E TOTAL NUMBER OF HOUSES
+APPLIED IN THE DATASET
+TABLE VI
+MAPE OF INDIVIDUAL LOAD FORECASTING BY ADA-GWN OF THE
+FIRST 5H OUSES IN LA, W HEN A DIFFERENT NUMBER OF HOUSES
+IS APPLIED IN THE DATASET. N IST H E TOTAL NUMBER OF
+HOUSES APPLIED IN THE DATASET
+nonAda-GWN. Table V shows the MAPE of the individual
+load forecasting by nonAda-GWN of the ﬁrst 5 houses in
+LA. It is noticed that the number of houses in a dataset does
+not inﬂuence the individual load forecasting performance of
+nonAda-GWN. When N varies from 5, 10 to 15, the average
+MAPE of the ﬁrst 5 houses keeps ∼ 7.4%. This means that
+dependencies between different residential units has not been
+well captured by nonAda-GWN.
+In terms of Ada-GWN, Table VI shows the MAPEs of indi-
+vidual load forecasting by Ada-GWN of the ﬁrst 5 houses
+in LA. When N = 5, the MAPEs of individual load by
+Ada-GWN are similar to the MAPEs by nonAda-GWN. And
+Ada-GWN has the average MAPE of 7.62%, compared to an
+average MAPE of 7.42% by nonAda-GWN. However, when
+N increases from 5 to 10, the forecasting performance for all
+the residential units are signiﬁcantly improved. The average
+TABLE VII
+PERFORMANCE OF ADA-GWN IN NY AND TX, W ITH DIFFERENT
+NUMBER OF HOUSES
+Fig. 10. Relative improvement percentage from a) FC-LSTM to Ada-GWN
+and b) CNN-GRU to Ada-GWN, in different city and different house number,
+e.g., “NY ,24” refers to the dataset of NY with 24 houses.
+MAPE is improved from 7.62% and 6.78%. Furthermore, a
+slight improvement is achieved by increasing N from 10 to
+15 as well. These results show that Ada-GWN can better cap-
+ture the correlations and help further improve the forecasting
+performance with a larger house number.
+To further showcase the robustness of the Ada-GWN, we
+tested its performance with larger house numbers. Due to
+the limitations of the data sets, these additional evaluations
+are only implemented with houses in New York and Texas.
+Table VII shows the performance of Ada-GWN, FC-LSTM,
+and CNN-GRU in NY with 24 houses (the total number of
+houses in NY is 24) and TX with 24 and 61 houses (the
+total number of houses in TX is 61). Figure 10a) shows
+the relative improvement over FC-LSTM for Ada-GWN,
+Figure 10b) shows the relative improvement over CNN-GRU
+for Ada-GWN. As shown in Figure 10, we can see that Ada-
+GWN can also achieve signiﬁcant relative improvements with
+larger house numbers. These results show the robustness of
+Ada-GWN with larger number of houses.
+4) Impact Analysis on Adjacency Matrices: To further
+analyze the impact of the adjacency matrix, three types of
+adjacency matrices are investigated: i) Adaptive adjacency
+matrix, which is randomly initialized by node embeddings
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 10
+5382 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+Fig. 11. Correlation-coefﬁcient adjacency matrices in the city of LA, NY ,
+and TX.
+Fig. 12. Average self-adaptive adjacency matrices in the city of LA, NY ,
+and TX.
+and adaptively evolved through gradient descent, i.e., Ada-
+GWN; ii) identity adjacency matrix, i.e., nonAda-GWN;
+iii) correlation-coefﬁcient adjacency matrix, which is calcu-
+lated by the absolute values of the correlation coefﬁcients Rij
+between house load time series values [46] in the training set
+Rij =
+⏐⏐⏐⏐⏐ Cov ( xi, xj ) Cov(xixi)Cov ( xjxj ) ⏐⏐⏐⏐⏐ (12)
+where Cov(xi, xj) refers to the covariance value between time-
+series xi and xj. The GWN model using correlation-coefﬁcient
+adjacency matrix is referred to as CC-GWN in the rest of
+the section. Figure 11 demonstrates the correlation-coefﬁcient
+adjacency matrices in different cities. The correlation coef-
+ﬁcient adjacency matrices are applied in the GWN model
+for STLF of 15 houses in the cities of LA, NY , and TX,
+respectively.
+In terms of the self-adaptive adjacency matrix in Ada-GWN,
+it is randomly initialized and gradually evolved through gra-
+dient descent. Thus, the self-adaptive adjacency matrix varies
+over each running of the Ada-GWN, and it is strongly depen-
+dent on the random initialized matrix. Figure 12 shows the
+average self-adaptive adjacency matrices over 10 runnings for
+STLF for 15 houses in different cities. Comparing Figure 12
+and Figure 11, little similarity is found between the adap-
+tive adjacency matrix and the correlation-coefﬁcient matrix.
+This can be explained by that the Ada-GWN model is not a
+deterministic algorithm. Therefore, the same Ada-GWN model
+can generate a different adaptive adjacency matrix in each
+run of the model, while keeping an excellent performance of
+forecasting.
+The experiment results for these three types of adjacency
+matrices are presented in Table VIII. As shown in this
+table, we can see that Ada-GWN can consistently outper-
+form CC-GWN and nonAda-GWN for all cases over different
+evaluation metrics. This shows the beneﬁt of adaptive adja-
+cency matrix. Furthermore, CC-GWN also shows consistent
+superior performance over nonAda-GWN which conﬁrms the
+TABLE VIII
+PERFORMANCE OF DIFFERENT ADJACENCY MATRICES US E DI NT H E
+GWN M ODEL .1 5H OUSES ARE USED IN EACH CITY.A DA-GWN
+USES ADAPTIVE ADJACENCY MATRIX , NON ADA-GWN U SES
+IDENTITY ADJACENCY MATRIX , AND CC-GWN U SES
+CORRELATION -COEFFICIENT ADJACENCY MATRIX
+TABLE IX
+PERFORMANCE OF EUCLIDEAN CONVOLUTION MODEL PDCNN FOR
+STLF OF 15 H OUSES IN LA, NY AND TX, R ESPECTIVELY
+spatial correlations calculated by the correlation coefﬁcients
+could also serve a good candidate for the adjacency matrix of
+GWN based model.
+5) Euclidean Convolution Model for Spatial-Temporal
+STLF: As introduced in Section I, one of the main advantages
+of GNN based forecasting models is that such models can cap-
+ture non-Euclidean correlation, so that additional information
+(e.g., locations, types of appliances) is not needed for explor-
+ing spatial correlations between houses. In this subsection, to
+further showcase the aforementioned advantage, we further
+compare the proposed method with an Euclidean correlation
+based forecasting model. To show the performance of the
+Euclidean correlation based forecasting models, the predictive
+deep convolutional neural network (PDCNN) [47] is used as
+an example. This model requires two types of information:
+spatial information (detailed location information of all the
+nodes/house) and temporal information (lagged electric load
+consumption information).
+The same Euclidean convolution model PDCNN is used
+for residential load forecasting for 15 houses in LA, NY and
+TX, respectively. The 15 house electric load values are for-
+mulated as a 3 × 5 spatial electric load matrix. Because of
+the lack of the location information of houses, the electric
+load values of each time stamp are placed randomly in the
+spatial matrix. The PDCNN used here consists of three con-
+volutional blocks followed by a fully connected layer, and
+each convolutional block has a convolutional layer (with a
+kernel size of 3), a batch normalization layer and a ReLu
+activation layer. Table IX demonstrates the performance of
+PDCNN. Comparing the performance of Euclidean convolu-
+tion model PDCNN (Table IX) and the performance of other
+baselines (Table IV), PDCNN consistently has a performance
+inferior to baselines such as FNN and LSTM. And compared
+to the GWN model (Table VIII), PDCNN is signiﬁcantly infe-
+rior to GWN models. The inferior performance of PCDNN
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 11
+LIN et al.: SPATIAL-TEMPORAL RESIDENTIAL SHORT-TERM LOAD FORECASTING VIA GRAPH NEURAL NETWORKS 5383
+in residential STLF might result from that the neighboring
+elements in the spatial matrix is not necessarily correlated
+for residential load data. This further illustrates the poten-
+tial beneﬁts of non-Euclidean correlation based forecasting
+models.
+V. C ONCLUSION AND FUTURE WORK
+In this paper, we present the ﬁrst attempt of using graph
+neural networks for spatial-temporal short-term electric load
+forecasting. With the self-adaptive Graph WaveNet, the spa-
+tial dependency between houses is captured by a mechanism
+of self-adaptive adjacency matrix, temporal features are cap-
+tured by dilated causal convolution. Experiments based on real
+world data sets have been conducted. The experimental results
+show that the self-adaptive adjacency matrix can signiﬁcantly
+enhance the forecasting accuracy for both individual load as
+well as the aggregated load, compared with other baselines.
+Besides, although non-adaptive WaveNet has also outper-
+formed the baselines, self-adaptive Graph WaveNet is con-
+sistently and signiﬁcantly better than non-adaptive WaveNet.
+This comparison shows that the relationships between houses
+is necessary to be adaptively learned and applied in improving
+the performance of spatial-temporal electric load forecast-
+ing. These results demonstrate the great potential of GNN in
+spatial-temporal electric load forecasting.
+The aforementioned graph neural networks based model
+will suffer from some challenges when used to deal with real-
+world forecasting problems. The ﬁrst challenge is that such
+models need relatively a large amount of data to learn a reli-
+able model, compared to the classic STLF models. Second,
+these models require all the units have the same length of his-
+torical data which can be very challenging. In the future, we
+plan to study whether these two concerns can be tackled with
+transfer learning. Besides, we are also interested in investigat-
+ing the performance of graph neural network based models on
+other forecasting problems, e.g., electric vehicle charging load
+forecasting.
+REFERENCES
+[1] T. Hong and S. Fan, “Probabilistic electric load forecasting: A tutorial
+review,” Int. J. Forecasting, vol. 32, no. 3, pp. 914–938, 2016.
+[2] D. Wu, Machine Learning Algorithms and Applications for Sustainable
+Smart Grid , McGill Univ., Montreal, QC, Canada, 2018.
+[3] M. Shahidehpour, H. Yamin, and Z. Li, Market Operations in
+Electric Power Systems: Forecasting, Scheduling, and Risk Management.
+New York, NY , USA: Wiley, 2003.
+[4] A. Baker, D. Bunn, and E. Farmer, Load Forecasting for Scheduling
+Generation on a Large Interconnected System . Chichester, U.K.: Wiley,
+1985.
+[5] D. Wu, H. Zeng, and B. Boulet, “Neighborhood level network aware
+electric vehicle charging management with mixed control strategy,” in
+Proc. IEEE Int. Electr. Veh. Conf. (IEVC) , 2014, pp. 1–6.
+[6] D. Wu, G. Rabusseau, V . François-lavet, D. Precup, and B. Boulet,
+“Optimizing home energy management and electric vehicle charging
+with reinforcement learning,” in Proc. 16th Adaptive Learn. Ag. 2018.
+[7] A. D. Papalexopoulos and T. C. Hesterberg, “A regression-based
+approach to short-term system load forecasting,” IEEE Trans. Power
+Syst., vol. 5, no. 4, pp. 1535–1547, Nov. 1990.
+[8] W. Christiaanse, “Short-term load forecasting using general exponen-
+tial smoothing,” IEEE Trans. Power App. Syst. , vol. PAS-90, no. 2,
+pp. 900–911, Mar. 1971.
+[9] S.-J. Huang and K.-R. Shih, “Short-term load forecasting via arma
+model identiﬁcation including non-Gaussian process considerations,”
+IEEE Trans. Power Syst. , vol. 18, no. 2, pp. 673–679, May 2003.
+[10] C.-M. Huang, C.-J. Huang, and M.-L. Wang, “A particle swarm
+optimization to identifying the armax model for short-term load fore-
+casting,” IEEE Trans. Power Syst. , vol. 20, no. 2, pp. 1126–1133,
+May 2005.
+[11] M. Khodayar and J. Wang, “Spatio-temporal graph deep neural network
+for short-term wind speed forecasting,” IEEE Trans. Sustain. Energy ,
+vol. 10, no. 2, pp. 670–681, Apr. 2019.
+[12] D. Wu, B. Wang, D. Precup, and B. Boulet, “Multiple kernel learning-
+based transfer regression for electric load forecasting,” IEEE Trans.
+Smart Grid , vol. 11, no. 2, pp. 1183–1192, Mar. 2020.
+[13] A. Kavousi-Fard, H. Samet, and F. Marzbani, “A new hybrid modiﬁed
+ﬁreﬂy algorithm and support vector regression model for accurate short
+term load forecasting,” Exp. Syst. Appl., vol. 41, no. 13, pp. 6047–6056,
+2014.
+[14] D. Wu, B. Wang, D. Precup, and B. Boulet, “Boosting based multiple
+kernel learning and transfer regression for electricity load forecasting,”
+in Proc. Joint Eur. Conf. Mach. Learn. Knowl. Disc. Databases , 2017,
+pp. 39–51.
+[15] H. A. Malki, N. B. Karayiannis, and M. Balasubramanian, “Short-term
+electric power load forecasting using feedforward neural networks,” Exp.
+Syst., vol. 21, no. 3, pp. 157–167, 2004.
+[16] W. Kong, Z. Y . Dong, Y . Jia, D. J. Hill, Y . Xu, and Y . Zhang, “Short-term
+residential load forecasting based on LSTM recurrent neural network,”
+IEEE Trans. Smart Grid , vol. 10, no. 1, pp. 841–851, Jan. 2019.
+[17] W. Kong, Z. Y . Dong, D. J. Hill, F. Luo, and Y . Xu, “Short-term res-
+idential load forecasting based on resident behaviour learning,” IEEE
+Trans. Power Syst., vol. 33, no. 1, pp. 1087–1088, Jan. 2018.
+[18] A. Tascikaraoglu, “Evaluation of spatio-temporal forecasting methods in
+various smart city applications,” Renew. Sustain. Energy Rev. , vol. 82,
+pp. 424–435, Feb. 2018.
+[19] A. Tascikaraoglu and B. M. Sanandaji, “Short-term residential elec-
+tric load forecasting: A compressive spatio-temporal approach,” Energy
+Build., vol. 111, pp. 380–392, Jan. 2016.
+[20] J. D. Melo, E. M. Carreno, and A. Padilha-Feltrin, “Multi-agent simula-
+tion of urban social dynamics for spatial load forecasting,” IEEE Trans.
+Power Syst., vol. 27, no. 4, pp. 1870–1878, Nov. 2012.
+[21] E. M. Carreno, R. M. Rocha, and A. Padilha-Feltrin, “A cellular automa-
+ton approach to spatial electric load forecasting,” IEEE Trans. Power
+Syst., vol. 26, no. 2, pp. 532–540, May 2011.
+[22] H.-C. Wu and C.-N. Lu, “A data mining approach for spatial modeling
+in small area load forecast,” IEEE Trans. Power Syst. , vol. 17, no. 2,
+pp. 516–521, May 2002.
+[23] X. Geng et al. , “Spatiotemporal multi-graph convolution network for
+ride-hailing demand forecasting,” in Proc. AAAI Conf. Artif. Intell. ,
+vol. 33, 2019, pp. 3656–3663.
+[24] Z. Cui, K. Henrickson, R. Ke, and Y . Wang, “Trafﬁc graph convolutional
+recurrent neural network: A deep learning framework for network-
+scale trafﬁc learning and forecasting,” IEEE Trans. Intell. Transp. Syst. ,
+vol. 21, no. 11, pp. 4883–4894, Nov. 2020.
+[25] Z. Wu, S. Pan, G. Long, J. Jiang, and C. Zhang, “Graph wavenet
+for deep spatial–temporal graph modeling,” 2019. [Online]. Available:
+arXiv:1906.00121.
+[26] F. Scarselli, M. Gori, A. C. Tsoi, M. Hagenbuchner, and G. Monfardini,
+“The graph neural network model,” IEEE Trans. Neural Netw., vol. 20,
+no. 1, pp. 61–80, Jan. 2009.
+[27] Z. Wu, S. Pan, F. Chen, G. Long, C. Zhang, and S. Y . Philip, “A com-
+prehensive survey on graph neural networks,” IEEE Trans. Neural Netw.
+Learn. Syst., vol. 32, no. 1, pp. 4–24, Jan. 2021.
+[28] J. Zhou et al. , “Graph neural networks: A review of methods and
+applications,” 2018. [Online]. Available: arXiv:1812.08434.
+[29] J. Atwood and D. Towsley, “Diffusion-convolutional neural networks,”
+in Proc. Adv. Neural Inf. Process. Syst. , 2016, pp. 1993–2001.
+[30] Y . Li, R. Yu, C. Shahabi, and Y . Liu, “Diffusion convolutional recur-
+rent neural network: Data-driven trafﬁc forecasting,” 2017. [Online].
+Available: arXiv:1707.01926.
+[31] B. Yu, H. Yin, and Z. Zhu, “Spatio-temporal graph convolutional
+networks: A deep learning framework for trafﬁc forecasting,” 2017.
+[Online]. Available: arXiv:1709.04875.
+[32] R.-G. Cirstea, C. Guo, and B. Yang, “Graph attention recurrent neu-
+ral networks for correlated time series forecasting,” 2021. [Online].
+Available: arXiv:2103.10760.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 
+
+PAGE 12
+5384 IEEE TRANSACTIONS ON SMART GRID, VOL. 12, NO. 6, NOVEMBER 2021
+[33] F. Monti, D. Boscaini, J. Masci, E. Rodola, J. Svoboda, and
+M. M. Bronstein, “Geometric deep learning on graphs and manifolds
+using mixture model CNNs,” in Proc. IEEE Conf. Comput. Vis. Pattern
+Recognit., 2017, pp. 5115–5124.
+[34] Z. Liu et al., “GeniePath: Graph neural networks with adaptive receptive
+paths,” in Proc. AAAI Conf. Artif. Intell. , vol. 33, 2019, pp. 4424–4431.
+[35] P. Goyal and E. Ferrara, “Graph embedding techniques, applications,
+and performance: A survey,” Knowl. Based Syst. , vol. 151, pp. 78–94,
+Jul. 2018.
+[36] A. V . D. Oord et al. , “WaveNet: A generative model for raw audio,”
+2016. [Online]. Available: arXiv:1609.03499.
+[37] G. Kechyn, L. Yu, Y . Zang, and S. Kechyn, “Sales forecasting using
+wavenet within the framework of the Kaggle competition,” 2018.
+[Online]. Available: arXiv:1803.2018.
+[38] F. Yu and V . Koltun, “Multi-scale context aggregation by dilated
+convolutions,” 2015. [Online]. Available: arXiv:1511.07122.
+[39] Y . N. Dauphin, A. Fan, M. Auli, and D. Grangier, “Language modeling
+with gated convolutional networks,” in Proc. 34th Int. Conf. Mach.
+Learn., vol. 70, 2017, pp. 933–941.
+[40] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image
+recognition,” in Proc. IEEE Conf. Comput. Vis. Pattern Recognit., 2016,
+pp. 770–778.
+[41] (2017). OPENEI. [Online]. Available: http://en.openei.org/doe-
+opendata/dataset
+[42] T.-Y . Kim and S.-B. Cho, “Predicting residential energy consump-
+tion using CNN-LSTM neural networks,” Energy, vol. 182, pp. 72–81,
+Sep. 2019.
+[43] M. Sajjad et al. , “A novel CNN-GRU-based hybrid approach
+for short-term residential load forecasting,” IEEE Access ,v o l .8 ,
+pp. 143759–143768, 2020.
+[44] Y . Bengio, I. J. Goodfellow, and A. Courville, Deep Learning ,v o l .1 .
+Cambridge, MA, USA: MIT Press, 2017.
+[45] L. Yang and A. Shami, “On hyperparameter optimization of machine
+learning algorithms: Theory and practice,” Neurocomputing, vol. 415,
+pp. 295–316, Nov. 2020.
+[46] A. G. Asuero, A. Sayago, and A. Gonzalez, “The correlation coefﬁcient:
+An overview,” Crit. Rev. Anal. Chem. , vol. 36, no. 1, pp. 41–59, 2006.
+[47] Q. Zhu, J. Chen, L. Zhu, X. Duan, and Y . Liu, “Wind speed prediction
+with spatio–temporal correlation: A deep learning approach,” Energies,
+vol. 11, no. 4, p. 705, 2018.
+Weixuan Lin (Student Member, IEEE) received
+the M.Eng. degree. He is currently pursuing the
+Ph.D. degree with the Department of Electrical and
+Computer Engineering, McGill University. He is
+interested in machine learning algorithms, such as
+graph neural network and transfer learning. He is
+also interested in artiﬁcial intelligence solutions for
+problems in smart grid.
+Di Wu (Member, IEEE) received the Ph.D. degree
+from McGill University, Montreal, QC, Canada,
+in 2018, and the M.Sc. degree from Peking
+University, Beijing, China, in 2013. He is cur-
+rently a Staff Research Scientist with Samsung AI
+Center, Montreal, and an Adjunct Professor with
+McGill University. Before joining Samsung, he did
+Postdoctoral Research with Montreal MILA and
+Stanford University. His research interests mainly lie
+in designing algorithms (e.g., reinforcement learn-
+ing and operation research) for sequential decision-
+making problems and data-efﬁcient machine learning algorithms (e.g., transfer
+learning, meta-learning, and multitask learning). He is also interested in
+leveraging such algorithms for applications in real-world systems (e.g.,
+communication systems, smart grid, and intelligent transportation systems).
+Benoit Boulet (Senior Member, IEEE) received
+the bachelor’s degree in applied sciences from
+Université Laval in 1990, the Master of Engineering
+degree in electrical engineering from McGill
+University in 1992, and the Ph.D. degree in elec-
+trical engineering from the University of Toronto
+in 1996. He is Professor with the Department
+of Electrical and Computer Engineering, McGill
+University which he joined in 1998, and the Director
+of the McGill Engine, a Technological Innovation
+and Entrepreneurship Centre. He is an Associate
+Vice-Principal of McGill Innovation and Partnerships and was the Associate
+Dean (Research and Innovation) with the Faculty of Engineering from 2014
+to 2020. He is the former Director and currently a Member of the McGill
+Centre for Intelligent Machines, where he heads the Intelligent Automation
+Laboratory. His research areas include the design and data-driven control of
+electric vehicles and renewable energy systems, machine learning applied to
+biomedical systems, and robust industrial control.
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 02:39:46 UTC from IEEE Xplore.  Restrictions apply. 

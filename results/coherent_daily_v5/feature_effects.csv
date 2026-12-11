@@ -1,0 +1,21 @@
+dataset,period,model,before,after,addition,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+brazil,test2019,mae_trained_enc,B,D,Weather given calendars,-0.5358276022708822,-0.9400145093982567,-0.08568657260396603,118584,True,Exploratory support
+brazil,test2019,mae_eve_interact,B,D,Weather given calendars,0.03544854191985686,-0.3030534473329679,0.3912547384724191,118584,False,Inconclusive
+brazil,test2019,mae_dil1248,B,D,Weather given calendars,-0.12618767899697245,-0.5066933955547052,0.26870363870630515,118584,False,Inconclusive
+brazil,test2019,mae_loss,B,D,Weather given calendars,-0.7292207535404697,-1.2529036724274916,-0.2585402778933749,118584,True,Exploratory support
+brazil,test2019,base_stgnn,B,D,Weather given calendars,-0.8949190913005145,-1.266593640424783,-0.5392941855617016,118584,True,Exploratory support
+brazil,test2020,mae_trained_enc,B,D,Weather given calendars,0.0871532163755918,-0.2790024896759519,0.4553887799663692,237168,False,Inconclusive
+brazil,test2020,mae_eve_interact,B,D,Weather given calendars,-0.4101751912964027,-0.8890213089733966,0.02093856344100634,237168,False,Inconclusive
+brazil,test2020,mae_dil1248,B,D,Weather given calendars,-0.7813448464185899,-1.2625400649722363,-0.29148445784562915,237168,True,Exploratory support
+brazil,test2020,mae_loss,B,D,Weather given calendars,-0.1345379507281286,-0.5361488657412741,0.2434978654080015,237168,False,Inconclusive
+brazil,test2020,base_stgnn,B,D,Weather given calendars,-0.9956523911167834,-1.4885474802676235,-0.5188079905839731,237168,True,Exploratory support
+canada,test2024,mae_trained_enc,B,D,Weather given calendars,-13.010657276912232,-20.210710043516574,-6.883239460078077,30408,True,Exploratory support
+canada,test2024,mae_eve_interact,B,D,Weather given calendars,-13.45305140339952,-19.805900470466252,-8.133447483894425,30408,True,Exploratory support
+canada,test2024,mae_dil1248,B,D,Weather given calendars,-11.606852752825867,-17.60704233423157,-6.589930611531966,30408,True,Exploratory support
+canada,test2024,mae_loss,B,D,Weather given calendars,-11.10392120918318,-18.122676354295827,-5.173561052267203,30408,True,Exploratory support
+canada,test2024,base_stgnn,B,D,Weather given calendars,-5.284927439753569,-12.778144907678683,1.5184209530523622,30408,False,Inconclusive
+canada,test2025,mae_trained_enc,B,D,Weather given calendars,-17.69750510819781,-22.711855587919093,-12.903963466380597,56088,True,Exploratory support
+canada,test2025,mae_eve_interact,B,D,Weather given calendars,-17.096554990066466,-22.419130306167308,-12.171943735198315,56088,True,Exploratory support
+canada,test2025,mae_dil1248,B,D,Weather given calendars,-16.396086669292618,-21.48230124109129,-11.658941099385894,56088,True,Exploratory support
+canada,test2025,mae_loss,B,D,Weather given calendars,-15.927565678136897,-21.36052146820173,-10.810667799179521,56088,True,Exploratory support
+canada,test2025,base_stgnn,B,D,Weather given calendars,-7.66967869633657,-12.429391059725516,-2.932839828800431,56088,False,Inconclusive

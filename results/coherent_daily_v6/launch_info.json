@@ -1,0 +1,15 @@
+{
+  "pid": 35220,
+  "command": [
+    "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\.venv\\python-runtime\\cpython-3.12.16-windows-x86_64-none\\python.exe",
+    "-u",
+    "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\scripts\\run_coherent_benchmark_v6.py",
+    "all",
+    "--output",
+    "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\results\\coherent_daily_v6",
+    "--device",
+    "cuda"
+  ],
+  "log": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\results\\coherent_daily_v6\\run.log",
+  "cwd": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting"
+}

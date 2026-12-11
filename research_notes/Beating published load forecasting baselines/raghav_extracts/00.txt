@@ -1,0 +1,734 @@
+
+PAGE 1
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Julien Guité-Vineta, Alexandre Blondin Masséa and Éric Beaudrya
+aUniversité du Québec à Montréal, Département d’informatique, Montréal, Canada
+ARTICLE INFO
+Keywords:
+short-term load forecasting
+time series
+deep learning
+embeddings
+ABSTRACT
+Time series forecasting is a critical task across domains such as energy, finance, and meteorology,
+where accurate predictions enable informed decision-making. While transformer-based and large-
+parameter models have recently achieved state-of-the-art results, their complexity can lead to over-
+fitting and unstable forecasts, especially when older data points become less relevant. In this paper,
+we propose a lightweight multi-view approach to short-term load forecasting that leverages single-
+valueembeddingsandascaledtime-rangeinputtocapturetemporallyrelevantfeaturesefficiently.We
+introduceanembeddingdropoutmechanismtopreventover-relianceonspecificfeaturesandenhance
+interpretability. Our method achieves competitive performance with significantly fewer parameters,
+demonstratingrobustnessacrossmultipledatasets,includingscenarioswithnoisyorsparsedata,and
+provides insights into the contributions of individual features to the forecast.
+1. Introduction
+Time series forecasting is a fundamental problem with
+broad applications, including energy demand management,
+financial market analysis, and meteorological predictions.
+Reliableforecastsareessentialforresourceallocation,oper-
+ationalplanningandinformeddecision-making.Traditional
+statistical models, such as SARIMAX[8] and XGBoost[1],
+offerinterpretabilityandrobustness,butoftenrequireexten-
+sive feature engineering and may struggle to capture com-
+plextemporaldependencies.Incontrast,deeplearningmod-
+els—particularlyrecurrentneuralnetworksandtransformer-
+basedarchitectures—canlearnrichrepresentationsfromraw
+sequences, achieving state-of-the-art performance in many
+forecasting tasks.
+Despite these advances, time series data present unique
+challenges.Longhistoricalsequencesmaycontainoutdated
+information, and large-parameter models can overfit when
+data are limited or exhibit non-stationary patterns. Conse-
+quently, reducing model complexity while preserving pre-
+dictive power is critical for practical deployment.
+In this work, we propose a lightweight multi-view ap-
+proach for short-term load forecasting. Our method en-
+codes each feature view into compact embeddings using
+a combination of single-value decomposition and standard
+embedding strategies. By focusing on a scaled time-range
+input that emphasizes temporally relevant observations, the
+model captures essential seasonal and short-term patterns
+while maintaining a small parameter footprint. To improve
+robustness and interpretability, we introduce an embedding
+dropout mechanism that prevents the model from over-
+relying on any single feature.
+Our contributions are threefold:
+1. Efficient multi-view encoding: We introduce single-
+value embeddings to reduce model parameters with-
+out sacrificing accuracy.
+ORCID(s):
+2. Embedding dropout for robustness: We propose a
+dropout strategy tailored for embeddings to enhance
+interpretability and mitigate feature dependence.
+3. Practical forecasting framework: We employ a scaled
+time-range input and evaluate our approach on mul-
+tiple real-world datasets, demonstrating competitive
+performance under noisy and irregular conditions.
+The remainder of this paper is structured as follows.
+Section2formallydefinestheforecastingproblem.Section3
+reviews related work. Section 4 introduces background on
+transformers and embeddings. Section 5 details our pro-
+posed approach. Section 6 presents the experimental setup,
+followed by results in Section 7. Finally, Sections 8 and 9
+provide discussion and conclusions.
+2. Problem Formulation
+The task is a regression problem where we aim to fore-
+cast the future values of a time series given its past values
+and exogenous features. More formally, given a time series
+, a forecasting horizon𝜏and a context window of length
+𝑚at time𝑡, the objective is to minimize a loss function
+evaluating the forecasting performance of model. The
+model generates𝜏forecasts at time𝑡+1, conditioned on
+a historical target time series[𝑡−𝑚∶𝑡]and a set of
+𝐾exogenous time series{[𝑡−𝑚∶𝑡] 𝑘}𝐾 𝑘=1, where we refertoeachelement𝑘asaview.Formally,thisoptimization
+problem is expressed as:
+min
+𝑙𝑜𝑠𝑠
+(𝑦[𝑡+1∶𝑡+𝜏]∣[𝑡−𝑚∶𝑡],{[𝑡−𝑚∶𝑡] 𝑘}𝐾 𝑘=1 ),
+(1)
+where𝑦[𝑡+1∶𝑡+𝜏]represents the𝜏forecasted values.
+Many loss functions can be used to evaluate the per-
+formance of the model, including the Mean Squared Error,
+Mean Absolute Error, and Mean Absolute Percentage Error
+(MAPE). The MAPE loss is defined as follows:
+MAPE= 100 𝑁
+𝑁∑
+𝑖=1
+|||| 𝑦𝑖−̂ 𝑦𝑖 𝑦𝑖 |||| (2)
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 1 of 8
+arXiv:2602.09220v1  [cs.LG]  9 Feb 2026
+
+PAGE 2
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+where𝑁is the number of data points,𝑦𝑖 is the true value
+and̂ 𝑦𝑖 is the forecasted value.
+3. Related Work
+Forecasting accuracy has been the focus of extensive
+research, leading to the development of various methods,
+including autoregressive models, moving average models,
+and exponential smoothing techniques [8]. Statistical ap-
+proaches, such as SARIMAX, have consistently demon-
+stratedreliabilityacrossmultipleapplicationdomains,where
+models such as XGBoost have emerged as powerful alter-
+natives, achieving competitive performance in both public
+forecasting competitions and real-world deployments [7].
+In parallel, machine learning-based techniques have
+gained significant traction. Deep learning has further ad-
+vanced the field of load forecasting, with architectures such
+as recurrent neural networks, long short-term memory net-
+works,convolutionalneuralnetworksandtransformer-based
+networks being widely explored [3, 4, 12, 13, 14, 16, 20].
+We review most of these architectures in more detail in
+Section 4.2.
+These models excel in capturing complex temporal de-
+pendencies, thereby reducing the need for extensive feature
+engineering traditionally required by classical methods.
+However, opinions among researchers and practitioners
+differ regarding these claims. Some have questioned the
+assumption of improved accuracy, presenting evidence that
+simpler models outperform more complex approaches with
+less cost and complexity [7].
+Wearguethatthismaybeduetothefactthattimeseries
+datasets often lack the scale needed for deep learning meth-
+ods to perform well and while other fields have benefited
+from benchmark datasets and clear evaluation metrics, the
+time series community still lacks such resources to foster
+innovation and validate new techniques.
+4. Preliminaries
+Inthissection,somepreliminaryconceptsareintroduced
+to understand the proposed approach.
+4.1. Transformers
+A transformer is a deep learning model that has been
+widely used in natural language processing. It is based on
+an attention mechanism that allows the model to capture
+long-rangedependenciesinthedata[18].Itallowsthemodel
+to focus on different parts of the input with the help of an
+attentionmechanismmeasuringtheimportanceofeachdata
+point in the input sequence.
+To achieve this, the model utilizes three matrices: the
+query matrix𝑄, the key matrix𝐾, and the value matrix
+𝑉, with𝑄representing the input for which relevance is
+assessed,𝐾containingthefeaturesusedforcomparison,and
+𝑉holding the data to be aggregated based on the attention
+scores. Formally, the attention mechanism is defined as:
+𝐴𝑡𝑡𝑒𝑛𝑡𝑖𝑜𝑛(𝑄,𝐾,𝑉)=softmax
+(
+𝑄𝐾⊤
+√
+𝑑
+)
+𝑉(3)
+where𝑑is the input dimension.
+The standard attention mechanism exhibits a time and
+memory complexity of(𝐿 2)per layer, where𝐿is the
+length of the input sequence. Several studies have proposed
+methods to mitigate this issue by improving the computa-
+tional efficiency of self-attention. Notably, Informer [20],
+Reformer [10], and LogSparse Transformer [11] achieve a
+reduction in complexity to(𝐿log𝐿), albeit with a slight
+trade-off in efficiency.
+4.2. Encoder-Decoder models
+Many popular models are designed to encode input rep-
+resentations into hidden states𝐻and decode output repre-
+sentations from𝐻𝑡 = {ℎ𝑡 1,…,ℎ 𝑡 𝑚}. The inference follows a dynamic decoding process, where the decoder updates the
+hidden stateℎ𝑡 𝑘+1 based on the previous stateℎ𝑡 𝑘 to forecast
+𝑦𝑡 𝑘+1 [3, 12, 14, 16, 20]. Time-series Dense Encoder(TiDE) [3] encodes thepast
+of a time series along with dynamic covariates and static
+attributes using dense multi-layer perceptron to achieve ac-
+curateforecasting.TemporalFusionTransformer(TFT)[12]
+combines attention mechanisms with gating layers to dy-
+namically select relevant historical and exogenous features.
+N-BEATS[14]employsthreetypesofstacks,withonestack
+dedicatedtomodelingthetrend,anothertocapturingperiod-
+icity,andathirdtohandlingtheresiduals,allinterconnected
+through residual connections to enhance the representation
+of temporal dependencies. DeepAR [16] is an autoregres-
+sive recurrent neural network with probabilistic outputs,
+effectively capturing temporal dependencies for univariate
+time series forecasting. Informer [20] introduces a sparse
+self-attention mechanism to enhance scalability, allowing
+efficient long-sequence forecasting.
+4.3. Embeddings
+Embeddingsencodedataintoastructuredrepresentation
+within a continuous vector space, where semantically simi-
+lar features are positioned closer together while dissimilar
+features remain farther apart. The objective is to generate
+embeddingsthateffectivelypreservetheserelationships,en-
+suring that similar entities are mapped to proximate regions
+within the embedding space. High-quality embeddings are
+essential for achieving accurate forecasts and robust model
+performance [19]. Common strategies for combining em-
+beddingsincludeprincipalcomponentanalysiskernels[15],
+graph-based embedding methods [5], or transforming input
+features into a higher-dimensional space followed by aggre-
+gation via summation or concatenation [9].
+A fundamental approach to understanding and opti-
+mizing embeddings involves singular value decomposition
+(SVD),atechniquethatfactorizesamatrixintothreecompo-
+nent matrices, each capturing different structural properties
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 2 of 8
+
+PAGE 3
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+ofthedata.Givenamatrix𝐴ofsize𝑚×𝑛,SVDdecomposes
+it as:
+𝐴=𝑈Σ𝑉 ⊤ (4)
+where:
+•𝑈is an𝑚×𝑚orthogonal matrix representing the left
+singular vectors.
+•Σisan𝑚×𝑛diagonalmatrixcontainingnon-negative
+singular values, which indicate the significance of
+each dimension.
+•𝑉 ⊤ isan𝑛×𝑛orthogonalmatrixcorrespondingtothe
+right singular vectors.
+ThesingularvaluesinΣprovidecrucialinsightsintothe
+magnitude and importance of different dimensions within
+the data, revealing its inherent structure and rank. By lever-
+aging SVD in the embedding space, we can effectively
+reduce redundancy, capture essential feature relationships,
+and enhance the representational efficiency of embeddings.
+Consequently,integratingsuchdecompositionmethodsinto
+embedding learning pipelines can lead to more expressive
+and computationally efficient models.
+5. Proposed Approach
+In this section, we describe our approach to short-term
+load forecasting using a transformer-based model that em-
+beds each feature (view) into a continuous vector.
+As stated in [2], a key ingredient of good forecasting
+is the effective use of lagged information by allowing for
+interaction between seasonal patterns and intra-day depen-
+dencies. Hence, instead of using an equally spaced time
+input, we propose to use a scaled time-range input,i.efrom
+a starting datetime forecast, we build the input by using
+the time series lagged information of the previous year (y),
+previousweek(w),previousday(d),previoushalf-day(12h)
+andthelastsixhours.Thisreducesconsiderablythenumber
+ofparametersbyinputtingthemodelonlytendatapointsfor
+eachtimeseriesandupholdingthepotencyofafullattention
+mechanism.
+Let the input time series with𝑇hourly timesteps and𝐹
+features(target+exogenous)be∈ℝ 𝑇×𝐹 ,alistoflagsbe
+, the set of observed datetimes be, and a valid datetimes
+set bevalid as a subset ofwhere
+={1𝑦,1𝑤,1𝑑,12ℎ,6ℎ,5ℎ,4ℎ,3ℎ,2ℎ,1ℎ},
+valid={𝑡∈∶𝑡−max()≥min()}, (5)
+withmin()andmax()denoting respectfully the earliest
+datetime inand the largest lag duration in.
+The resulting scaled time-range input is the stacked
+matrix
+̃𝑋𝑡= [𝑥𝑡−𝑙 ] 𝑙∈∈ℝ ||×𝐹,∀𝑡∈ valid.(6)
+Each feature𝑓of ̃𝑋𝑡 is projected to a𝑑-dimensional
+embedding
+𝑧𝑓 =𝑊 𝑓𝑥𝑓+𝑏𝑓 ∈ℝ 𝑑, 𝑍=[𝑧 1,…,𝑧 𝐹]∈ℝ ||×𝑑×𝐹.
+(7)
+where𝑊 𝑓 and𝑏 𝑓 are respectfully learnable projection ma-
+trices and bias parameters.
+We add an embedding dropout to prevent some embed-
+dingsfrombeingoverlyused.Theintuitionisthatduringthe
+training phase, the encoder will set weights associated with
+an exogenous feature to zero by a probability𝑝:
+̂ 𝑧𝑓 =𝑟 𝑓 ⋅𝑧𝑓, 𝑟 𝑓 ∼Bernoulli(𝑝), 𝑓≠target.(8)
+Embeddings can be aggregated via 3 methods
+•Additive: ̃𝑍= ∑𝐹 𝑓=1𝑧𝑓 ∈ℝ ||×𝐹,
+•Concatenative: ̃𝑍=Concat(𝑧 1,…,𝑧 𝐹)∈ℝ ||×(𝑑⋅𝐹),
+•Single-Value Decomposition: a special case of the
+concatenative method, where𝑑=1.
+The aggregated embeddings ̃𝑍are first encoded by a
+transformer encoder𝐸(⋅), yielding contextualized states𝐻.
+Each decoder layer𝐷𝓁(⋅)performs cross-attention over𝐻
+to output the decoded informatioñ𝑌𝓁 using queries, keys,
+and values defined as :
+𝑄=𝐻𝑊 𝑄, 𝐾=𝐻𝑊 𝐾, 𝑉=𝑈𝑊 𝑉,
+where𝑊 𝑄,𝑊𝐾,𝑊𝑉 are learnable projection matrices and
+𝑈=
+{
+̃𝑋𝑡,𝓁=1
+̃𝑌𝓁−1,𝓁>1. (9)
+The overall encoder–decoder mapping can be summa-
+rized as :
+𝐻=𝐸( ̃𝑍)∈ℝ ||×(𝑑⋅𝐹),
+̃𝑌𝓁 =𝐷 𝓁(𝐻,𝑈)∈ℝ ||×(𝑑⋅𝐹),
+̂𝑌=Linear (̃𝑌𝐿)∈ℝ ||×𝜏,
+(10)
+where𝜏is the forecasting horizon and𝐿is the number of
+decoder layers.
+6. Experimental Settings
+In this section, we detail the experimental setup, in-
+cluding the datasets used, as well as the procedures for the
+models training and testing phases.
+6.1. Datasets
+In our experiments, we use four distinct datasets, each
+containinghourlytimeseriesdataforthefollowingfeatures:
+load (in MW), temperature (in°C), dew point temperature
+(in°C), wind speed (in km/h), relative humidity (in %),
+rainfall precipitation (in mm), holiday indicators (id), and
+school periods (boolean).
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 3 of 8
+
+PAGE 4
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Hydro-Québec is a state-owned corporation responsible
+of the generation, transmission, and distribution of elec-
+tricity within the province of Québec, Canada. The organi-
+zation provided an internal dataset containing hourly load
+demand for the year 2018, specific to a remote village in
+Québec, which we designate as the REM dataset. Addition-
+ally, Hydro-Québec offered a national load demand dataset
+spanning from 2012 to 2020, which we refer to as the
+HQ dataset. Unfortunately, these datasets are not publicly
+accessible.
+The Independent Electricity System Operator (IESO),
+basedinOntario,Canada,overseestheprovince’spowersys-
+tem and provides key services, including real-time system
+operationsandlong-termenergyplanning.TheIESOdataset
+consists of hourly load demand data for Ontario, Canada,
+covering the period from 2012 to 2024, and is publicly
+available.1
+Calendar features for these datasets were aggregated
+using the Python packageholidaysand weather features
+were integrated using publicly accessible Canadian weather
+historical data.2
+The Centro Nacional de Despacho (CND) coordinates
+operations and transactions within Panama’s Wholesale
+Electricity Market. The CND provided historical hourly
+nationalloaddemanddatasfortheyears2015to2020,which
+we designate as the CND dataset. This dataset does not
+include dew point temperature and is publicly available.3
+6.2. Training and Testing
+The training phase spans data from the four years pre-
+ceding the final observation for model training, employs the
+subsequent years for validation, and utilizes the most recent
+year for testing. To preserve the temporal structure of the
+dataset,noshufflingisappliedduringthetraining,validation
+and testing phase.
+Since the REM dataset spans only a single year, we
+restrict the largest lag duration into one week. For this
+dataset, we adopt a rolling-window cross-validation proce-
+dure to ensure a robust evaluation. Rolling-window cross-
+validation is a validation scheme tailored to time series,
+wherethemodelistrainedonafixed-sizehistoricalwindow
+and subsequently evaluated on the immediately following
+period. In our setting, each model is trained on a two-
+month window and evaluated on the subsequent one-month
+window. The window is then advanced stepwise, with both
+training and test sets shifted forward in time, so that each
+evaluation is performed on future observations not included
+in training. This procedure preserves the temporal structure
+of the series while providing a more reliable estimate of the
+model’s generalization ability.
+ThemodelsaretrainedusingtheAdamWoptimizerwith
+ainitiallearningratesetat0.001alongwithaCosineAnneal-
+ingscheduleron300epochsforbatchsizeof30.Weevaluate
+1https://www.ieso.ca/power-data
+2https://www.climate.weather.gc.ca/
+3https://www.kaggle.com/datasets/pateljay731/panama-electricity-
+load-forecasting
+the models forecasts on horizons of one, two or seven days
+using the MAPE loss function, which is defined in Equa-
+tion 2. The state-of-the-art models used for comparison are
+TiDE [3], SARIMAX [8], TFT [12] and N-BEATS [14].
+WeusetheDarts[6]packageimplementationofN-BEATS,
+TiDE and TFT as well as thestatsmodels[17] package im-
+plementation of SARIMAX. Extensive efforts were under-
+takentooptimizethemodels,includingsystematichyperpa-
+rameter tuning, cross-validation, and experimentation with
+various configurations, to ensure its performance reflects its
+full potential.
+The training time for the models takes around six hours
+and testing time for a complete pass on the test set using an
+horizon of seven days is approximately five hours. The ex-
+perimentareperformedusingtheHydro-Québeccomputing
+cluster on a Tesla V100 GPU.
+7. Experimental Results
+The embedding dropout is a way to prevent the model
+from relying too much on some embeddings. An intriguing
+aspect of the embedding dropout technique is its ability to
+isolate the effect of a single view by selectively omitting
+all others. Figure 1 illustrates the embedding effects on the
+IESO load dataset.
+Given that SVD method maps input data to its nearest
+discrete values, examining the learned embedding weights
+providesinsightsintothemodel’sinternalbehavior.Figure2
+illustratesthelearnedembeddingsacrosstheencoder’sinput
+views.
+Forecasting can vary in complexity depending on the
+context. For instance, in the energy sector, forecasting load
+becomes particularly challenging during holidays due to
+irregularusagepatternsanddeviationsfromtypicaldemand
+trends. Additionally, in certain scenarios, datasets may ex-
+hibit sparsity, often caused by missing data due to malfunc-
+tioning sensors or data acquisition failures.
+To rigorously assess the robustness of our proposed ap-
+proach, we conducted a detailed evaluation on both holiday
+periods and noisy datasets. Noise in the noisy dataset is
+added to each row by setting exogenous features randomly
+to its minimum, maximum or mean by a probability of
+50% . Table 1 presents the MAPE scores for the experi-
+mented embedding methods, comparing performance on a
+forecastinghorizonofoneday(1d),twodays(2d),andseven
+days (7d) across the entire test set, the subset containing
+holiday periods, and the subset characterized by missing
+data.Table2showsourapproachwhencomparedwithother
+state-of-the-art models on all datasets.
+8. Discussion
+Constructingtheembeddingspaceisinherentlycomplex
+and requires a carefully designed mapping. The central
+challengeliesinintegratingmultipleviewswithminimalpa-
+rameteroverheadwhilemaintainingtheflexibilitytocapture
+intricate relationships among them.
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 4 of 8
+
+PAGE 5
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Figure 1:Embeddings effects of long term, short term, temperature, weather and holidays related views on the IESO dataset for
+a 48 hours horizon using the SVD method. The combined effect is shown at the bottom right.
+Figure 2:Embedded encoder representations where each cell indicates the weight for a discrete input category. Leftmost cells
+represent the lowest categorical values (e.g., Spring to Winter for season). The weighting vector𝑊reflects the encoder’s relative
+emphasis on each view.
+Table 1
+MAPE scores for different embeddings combination methods
+Embeddings methods
+additive concatenative svd
+num params 93k 143k 30k
+horizon 1d 2d 7d 1d 2d 7d 1d 2d 7d
+IESO
+full 1.56 1.56 1.57 1.61 1.69 1.56 1.271.29 1.30
+holidays 1.61 1.64 1.72 1.73 1.73 1.76 1.281.30 1.32
+noisy 1.67 1.69 1.76 1.78 1.80 1.80 1.291.60 1.61
+HQ
+full 1.46 1.47 1.48 1.20 1.23 1.26 1.051.07 1.08
+holidays 1.48 1.50 1.51 1.23 1.24 1.30 1.091.11 1.12
+noisy 2.16 2.20 2.24 1.61 1.62 1.63 1.551.55 1.56
+CND
+full 2.61 2.71 2.75 2.012.02 2.03 2.29 2.32 2.57
+holidays 2.64 2.73 3.02 1.962.07 2.29 2.43 2.47 2.84
+noisy 3.24 3.37 3.38 2.042.12 2.31 2.48 2.59 2.63
+REM
+full 6.06 6.15 6.25 6.06 6.11 6.12 5.525.56 5.60
+holidays 6.19 6.22 6.27 6.16 6.33 6.46 5.925.92 5.93
+noisy 6.37 6.41 6.51 6.38 6.58 6.60 6.136.22 6.33
+As emphasized in [9], not all embeddings contribute
+equally to learning a well-calibrated predictive distribution.
+The relative importance of each embedding varies across
+Table 2
+Multivariate time series forecasting results on four datasets
+Models Our TFT SARIMAX TiDE N-BEATS
+num params 30k 600k 32 77k 42k
+IESO
+1d 1.27 4.35 5.75 5.25 5.45
+2d 1.29 4.68 6.59 5.35 5.56
+7d 1.30 4.68 6.62 5.34 7.25
+HQ
+1d 1.05 4.67 7.70 4.68 5.39
+2d 1.07 4.72 7.93 4.76 5.94
+7d 1.08 5.88 8.20 4.42 6.90
+CDN
+1d 2.29 5.20 7.61 5.55 6.64
+2d 2.32 5.37 8.02 6.04 6.96
+7d 2.57 6.02 8.92 6.53 7.09
+REM
+1d 5.56 13.10 14.25 9.13 9.13
+2d 5.52 13.12 14.26 9.78 9.79
+7d 5.60 13.70 13.76 11.19 11.09
+time series and evolves over time. For instance, calendar-
+related features such as the month of the year are highly
+informative to capture seasonality, but their relevance di-
+minishes near peak periods, where short-term patterns and
+weather signals dominate. In addition, the usefulness of a
+given view may fluctuate dynamically when a feature is
+temporarily compromised due to data collection errors or
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 5 of 8
+
+PAGE 6
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+measurement inconsistencies. Those observations suggest
+that an adaptive mechanism capable of adjusting the con-
+tributionofeachviewcouldprovidegreaterrobustnessthan
+a fixed weighting strategy.
+Another important consideration arises from the autore-
+gressive nature of the model. Forecasts at future horizons
+depend on previous forecasts, and during our experiments
+we assumed that exogenous variables were perfectly ac-
+curate. In practice, this assumption is unrealistic because
+weatherforecaststhemselvesrelyonotherforecastingmod-
+els. Nevertheless, the experiments conducted on noisy data
+indicate that this limitation does not significantly impair
+performance.
+Referring to dataset-specific results, Table 2 shows that
+scores on the CND dataset are notably higher compared
+to other datasets that encompass more than one year of
+historicaldata.Thisdiscrepancycanbeattributedtothetest
+set starting in 2020, a period influenced by the COVID-19
+pandemic, whose effects on electricity consumption are not
+accounted for in the model. Additionally, the concatenative
+method demonstrates slightly superior performance on this
+dataset. The absence of dew point temperature as an ex-
+ogenous feature in the dataset suggests that the selection of
+exogenous variables may influence the effectiveness of the
+single-value method. Nevertheless, the single-value method
+holds its effectiveness by achieving comparable results with
+a quarter of the parameters.
+Scores on the REM dataset are significantly higher than
+those on the other datasets, which can be attributed to the
+necessity for our model to adequately populate its temporal
+features embedding space. This limitation could potentially
+be addressed by pretraining the model on an alternative
+dataset.
+To enhance interpretability, we further disentangle the
+model outputs by leveraging the embedding dropout mech-
+anismtoomitallexogenousfeaturesexceptone.Thisselec-
+tive isolation allows us to analyze the specific effect of each
+covariate. Asillustratedin Figure1, short-termfeaturespri-
+marilycapturefine-grainedintradaycycles,whilelong-term
+signals govern broader seasonal and calendar-driven trends.
+Weather-related covariates, such as temperature and wind
+speed, modulate the baseline demand under varying en-
+vironmental conditions. Holiday-related indicators account
+for irregular deviations from regular weekly or seasonal
+patterns.Thesecomplementaryviewsjointlyreconstructthe
+observed load trajectory, with each group emphasizing a
+different temporal or contextual resolution.
+In addition, the encoder embeddings displayed in Fig-
+ure 2 quantify the learned importance of each covariate.
+Categorical features such as season and weekday exhibit
+strong periodic weighting, while continuous features such
+as temperature and humidity provide smoother, context-
+dependent contributions. Together, these visualizations es-
+tablish a transparent link between latent representations and
+real-world drivers of load demand, thereby strengthening
+bothinterpretabilityandconfidenceintheforecastingmech-
+anism.
+Although all models were fine-tuned with equal ef-
+fort, the remaining performance gap with state-of-the-art
+baselines may stem from differences in hyperparameter
+optimization. Nonetheless, our findings demonstrate that
+short-term load forecasting models benefit substantially
+from scaled time-range inputs that emphasize specific lags,
+such as the previous day or the previous week.
+Finally, extending this approach to other time series
+domains, such as financial forecasting, may require further
+adjustments. Unlike load demand, financial data lacks a
+consistent periodicity, and therefore the model would likely
+benefit from a policy specifically tailored to handle variable
+seasonality and irregular temporal patterns.
+9. Conclusion
+In this paper, we have introduced a novel forecasting
+approachleveragingsingle-valueembeddingencodings.Our
+method employs an Informer-based architecture that evalu-
+ates embedding combinations through three distinct strate-
+gies. Furthermore, we have demonstrated that the manner
+in which embeddings are combined significantly influences
+model performance. Given that the relevance of time series
+distributions diminishes as data ages, minimizing the num-
+ber of parameters is crucial for enhancing efficiency and ro-
+bustness. We also introduce an embedding dropout strategy
+that prevent the model from giving too much importance
+to a single embedding and that is shown to be useful in
+ordertoexplainthemodelbehavior.Wefurtherleveragethe
+strong seasonality and periodicity of the load distribution
+by using a defined time-range input, achieving state-of-the
+art performance while reducing the number of parameters.
+Finally we propose a robust methodological framework for
+evaluating the performance of our approach across various
+datasets, including those characterized by noisy or irregular
+data patterns. In future work, we plan to explore a dynamic
+weighting of the embedding and aim to apply our model to
+forecasting other domains.
+References
+[1] Chen, T., Guestrin, C., 2016. XGBoost: A scalable tree boosting
+system, in: Proceedings of the 22nd ACM SIGKDD International
+Conference on Knowledge Discovery and Data Mining.
+[2] Clements, A.E., Hurn, A., Li, Z., 2016. Forecasting day-ahead elec-
+tricityloadusingamultipleequationtimeseriesapproach. European
+Journal of Operational Research 251.
+[3] Das, A., Kong, W., Leach, A., Mathur, S.K., Sen, R., Yu, R., . Long-
+term forecasting with tide: Time-series dense encoder. Transactions
+on Machine Learning Research .
+[4] Eskandari, H., Imani, M., Moghaddam, M.P., 2021. Convolutional
+and recurrent neural network based model for short-term load fore-
+casting. Electric Power Systems Research 195, 107173.
+[5] Goyal, P., Ferrara, E., 2018. Graph embedding techniques, applica-
+tions, and performance: A survey. Knowledge-Based Systems 151,
+78–94.
+[6] Herzen, J., Lässig, F., Piazzetta, S.G., Neuer, T., Tafti, L., Raille, G.,
+Pottelbergh,T.V.,Pasieka,M.,Skrodzki,A.,Huguenin,N.,Dumonal,
+M., Kościsz, J., Bader, D., Gusset, F., Benheddi, M., Williamson, C.,
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 6 of 8
+
+PAGE 7
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Kosinski,M.,Petrik,M.,Grosch,G.,2022. Darts:User-friendlymod-
+ern machine learning for time series. Journal of Machine Learning
+Research URL:http://jmlr.org/papers/v23/21-1177.html.
+[7] Hyndman, R.J., 2020. A brief history of forecasting competitions.
+International Journal of Forecasting 36.
+[8] Hyndman, R.J., Athanasopoulos, G., 2018. Forecasting: principles
+and practice. OTexts.
+[9] Kamarthi, H., Kong, L., Rodríguez, A., Zhang, C., Prakash, B.A.,
+2022. Camul: Calibrated and accurate multi-view time-series fore-
+casting,in:ProceedingsoftheACMWebConference2022,pp.3174–
+3185.
+[10] Kitaev, N., Kaiser, L., Levskaya, A., 2019. Reformer: The efficient
+transformer, in: ICLR.
+[11] Li, S., Jin, X., Xuan, Y., Zhou, X., Chen, W., Wang, Y.X., Yan, X.,
+2019. Enhancing the locality and breakingthe memory bottleneck of
+transformer on time series forecasting. Advances in neural informa-
+tion processing systems 32.
+[12] Lim, B., Arık, S.Ö., Loeff, N., Pfister, T., 2021. Temporal fusion
+transformers for interpretable multi-horizon time series forecasting.
+International Journal of Forecasting 37.
+[13] Neil,D.,Pfeiffer,M.,Liu,S.C.,2016. PhasedLSTM:Acceleratingre-
+currentnetworktrainingforlongorevent-basedsequences. Advances
+in neural information processing systems 29.
+[14] Oreshkin,B.N.,Carpov,D.,Chapados,N.,Bengio,Y.,2019. N-beats:
+Neuralbasisexpansionanalysisforinterpretabletimeseriesforecast-
+ing, in: International Conference on Learning Representations.
+[15] Pandey, A., De Meulemeester, H., De Moor, B., Suykens, J.A., 2023.
+Multi-view kernel pca for time series forecasting. Neurocomputing
+554, 126639.
+[16] Salinas, D., Flunkert, V., Gasthaus, J., Januschowski, T., 2020.
+Deepar: Probabilistic forecasting with autoregressive recurrent net-
+works. International Journal of Forecasting 36.
+[17] Seabold, S., Perktold, J., 2010. Statsmodels: Econometric and sta-
+tistical modeling with python, in: Proceedings of the 9th Python in
+Science Conference.
+[18] Vaswani,A.,Shazeer,N.,Parmar,N.,Uszkoreit,J.,Jones,L.,Gomez,
+A.N., Kaiser, Ł., Polosukhin, I., 2017. Attention is all you need.
+Advances in neural information processing systems 30.
+[19] Witschard,D.,2022. TowardsMultipleEmbeddingsforMultivariate
+Network Analysis. Ph.D. thesis. Linnaeus University Press.
+[20] Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., Zhang,
+W., 2021. Informer: Beyond efficient transformer for long sequence
+time-series forecasting, in: Proceedings of the AAAI conference on
+artificial intelligence, pp. 11106–11115.
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 7 of 8
+
+PAGE 8
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Table 3
+Hyperparameters of NBEATS
+Num Epochs 300
+Input chunks 168
+Output chunks 24
+Covariates time and exogenous features
+Num Stacks 3
+Num Blocks 2
+Num Layers 2
+Layers widths [16, 32]
+Dropout 0.1
+Optimizer AdamW
+Scheduler CosineAnnealingLR
+Learning Rate 0.001
+Weight decay 0.0001
+Table 4
+Hyperparameters of TiDE
+Num epochs 300
+Input chunks 168
+Output chunks 24
+Covariates time and exogenous features
+Num encoder 2
+Num decoder 2
+Hidden Size 32
+Dropout 0.1
+Optimizer AdamW
+Scheduler CosineAnnealingLR
+Learning rate 0.001
+Weight decay 0.0001
+Table 5
+Hyperparameters of TFT
+Num epochs 300
+Input chunks 168
+Output chunks 1
+Covariates time and exogenous features
+Use static covariate True
+Num LSTM Layers 1
+Num attention heads 1
+Hidden Size 16
+Dropout 0.1
+Optimizer AdamW
+Scheduler CosineAnnealingLR
+Learning Rate 0.001
+Weight decay 0.0001
+A. Technical Appendices and Supplementary
+Material
+In this section we provide supplementary material to
+support the main text. Figure 3 shows an example of fore-
+casts on the IESO test set. Tables 3, 4, 5, 6 and 7, provide
+the hyperparameters used for our model and the baselines.
+Table 8 provides the source details of the datasets used in
+our experiments.
+Table 6
+Hyperparameters of SARIMAX
+Max Iterations 300
+Order (12,0,12)
+Seasonal Order (1,0,1,24)
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 8 of 8
+
+PAGE 9
+A Lightweight Multi-View Approach to Short-Term Load Forecasting
+Table 7
+Hyperparameters of our the model
+Num epochs 300
+Input Scale [x-1y, x-1w, x-1d, x-12h, x-5h, x-4h, x-3h, x-2h, x-1h, x]
+Views time and exogenous features
+Num heads 2
+Num decoders 2
+Transformer dropout 0.1
+Embedding dropout 0.2
+Optimizer AdamW
+Scheduler CosineAnnealingLR
+Learning rate 0.001
+Weight decay 0.0001
+Timestep 1 hour
+Concatenative method embedding dim 32
+Additive method embedding dim 32
+SVD method embedding dim 1
+Table 8
+Datasets Details
+Dataset Public URL Scraped Data Source
+IESO Yes www.ieso.ca/Power-Data/Data-Directory Pyhton holidays, climate.weather.gc.ca
+HQ No N/A Python holidays, www.climate.weather.gc.ca
+CND Yes www.kaggle.com/datasets/pateljay731/panama-electricity-load-forecasting whenonearth.com, earth.nasa.gov
+REM No N/A Python holidays, www.climate.weather.gc.ca
+Figure 3:Forecasts from N-BEATS, SARIMAX, TFT, TiDE and our approach on a horizon of two days spanning from the
+beggining of January 1st 2013 to the end of January 2nd 2013 . Our approach is shown at the bottom right.
+Guité-Vinet.J et al.:Preprint submitted to ElsevierPage 9 of 8

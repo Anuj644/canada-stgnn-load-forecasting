@@ -1,0 +1,79 @@
+{
+  "matched_n": 29402,
+  "gen5_geo_matched": {
+    "mae": 191.78,
+    "rmse": 407.12,
+    "mape": 3.069,
+    "n_obs": 29402
+  },
+  "gen5_ident_matched": {
+    "mae": 192.03,
+    "rmse": 407.61,
+    "mape": 3.074,
+    "n_obs": 29402
+  },
+  "baseline_geo_matched": {
+    "mae": 185.13,
+    "rmse": 405.09,
+    "mape": 2.997,
+    "n_obs": 29402
+  },
+  "baseline_ident_matched": {
+    "mae": 185.13,
+    "rmse": 405.08,
+    "mape": 2.998,
+    "n_obs": 29402
+  },
+  "ens_base": {
+    "mae": 181.34,
+    "rmse": 389.57,
+    "mape": 2.894,
+    "n_obs": 29402
+  },
+  "ens_fixed_best": {
+    "mae": 180.97,
+    "rmse": 383.66,
+    "mape": 2.874,
+    "n_obs": 29402,
+    "weights": {
+      "pred_geo": 0.0,
+      "pred_ident": 0.4,
+      "pred_pbc": 0.1,
+      "pred_gru": 0.3,
+      "pred_gen_geo": 0.2,
+      "pred_gen_ident": 0.0
+    }
+  },
+  "ens_perhour": {
+    "mae": 179.77,
+    "rmse": 381.65,
+    "mape": 2.858,
+    "n_obs": 29402,
+    "weights_by_group": {
+      "early_0_5": {
+        "pred_ident": 0.4,
+        "pred_gru": 0.4,
+        "pred_pbc": 0.0,
+        "pred_gen_geo": 0.2
+      },
+      "mid_6_11": {
+        "pred_ident": 0.6,
+        "pred_gru": 0.3,
+        "pred_pbc": 0.0,
+        "pred_gen_geo": 0.1
+      },
+      "late_12_17": {
+        "pred_ident": 0.3,
+        "pred_gru": 0.1,
+        "pred_pbc": 0.4,
+        "pred_gen_geo": 0.2
+      },
+      "night_18_23": {
+        "pred_ident": 0.0,
+        "pred_gru": 0.2,
+        "pred_pbc": 0.4,
+        "pred_gen_geo": 0.4
+      }
+    }
+  }
+}

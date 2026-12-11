@@ -1,0 +1,17 @@
+dataset,period,level,candidate,reference,difference_mw,lower_95,upper_95,n_obs,wins_every_seed,status
+canada,test2026,A,multiscale_stgnn,base_stgnn,1.53272865717184,-10.129628848010668,16.02332955009327,9216,False,Inconclusive
+canada,test2026,A,multiscale_stgnn,xgboost,17.046750191449913,7.6143979792620105,29.04045662894808,9216,False,Not supported
+canada,test2026,A,multiscale_stgnn,lstm,4.944089588651848,-2.2928994017292115,12.439685369502103,9216,False,Inconclusive
+canada,test2026,A,multiscale_stgnn,naive,-53.49652582799835,-82.25041414717333,-24.642915007893354,9216,True,Exploratory support
+canada,test2026,B,multiscale_stgnn,base_stgnn,-13.624645400126477,-22.583498514336366,-4.030103820161549,9216,True,Exploratory support
+canada,test2026,B,multiscale_stgnn,xgboost,-7.90331535297808,-18.694860260537126,1.9924103272414921,9216,True,Inconclusive
+canada,test2026,B,multiscale_stgnn,lstm,-31.76505947792556,-43.59075783537427,-19.182196140549156,9216,True,Exploratory support
+canada,test2026,B,multiscale_stgnn,naive,-90.81444905203837,-124.34195625741694,-56.91427603648356,9216,True,Exploratory support
+canada,test2026,C,multiscale_stgnn,base_stgnn,4.318375751156613,-5.3365808344630885,15.135004107433609,9216,False,Inconclusive
+canada,test2026,C,multiscale_stgnn,xgboost,18.327370530483194,10.745293556161613,27.637761261093658,9216,False,Not supported
+canada,test2026,C,multiscale_stgnn,lstm,-14.65372440979175,-25.879636847991335,-3.403590510756593,9216,True,Exploratory support
+canada,test2026,C,multiscale_stgnn,naive,-55.65178139796794,-85.44195956294938,-25.943038497667434,9216,True,Exploratory support
+canada,test2026,D,multiscale_stgnn,base_stgnn,-7.284000980248802,-16.46717726902309,3.4916444908191098,9216,True,Inconclusive
+canada,test2026,D,multiscale_stgnn,xgboost,-7.084679381190553,-17.351507582631697,3.1140148711313365,9216,False,Inconclusive
+canada,test2026,D,multiscale_stgnn,lstm,-30.802094245243907,-41.865885395336235,-20.132119076095456,9216,True,Exploratory support
+canada,test2026,D,multiscale_stgnn,naive,-106.39724067928927,-138.945336298828,-72.48514524372054,9216,True,Exploratory support

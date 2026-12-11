@@ -1,0 +1,6 @@
+{
+  "status": "superseded_validation_only",
+  "reason": "Captured scheduler tensor-storage bug; run stopped before test prediction.",
+  "replacement": "results/hfed_extension_eccc_v4",
+  "test_predictions_generated": false
+}

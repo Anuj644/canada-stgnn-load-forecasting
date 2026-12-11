@@ -1,0 +1,37 @@
+{
+  "rule": "Lowest mean validation raw-MW MAE across three seeds, B and D only; computed before test predictions",
+  "datasets": {
+    "brazil": {
+      "base_stgnn": {
+        "selected_level": "B",
+        "mean_validation_mae": {
+          "B": 44.5255572702332,
+          "D": 44.78264174668496
+        }
+      },
+      "multiscale_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 43.761089677640605,
+          "D": 43.758999199817104
+        }
+      }
+    },
+    "canada": {
+      "base_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 239.48036936392916,
+          "D": 224.7405142914654
+        }
+      },
+      "multiscale_stgnn": {
+        "selected_level": "D",
+        "mean_validation_mae": {
+          "B": 224.65638083735908,
+          "D": 216.4250553542673
+        }
+      }
+    }
+  }
+}

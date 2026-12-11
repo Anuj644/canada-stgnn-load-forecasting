@@ -1,0 +1,12 @@
+{
+  "complete_model_seed_fits": 6,
+  "same_forecast_keys_and_actuals": true,
+  "observations_per_horizon_per_seed": 117963,
+  "horizons": [
+    1,
+    6,
+    24
+  ],
+  "all_metrics_recomputed_from_predictions": true,
+  "source_hashes_match_frozen_plan": true
+}

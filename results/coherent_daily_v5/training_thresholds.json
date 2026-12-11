@@ -1,0 +1,146 @@
+{
+  "brazil": {
+    "AC": {
+      "high_demand_90pct_mw": 163.60000610351562,
+      "absolute_hourly_ramp_90pct_mw": 9.139991760253906
+    },
+    "AL": {
+      "high_demand_90pct_mw": 766.9509887695312,
+      "absolute_hourly_ramp_90pct_mw": 41.34002685546875
+    },
+    "AM": {
+      "high_demand_90pct_mw": 963.72998046875,
+      "absolute_hourly_ramp_90pct_mw": 43.82000732421875
+    },
+    "AP": {
+      "high_demand_90pct_mw": 172.72999572753906,
+      "absolute_hourly_ramp_90pct_mw": 7.8600006103515625
+    },
+    "BA": {
+      "high_demand_90pct_mw": 3911.381103515625,
+      "absolute_hourly_ramp_90pct_mw": 212.60986328125
+    },
+    "CE": {
+      "high_demand_90pct_mw": 1793.1099853515625,
+      "absolute_hourly_ramp_90pct_mw": 96.989990234375
+    },
+    "DF": {
+      "high_demand_90pct_mw": 976.8059692382812,
+      "absolute_hourly_ramp_90pct_mw": 54.989990234375
+    },
+    "ES": {
+      "high_demand_90pct_mw": 1570.8690185546875,
+      "absolute_hourly_ramp_90pct_mw": 88.1400146484375
+    },
+    "GO": {
+      "high_demand_90pct_mw": 2411.9140625,
+      "absolute_hourly_ramp_90pct_mw": 135.489990234375
+    },
+    "MA": {
+      "high_demand_90pct_mw": 1144.6199951171875,
+      "absolute_hourly_ramp_90pct_mw": 51.93994140625
+    },
+    "MG": {
+      "high_demand_90pct_mw": 8700.8583984375,
+      "absolute_hourly_ramp_90pct_mw": 488.4501953125
+    },
+    "MS": {
+      "high_demand_90pct_mw": 890.6259765625,
+      "absolute_hourly_ramp_90pct_mw": 50.050048828125
+    },
+    "MT": {
+      "high_demand_90pct_mw": 1368.115966796875,
+      "absolute_hourly_ramp_90pct_mw": 76.909912109375
+    },
+    "PA": {
+      "high_demand_90pct_mw": 3167.030029296875,
+      "absolute_hourly_ramp_90pct_mw": 142.10009765625
+    },
+    "PB": {
+      "high_demand_90pct_mw": 843.1959838867188,
+      "absolute_hourly_ramp_90pct_mw": 45.80999755859375
+    },
+    "PE": {
+      "high_demand_90pct_mw": 2225.610107421875,
+      "absolute_hourly_ramp_90pct_mw": 120.699951171875
+    },
+    "PI": {
+      "high_demand_90pct_mw": 544.6900024414062,
+      "absolute_hourly_ramp_90pct_mw": 29.44000244140625
+    },
+    "PR": {
+      "high_demand_90pct_mw": 4923.9619140625,
+      "absolute_hourly_ramp_90pct_mw": 381.3701171875
+    },
+    "RJ": {
+      "high_demand_90pct_mw": 6175.5576171875,
+      "absolute_hourly_ramp_90pct_mw": 347.3203125
+    },
+    "RN": {
+      "high_demand_90pct_mw": 895.4619750976562,
+      "absolute_hourly_ramp_90pct_mw": 48.65997314453125
+    },
+    "RO": {
+      "high_demand_90pct_mw": 488.57000732421875,
+      "absolute_hourly_ramp_90pct_mw": 27.47998046875
+    },
+    "RR": {
+      "high_demand_90pct_mw": 151.97999572753906,
+      "absolute_hourly_ramp_90pct_mw": 6.899993896484375
+    },
+    "RS": {
+      "high_demand_90pct_mw": 4788.9951171875,
+      "absolute_hourly_ramp_90pct_mw": 370.64990234375
+    },
+    "SC": {
+      "high_demand_90pct_mw": 3914.27001953125,
+      "absolute_hourly_ramp_90pct_mw": 302.690185546875
+    },
+    "SE": {
+      "high_demand_90pct_mw": 586.3590087890625,
+      "absolute_hourly_ramp_90pct_mw": 31.90997314453125
+    },
+    "SP": {
+      "high_demand_90pct_mw": 20589.6484375,
+      "absolute_hourly_ramp_90pct_mw": 1158.08984375
+    },
+    "TO": {
+      "high_demand_90pct_mw": 371.6199951171875,
+      "absolute_hourly_ramp_90pct_mw": 16.829986572265625
+    }
+  },
+  "canada": {
+    "AB": {
+      "high_demand_90pct_mw": 10798.3916015625,
+      "absolute_hourly_ramp_90pct_mw": 273.3080749511719
+    },
+    "BC": {
+      "high_demand_90pct_mw": 8957.0,
+      "absolute_hourly_ramp_90pct_mw": 424.0
+    },
+    "NB": {
+      "high_demand_90pct_mw": 2220.0,
+      "absolute_hourly_ramp_90pct_mw": 95.0
+    },
+    "NL": {
+      "high_demand_90pct_mw": 1315.958251953125,
+      "absolute_hourly_ramp_90pct_mw": 54.899959564208984
+    },
+    "NS": {
+      "high_demand_90pct_mw": 1623.0391845703125,
+      "absolute_hourly_ramp_90pct_mw": 73.3048324584961
+    },
+    "ON": {
+      "high_demand_90pct_mw": 18472.44921875,
+      "absolute_hourly_ramp_90pct_mw": 881.5
+    },
+    "PE": {
+      "high_demand_90pct_mw": 234.10609436035156,
+      "absolute_hourly_ramp_90pct_mw": 15.00250244140625
+    },
+    "QC": {
+      "high_demand_90pct_mw": 29175.740234375,
+      "absolute_hourly_ramp_90pct_mw": 1045.8831787109375
+    }
+  }
+}

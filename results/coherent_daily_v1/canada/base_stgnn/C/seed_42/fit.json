@@ -1,0 +1,36 @@
+{
+  "model": "base_stgnn",
+  "level": "C",
+  "seed": 42,
+  "best_epoch": 42,
+  "epochs": 52,
+  "validation_mae": 262.5375,
+  "input_features": [
+    "demand_mw",
+    "temperature_c",
+    "relative_humidity",
+    "wind_speed_ms",
+    "demand_mw_observed",
+    "temperature_c_observed",
+    "relative_humidity_observed",
+    "wind_speed_ms_observed"
+  ],
+  "future_calendar": false,
+  "parameters": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE",
+    "learning_rate": 0.000211,
+    "weight_decay": 3.62e-05,
+    "temporal_hidden": 128,
+    "layers": 1,
+    "graph": "Frozen edge-aware GATv2, channels 64, heads 2, one-hop and two-hop branches; projection 32"
+  },
+  "trainable_parameters": 68376,
+  "seconds": 9.437999999994645
+}

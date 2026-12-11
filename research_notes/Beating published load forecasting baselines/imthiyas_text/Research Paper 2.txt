@@ -1,0 +1,1039 @@
+=== PAGE 1 ===
+Contents lists available at ScienceDirect
+Energy & Buildings
+journal homepage: www.elsevier.com/locate/enbuild
+BuildSTG: A multi-building energy load forecasting method using 
+spatio-temporal graph neural network 
+Yongzheng Liu a,b, Yiming Wang c, Po Xu c, Yingjie Xue d, Yuntian Chen
+ b,e,∗, 
+Dongxiao Zhang
+ b,e,∗
+a The Hong Kong University of Science and Technology (Guangzhou), 511453, Guangzhou, China
+b Ningbo Institute of Digital Twin, Eastern Institute of Technology, Ningbo, 315200, China
+c Ginlong Technologies Co., Ltd., Ningbo, 315712, China
+d Wuhan University, Wuhan, 430072, China
+e Zhejiang Key Laboratory of Industrial Intelligence and Digital Twin, Eastern Institute of Technology, Ningbo, 315200, China
+a r t i c l e  i n f o
+Keywords:
+Building load forecasting
+Spatio-temporal graph neural network
+Model interpretability
+ a b s t r a c t
+Due to the extensive retention of building operation data, data-driven building load prediction methods have 
+demonstrated powerful capabilities in forecasting building energy loads. Buildings with similar operating condi-
+tions, physical characteristics, and types often exhibit similar energy usage patterns, which are reﬂected in their 
+operation data showing similar trends and spatial dependencies. However, conventional building load predic-
+tion methods have signiﬁcant limitations in extracting these spatial dependencies. To address this challenge, this 
+paper proposes a multi-building load prediction method based on spatio-temporal graph neural networks, which 
+is divided into three main steps: graph representation, graph learning, and method interpretation. First, a graph 
+representation method is developed that identiﬁes building correlations based on intrinsic characteristics and en-
+vironmental factors. This method constructs a graph by comparing energy consumption patterns across buildings. 
+Next, a multi-level spatiotemporal graph convolutional architecture with an attention mechanism is designed to 
+predict energy loads for multiple buildings. Finally, a model interpretation method based on the optimal graph 
+structure obtained from the training process is developed. Experiments on the Building Data Genome Project 
+2 dataset validate that the proposed method outperforms commonly used baseline models like XGBoost, SVR, 
+FCNN, GRU, and Naïve in terms of prediction accuracy. Additionally, the model demonstrates strong robustness 
+and generalization, performing reliably under uncertainty and unseen data. Visualization of the building simi-
+larity matrix conﬁrms the model’s interpretability, revealing its ability to group similar buildings and establish 
+meaningful spatial dependencies, proving that the proposed Att-GCN method for learning spatial dependencies 
+between buildings with similar energy usage patterns is both reasonable and interpretable.
+1.  Introduction
+With urbanization increasing, building energy consumption and car-
+bon emissions are growing. Construction and operation of buildings ac-
+count for 34 % of global energy use, with 30 % from operations. They 
+are responsible for 37 % of global carbon emissions, with 27 % from 
+operations [1]. Therefore, energy conservation during the operational 
+phase of buildings holds paramount importance for achieving energy 
+eﬃciency and carbon reduction goals. Accurate prediction of building 
+loads serves as a critical foundation for energy management tasks like 
+architectural optimization design [2], system optimization control [3], 
+demand side response, and energy audits. It is also the basis for op-
+∗ Corresponding authors.
+ E-mail addresses: ychen@eitech.edu.cn (Y. Chen), dzhang@eitech.edu.cn (D. Zhang).
+timization of building energy systems and fault diagnosis, facilitating 
+eﬃciency enhancements.
+Building energy consumption refers to the energy consumed from 
+external sources during the operation of the building, including energy 
+for maintaining the building’s environment and energy for activities 
+within the building. Predicting building energy consumption typically 
+involves forecasting cooling, heating, and electrical loads. Building en-
+ergy consumption prediction methods can be divided into two types: 
+physical-modeling based methods and data-driven methods. Physical-
+modeling based methods depend on heat transfer, thermodynamics, and 
+HVAC (Heating, Ventilation, and Air Conditioning) domain knowledge 
+to simulate buildings. They predict building energy consumption by
+https://doi.org/10.1016/j.enbuild.2025.116190
+Received 15 March 2025; Received in revised form 4 July 2025; Accepted 24 July 2025
+Energy & Buildings 347 (2025) 116190 
+Available online 12 August 2025 
+0378-7788/© 2025 Elsevier B.V. All rights are reserved, including those for text and data mining, AI training, and similar technologies. 
+
+=== PAGE 2 ===
+Y. Liu et al.
+simulating activities of people inside the building, equipment opera-
+tion, and heat transfer processes between the interior and exterior of the 
+building. These methods, based on physical domain knowledge, have 
+interpretability and high reliability. However, they often necessitate de-
+tailed building information and expert knowledge, and the modeling 
+process is time-consuming and labor-intensive, limiting their large-scale 
+applicability. With the popularization of building automation systems, 
+a large amount of operational data has been accumulated, fostering the 
+advancement of data-driven building load prediction methods [4]. Com-
+pared to physics-based methods, data-driven methods oﬀer superior ac-
+curacy and modeling convenience, presenting signiﬁcant potential for 
+practical application [5].
+Building operational data exhibits strong temporal dependencies. 
+Temporally, there is thermal inertia in buildings inherently, and the load 
+data as a time series reﬂects periodic properties and has time-lag eﬀect. 
+Therefore, most data-driven methods for building load forecasting of-
+ten focus on historical information only, utilizing previous load data to 
+establish models. For instance, Tan et al. [6] introduced a forecasting 
+method combining SVMD algorithm and improved Informer model and 
+applied it to the heat load forecasting of district heating system. Gao et 
+al. [7] proposed a hybrid forecasting model (BAS-GRNN&LSTM) comb-
+ing generalized regression neural network (BAS-GRNN) and long short-
+term memory neural network (BAS-LSTM) optimized by beetle anten-
+nae search algorithm for building cooling load prediction. Fan et al. [8] 
+compared the performance of various data-driven algorithms (MLR, RF, 
+XGBoost, FCNN, SVR, etc.) in predicting building cooling load, ﬁnding 
+XGBoost has the best performance. Wang et al. [9] proposed a deep con-
+volutional neural network based on ResNet for hour-ahead building load 
+forecasting, which also signiﬁcantly improved the prediction accuracy 
+through feature fusion techniques. Bian et al. [10] proposed a model 
+incorporating time cumulative eﬀects and an improved time convolu-
+tion network (TCN) for power load prediction. Addressing multi-step 
+prediction issues, Jung et al. [11] introduced a load prediction method 
+utilizing an attention-based GRU network, which can reﬂect the previ-
+ous point well to predict the current point. Bashir et al. [12] processed 
+original data using Prophet and LSTM, and input the processed data into 
+BPNN to enhance load prediction accuracy.
+However, it’s crucial to note that building operational data also pos-
+sesses distinct characteristics in spatial dimensions. In the spatial di-
+mension, buildings with similarities in aspects such as type, physical at-
+tributes, geographical location, building age, and the number and type 
+of occupants often demonstrate similar energy consumption patterns. 
+This similarity is reﬂected in their operational data, as evidenced in 
+prior studies that have shown spatial and typological correlations in en-
+ergy use behaviors among buildings [13,14]. Nevertheless, the above-
+mentioned data-driven methods only focus on temporal features and 
+treat each building as a single entity for prediction, often neglecting 
+the spatial dependencies of buildings. In the spatial dimension, conven-
+tional approaches typically model buildings in isolation, relying solely 
+on the historical operational data of a single building to train an energy 
+load prediction model speciﬁcally that is only suitable for that building. 
+These methods fail to fully leverage the spatial relationships between 
+the target building and other buildings. This ﬂaw leads to insuﬃcient 
+prediction accuracy and poor generalization ability, thereby reducing 
+the reliability of energy-saving strategies based on load prediction, such 
+as optimization control [15] and fault diagnosis [16].
+In response to the constraints of traditional data-driven approaches 
+in leveraging building spatio-temporal data for load prediction, re-
+searchers have proposed using graph neural networks. Graph neural 
+networks can handle non-Euclidean space data (graph data) [17], cap-
+turing complex interactions between nodes and obtain high-level vector 
+representations of nodes and graphs. Therefore, it can be used to extract 
+spatial relationships between diﬀerent buildings. Sana Arastehfar et al. 
+[18] proposed that similar consumption patterns might exist among dif-
+ferent households in residential buildings, resulting in analogous elec-
+trical loads. Capturing this spatial information among residential units 
+could enhance data-driven load prediction methods. Therefore, they uti-
+lized an LSTM model embedded with a GCN for household-level load 
+forecasting. Similarly, Lin et al. [19] considered the inﬂuence of similar 
+consumption behavior among residential buildings on load prediction 
+and proposed a load prediction framework based on Graph WaveNet 
+[20]. Based on the above two studies, Wang et al. [21] suggested that 
+the correlation of consumption patterns among households is aﬀected 
+by a variety of complex and unknown factors that may be both nat-
+urally linear and nonlinear. They introduced a short-term household 
+load prediction method based on multiple correlation temporal graph 
+neural networks (RLF-MGNN) to model multiple inter-dependence re-
+lationships among households. However, the load prediction method 
+based on the correlation of consumption behavior between households 
+in the above research is only applicable to residential buildings and is 
+diﬃcult to be widely promoted as a universal load prediction method 
+in the ﬁeld of energy load prediction. Furthermore, building energy sys-
+tems have complex topology, strong non-linearity, time-lag eﬀect, etc. 
+And building energy consumption as typical time series data is not only 
+related to time but is easily inﬂuenced by external conditions such as 
+outdoor weather, the physical characteristics of the building, the energy 
+needs of the users, geographical factors, etc. Therefore, it is limited to 
+simply use historical load data and inter-user consumption relationships 
+for modeling.
+To address the above-mentioned challenges, our research proposes 
+a novel method of multi-building load prediction, utilizing spatio-
+temporal graph neural networks [22]. Speciﬁcally, the major contribu-
+tions are three folds:
+Firstly, a graph representation method for inter-building correlation 
+is proposed. This method leverages the inherent characteristics of build-
+ings and the external environmental data to identify the operational 
+conditions of each building. Based on this, the building similarity in-
+dex describing the similarity of energy consumption patterns between 
+buildings is proposed. The graph is then constructed by using the index. 
+An adaptive ﬁltering mechanism is employed in this model to dynami-
+cally adjust the graph structure, thereby precisely capturing spatial cor-
+relations among buildings. This method oﬀers a general framework for 
+graph-based representation of inter-building correlations in the energy 
+ﬁeld.
+Secondly, based on this, a multi-level spatio-temporal graph convo-
+lution architecture based on the attention mechanism for predicting the 
+energy load of multiple buildings is designed. This method signiﬁcantly 
+improves the accuracy of building load prediction.
+Finally, a model interpretability method based on the optimal graph 
+structure obtained during the training process is developed. This method 
+reveals the clustering results of building nodes in the feature space, pro-
+viding new insights for experts to understand the model’s principles and 
+evaluate its reliability.
+Rest of the paper is structured as follows. In Section 2, several re-
+lated models are introduced. Section 3 elaborates methodology that in-
+cludes the overview of the model, data preprocessing, Graphical descrip-
+tion of relationship among buildings and spatio-temporal dependency 
+extraction. Section 4 provides results simulation and discussion while
+Section 5 concludes the paper.
+2.  Related methods
+2.1.  Spatio-temporal graph convolutional networks
+In recent years, there has been a growing trend in research eﬀorts to 
+combine GCN with various temporal processing methods to extract both 
+temporal and spatial information from datasets in the ﬁelds of trans-
+portation, energy, environment, etc. [23]. This hybrid neural network is 
+commonly known as Spatio-Temporal Graph Neural Network (STGNN). 
+Such methods primarily consist of two fundamental modules: a spa-
+tial dependency learning module and a temporal dependency learning
+Energy & Buildings 347 (2025) 116190 
+2 
+
+=== PAGE 3 ===
+Y. Liu et al.
+module. The STGNN used in this paper mainly adopts two core methods: 
+the graph convolution module and a Gated Recurrent Unit (GRU).
+2.1.1.  Graph convolutional network
+The core structure of graph convolutional neural networks [24] typ-
+ically comprises convolutional and pooling layers. For node-level tasks, 
+stacking multiple convolutional layers to obtain high-level node repre-
+sentations is often suﬃcient without the need for pooling layers. How-
+ever, for graph-level tasks, it is necessary to add pooling layers to gen-
+erate a global representation of the entire graph, typically following the 
+ﬁnal convolutional layer. Convolutional layers aggregate information 
+from target nodes and their neighboring nodes to update the represen-
+tation of the target node using aggregation functions, as shown in the 
+Eq. (1). Pooling layers then generate graph-level representations based 
+on node features and the graph structure. Common pooling methods in-
+clude global pooling [25], virtual node pooling [26], Top K pooling and 
+hierarchical pooling [27,28].
+𝐻 (𝑙+1) = ( ̃𝐷− 1 2 ̃𝐴 ̃𝐷− 1 2 𝐻 (𝑙)𝑊 (𝑙) (1)
+where ̃𝐀 = 𝐀 + 𝐈, 𝐀 ∈ ℝ𝐧×𝐧 is the adjacency matrix, 𝐈 ∈ ℝ𝐧×𝐧 is the 
+identity matrix, ̃𝐃 ∈ ℝ𝐧×𝐧 is the degree matrix. 𝛔(⋅) is the activation func-
+tion to improve the capacity of nonlinear expressiveness. 𝐇(𝐥) is the rep-
+resentation matrix in the lth layer, and 𝐖(𝐥) is the trainable weight ma-
+trix. For the ﬁrst layer, 𝐇(𝟎) = 𝐗, 𝐗 ∈ ℝ𝐧×𝐫 is the feature matrix, where 
+𝐫 is the dimension of the node feature vector.
+2.1.2.  Gated recurrent unit (GRU)
+In recent developments within deep learning research, Recurrent 
+Neural Networks (RNNs) [29] have become a key instrument for pro-
+cessing sequential data. Nevertheless, a signiﬁcant challenge for tra-
+ditional RNNs is their struggle with long-term dependencies, which 
+impedes their ability to capture important information in long se-
+quences. To address this obstacle, a range of improved RNN models have 
+been proposed, among which the Gated Recurrent Unit (GRU) stands 
+out. Compared to the Long Short-Term Memory (LSTM) [30] network-
+another variant of RNN-the GRU [31] features a simpler structure with 
+fewer parameters. And it’s also capable of eﬀectively capturing long-
+term dependencies within sequences, exhibiting superior performance 
+in many sequence modeling tasks. The structure of the GRU is illustrated 
+in the Fig. A.1(a) in the appendix. The unit at current moment receives 
+the state vector from the previous cell and the feature vector from the 
+current cell. Subsequently, update and reset gates are computed using 
+speciﬁc formulas, with values ranging from 0 to 1. The update gate plays 
+a pivotal role in determining the degree to which the state information 
+from the prior moment inﬂuences the current state. A higher value of 
+the update gate signiﬁes a greater incorporation of past state informa-
+tion. The reset gate determines the amount of previous state information 
+that is integrated into the current candidate set ̃𝐡𝐭 , facilitating a nuanced 
+balance between maintaining historical data and new information.
+𝑧𝑡 = 𝜎(𝑊𝑧 ⋅ [ℎ𝑡−1, 𝑥𝑡 ]) (2)
+𝑟𝑡 = 𝜎(𝑊𝑟 ⋅ [ℎ𝑡−1, 𝑥𝑡 ]) (3)
+where ̃𝐡𝐭 denotes an intermediary state of the current unit, as illustrated 
+by the equation. This state integrates the input data 𝐱𝐭 and incorporates 
+the outcome of the previous state’s processing into the current hidden 
+state., through this method to remember the state of the current mo-
+ment.
+The symbol ̃𝐡𝐭 denotes an intermediary state of the current cell, as 
+illustrated by the Eq. (4). The ̃𝐡𝐭 integrates the input data 𝐱𝐭 and incor-
+porates the outcome of the previous state’s processing into the current 
+hidden state. This approach is employed to encode the information per-
+tinent to the current moment.
+̃ℎ𝑡 = 𝑡𝑎𝑛ℎ(𝑊 ⋅ [𝑟𝑡 ∗ ℎ𝑡−1, 𝑥𝑡 ]) (4)
+The concluding phase involves updating the memory content, where 
+the model simultaneously executes the reset and update processes. This 
+is achieved through the update gate 𝐳𝐭 , which modulates the extent of 
+information retention and the incorporation of new information into the 
+current unit.
+ℎ𝑡 = (1 − 𝑧𝑡 ) ∗ ℎ𝑡−1 + 𝑧𝑡 ∗ ̃ℎ𝑡 (5)
+2.2.  Attention mechanism
+As illustrated in the Fig. A.1(b) in the appendix, the attention mecha-
+nism [32] compresses all signiﬁcant information from a vector sequence 
+into a single context vector 𝐜. In detail, it evaluates the relevance of each 
+sequence element to others by computing similarity scores, which are 
+then normalized to form attention weights. These weights are used to 
+generate the attention mechanism’s output through a weighted sum-
+mation with corresponding element, eﬀectively focusing on the most 
+relevant information.
+Initially, the input vectors 𝐱𝐢 undergo transformation through multi-
+plication with trainable matrices 𝐖𝐪, 𝐖𝐤, 𝐖𝐯, producing the query (𝐪𝐢), 
+key (𝐤𝐢), and value (𝐯𝐢) vectors, respectively.
+𝑞𝑖 = 𝑊 𝑞𝑥𝑖 (6)
+𝑘𝑖 = 𝑊 𝑘𝑥𝑖 (7)
+𝑣𝑖 = 𝑊 𝑣𝑥𝑖 (8)
+Subsequently, the procedure calculates the similarity between two 
+vectors utilizing the Eq. (9), and the similarity is normalized through 
+the softmax function to ensure the similarities sum to one, where 𝐝𝐤
+denotes the dimension of the key vectors.
+𝛼1,𝑖 = 𝑞𝑖 ⋅ 𝑘𝑖 √ 𝑑𝑘 (9)
+𝛼′ 1,𝑖 = 𝑒𝛼1,𝑖 ∑
+𝑗 𝑒𝛼1,𝑗 (10)
+Finally, the attention-enhanced output vector is generated through 
+a weighted summation operation according to the Eq. (11)
+𝑥′ 1 = ∑ 𝑖𝛼′ 1,𝑖𝑣𝑖 (11)
+Viewing these operations through the perspective of matrix alge-
+bra, the entire methodology can be brieﬂy expressed by the following 
+Eq. (12). 
+𝐴𝑡𝑡𝑒𝑛𝑡𝑖𝑜𝑛(𝑄, 𝐾, 𝑉 ) = 𝑆𝑜𝑓 𝑡𝑚𝑎𝑥
+(
+𝑄𝐾 𝑇
+√
+𝑑𝑘
+)
+𝑉 (12)
+3.  Methodology
+The ﬂow chart of the multi-building load forecasting method based 
+on STGNN (Spatio-Temporal Graph Neural Network)is shown in the 
+Fig. 1. Firstly, the historical building load data and external environ-
+mental data are formatted and normalized using min-max normaliza-
+tion to obtain the building feature vectors that represent various build-
+ing energy consumption patterns. Secondly, a method for constructing 
+the graph structure based on the similarity of energy consumption pat-
+terns between buildings is proposed. Finally, the spatio-temporal con-
+volution module extracts both the spatial dependencies of buildings and 
+the temporal dependencies within historical load data from the multi-
+building dataset, then conducts load forecasting. We will begin with a 
+broad overview of the model structure, followed by a detailed explana-
+tion of the above-mentioned three stage.
+3.1.  Overview
+The structure of the model is shown in the Fig. 2. It is composed of 
+a graph constructing module, a graph convolution module, a GRU mod-
+ule, and a load prediction module. This model is designed for short-term 
+load forecasting, which aims to predict future load for the next few steps 
+Energy & Buildings 347 (2025) 116190 
+3 
+
+=== PAGE 4 ===
+Y. Liu et al.
+Fig. 1. Schematic of the multi-buildings load forecasting method.
+Fig. 2. Framework of the proposed model.
+based on historical building load [33]. Let 𝐗 = {𝐱𝐭𝟏 , 𝐱𝐭𝟐 , … , 𝐱𝐭𝐓 } denote 
+the historical load data of the building, where 𝐱𝐭𝐢 is the energy load at 
+a speciﬁc historical time point 𝐢, and 𝐓 represents the total number of 
+historical time steps. 𝐘 = {𝐲𝐭𝐓+𝟏, 𝐲𝐭𝐓+𝟐, … , 𝐱𝐭𝐓+𝐌 } represents the future 
+𝐌 steps of building load to be predicted. The type of data input into the 
+model in this study is the spatio-temporal graph. The spatio-temporal 
+graph data extends traditional graph data with an additional time di-
+mension. Therefore, the model input is 𝐗 ∈ ℝ𝐓×𝐍×𝐝, where 𝐓 denotes 
+the number of time steps of historical data, 𝐍 is the number of nodes 
+in the graph (i.e., the number of buildings), and 𝐝 represents the di-
+mension of the features of each node in the graph. Another input to the 
+model is the adjacency matrix 𝐀 ∈ ℝ𝐍×𝐍, which represents the connec-
+tion relationship in the graph and is produced by the Graph Constructing 
+module. The magnitude of the element in the adjacency matrix repre-
+sents the correlation between the two nodes in the graph. The adjacency 
+matrix and historical load data are initially processed by the Graph Con-
+volution module to extract spatial correlations from the historical data, 
+as depicted by Eq. (13).
+𝑋 ∈ ℝ𝑇 ×𝑁×𝑑 , 𝐴 𝐺𝑟𝑎𝑝ℎ 𝐶𝑜𝑛𝑣𝑜𝑙𝑢𝑡𝑖𝑜𝑛 ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← →𝑋′ ∈ ℝ𝑇 ×𝑁×1 (13)
+Following graph convolution, the output is sent to the temporal 
+learning module, which is responsible for extracting the temporal in-
+formation hidden in the data.
+𝑋′ ∈ ℝ𝑇 ×𝑁×1, 𝐴 𝑇 𝑒𝑚𝑝𝑜𝑟𝑎𝑙 𝐿𝑒𝑎𝑟𝑛𝑖𝑛𝑔 ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← ← →̂𝑌 ∈ ℝ𝑀×𝑁×1 (14)
+In order to generate the ﬁnal output, the load forecasting module 
+processes the data, which has fully explored the spatio-temporal de-
+pendencies of the historical data, and maps it to the required output 
+dimensions, which is shown in Eq. (14).
+3.2.  Data preprocessing
+To identify diﬀerent energy consumption patterns of buildings, we 
+select certain features that eﬀectively represent the operating conditions 
+Energy & Buildings 347 (2025) 116190 
+4 
+
+=== PAGE 5 ===
+Y. Liu et al.
+of these buildings. These features include historical load data, temporal 
+information, and external environmental data, etc. These data are nor-
+malized to the range of 0 to 1 by the min-max normalization, which can 
+eliminate the impact of diﬀerent dimensions of features on load predic-
+tion. Subsequently, the normalized data is transformed into a suitable 
+format to establish the feature vector 𝐱 for each individual node, thereby 
+constructing the feature matrix 𝐗 for the entire graph.
+3.3.  Graphical description of relationship among buildings
+Based on the characteristics of the buildings themselves and external 
+environmental information, each building is mapped to a feature space, 
+where each building is considered a node in the graph. In this vector 
+space, each building is represented by a feature vector, with buildings 
+exhibiting similar energy consumption patterns having highly similar 
+feature vectors. Consequently, the similarity between feature vectors 
+can be leveraged to characterize the spatial dependence among build-
+ings and to establish the relationship graph among them. We deﬁne the 
+building similarity index 𝐚 to describe the similarity between buildings 
+as shown in Eq. (15), where 𝐄 represents the building’s feature vector 
+determined by the building’s inherent characteristics and external envi-
+ronmental variables. 𝐒𝐢𝐦𝐢𝐥𝐚𝐫𝐢𝐭𝐲 (⋅) is the building similarity calculation 
+formula, which varies depending on the task.
+𝑎 = 𝑆𝑖𝑚𝑖𝑙𝑎𝑟𝑖𝑡𝑦(𝐸𝑖 ⋅ 𝐸𝑗 ) (15)
+In this study, cosine similarity [34] is used as similarity calculation 
+formula to express this correlation. Cosine similarity is a metric of the 
+degree of similarity in the direction of two vectors. It determines the 
+similarity by calculating the ratio of the dot product of two vectors to 
+the product of their modulus, with values ranging from −1 (completely 
+opposite) to 1 (completely the same). In order to prevent buildings with 
+signiﬁcantly diﬀerent energy consumption patterns from aﬀecting the 
+target building and to minimize computational complexity during model 
+learning, this study introduces an edge ﬁltering mechanism. In the ad-
+jacency matrix of building similarity, each row represents the similarity 
+between the target building and other buildings. The top k elements with 
+the highest similarity values are retained, while the remaining elements 
+are set to zero. Before the model training, the initialized adjacency ma-
+trix is constructed based on the load data and outdoor environmental 
+data for the whole year, and then the adjacency matrix will continu-
+ously adjust locally based on the current input data during model train-
+ing. This approach not only considers the global historical information 
+but utilizes the local detail information. It facilitates the identiﬁcation 
+of building energy consumption patterns and the extraction of spatial 
+relationships among buildings at multiple scales. In general, the graphi-
+cal representation of inter-building correlations is established according 
+to the Eqs. (15)–(17). The correlation between the nodes is calculated 
+based on the Eq. (15). The Eqs. (16) and (17) illustrates the edge ﬁlter-
+ing mechanism. Throughout the training process, the adjacency matrix 
+is adaptable to change with the training data and updates the model pa-
+rameters, so that the structure of building correlation graph can reach 
+the optimal state.
+𝐴𝑖,𝑗 = 𝑅𝑒𝐿𝑈 (𝐸𝑖 ⋅ 𝐸𝑗 ) (16)
+𝑖𝑑𝑥 = 𝑡𝑜𝑝𝑘(𝐴[𝑖, ∶]) (17)
+𝐴[𝑖, −𝑖𝑑𝑥] = 0 (18)
+where 𝐀𝐢,𝐣 represents the element in the 𝐢th row and 𝐣th column of the 
+adjacency matrix, and the function 𝐭𝐨𝐩𝐤(⋅) outputs the indices of the top 
+𝐤 values in the ith row of the adjacency matrix.
+3.4.  Spatio-temporal dependency extraction and load forecasting
+After the graph constructing module, we have generated a graphi-
+cal depiction of the relationships among various buildings. This phase 
+involves extracting the spatial dependencies among buildings and the 
+temporal dependencies from the historical load, and then make load 
+predictions.
+The extraction of spatial dependencies aims to fuse the information 
+of a given node with its neighboring nodes, thereby handling the spatial 
+dependencies in the graph. We will ﬁrst provide a detailed mechanism 
+of this procedure in Eq. (19), followed by an explanation of our motiva-
+tion. 
+𝐻𝑜𝑢𝑡 = 𝐴𝑡𝑡𝑒𝑛𝑡𝑖𝑜𝑛(𝐻 (1), 𝐻(2), … , 𝐻(𝑘)) (19)
+where 𝐊 represents the depth of propagation (i.e., the layers of graph 
+convolution), 𝐇(𝐢) represents the hidden state of the 𝐢th layer, 𝐇𝐨𝐮𝐭 repre-
+sents the output hidden state of the graph convolution network module, 
+and 𝐀𝐭𝐭𝐞𝐧𝐭𝐢𝐨𝐧 (⋅) represents the attention mechanism. The graph con-
+volution part in Fig. 2 demonstrates the process of information prop-
+agation based on graph convolution horizontally and the aggregation 
+process of hidden states based on the attention mechanism vertically. 
+This method is designed to address the issue of over-smoothing [35] 
+in GCNs. In GCNs, after multiple layers are incorporated, the features 
+of diﬀerent nodes tend to homogenize, irrespective of the initial state 
+of the nodes. Conversely, insuﬃcient layers impede eﬀective informa-
+tion propagation and the extraction of high-dimensional spatial features. 
+Therefore, the attention mechanism is incorporated into this network to 
+facilitate deeper convolution operations while preserving node-speciﬁc 
+diﬀerences. Similarly, to overcome the over-smoothing problem, and to 
+prevent gradient vanishing and network non-convergence, residual con-
+nections [36] are added into the graph convolution network.
+The output from the spatial dependency extraction module contains 
+the spatial dependency relationships among diﬀerent buildings. Given 
+that building load is time-series data, the model should be capable of ex-
+tracting temporal dependencies across various time steps. Consequently, 
+in the Temporal Dependency Extraction phase, the GRU model is added 
+to capture the temporal dependencies of each node. As depicted in the 
+Fig. 2, a sequence of time series is fed into multiple GRU units hori-
+zontally, and multiple layers can be stacked vertically to further extract 
+time information.
+From the preceding GRU module, we obtained the node-level fea-
+ture representation. Each node’s representation already incorporates the 
+temporal and spatial dependencies in the historical load data of build-
+ings. So we simply need to map each node’s feature representation to 
+the sample label space to predict the future load values of each building. 
+The fully connected layer is adopted to learn the complex relationship 
+between the global representation and the load labels.
+Finally, the Mean Squared Error (MSE) loss function is employed, as 
+deﬁned in the Eq. (20). The model is trained by minimizing the error 
+between the load labels and the predicted values in the training set. 
+𝑙𝑜𝑠𝑠 = 1 𝑛
+𝑛∑
+𝑖=1
+(𝑦𝑖 − ̂ 𝑦𝑖 )2 (20)
+where 𝐧 represents the number of data samples in the training set, 𝐲𝐢 rep-
+resents the real value of the 𝐢th sample, and ̂𝐲𝐢 represents the predicted 
+value of the 𝐢th sample.
+3.5.  Model interpretability
+To enhance the practicality of the model in real-world scenarios, the 
+model needs to be interpreted after making predictions to explain why 
+it is eﬀective. As mentioned earlier, the proposed model adaptively gen-
+erates and modiﬁes the building correlation graph structure during the 
+training phase. The ﬁnal graph structure after training will be visualized 
+to show the connectivity between diﬀerent building nodes. Then, based 
+on the connectivity relationships, the building nodes are classiﬁed, and 
+the classiﬁcation results are compared with the K-means clustering out-
+comes. Finally, to further explain the rationality of the clustering results, 
+the load curves of buildings in each cluster are visualized to compare the 
+diﬀerences in load levels between clusters and the similarities of load 
+curves within the same cluster.
+Energy & Buildings 347 (2025) 116190 
+5 
+
+=== PAGE 6 ===
+Y. Liu et al.
+4.  Results
+4.1.  Dataset
+The proposed method is evaluated on the Building Data Genome 
+Project 2 dataset. The dataset contains hourly sensor data over the full 
+breadth of 2016 to 2017 from 1636 buildings across 19 diﬀerent re-
+gions worldwide. The data includes Electrical load, Heating load, Cool-
+ing load, Steam, Solar energy, Water, and Irrigation; meteorological 
+data includes outdoor temperature, relative humidity, dew point tem-
+perature, barometric pressure, wind speed, wind direction, and cloud 
+coverage. A detailed dataset introduction is available in the reference 
+[37]. After the data cleaning and data preprocessing, this study gener-
+ated two subsets, a larger one and a smaller one, which contain hourly 
+operational data for 20 buildings and 500 buildings in 2016, respec-
+tively, with a total of 8784 time points. In this study, our experiments 
+primarily focus on building electricity load forecasting. Building elec-
+tricity load is signiﬁcantly aﬀected by two factors: building occupancy 
+and outdoor conditions. Since the occupancy schedule of buildings with 
+speciﬁc functions is usually ﬁxed and related to time, time variables can 
+be used to consider the impact of building occupancy. Outdoor condi-
+tions can be well described using variables such as outdoor temperature, 
+dew point temperature, outdoor relative humidity, wind direction, and 
+wind speed. Hence, the dataset’s feature set comprises these environ-
+mental parameters alongside time variables (month, day, hour, minute, 
+and day type), which have a signiﬁcant impact on the buildings’ load 
+proﬁles. The data for the whole year has been normalized using min-max 
+normalization to mitigate the impact of disparate scales on results, with 
+the normalization Eq. (21) as follows. The data is divided into training, 
+testing, and validation sets in a time-sequential order at a ratio of 8:1:1. 
+̂ 𝑥= 𝑥 − 𝑚𝑖𝑛(𝑋) 𝑚𝑎𝑥(𝑋) − 𝑚𝑖𝑛(𝑋) (21)
+where 𝐱 represents the original data, ̂𝐱 signiﬁes the normalized data, and 
+𝐦𝐚𝐱(𝐗) and 𝐦𝐢𝐧(𝐗) respectively represent the maximum and minimum 
+values in the dataset.
+4.2.  Results comparison
+4.2.1.  Experimental setup
+To evaluate the performance of the proposed model that consid-
+ers the spatio-temporal relationships among buildings, XGBoost, SVR, 
+FCNN, GRU, and Naïve are selected as baseline models for accuracy 
+comparison with the proposed model. XGBoost [38] is an eﬃcient and 
+ﬂexible tree-based machine learning algorithm, particularly suitable for 
+regression and classiﬁcation problems, which improves prediction per-
+formance by integrating multiple weaker learners. Support Vector Re-
+gression (SVR) [39] is a machine learning algorithm based on Support 
+Vector Machines (SVM) [40] for solving regression problems, predicting 
+by ﬁnding the optimal hyperplane in high-dimensional space. Fully Con-
+nected Neural Network (FCNN) is a neural network architecture where 
+each neuron in a layer is connected to every neuron in the next layer, en-
+abling comprehensive feature learning and complex nonlinear function 
+approximation. GRU is a variant of recurrent neural network structure 
+with update gates and reset gates to eﬀectively capture long-term de-
+pendencies within sequential data, making it particularly adept for time 
+series analysis and related tasks. The Naïve method is a simple baseline 
+model in time series processing, which uses the most recent observation 
+as the future prediction value, suitable for quickly establishing a per-
+formance benchmark or evaluating model eﬃcacy. These ﬁve classic 
+building load prediction models cannot handle graph-structured data, 
+hence cannot capture the spatial dependencies among buildings. The in-
+put features of the ﬁrst four baseline models include historical building 
+load (the previous 12 h), environmental factors (outdoor temperature, 
+dew point temperature, wind direction, and wind speed), and time in-
+formation (day type). Compared with these baseline models, MTGNN 
+Table 1 
+The optimal hyperparameters of MTGNN, FCNN, SVR, XGBoost, 
+and GRU.
+ Method  Hyper-parameters  Optimal values
+ MTGNN  Number of hidden layers  4
+ FCNN  Number of hidden layers  4
+ Number of neurons in hidden layer  128
+ SVR  C  1.7
+ gamma  0.6
+ XGBoost  Max depth  3
+ Learning Rate  0.4
+ Number of estimators  100
+ Subsample  0.8
+ GRU  Number of hidden layers  2
+Table 2 
+Model architecture parameters.
+ Parameter  Value  Description
+ GCN_conv_channels  16  Dimension of each GCN convolution layer
+ GCN_hidden_layers  4  Number of stacked GCN blocks
+ GCN_depth  2  Number of each GCN hidden layers
+ GRU_layer  2  Number of GRU hidden layers
+ GRU_dim  16  Dimension of GRU layers
+ att_dim  32  Dimension of attention mechanism
+ acti_f  ReLU  Activation function used in model layers
+ dropout_p  0.3  Dropout probability to prevent overﬁtting
+ lr  0.001  Learning rate
+ loss  MSE  Loss function used to train the model
+ batch_size  32  Training batch size
+ train_epoch  100  Number of training epochs
+[41] and the proposed Att-GCN and GCN models are capable to capture 
+the complex spatial dependencies among buildings. The input of these 
+three models is the spatio-temporal graph data of the previous 12 h, 
+with the node feature attributes including the current load value, day 
+type, outdoor temperature, dew point temperature, wind direction, and 
+wind speed. The main diﬀerence between proposed Att-GCN and GCN is 
+that Att-GCN adopts an attention mechanism-based hierarchical graph 
+convolution framework in the graph convolution module. Apart from 
+this key diﬀerence, the conﬁguration of the two models remains iden-
+tical. The optimal hyperparameters of all baseline models are obtained 
+through grid search and cross-validation, as shown in the Table 1 and 
+the detailed model architecture of our att-GCN can be found in Table 2. 
+Att-GCN and GCN are implemented using PyTorch [42]. The model is 
+trained using the Adam optimizer [43] with a learning rate of 0.001. 
+The batch size is 32, and the epoch number is 100. Model prediction 
+accuracy was evaluated using MSE (Mean Square Error), MAE (Mean 
+Absolute Error) metrics, 𝑅2 (Coeﬃcient of determination) and SMAPE 
+(Symmetric Mean Absolute Percentage Error), which is computed as 
+Eqs. (22)–(25) respectively.
+𝑀𝑆𝐸 = 1 𝑛
+𝑛∑
+𝑖=1
+(𝑦𝑖 − ̂ 𝑦𝑖 )2 (22)
+𝑀𝐴𝐸 = 1 𝑛
+𝑛∑
+𝑖=1
+||𝑦𝑖 − ̂ 𝑦𝑖|| (23)
+𝑅2 = 1 −
+∑𝑛
+𝑖=1(𝑦𝑖 − ̂ 𝑦𝑖)2 ∑𝑛
+𝑖=1(𝑦𝑖 − ̄ 𝑦)2 (24)
+𝑆𝑀𝐴𝑃 𝐸 = 1 𝑛
+𝑛∑
+𝑖=1
+| ̂ 𝑦𝑖 − 𝑦𝑖|
+(|𝑦𝑖| + | ̂ 𝑦𝑖|)∕2 (25)
+where 𝐧 represents the number of data samples, 𝐲𝐢 and ̂𝐲𝐢 respectively 
+represent the real and predicted values. The smaller the MSE and MAE 
+values are, the more accurate the prediction result is. In addition, in 
+Energy & Buildings 347 (2025) 116190 
+6 
+
+=== PAGE 7 ===
+Y. Liu et al.
+Table 3 
+Prediction accuracy of models with 20 buildings.
+ Multi-Building Method  Single-Building Method
+ Method  Att-GCN  GCN  MTGNN  XGBoost  SVR  FCNN  Naïve  GRU
+ MSE  0.0028  0.0031  0.0042  0.0056  0.0073  0.0073  0.0058  0.0067
+ MAE  0.0331  0.0366  0.0417  0.0481  0.0629  0.0593  0.0500  0.0513
+𝑅2  0.9490  0.9382  0.9236  0.8703  0.8002  0.8059  0.8623  0.8395
+ SMAPE  0.0986  0.1079  0.1163  0.1386  0.1820  0.1705  0.1449  0.1484
+the experiment, the past 12 h of building historical data is leveraged to 
+predict the building load for the next hour.
+4.2.2.  Forecasting results comparison
+The average prediction accuracy of Att-GCN, GCN, MTGNN, XG-
+Boost, SVR, FCNN, Naïve, and GRU on two datasets is shown 
+in the Table 3. We ﬁrst evaluate the prediction accuracy of the 
+model on the small dataset of 20 buildings. The results showed 
+that Att-GCN, part of the Multi-Building Method, outperforms all the 
+baselines signiﬁcantly, with MSE, MAE, 𝑅2 and SMAPE values of 
+0.0028, 0.0331, 0.9490 and 0.0986 respectively. This signiﬁcantly 
+outperforms the best baseline model MTGNN, whose MSE, MAE, R² 
+and SMAPE are 0.0042, 0.0417, 0.9236 and 0.1163. As illustrated
+in the Fig. 3(a), Att-GCN outperforms the MSE of other models
+by 10.3 %(GCN), 33.5 %(MTGNN), 50.4 %(XGBoost), 61.6 %(SVR), 
+61.5 %(FCNN), 51.7 %(Naïve) and 58.5 %(GRU). Similarly, the MAE 
+outperformed by 9.6 %(GCN), 20.5 %(MTGNN), 31.1 %(XGBoost), 
+47.4 %(SVR), 44.2 %(FCNN), 33.8 %(Naïve) and 35.4 %(GRU). In the 
+context of individual buildings, the radar chart Fig. 4 was utilized to 
+visualize the predictive accuracy of the seven methods for each of the 
+20 buildings. The results indicated that the proposed model consistently 
+outperforms the baseline across all buildings.
+Fig. 3. The improvement percentage from various models with Att-GCN. (a) the improvement percentage with 20 buildings. (b) the improvement percentage with 
+500 buildings.
+Fig. 4. Prediction performance of models on the individual buildings. (a) MSE of the individual building. (b) MAE of the individual building.
+Energy & Buildings 347 (2025) 116190 
+7 
+
+=== PAGE 8 ===
+Y. Liu et al.
+Table 4 
+Prediction accuracy of models with 500 buildings.
+ Multi-Building Method  Single-Building Method
+ Method  Att-GCN  GCN  MTGNN  XGBoost  SVR  FCNN  Naïve  GRU
+ MSE  0.0031  0.0037  0.0045  0.0059  0.0076  0.0079  0.0059  0.0070
+ MAE  0.0372  0.0426  0.0479  0.0508  0.0635  0.0609  0.0523  0.0524
+𝑅2  0.9285  0.9218  0.9137  0.8601  0.7850  0.7757  0.8527  0.8194
+ SMAPE  0.1047  0.1184  0.1259  0.1522  0.1860  0.1773  0.1502  0.1593
+Comparative analysis reveals that the Multi-Building Method sig-
+niﬁcantly outperforms the Single-Building Method in forecasting ac-
+curacy. Even the relatively inferior models within the Multi-Building
+category, such as GCN and MTGNN, still surpass the best-performing 
+Single-Building method, XGBoost. The superior performance of the 
+Multi-Building Method can be attributed to its incorporation of spa-
+tial dependencies among buildings, enabling the model to identify and 
+learn from the relationships among buildings with analogous energy 
+consumption patterns, which is crucial for accurate load forecasting. 
+In the comparison between Att-GCN and the conventional GCN within 
+the Multi-Building Method, the former exhibits lower MSE, MAE and 
+SMAPE, as well as better 𝑅2, suggesting that the integration of atten-
+tion mechanisms within graph convolutional layers enhances forecast-
+ing accuracy. This undoubtedly demonstrates the signiﬁcant potential 
+of Att-GCN in the ﬁeld of multi-building load forecasting.
+4.2.3.  The scalability of the mothod
+To verify the scalability of the proposed model, an evaluation was 
+performed on the larger dataset of 500 buildings shown in the Table 4. 
+Similarly, Att-GCN outperforms all the baselines signiﬁcantly, with MSE, 
+MAE, 𝑅2 and SMAPE values of 0.0031, 0.0372, 0.9285 and 0.1047 re-
+spectively. The best method in the baseline model remained MTGNN, 
+with MSE, MAE, 𝑅2 and SMAPE of 0.0045, 0.0479, 0.9137 and 0.1259. 
+As shown in the Fig. 3(b), Att-GCN outperforms the MSE of other mod-
+els by 15.2 %(GCN), 30.6 %(MTGNN), 47.0 %(XGBoost), 59.2 %(SVR), 
+60.6 %(FCNN), 47.4 %(Naïve) and 55.6 %(GRU). And the MAE 
+outperformed by 12.6 %(GCN), 22.3 %(MTGNN), 26.7 %(XGBoost), 
+41.4 %(SVR), 38.8 %(FCNN), 28.8 %(Naïve) and 28.9 %(GRU). The re-
+sults demonstrate that the proposed method consistently and sig-
+niﬁcantly improves forecasting accuracy with larger number of
+buildings.
+Fig. 5. Prediction performance of models on the two datasets with 20 buildings and 500 buildings. (a) MSE of the load forecasting. (b) MAE of the load forecasting. 
+(c) 𝑅2 of the load forecasting. (d) SMAPE of the load forecasting.
+Energy & Buildings 347 (2025) 116190 
+8 
+
+=== PAGE 9 ===
+Y. Liu et al.
+Table 5 
+Model robustness analysis with shuﬄing ratios ranging from 0 % to 100 %.
+ 0 %  10 %  20 %  30 %  40 %  50 %  60 %  70 %  80 %  90 %  100 %
+ MSE  0.00280  0.00289  0.00291  0.00314  0.00323  0.00353  0.00378  0.00394  0.003976  0.003978  0.00406
+ MAE  0.03311  0.03407  0.03469  0.03646  0.03736  0.03802  0.03944  0.04060  0.04110  0.04150  0.04317
+In the larger dataset, compared to the results on the smaller dataset, 
+the enhancement of Att-GCN over GCN is more pronounced, which in-
+creases from 10.3 % and 9.6 % to 15.2 % and 12.6 %. This is because 
+the graph constructed from 500 buildings is larger, requiring deeper 
+graph convolutional layers, and the framework incorporating attention 
+mechanisms can eﬀectively avoid over-smoothing, facilitating the acqui-
+sition of more accurate node representations for load forecasting. Fur-
+thermore, we analyzed the variance in predictive accuracy between two 
+datasets. As depicted in the Fig. 5, compared to the smaller dataset, each 
+model’s MSE, MAE, 𝑅2 and SMAPE on the larger dataset were slightly 
+worse. The increase in error metrics may be attributed to the larger 
+dataset’s inclusion of a greater quantity of noise or anomalous data. Ad-
+ditionally, the criterion for model evaluation was the average prediction 
+error across all buildings, which could lead to an accumulation of errors, 
+resulting in slightly higher MSE, MAE and SMAPE, and lower 𝑅2 values 
+on the larger dataset. In summary, as the number of buildings increases, 
+Att-GCN continues to substantially outperform other baseline models. 
+Additionally, the attention mechanism within Att-GCN eﬀectively pre-
+vents the over-smoothing issue commonly faced by graph convolutional 
+networks when dealing with larger numbers of buildings. Consequently, 
+the scalability of the model is validated.
+4.2.4.  Robustness and generalization of the method
+Two key aspects in assessing a machine learning model’s capabilities 
+are its robustness and generalization. Robustness ensures that the model 
+remains stable when faced with uncertainties, noise, or anomalies, while 
+generalization gauges the model’s adaptability to unseen data. Together, 
+these traits dictate the model’s usability and reliability when applied 
+to real-world data. To evaluate the model’s robustness, we introduced 
+variability in the data by shuﬄing the order of the building features 
+in the dataset at diﬀering ratios ranging from 0 % to 100 %. The dis-
+ordered building data was then input into the trained model, and the 
+resulting load prediction accuracy are shown in the Table 5. The Fig. 6 
+shows that as the proportion of shuﬄed data increases, the MSE and 
+MAE of the load predictions also increase, culminating in an MSE of 
+0.00406 and an MAE of 0.04317 at 100 % shuﬄing. If the metric dete-
+riorates with the proportion of shuﬄed data, it indicates that the model 
+has successfully learned spatial information. According to Fig. 6, this 
+trend can be attributed to the disruption of the building feature ma-
+trix’s order, which alters the adjacency matrix of the constructed graph, 
+thereby inﬂuencing the ﬁnal prediction results. The red line in the Fig. 6 
+represents the prediction accuracy of MTGNN, with MSE and MAE of 
+0.0042 and 0.0417, respectively. With the proportion of shuﬄing from 
+Fig. 6. Prediction load accuracy at diﬀerent shuﬄing ratio. (a) MSE of the prediction load. (b) MAE of the prediction load.
+Fig. 7. Cluster results using two diﬀerent methods. (a) Methods based on the connection in the graph. (b) K-means clustering.
+Energy & Buildings 347 (2025) 116190 
+9 
+
+=== PAGE 10 ===
+Y. Liu et al.
+Fig. 8. The building similarity adjacency matrix.
+Fig. 9. Load curves of buildings in diﬀerent cluster. (a) Cluster 1. (b) Cluster 2.
+Energy & Buildings 347 (2025) 116190 
+10 
+
+=== PAGE 11 ===
+Y. Liu et al.
+10 % to 100 %, the percentage of the increase of MSE and MAE lie in 
+3.58 % to 45.52 % and 2.9 % to 30.38 %. And it is evident that even 
+under 100 % shuﬄing, the prediction accuracy of Att-GCN is still bet-
+ter than the best baseline model. Consequently, the proposed model is
+robust.
+Additionally, the model’s generalization was also evaluated on a 
+new dataset composed of 20 buildings, with the same data format as 
+the training dataset. The model yields a prediction load MSE of 0.0052 
+and an MAE of 0.0451. While we also conducted generalization tests 
+on other baseline models using the same 20-building dataset, their per-
+formance was subpar and the MSE and MAE of the best baseline model 
+MTGNN are 0.0083 and 0.0617. Importantly, the proposed model’s pre-
+diction accuracy on this unseen dataset still outperformed the most base-
+line models on the test dataset, which is suﬃcient to demonstrate that 
+the model’s generalization is excellent.
+4.2.5.  Interpretability of the proposed method
+This section will verify the interpretability of the proposed model. 
+Model interpretability is crucial for understanding the performance of 
+black-box models in the ﬁeld of deep learning. Speciﬁcally, in build-
+ing load prediction, the interpretability of a model can greatly en-
+hance the reliability and robustness of the system implementing the 
+model. So the experiments on model interpretability is an essential 
+component of the research. The graph construction method in the 
+prediction method proposed in this research will adaptively adjust 
+the graph structure and ﬁlter out the edges with low similarity dur-
+ing the model’s training, so that buildings with similar energy con-
+sumption patterns form connections and cluster together in feature 
+space. As such, the model’s training process is capable of delineat-
+ing the spatial dependencies among similar buildings, thus aiding load
+prediction.
+To validate this hypothesis, the building similarity adjacency matrix 
+obtained from the ﬁnal training output was visualized as shown in the 
+Fig. 8, where the magnitude of the element represents the similarity be-
+tween the buildings and the index on the axes represents the building 
+number. In the adjacency matrix, zero values indicates no connection 
+between the building nodes whereas non-zero values illustrate a con-
+nection.
+The subsequent graphical visualization of this adjacency matrix seg-
+regated the 20 buildings into two groups based on their connectivity. 
+Meanwhile, K-means clustering was conducted on the full-year load 
+data and outdoor environment features of the 20 buildings. To deter-
+mine the optimal number of clustering groups, the silhouette coeﬃcient 
+[44] was introduced to quantify the clustering results. The clustering 
+results revealed that the optimal number of clusters is 2, with a silhou-
+ette coeﬃcient of 0.658. The buildings were clustered into two groups, 
+buildings 0, 1, 2, 4, 8, 10, 14, 15, 18 are one class and 3, 5, 6, 7, 9, 
+11, 12, 13, 16, 17, 19 are the other. The clustering result is visualized 
+using the t-SNE algorithm [45] as shown in the Fig. 7(b). Comparing 
+the k-means clustering results with the visualization results of the ad-
+jacency matrix graph in Fig. 7(a), it can be found that the 20 buildings 
+are all divided into two categories, and the buildings in each category 
+correspond one-to-one. This congruency underscores the eﬃciency of 
+the proposed model in identifying diﬀerent types of buildings based on 
+building features and establishing connections between similar build-
+ings during model training.
+To further verify the rationality of the clustering, the Fig. 9 shows the 
+load curves of the buildings within each cluster in a typical month. Al-
+though there are several diﬀerence in the magnitude of the load curves, 
+the buildings within the same cluster exhibited noticeable homogene-
+ity in periodicity and trends. This indicates that the buildings within 
+the same cluster have similar energy consumption patterns, which un-
+doubtedly validates the rationality and interpretability of the proposed 
+Att-GCN in learning the spatial dependencies between buildings with 
+similar energy use patterns.
+5.  Conclusions
+This research proposes a multi-building load forecasting method that 
+leverages the energy interdependencies among diﬀerent types of build-
+ings, based on the spatio-temporal graph neural network. The process 
+consists of three main steps. Firstly, the building similarity index de-
+scribing the similarity between buildings is deﬁned based on histori-
+cal load and environmental factors and a building similarity adjacency 
+matrix is constructed. This matrix serves to capture the spatial depen-
+dencies among the buildings, using a graph-based representation. The 
+historical load data and the generated graph are then sequentially pro-
+cessed through Att-GCN and GRU. This step extracts the spatial depen-
+dencies between buildings and the temporal dependencies from the his-
+torical load data respectively. Finally, the building similarity adjacency 
+matrix obtained from the model training is output to interpret the model.
+In order to validate the performance of the proposed model, ﬁve 
+typical algorithms (XGBoost, SVR, FCNN, Naïve and GRU) used for time 
+series forecasting were selected as benchmark methods for comparison. 
+Results revealed that the proposed model has signiﬁcantly higher pre-
+diction accuracy than the other ﬁve benchmark methods. In the two 
+datasets, MSE and MAE of the proposed model outperforms the best 
+benchmark that did not consider the inter-building correlations (XG-
+Boost) by 50.4 %, 31.1 % and 47.0 %, 26.7 % respectively, and outper-
+forms the traditional GCN by 10.3 %, 50.4 %, 9.6 % and 15.2 %, 12.6 %. 
+This suggests that the proposed model can eﬀectively learn the spa-
+tial dependencies between buildings with similar energy usage pat-
+terns, which is beneﬁcial for building load prediction. Additionally, 
+the model’s robustness and generalization were tested. The proposed 
+method outperformed the baseline models on both shuﬄed data input 
+and unknown datasets, demonstrating the reliability and generalization 
+capabilities of the model. Lastly, the model’s interpretability was val-
+idated. The results showed that during the training process, buildings 
+with similar energy usage patterns were clustered together in the fea-
+ture space, which is entirely consistent with the theoretical assumption 
+of this study.
+Our research addresses the limitations of traditional building energy 
+load prediction methods, which predominantly rely on historical oper-
+ational data from individual buildings. We’ve expanded this approach 
+by considering complex spatial dependencies between diﬀerent types 
+of buildings. Despite these advancements, there are several areas where 
+our work could be further improved. Initially, this study only veriﬁed the 
+prediction ability of the proposed model on the electrical load. It’s valu-
+able to extend this model to other building-related applications, such 
+as predicting cooling load, heating load, and photovoltaic power, etc. 
+Secondly, developing our method to achieve high predictive accuracy 
+on large-scale graphs is also a practical challenge that needs to be ad-
+dressed. Besides, the study separately addresses the extraction of spatial 
+and temporal dependencies. It’s interesting for further studies to explore 
+an integrated approach that combines these two steps.
+CRediT authorship contribution statement
+Yongzheng Liu: Writing – review & editing, Writing – original draft, 
+Visualization, Validation, Software, Investigation, Data curation, Con-
+ceptualization; Yiming Wang: Writing – review & editing, Validation, 
+Resources, Funding acquisition, Data curation; Po Xu: Writing – review 
+& editing, Resources, Funding acquisition, Data curation; Yingjie Xue:
+Writing – original draft, Visualization, Validation, Investigation; Yun-
+tian Chen: Writing – review & editing, Validation, Supervision, Re-
+sources, Methodology, Funding acquisition, Data curation, Conceptu-
+alization; Dongxiao Zhang: Writing – review & editing, Supervision, 
+Resources, Methodology, Funding acquisition.
+Data availability
+Data will be made available on request.
+Energy & Buildings 347 (2025) 116190 
+11 
+
+=== PAGE 12 ===
+Y. Liu et al.
+Declaration of competing interest
+The authors declare that they have no known competing ﬁnancial 
+interests or personal relationships that could have appeared to inﬂuence 
+the work reported in this paper. 
+Acknowledgment
+This work is ﬁnancially supported by the The Major Science and Technology Projects of Ningbo under No. 2022Z236, Natural Science Foundation 
+of Ningbo of China under No. 2023J027, Yongjiang Talent Program of Ningbo (2022A-242-G) as well as by the High Performance Computing Centers 
+at Eastern Institute of Technology, Ningbo, and Ningbo Institute of Digital Twin.
+Appendix A. 
+Fig. A.1. The structure of the related methods: (a) a GRU cell. (b) the attention mechanism.
+References
+[1] U.N.E. Programme, Global status report for buildings and construction: be-
+yond foundations mainstreaming sustainable solutions to cut emissions from 
+the buildings sector, 2024, (Website). https://www.unep.org/resources/report/
+global-status-report-buildings-and-construction .
+[2] Z. Li, J. Dai, H. Chen, B. Lin, An ANN-based fast building energy consumption pre-
+diction method for complex architectural form at the early design stage, in: Building 
+Simulation,  12, Springer, 2019, pp. 665–681. 
+[3] M. Ilbeigi, M. Ghomeishi, A. Dehghanbanadaki, Prediction and optimization of en-
+ergy consumption in an oﬃce building using artiﬁcial neural network and a genetic 
+algorithm, Sustainable Cities Soc. 61 (2020) 102325. 
+[4] C. Zhang, J. Li, Y. Zhao, T. Li, Q. Chen, X. Zhang, A hybrid deep learning-based 
+method for short-term building energy load prediction combined with an interpre-
+tation process, Energy Build. 225 (2020) 110301. 
+[5] A.A.A. Gassar, S.H. Cha, Energy prediction techniques for large-scale buildings 
+towards a sustainable built environment: a review, Energy Build. 224 (2020)
+110238. 
+[6] Q. Tan, C. Cao, G. Xue, W. Xie, Short-term heating load forecasting model based on 
+SVMD and improved informer, Energy 312 (2024) 133535. 
+[7] Z. Gao, S. Yang, J. Yu, A. Zhao, Hybrid forecasting model of building cooling load 
+based on combined neural network, Energy 297 (2024) 131317. 
+[8] C. Fan, F. Xiao, Y. Zhao, A short-term building cooling load prediction method using 
+deep learning algorithms, Appl. Energy 195 (2017) 222–233. 
+[9] J. Wang, X. Chen, F. Zhang, F. Chen, Y. Xin, Building load forecasting using deep 
+neural network with eﬃcient feature fusion, J. Mod. Power Syst. Clean Energy 9 (1) 
+(2021) 160–169. 
+[10] H. Bian, Q. Wang, G. Xu, X. Zhao, Research on short-term load forecasting based 
+on accumulated temperature eﬀect and improved temporal convolutional network, 
+Energy Rep. 8 (2022) 1482–1491. 
+[11] S. Jung, J. Moon, S. Park, E. Hwang, An attention-based multilayer GRU model for 
+multistep-ahead short-term load forecasting, Sensors 21 (5) (2021) 1639. 
+[12] T. Bashir, C. Haoyong, M.F. Tahir, Z. Liqiang, Short term electricity load forecast-
+ing using hybrid prophet-LSTM model optimized by BPNN, Energy Rep. 8 (2022) 
+1678–1686. 
+[13] U. Berardi, A cross-country comparison of the building energy consumptions and 
+their trends, Resour. Conserv. Recycl. 123 (2017) 230–241. 
+[14] G. Gupta, S. Mathur, J. Mathur, B.K. Nayak, Comparison of energy-eﬃciency bench-
+marking methodologies for residential buildings, Energy Build. 285 (2023) 112920.
+[15] M. Saeedi, M. Moradi, M. Hosseini, A. Emamifar, N. Ghadimi, Robust optimization 
+based optimal chiller loading under cooling demand uncertainty, Appl. Therm. Eng. 
+148 (2019) 1081–1091. 
+[16] C. Zhang, Y. Zhao, C. Fan, T. Li, X. Zhang, J. Li, A generic prediction interval esti-
+mation method for quantifying the uncertainties in ultra-short-term building cooling 
+load prediction, Appl. Therm. Eng. 173 (2020) 115261. 
+[17] Z. Wu, S. Pan, F. Chen, G. Long, C. Zhang, S.Y. Philip, A comprehensive survey 
+on graph neural networks, IEEE Trans. Neural Netw. Learn. Syst. 32 (1) (2020)
+4–24. 
+[18] S. Arastehfar, M. Matinkia, M.R. Jabbarpour, Short-term residential load forecasting 
+using graph convolutional recurrent neural networks, Eng. Appl. Artif. Intell. 116 
+(2022) 105358. 
+[19] W. Lin, D. Wu, B. Boulet, Spatial-temporal residential short-term load fore-
+casting via graph neural networks, IEEE Trans. Smart Grid 12 (6) (2021)
+5373–5384. 
+[20] Z. Wu, S. Pan, G. Long, J. Jiang, C. Zhang, Graph wavenet for deep spatial-temporal 
+graph modeling, in: Proceedings of the Twenty-Eighth International Joint Confer-
+ence on Artiﬁcial Intelligence (IJCAI-19), 2019, pp. 1907–1913. 
+[21] Y. Wang, L. Rui, J. Ma, et al., A short-term residential load forecasting scheme based 
+on the multiple correlation-temporal graph neural networks, Appl. Soft Comput. 146 
+(2023) 110629. 
+[22] B. Yu, H. Yin, Z. Zhu, Spatio-temporal graph convolutional networks: a deep learning 
+framework for traﬃc forecasting, Proceedings of the Twenty-Seventh International 
+Joint Conference on Artiﬁcial Intelligence (IJCAI-18), 2018, pp. 3634–3640. 
+[23] G. Jin, Y. Liang, Y. Fang, Z. Shao, J. Huang, J. Zhang, Y. Zheng, Spatio-temporal 
+graph neural networks for predictive learning in urban computing: a survey, IEEE 
+Trans. Knowl. Data Eng. 36 (10) (2023) 5388–5408.
+[24] T.N. Kipf, M. Welling, Semi-supervised classiﬁcation with graph convolutional net-
+works, 2017. arXiv preprint arXiv:1609.02907.
+[25] J. Gilmer, S.S. Schoenholz, P.F. Riley, O. Vinyals, G.E. Dahl, Neural message passing 
+for quantum chemistry, in: International Conference on Machine Learning, PMLR, 
+2017, pp. 1263–1272.
+Energy & Buildings 347 (2025) 116190 
+12 
+
+=== PAGE 13 ===
+Y. Liu et al.
+[26] T. Pham, T. Tran, H. Dam, S. Venkatesh, Graph classiﬁcation via deep learning with 
+virtual nodes, 2017. arXiv preprint arXiv:1708.04357.
+[27] Z. Ying, J. You, C. Morris, X. Ren, W. Hamilton, J. Leskovec, Hierarchical graph 
+representation learning with diﬀerentiable pooling, Adv. Neural Inf. Process. Syst. 
+2018 (2018) 4800–4810. 
+[28] Y. Ma, S. Wang, C.C. Aggarwal, J. Tang, Graph convolutional networks with Eigen-
+Pooling, in: Proceedings of the 25th ACM SIGKDD International Conference on 
+Knowledge Discovery & Data Mining, 2019, pp. 723–731. 
+[29] J.L. Elman, Finding structure in time, Cogn. Sci. 14 (2) (1990) 179–211. 
+[30] S. Hochreiter, J. Schmidhuber, Long short-term memory, Neural Comput. 9 (8) 
+(1997) 1735–1780. 
+[31] K. Cho, B. Van Merriënboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk, Y. 
+Bengio, Learning phrase representations using RNN encoder-decoder for statistical 
+machine translation, in: Proceedings of the 2014 Conference on Empirical Methods 
+in Natural Language Processing (EMNLP), 2014, pp. 1724–1734. 
+[32] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A.N. Gomez, Ł. Kaiser, 
+I. Polosukhin, Attention is all you need, Adv. Neural Inf. Process. Syst. 30 (2017) 
+5998. 
+[33] G. Gross, F.D. Galiana, Short-term load forecasting, Proc. IEEE 75 (12) (2005) 
+1558–1573. 
+[34] P.-N. Tan, M. Steinbach, V. Kumar, Introduction to Data Mining, Pearson Education 
+India, 2016. 
+[35] Q. Li, Z. Han, X.-M. Wu, Deeper insights into graph convolutional networks for semi-
+supervised learning, in: Proceedings of the AAAI Conference on Artiﬁcial Intelli-
+gence,  32, 2018. 
+[36] K. He, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition, in: 
+Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 
+2016, pp. 770–778. 
+[37] C. Miller, A. Kathirgamanathan, B. Picchetti, P. Arjunan, J.Y. Park, Z. Nagy, P. 
+Raftery, B.W. Hobson, Z. Shi, F. Meggers, The building data Genome project 2, en-
+ergy meter data from the ASHRAE great energy predictor III competition, Sci. Data 
+7 (1) (2020) 368. 
+[38] T. Chen, C. Guestrin, XGBoost: a scalable tree boosting system, in: Proceedings of 
+the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data 
+Mining, 2016, pp. 785–794. 
+[39] J.C. Platt, Sequential minimal optimization: a fast algorithm for training sup-
+port vector machines, Technical Report MSR-TR-98-14, Microsoft Research, 
+Redmond, WA (1998). https://www.microsoft.com/en-us/research/publica-
+tion/sequential-minimal-optimization-a-fast-algorithm-for-training-support-vector-
+machines/.
+[40] H. Drucker, C.J. Burges, L. Kaufman, A. Smola, V. Vapnik, Support vector regression 
+machines, Adv. Neural Inf. Process. Syst. 9 (1996) 155–161.
+[41] Z. Wu, S. Pan, G. Long, J. Jiang, X. Chang, C. Zhang, Connecting the dots: multi-
+variate time series forecasting with graph neural networks, 2020. https://arxiv.org/
+abs/2005.11650.
+[42] PyTorch, 2025, (Website). https://pytorch.org/.
+[43] D.P. Kingma, J. Ba, Adam: a method for stochastic optimization, 2014. arXiv preprint 
+arXiv:1412.6980.
+[44] P.J. Rousseeuw, Silhouettes: a graphical aid to the interpretation and validation of 
+cluster analysis, J. Comput. Appl. Math. 20 (1987) 53–65. 
+[45] L. Van der Maaten, G. Hinton, Visualizing data using t-SNE, J. Mach. Learn. Res. 9 
+(11) (2008), 2579. 
+Energy & Buildings 347 (2025) 116190 
+13 

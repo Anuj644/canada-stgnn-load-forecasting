@@ -1,0 +1,42 @@
+{
+  "model": "base_stgnn",
+  "level": "B",
+  "seed": 456,
+  "best_epoch": 33,
+  "epochs": 43,
+  "validation_mae": 242.44068538647343,
+  "input_features": [
+    "demand_mw",
+    "demand_mw_observed",
+    "calendar_0",
+    "calendar_1",
+    "calendar_2",
+    "calendar_3",
+    "calendar_4",
+    "calendar_5",
+    "calendar_6",
+    "calendar_7",
+    "calendar_8",
+    "calendar_9",
+    "calendar_10",
+    "calendar_11"
+  ],
+  "future_calendar": true,
+  "parameters": {
+    "batch_size": 32,
+    "epochs": 100,
+    "early_stopping": 10,
+    "scheduler_factor": 0.1,
+    "scheduler_patience": 5,
+    "optimizer": "Adam",
+    "loss": "MSE on per-region standardized demand",
+    "checkpoint": "raw-MW validation MAE",
+    "learning_rate": 0.000211,
+    "weight_decay": 3.62e-05,
+    "temporal_hidden": 128,
+    "layers": 1,
+    "graph": "Frozen edge-aware GATv2, channels 64, heads 2, one-hop and two-hop branches; projection 32"
+  },
+  "trainable_parameters": 77592,
+  "seconds": 7.8439999999827705
+}

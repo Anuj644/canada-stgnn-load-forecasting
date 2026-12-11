@@ -1,0 +1,10 @@
+[
+  {
+    "model": "grid_aware_lstm",
+    "seed": 42,
+    "epochs": 1,
+    "best_epoch": 1,
+    "best_validation_loss": 0.008653146139676835,
+    "session_seconds": 17.645520210266113
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "criterion": "PRIMARY: the selected hybrid (STGNN mae_eve_interact + XGBoost residual corrector, level D) beats mae_eve_interact alone on BOTH Canada test periods at level D (seed-mean raw-MW MAE), paired 95% CI entirely below zero (same 7-day block bootstrap as v5, seed 2026), and does not lose in Brazil beyond noise (not worse than mae_eve_interact by more than +3 MW in either Brazil test period at level D). The bias-only variant is also evaluated on test for comparison. Expected magnitude is small (~2 MW) per the signal round; report the actual number. If the criterion is not met, report the best found with exact margins; do not lower the bar.",
+  "selected": {
+    "canada": "bias_calendar_atlantic",
+    "brazil": "none"
+  },
+  "canada": {
+    "selected_variant": "bias_calendar_atlantic",
+    "selected_model": "hybrid_bias_calendar_atlantic",
+    "test2024": {
+      "difference_mw": -1.3243928664513747,
+      "ci": [
+        -2.6329547129976234,
+        -0.033621364553846976
+      ],
+      "status": "Exploratory support"
+    },
+    "test2025": {
+      "difference_mw": -1.399279567297926,
+      "ci": [
+        -2.842512098541619,
+        0.05714498282486972
+      ],
+      "status": "Inconclusive"
+    }
+  },
+  "brazil": {
+    "selected_variant": "none",
+    "selected_model": null
+  },
+  "primary_criterion_met": false,
+  "brazil_guardrail_met": true,
+  "ontario_15_19": {
+    "test2024": {
+      "hybrid": 581.1878106196533,
+      "mae_eve_interact": 581.2362718477262,
+      "base": 581.453691399512
+    },
+    "test2025": {
+      "hybrid": 662.1323364093529,
+      "mae_eve_interact": 659.6379737543183,
+      "base": 676.2755636595675
+    }
+  }
+}

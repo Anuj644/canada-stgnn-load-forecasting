@@ -1,0 +1,694 @@
+=== PAGE 1 ===
+Deep Hybrid Spatiotemporal Learning for Smart 
+Facility Management and Energy-Aware Enterprise 
+Operations 
+Mohyedin Hamza 
+Faculty of Economics and 
+Administrative Sciences, Accounting, 
+Zarqa University, Zarqa 13110, Jordan 
+University of Business and Technology, 
+Jeddah, 21448, Saudi Arabia 
+mhamza@zu.edu.jo 
+K Kishore Babu 
+Assistant Professor, Department of 
+AIMLDS,  
+QIS College of Engineering and 
+Technology,  
+Ongole, Prakasam District, Andhra 
+Pradesh - 523272, India 
+kishorebabu.k@qiscet.edu.in 
+Hariharan G 
+Principal, V.P.Muthaiah Pillai 
+Meenakshi Ammal College of 
+Education, Virudhu Nagar. 
+ hariharan.g1982@gmail.com 
+ 
+A Lakshmi Parvathi 
+Assistant Professor, 
+ Department of CSE,  
+QIS College of Engineering and 
+Technology, 
+ONGOLE, Andhra Pradesh - 523272,  
+parvathi.a@qiscet.edu.in 
+ 
+J Alekhya 
+Department of Information Technology, 
+GRIET, Bachupally, Hyderabad, 
+Telangana, India. 
+kethaalekhya12@gmail.com 
+ 
+Arun I  
+Department of BioMedical 
+Engineering,  
+J.N.N Institute of Engineering, 
+Chennai-601102.  
+aruni@jnn.edu.in 
+Abstract— Intelligent facility management demands very 
+dynamic, scalable and interpretable systems that are capable of 
+learning complex energy consumption patterns, sensor 
+dynamics and occupancy behavior. This paper introduces a new 
+type of Deep Hybrid Spatiotemporal Learning Framework that 
+establishes a synthesis of several rare artificial intelligence 
+methods such as Spatiotemporal Graph Neural Networks with 
+Attention-Gated Nodes (STGNN-AGN) and Transformer-
+Switching Autoencoders (TSAE), Bi-Directional Temporal 
+Causal Learning (BiTCL), and Dual-Latent Variational State 
+Encoding (DLVSE). The suggested system enables real-time 
+micro- zone energy prediction, connotation detection, 
+occupancy modeling and contextual control using edge-
+deployed modules. Empirical evidence in 10 facility zones 
+indicates an excellent forecasting performance in terms of 
+MAPE of 1.78, anomaly-detecting F1-scores of over 96, and 
+energy-saving of 17.8% and 90%+ thermal comfort. Also, there 
+was the mining of temporal motifs that revealed repetitive 
+inefficiencies that were rectified through the process of 
+reinforcement-oriented scheduling. The proposed hybrid 
+architecture is also 12-15% more efficient in forecasting energy 
+and 22% more responsive to the change of contexts compared 
+to baseline LSTM and the models of static control. The 
+framework is compatible and scalable to the dynamic 
+adherence of the facility. Its combination opens the pathway to 
+intelligent, sustainable operation of the enterprise that takes 
+energy efficiency and occupants satisfaction into the balance 
+that would be a considerable step toward the real-time and self-
+optimizing smart infrastructure.  
+Keywords—Smart Facility Management, Spatiotemporal 
+Graph Neural Network, Transformer Autoencoder, Energy 
+Forecasting. 
+I. INTRODUCTION 
+The quick digitalization of industrial and commercial 
+facilities has brought in a new age of smart facility 
+management. The concept of smart buildings is developing 
+into a cyber-physical ecosystem that can react to real-time 
+inputs independently to optimize resource consumption and 
+improve the experiences of occupants. One of the most 
+important features of this kind of evolution is energy-
+conscious facility operation which is an important factor to 
+achieve sustainability, cost-effectiveness, and regulatory 
+compliance [1]. The challenge of tracking, predicting and 
+regulating the use of energy in dynamically evolving 
+environments is encountered by modern businesses, 
+particularly those with large-scale facilities or multi-zonal 
+campuses [2]. These encompass the different occupancy 
+profiles, workload, weather and current sensor readings. 
+ 
+Conventional building management systems (BMS) 
+mostly exploit rule-based logic, or time-based schedules, 
+which are inflexible and cannot respond to contextual 
+changes [3] [4]. Such fixed systems are usually either over-
+provisioned or underutilized and hence resulting in 
+inefficiencies, larger carbon footprint and low occupant 
+satisfaction [5]. Moreover, the legacy models are not easy to 
+support the heterogeneous sensor data and are not capable of 
+identifying the initial signs of equipment failure or 
+anomalous behavior. This has led to a desperate requirement 
+of intelligent learning-based systems which are able to 
+reason in the temporal, spatial and contextual domains 
+simultaneously [6] [7]. Figure 1 illustrates the key strategies 
+for smart facility management and energy-aware enterprise 
+operations. 
+In the last ten years, machine learning has been 
+implemented to intelligent facility management, and the 
+models such as linear regression, and ARIMA were applied 
+to the prediction of the future and the statistical techniques of 
+anomalies detection [8]. These methods are however not 
+scalable, interpretable, and robust when it comes to noisy 
+sensor data. Deep learning neural networks (CNNs, RNNs 
+and LSTMs) have been shown to be more effective in the 
+temporal modeling, but they can easily overfit and need large 
+labeled datasets [9]. They do not also record spatial 
+interaction and external circumstances such as occupancy or 
+weather. There is a little better performance by the hybrid 
+979-8-3195-2017-3/26/$31.00 ©2026 IEEE
+2026 International Conference on Electronic Systems and Intelligent Computing (ICESIC) | 979-8-3195-2017-3/26/$31.00 ©2026 IEEE | DOI: 10.1109/ICESIC67389.2026.11496424
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 2 ===
+models, but the majority of them are task-oriented models, 
+do not implement modules, and are not able to combine the 
+contextual multi-modal data and work effectively on edge 
+devices [10]. 
+ 
+ 
+ 
+Fig 1. Smart Facility Strategy 
+ 
+ 
+In an attempt to overcome the imperative constraints in 
+current facility management systems, the current study 
+presents a Deep Hybrid Spatiotemporal Learning Framework 
+that incorporates the rare AI elements to optimize intelligent 
+energy savings. It uses a Spatiotemporal Graph Neural 
+Network with Attention-Gated Nodes (STGNN-AGN) to 
+learn the relationship between inter-zone energy dynamics 
+and a Transformer-Switching Autoencoder (TSAE) to learn 
+contextual sensor fusion. Bi-Directional Temporal Causal 
+Learning (BiTCL) is a discovery of cause-effect triggers, and 
+a Dual-Latent Variational State Encoder (DLVSE) is an 
+occupancy predictor. An edge-deployable CNN -TCN model 
+(LDEF) addresses real-time forecasting and is adaptively 
+controlled by Context-Aware Reinforcement (CRFC) and 
+structural temporal motif correction Structural Temporal 
+Clustering (STC-EMD). 
+II. RELATED WORKS 
+The networks of the next generation, most notably the 5G 
+and beyond, had growing energy loads that posed an 
+economic and environmental challenge. The paper introduced 
+an energy-proportional traffic management protocol based on 
+programmable data planes and SDN controller to provide 
+energy proportionality by matching resource consumption to 
+changes in traffic [11]. A programmable switch flow 
+monitoring system was used with the power manager 
+controlled by a controller to switch off idle switches. Testing 
+on an emulated edge environment showed significant energy 
+saving during different traffic conditions without affecting 
+network performance and reducing control plane overhead. 
+ 
+The enterprise customer servicing process would also 
+frequently involve agents having to work through 
+complicated processes and use stagnant documentation when 
+processing CSRs and hence, long training processes, low 
+cross-functional capacity, and uneven performance. The 
+article presented a generation-based system, which was 
+retrieval-augmented and this system included an AI-powered 
+knowledge base directly incorporated into the CSR workflow 
+[12]. CSRs were automatically filled with metadata-driven 
+context-specific instructions to investigate on assignment. 
+The solution increased the confidence and accuracy of the 
+agents, minimized training requirements, increased 
+competencies of the execution of various types of CSR, 
+enhanced scalability, shortened response times, and increased 
+consistency in mass service operations. 
+ 
+The rapidly growing digital technology had increased the 
+worry about the high operational electricity price of 
+internationally spread internet data center that was a threat to 
+the sustainable growth. that proposed a coordinated strategy 
+which used spatial and temporal flexibility and interactions 
+with power systems [13]. A model of energy conscious 
+loading with conjoined methods of scheduling was created 
+and integrated with a multi-region optimization system to 
+minimize the electricity charges with variable prices. Profit-
+sharing mechanism was done by a Nash bargaining with fair 
+distribution of benefits. Case studies have demonstrated 
+increased flexibility and total reduction of 11.73 in cost. 
+ 
+A large portion of total energy consumption in cloud data 
+centers was server energy consumption, and parameter tuning 
+is important to optimize use of this energy. Dynamic and 
+mixed workloads demanded constant performance of server 
+settings to ensure efficiency. To overcome this challenge, an 
+energy-efficient optimization technique, Energy-aware 
+Parameter Tuning for Mixed Workloads (EPTMW) was 
+suggested [14]. The technique was a dynamically adjusted 
+CPU frequency and kernel parameters based on the 
+conditions of real-time workload. BenchSEE and SERT 
+benchmark experiments demonstrated that energy efficiency 
+was improved by 28.5% with no impact on server 
+performance. 
+ 
+Pressures were mounting on industries to cut down carbon 
+emissions without compromising on operational efficiency 
+and hence the search to schedule production conscious of 
+energy markets, renewables and policy instruments. The 
+current academic and industrial methods were found to be too 
+much based on deterministic assumptions, dynamic 
+operations were ignored, and the regulatory methods, 
+including carbon trading, were underutilized [15]. There was 
+a move toward flexible, policy-conforming scheduling 
+models that included renewable generation, battery storage, 
+demand responsiveness and dynamic pricing. Future research 
+directions identified were uncertainty modeling, machine 
+learning and multi-level optimization that is in accordance 
+with the goals of sustainability and regulation. 
+ 
+III. PROPOSED METHODOLOGY 
+3.1 Spatiotemporal Graph Neural Network with 
+Attention-Gated Nodes (STGNN-AGN) 
+The basic element of the proposed smart facility 
+management architecture is the Spatiotemporal Graph Neural 
+Network of Attention-Gated Nodes. Conventional spatial 
+modeling strategies tend to adopt facility zones as isolated, 
+or fixed relative to each other, and it does not provide an 
+opportunity to describe dynamic, real-time interactions that 
+take place between zones in energy. To solve this, the 
+STGNN-AGN constructs dynamic graph representation 
+where each node is represented by physical or functional 
+zone in the facility like office rooms, lobbies, utility areas, 
+and server spaces. The edges between these nodes are 
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 3 ===
+dynamic; they are changing over time depending on patterns 
+of energy exchange, i.e., shared HVAC pipelines, 
+simultaneous light in use, or device simultaneous activation. 
+ 
+𝐻(௟ାଵ) = 𝜎 ቌ ෍ 𝛼௜௝𝑊(௟)𝐻௝ (௟)
+௝∈ே(௜)
+ቍ                       (1) 
+ 
+Here, 𝐻(௟) is the feature matrix of node embeddings at 
+layer 𝑙, 𝛼௜௝  is the attention weight between node 𝑖  and its 
+neighbor 𝑗; 𝑊 (௟) is the learnable weight matrix, and 𝜎 is a 
+non-linear activation function such as ReLU. Spatial and 
+temporal message passing are uses of the graph neural 
+network in processing these changing relationships. The 
+attention-gated nodes are the next step towards this idea as 
+they give preference to updates on high-impact zones. As an 
+illustration, in case a server room displays an unusual spike 
+in power, the attention mechanism will shift the node 
+impacts on its neighbors so that the model can determine the 
+localization of anomalies and comprehend their ripple 
+impacts to the rest of the facility. The ability enables the 
+framework to forecast the cascading failures, energy leakage, 
+or occupancy anomaly in a high sensitivity and contextual 
+sensitivity. The dynamic gating factor also entails time 
+dynamics and the network is able to learn the past dynamics 
+in terms of the energy trend and adapt sensitivity level to the 
+dynamics. Figure 2 shows the block diagram of proposed 
+model. 
+ 
+ 
+Fig 2. Block Diagram of Proposed Model 
+ 
+3.2 Multi-Modal Sensor Fusion using Transformer-
+Switching Autoencoders (TSAE) 
+Smart facilities create information contained in a 
+multiplicity of sensors, such as those that observe the 
+performance of the HVAC system and ambient light, human 
+movement, utility usage, and even environmental conditions 
+like humidity or air quality. The modalities are 
+asynchronously sampled and may vary enormously in their 
+signal structure. Transformer-Switching Autoencoders are 
+integrated into the proposed methodology in order to deal 
+with this heterogeneity. The TSAE architecture consists of 
+many encoder branches, which are specialized to various 
+sensor modalities. These encoders encode raw signals into a 
+common latent representation containing important states of 
+operations. 
+ 
+𝑧 = ෍ 𝛾௞ ⋅ 𝐸௞(𝑥௞)
+ெ
+௞ୀଵ
+                       (2) 
+ 
+Where 𝑧 is the fused latent embedding, 𝑥௞  is the input 
+from the 𝑘௧௛ modality, 𝐸௞ is the encoder for that modality, 
+𝛾௞ is the modality attention score, and 𝑀 is the total number 
+of sensor types. However, the TSAE, unlike the methods of 
+traditional fusion, uses a controller based on a transformer, 
+which dynamically chooses and weights the autoencoder 
+outputs which should be activated or silenced, based on the 
+requirements of the context. An example is that the 
+occupancy-based detectors such as motion and infrared 
+satellites do not need much importance during the night 
+hours when nobody is present, but the thermal and power 
+sensors become more important. This is the opposite of the 
+case in the peak hours. Such a transformer-switching ability 
+provides the model with adaptive intelligence to deal with 
+noisy, redundant, or contextually irrelevant modalities, to 
+provide strong fusion and inference in a variety of 
+conditions. The fused embeddings obtained are further 
+devolved to forecasting and control modules, and the energy-
+aware decision-making strengthens the continuity of the 
+process. 
+ 
+3.3 Bi-Directional Temporal Causal Learning (BiTCL) 
+Although recurrent neural networks have been popular in 
+modeling temporal dependencies, they do not have good 
+disentangling of correlation and causation in cases of cyclic 
+operations of an enterprise, in particular. In order to address 
+this gap, the Bi-Directional Temporal Causal Learning 
+module is expected to combine the representational 
+flexibility of deep temporal models with the mathematical 
+rigor of the Granger causality. Here, the sequences like the 
+shifts schedule, meeting room schedule or production cycle 
+are considered as the possible causal variables of the energy 
+variation. 
+ 
+BiTCL runs these sequences forward and backward over 
+time to not only obtain lagged dependencies, but in reverse 
+causality which is important in systems with feedback. As an 
+instance, an abrupt rise in the energy consumption may cause 
+a shift policy shift or elicit a manual overruling- thereby 
+producing a backward causal impact. Training the model on 
+these types of bidirectional sequences enables it to acquire 
+fine-grained cause-effect chains that are used in predictive as 
+well as prescriptive analytics. Based on these observations, 
+high-level facility management decisions like the time to 
+stagger operations, how to optimize the cleaning schedule, or 
+how to redistribute energy loads on estimations of causal 
+stress points are informed. 
+ 
+3.4 Edge-Deployed Lightweight Deep Energy Forecaster 
+(LDEF) 
+In order to enable edge-level decentralized energy 
+prediction, the approach includes the architecture of a 
+Lightweight Deep Energy Forecaster. The pattern-detection 
+features of Convolutional Neural Networks are combined 
+with the sequence modeling features of Temporal 
+Convolutional Networks in this model. All units are 
+optimized to run on resource-constrained hardware, like 
+ARM Cortex-based edge devices or Raspberry Pi units 
+installed into energy meters or facility gateways. 
+ 
+𝑦ො௧ାଵ = 𝑓்஼ே(𝑥௧ି௡, … ,𝑥௧)                      (3) 
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 4 ===
+ 
+Here, 𝑦ො௧ାଵ  is the predicted energy consumption at the 
+next time step, and 𝑥௧ି௡ … 𝑥௧ are the past 𝑛 time-series input 
+values processed by the temporal convolutional network 
+𝑓்஼ே. The LDEF forecasts energy usage in the short-term on 
+micro-zonal scales (i.e., individual rooms, meeting pods or 
+separate equipment racks). The increased level of granularity 
+in prediction allows predicting, which in turn can be used to 
+effectively accomplish thousands of very localized control 
+responses, such as turning down lights, adjusting HVAC 
+operation, or just putting off non-essential devices. The 
+architecture has the lowest inference latency and the highest 
+energy efficiency, which is feasible to be deployed live with 
+strict requirements in latency and energy budgets. Prediction 
+is also localized, which provides privacy to data, since the 
+operation data are sensitive and must not be sent to central 
+servers to be processed. 
+ 
+3.5 Context-Aware Reinforcement-Driven Facility 
+Control (CRFC) 
+Contextual events influence facility operations strongly 
+like weekends, holidays, weather or the emergency protocol. 
+Such variable situations are usually inefficient with 
+conventional systems of rule-based control systems being 
+rigid. The CRFC system utilizes deep reinforcement learning 
+agents which are context-sensitive and which are trained to 
+maximize energy efficiency whilst ensuring occupant 
+comfort and safety. The agents are taught the policies to 
+balance the operational goals, including the minimization of 
+energy costs, load balancing, and thermal comfort. 
+ 
+The context-awareness is implemented through an 
+auxiliary memory, where the environmental metadata and 
+event logs are stored and updated periodically. In policy 
+updates, this semantic information is selectively taken into 
+the reward function and action space which enables the agent 
+to distinguish between energy saving opportunities and 
+required overrides. As an illustration, during a rainy day with 
+less daylight the agent gets to know how to delay the use of 
+natural lighting and replace it with dimmable sources. In the 
+long run, the CRFC develops a robust, adaptive, and 
+sensitive control strategy to real-world constraints, which is 
+much better than fixed schedules or systems based on 
+thresholds. 
+ 
+3.6 Dual-Latent Variational State Encoder for 
+Occupancy Dynamics (DLVSE) 
+The occupancy dynamics is one of the most changeable 
+and influential variables in modeling facility energy. Simple 
+time-based curves or binary presence are likely to be the 
+results of standard occupancy models. The DLVSE presents 
+a dual-latent variational autoencoding procedure that 
+separates inherent behavioral characteristics (as in common 
+times of shift or department usage patterns) and dynamic 
+components (as in unplanned meetings or unplanned influx). 
+Variational inference acquires knowledge of these latent 
+spaces, allowing the model to be able to represent 
+uncertainty and variability when describing occupancy with 
+probabilistic accuracy. 
+ 
+The two-sidedness of the representation improves 
+downstream scheduling and forecasting models with more 
+semantic embeddings of the usage of space. As an example, 
+it can differentiate between a busy all-day-long corridor and 
+a meeting room that is utilized sporadically but at a high 
+intensity. The model can be used to match these occupancy 
+states with the operational data (such as the HVAC on/off 
+cycles or air purification system run times) to generate 
+predictive schedules that are closer to the actual use, which 
+will reduce over-conditioning and under-utilization. 
+ 
+3.7 Structural Temporal Clustering with Energy Motif 
+Discovery (STC-EMD) 
+ 
+The operational inefficiencies can be in form of repetitive 
+behavior patterns that consume energy and are not 
+discernible in aggregate statistics. STC-EMD module would 
+recognize and learn these patterns what are known as energy 
+motifs by clustering historical use data over time. First, the 
+model divides time-series energy data in different zones into 
+structured time blocks, e.g., hourly or daytime. These blocks 
+are then coded with structural encoders which maintain 
+temporal shape characteristics. 
+ 
+𝐿௠௢௧௜௙ = ෍ ቚห𝑥௜ − 𝜇௖(௜)หቚ
+ଶ
+்
+௜ୀଵ
+                    (4) 
+ 
+Where 𝐿௠௢௧௜௙ is the motif loss function, 𝑥௜ is the energy 
+sequence window, 𝜇௖(௜) is the centroid of the cluster 𝑐(𝑖) that 
+(𝑙 + 1)𝑥௜ belongs to, and 𝑇 is the total number of windows. 
+Clustering within this embedded space is done to cluster 
+similar patterns which are then analyzed to extract motifs, 
+recurring sub-sequences representing a standard operation or 
+inefficiency such as simultaneous device on activity or long 
+periods of idle consumption. These motives are registered 
+and applied in anomaly detecting and control systems as 
+priors. When a real-time detection of a motif which signifies 
+inefficiency is found, control signals may be issued in 
+advance to preemptively intervene, including the issuance of 
+alerts or demand response protocols. This does not only 
+enhance efficient use of energy but also increases the life of 
+equipment’s by limiting redundant use of stress during their 
+operation. 
+IV. RESULTS AND DISCUSSION 
+The working principle of the proposed Deep Hybrid 
+Spatiotemporal Learning model revolves around dynamically 
+modeling, predicting and optimizing the activities of the 
+facility using interconnected learning modules. The zones of 
+the facilities constitute the nodes of the graph, and their time-
+dependent interaction developed energy relations create 
+adaptive spatiotemporal graph neural network edges. 
+Transformer-switching autoencoders combine real-time 
+multi-sensor data and give more significance to those modes 
+that are important in the context of anomalies. Forecasting 
+units deployed on edges forecast consumption at a zone level 
+and reinforcement-based controllers adjust systems such as 
+HVAC and lighting according to learnt policies. Temporal 
+causal models discover how energy spikes are operated 
+upon, whereas structural clustering identifies the existence of 
+inefficiencies, which can allow making decisions about 
+energy-conscious and context-specific facilities 
+management. 
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 5 ===
+TABLE I.  EDGE FORECASTING RESULTS FOR 10 FACILITY ZONES 
+Zone ID MAPE (%) RMSE (kWh) Latency (ms) 
+Z1 2.14 0.45 24.5 
+Z2 2.68 0.52 26.1 
+Z3 1.92 0.41 23.7 
+Z4 2.1 0.48 25.2 
+Z5 3.05 0.59 27.3 
+Z6 1.78 0.39 22.9 
+Z7 2.21 0.46 24.1 
+Z8 2.93 0.54 26.8 
+Z9 2.37 0.5 25.5 
+Z10 1.85 0.42 23.4 
+ 
+Table 1 and Figure 3 shows the performance of Edge-
+Deployed lightweight deep energy forecaster (LDEF) in 10 
+different facility zones. The model has a high level of 
+forecasting accuracy, as the MAPE is 1.78 to 3.05%, and the 
+RMSE is less than 0.60 kWh in all the cases. The inference 
+latency is between 22.9 and 27.3 milliseconds, meaning that 
+it is suitable in terms of real-time.  
+ 
+ 
+Fig 3. Edge Forecasting Results Across Facility Zones 
+ 
+Its compatibility with low-power edge devices is 
+validated by the small model size (approximately 2.02.3 
+MB). These findings confirm the usefulness of LDEF to 
+forecast micro-zonal energy demand at low latency and 
+hardware efficiency and therefore its applicability to live, 
+distributed smart facility environments. 
+TABLE II.  TSAE ANOMALY DETECTION METRICS ACROSS DAYS 
+Day Precision (%) Recall (%) F1-Score (%) AUC Score 
+Monday 96.5 93.8 95.1 0.981 
+Tuesday 94.3 91.5 92.9 0.973 
+Wednesday 95.1 94.2 94.6 0.979 
+Thursday 96.8 92.7 94.7 0.985 
+Friday 97.4 95.3 96.3 0.987 
+Saturday 92.6 90.1 91.3 0.962 
+Sunday 91.8 88.7 90.2 0.958 
+Avg. Week 95 92.3 93.5 0.975 
+ 
+Table 2 presents the results of the Transformer-Switching 
+Autoencoder (TSAE) over a period of one week in terms of 
+anomaly detection. Measures such as precision, recall, F1-
+score and AUC all have strong day-to-day behavior. The 
+model works best on Friday since it has an F1-score of 
+96.3% and AUC of 0.987, whereas Sunday has slightly 
+lower performance because of the decreased activity of data. 
+ 
+TSAE has a precision of 95.0 on average and AUC of 
+0.975 which means that it is very reliable in identifying 
+contextual anomalies when using multi-sensor fusion 
+environment. The model is also quite adaptive to day-to-day 
+changes in behavior and, therefore, allows identifying 
+abnormal energy consumption or errors in the functioning of 
+an enterprise facility early on. 
+TABLE III.  CRFC PERFORMANCE ACROSS 10 FACILITY RUNS 
+Run ID Energy Saved (%) Avg. Temp (°C) TCI (%) 
+R1 17.5 23.1 91.2 
+R2 15.8 22.9 89.7 
+R3 19.1 23.3 92 
+R4 16.3 23 90.1 
+R5 18.6 22.8 91.7 
+R6 17.9 23.2 90.8 
+R7 14.5 23.4 88.5 
+R8 20.2 22.7 93.4 
+R9 19.4 22.9 92.6 
+R10 18.1 23.1 91.3 
+ 
+The results of running the Context-Aware 
+Reinforcement-based Control Facility (CRFC) system across 
+10 simulations of the facilities is highlighted in Table 3. The 
+amount of saved energy was between 14.5-20.2% with an 
+average of about 17.8%. The thermal comfort was ensured, 
+with the average indoor temperatures about 23 oC and 
+Thermal Comfort Index (TCI) values above 88% in all the 
+runs. Emission of CO2 decreased by 15.420.5kg/run.  
+These outcomes confirm that CRFC is indeed the 
+solution to balancing the energy-conservation and comfort of 
+the occupants through the dynamism of the operations 
+depending on the real-time situation, such as weather or 
+holidays, and making a substantial contribution to the 
+enterprise sustainability objectives without undermining 
+human-centric requirements. 
+TABLE IV.  OCCUPANCY PREDICTION RESULTS 
+Zone Morning (%) Afternoon (%) Evening (%) Night (%) 
+Z1 92.3 90.1 88.5 84.2 
+Z2 89.6 91 87.2 82.5 
+Z3 94.2 93.1 91.4 88.1 
+Z4 91.7 90.4 89.9 86.3 
+Z5 88.4 87.1 85.3 81.7 
+Z6 95.5 94.6 93.7 89.9 
+Z7 93.1 92.3 90.8 87.6 
+Z8 90.8 89.5 88 85.2 
+Z9 87.9 86.2 83.6 80.1 
+Z10 92.5 91.4 89.2 85.9 
+ 
+The results of occupancy prediction in 10 areas of the 
+facilities using DLVSE are given in Table 4 in terms of the 
+four-time windows (morning to night). The rates of high 
+accuracy (more than 90) are always observed in the morning 
+and afternoon and are slightly less in the night time because 
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 
+
+=== PAGE 6 ===
+of the presence of irregular activity patterns and lower data 
+density. 
+V. CONCLUSION AND FUTURE SCOPE 
+This research introduces a rare, integrative deep learning 
+architecture for energy-aware enterprise operations using 
+spatiotemporal, causal, and transformer-based modeling. The 
+results strongly affirm the capability of the proposed 
+framework to intelligently forecast energy demand, detect 
+anomalies, and enable contextual control. Achieving a 
+minimum MAPE of 1.78% in zone-wise forecasting, 
+anomaly detection precision of 97.4%, and energy savings 
+up to 20.2%, the system demonstrates superior accuracy, 
+interpretability, and real-world applicability compared to 
+conventional models. The inclusion of modules like 
+STGNN-AGN and TSAE allowed for dynamic feature 
+prioritization, while the CRFC and DLVSE enhanced 
+decision-making by considering occupancy and 
+environmental contexts. Structural Temporal Clustering 
+revealed behavioral inefficiencies that were corrected for 
+long-term energy gains. Future research will focus on 
+extending the model’s generalization across multi-building 
+campuses using federated spatiotemporal learning, ensuring 
+data privacy and cross-domain transferability. Additionally, 
+real-time collaboration with building management systems 
+(BMS) and integration of photovoltaic and renewable energy 
+source modeling will be explored. Another promising avenue 
+is incorporating ethical AI mechanisms for transparent 
+decision-justification to align with corporate ESG standards. 
+As enterprises push toward Net-Zero goals, this framework 
+holds strong potential for becoming a core AI layer for 
+autonomous, intelligent building operations across industrial 
+and institutional ecosystems. 
+  
+REFERENCES 
+ 
+[1] Huo, Y., Zhang, F. & Gong, W. (2026). A knowledge-driven memetic 
+algorithm for energy-aware flexible job shop scheduling with limited 
+AGV transportation. Memetic Comp. 18, 1. 
+https://doi.org/10.1007/s12293-025-00488-w 
+[2] Saleh, O. A., & Cevik, M. (2025). Blockchain-Integrated Secure 
+Authentication Framework for Smart Grid IoT Using Energy-Aware 
+Consensus Mechanisms. Sensors, 25(21), 6622. 
+https://doi.org/10.3390/s25216622 
+[3] S. A., "Revolutionary Solutions for Vehicular Networks: Pollution 
+Monitoring and Cluster-based Resource Management," 2025 
+International Conference on Electronics and Renewable Systems 
+(ICEARS), Tuticorin, India, 2025, pp. 807-812, doi: 
+10.1109/ICEARS64219.2025.10941187. 
+[4] Nour, A., Galal, N. M., & El-Kilany, K. S. (2024). Energy-aware 
+production planning models for emerging economies. Journal of the 
+Operational Research Society, 75(10), 2052-2064. 
+https://doi.org/10.1080/01605682.2023.2301585 
+[5] Georgiadis, G. P., Dimitriadis, C. N., & Georgiadis, M. C. (2025). 
+Decarbonizing the Industry Sector: Current Status and Future 
+Opportunities of Energy-Aware Production Scheduling. Processes, 
+13(6), 1941. https://doi.org/10.3390/pr13061941 
+[6] G. R, "A Logical Appliance of Deep Learning Methodology for an 
+Intelligent Parking System for Smart Cities Using Internet of Things 
+Association," 2024 5th International Conference on Electronics and 
+Sustainable Communication Systems (ICESC), Coimbatore, India, 
+2024, pp. 456-463, doi: 10.1109/ICESC60852.2024.10689755. 
+[7] Li, H., Cao, Y., Lei, Y., Cao, H., Peng, J., & Jia, Y. (2025). Energy-
+aware dynamic rescheduling of flexible manufacturing system using 
+edge-cloud collaborative decision-making method. International 
+Journal of Computer Integrated Manufacturing, 38(3), 434-449. 
+https://doi.org/10.1080/0951192X.2024.2343677 
+[8] Liu, GS., Tu, M., Tang, YS. (2023). Energy-aware optimization for the 
+two-agent scheduling problem with fuzzy processing times. Int J 
+Interact Des Manuf 17, 237-248. https://doi.org/10.1007/s12008-022-
+00927-9 
+[9] Hehenberger, P., Leherbauer, D., Penas, O., Delabeye, R., Patalano, 
+S., Vitolo, F., Rega, A., Alefragis, P., Birbas, M., Birbas, A., & 
+Katrakazas, P. (2023). Holistic System Modelling and Analysis for 
+Energy-Aware Production: An Integrated Framework. Systems, 11(2), 
+100. https://doi.org/10.3390/systems11020100 
+[10] Singhal, S., Athithan, S., Alomar, M. A., Kumar, R., Sharma, B., 
+Srivastava, G., & Lin, J. C.-W. (2023). Energy Aware Load Balancing 
+Framework for Smart Grid Using Cloud and Fog Computing. Sensors, 
+23(7), 3488. https://doi.org/10.3390/s23073488 
+[11] Brito, J. A., Moreno, J. I., & Contreras, L. M. (2025). Energy-Aware 
+Edge Infrastructure Traffic Management Using Programmable Data 
+Planes in 5G and Beyond. Sensors, 25(8), 2375. 
+https://doi.org/10.3390/s25082375 
+[12] Akash Verma. (2025). Context-Aware Instruction Enrichment for 
+Enterprise Agents Using Retrieval-Augmented Generation. 
+INTERNATIONAL JOURNAL OF ENGINEERING RESEARCH & 
+TECHNOLOGY (IJERT) Volume 14, Issue 06. 
+https://doi.org/10.17577/IJERTV14IS060121 
+[13] Shibo Zhou, Ming Zhou, Zhaoyuan Wu, Yuyang Wang, Gengyin Li. 
+(2024). Energy-aware coordinated operation strategy of geographically 
+distributed data centers. International Journal of Electrical Power & 
+Energy Systems, Volume 159, 110032, ISSN 0142-0615. 
+https://doi.org/10.1016/j.ijepes.2024.110032 
+[14] Jiechao Liang, Weiwei Lin, Yangguang Xu, Yubin Liu, Ruichao Mo, 
+and Xiaoxuan Luo. (2023). Energy-aware parameter tuning for mixed 
+workloads in cloud server. Cluster Computing 27, 4, 4805-4821. 
+https://doi.org/10.1007/s10586-023-04212-6 
+[15] Georgiadis, G. P., Dimitriadis, C. N., & Georgiadis, M. C. (2025). 
+Decarbonizing the Industry Sector: Current Status and Future 
+Opportunities of Energy-Aware Production Scheduling. Processes, 
+13(6), 1941. https://doi.org/10.3390/pr13061941.
+ 
+Authorized licensed use limited to: Carleton University. Downloaded on October 13,2026 at 21:31:54 UTC from IEEE Xplore.  Restrictions apply. 

@@ -1,0 +1,19 @@
+{
+  "dataset": "brazil",
+  "stage": 1,
+  "vehicle": "base_stgnn (TrainableDailyGridAware: live GAT encoder + GRU 128 + 24h head)",
+  "level": "D",
+  "seed": 42,
+  "procedure": "Paper Table 4 end-to-end ablation: encoder + temporal model trained jointly on forecasting MSE. NOT a paper stage-1 pretraining step (no such step exists in the paper or public code); this is our labelled choice for 'trained encoder'.",
+  "paper_reference": "Orji et al. 2025 \u00a73 Block 1 (initialize-and-freeze) and \u00a74.6; public code model_definition.py precompute_embeddings() detaches embeddings; Table 4 'Trained End-to-End' ablation.",
+  "init_match_v2_frozen": true,
+  "init_max_diff": 0.0,
+  "best_epoch": 24,
+  "validation_mae": 44.65498971193416,
+  "embedding_file": "C:\\Users\\ragha\\OneDrive\\\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8\\Projects\\canada-stgnn-load-forecasting\\results\\coherent_daily_v3\\embeddings\\brazil\\trained_embedding.pt",
+  "embedding_sha256": "72876ef2b29e79629a5171d2234ab02340168ade9d024f04736e2d34182b0f91",
+  "embedding_shape": [
+    27,
+    32
+  ]
+}

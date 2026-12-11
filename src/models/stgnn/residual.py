@@ -23,8 +23,35 @@ TIMEZONES = {
 KEY = ["region", "forecast_date", "target_hour"]
 
 
-def build_examples(data, train, regions, *, stats=None, forecast_dates=None):
-    """Build one sample per region and local issue date, with UTC-aligned neighbors."""
+# Generation (weather-correlated) features available in data/processed.
+# Each region populates only its own subset; the rest are NaN and get masked.
+# These are the exogenous channels for P1 (Orji Table 1: generation is part of
+# the rich temporal input). No direct weather (temperature) is in HFED
+# processed data, so generation output is the weather-correlated signal.
+GEN_FEATURES = [
+    "WIND",
+    "SOLAR",
+    "HYDRO",
+    "GAS",
+    "COAL",
+    "DUAL_FUEL",
+    "IMPORT_CABLES",
+    "ON_ISL_WIND",
+]
+
+
+def build_examples(data, train, regions, *, stats=None, forecast_dates=None,
+                   gen_features=None):
+    """Build one sample per region and local issue date, with UTC-aligned neighbors.
+
+    If gen_features is given (a list of column names present in data), those
+    columns are pivoted, per-region normalised (train stats), and appended to
+    the history tensor as extra [value, observed] channel pairs, after the
+    demand [value, observed] pair. The observed mask is per-feature, so a
+    missing generation value is masked, not zero-filled into the loss.
+    When gen_features is None the behaviour is identical to before
+    (history has 2 channels: demand value + demand observed).
+    """
     demand = data.pivot(index="time_utc", columns="region", values="demand_mw")
     demand = demand.reindex(columns=regions).asfreq("h")
     if stats is None:
@@ -35,7 +62,24 @@ def build_examples(data, train, regions, *, stats=None, forecast_dates=None):
     normalized = (demand.to_numpy() - center) / scale
     observed = np.isfinite(normalized)
     values = np.nan_to_num(normalized).astype("float32")
-    history = np.stack([values, observed], axis=-1).astype("float32")
+    channels = [values, observed]
+
+    # --- P1: generation (weather-correlated) channels ---
+    gen_list = list(gen_features) if gen_features else []
+    for col in gen_list:
+        if col not in data.columns:
+            raise ValueError(f"Generation feature {col!r} not in data columns.")
+        g = data.pivot(index="time_utc", columns="region", values=col)
+        g = g.reindex(columns=regions).asfreq("h")
+        gstats = train.groupby("region")[col].agg(["mean", "std"]).reindex(regions)
+        gcenter = np.nan_to_num(gstats["mean"].to_numpy(), nan=0.0)
+        gscale = np.nan_to_num(gstats["std"].to_numpy(), nan=1.0)
+        gscale = np.where(gscale > 0, gscale, 1.0)
+        gnorm = (g.to_numpy() - gcenter) / gscale
+        gobs = np.isfinite(gnorm)
+        gval = np.nan_to_num(gnorm).astype("float32")
+        channels.extend([gval, gobs])
+    history = np.stack(channels, axis=-1).astype("float32")
 
     # Each target has its own calendar. A 23/25-hour DST day has no unique 24-slot grid.
     lookback = np.arange(47, -1, -1)
@@ -116,13 +160,13 @@ def build_examples(data, train, regions, *, stats=None, forecast_dates=None):
 
 
 class ResidualSTGCN(nn.Module):
-    def __init__(self, adjacency, calendar_size):
+    def __init__(self, adjacency, calendar_size, in_channels=2):
         super().__init__()
         self.register_buffer(
             "adjacency", torch.as_tensor(adjacency, dtype=torch.float32)
         )
         self.temporal = nn.Sequential(
-            nn.Conv1d(2, 24, 5, padding=2),
+            nn.Conv1d(in_channels, 24, 5, padding=2),
             nn.GELU(),
             nn.Conv1d(24, 24, 5, padding=2),
             nn.GELU(),
@@ -154,7 +198,8 @@ class ResidualSTGCN(nn.Module):
         return anchor + self.head(combined).squeeze(-1)
 
 
-def fit_graph(adjacency, tensors, train_mask, tune_mask, device, seed, epochs=35):
+def fit_graph(adjacency, tensors, train_mask, tune_mask, device, seed, epochs=35,
+              in_channels=None):
     torch.manual_seed(seed)
     dataset = TensorDataset(*tensors)
     loaders = [
@@ -163,7 +208,11 @@ def fit_graph(adjacency, tensors, train_mask, tune_mask, device, seed, epochs=35
         )
         for mask, shuffle in [(train_mask, True), (tune_mask, False)]
     ]
-    model = ResidualSTGCN(adjacency, tensors[1].shape[-1]).to(device)
+    # in_channels is the history channel count (2 = demand only, more with
+    # generation features). Infer from the sequences tensor when not given.
+    if in_channels is None:
+        in_channels = int(tensors[0].shape[-1])
+    model = ResidualSTGCN(adjacency, tensors[1].shape[-1], in_channels=in_channels).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001)
     loss_fn = nn.SmoothL1Loss(beta=0.25, reduction="sum")
     best = float("inf")

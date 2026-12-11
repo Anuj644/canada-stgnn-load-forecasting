@@ -1,0 +1,50 @@
+{
+  "winner": "dyn_gcn_intertie",
+  "winner_config": {
+    "name": "dyn_gcn_intertie",
+    "dilations": [
+      1,
+      2,
+      4
+    ],
+    "kernel": 3,
+    "width": 64,
+    "gru_hidden": 128,
+    "gru_layers": 1,
+    "temporal": "gru",
+    "fusion": "early",
+    "attention": false,
+    "anchor_mode": "daily",
+    "weekly_lag": false,
+    "roll_stats": false,
+    "eve_interact": true,
+    "head": "shared",
+    "dropout": 0.0,
+    "graph": "frozen",
+    "embedding_source": "frozen",
+    "lr": 0.000211,
+    "weight_decay": 3.62e-05,
+    "loss": "mae",
+    "graph_mode": "dynamic",
+    "mp_layer": "gcn",
+    "mp_adj": "intertie",
+    "mp_layers": 1
+  },
+  "rule": "One variant per component that differs from the v5_arch default; level D, seeds 42/123/456, both datasets; each variant compared to the winner on test periods (seed-mean MAE + paired 95% CI). A component earns its place only if removing it worsens Canada test MAE.",
+  "variants": [
+    {
+      "name": "abl_dyn_gcn_intertie_no_mp",
+      "reset": {
+        "graph_mode": "static"
+      },
+      "what": "Remove message passing entirely (static v5 architecture)"
+    },
+    {
+      "name": "abl_dyn_gcn_intertie_identity_graph",
+      "reset": {
+        "mp_adj": "identity"
+      },
+      "what": "Message passing with identity adjacency (extra MP parameters, no cross-region flow)"
+    }
+  ]
+}

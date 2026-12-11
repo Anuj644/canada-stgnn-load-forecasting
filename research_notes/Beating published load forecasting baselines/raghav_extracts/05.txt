@@ -1,0 +1,1535 @@
+
+PAGE 1
+Grid-Aware Spatio-Temporal Graph Neural Networks for Multi-Horizon
+Load Forecasting
+UGOCHUKWU ORJI, Jheronimus Academy of Data Science (JADS), Tilburg University, The Netherlands
+ÇIÇEK GÜVEN, Department of Cognitive Science and Artificial Intelligence, Tilburg University, The Netherlands
+DAN STOWELL, Department of Cognitive Science and Artificial Intelligence, Tilburg University and Naturalis Biodiversity
+Center, The Netherlands
+Modern power systems are intricate webs of interconnected components that
+must operate in harmony to ensure optimal grid performance. As renewable
+energy penetration increases, accurate short-term load forecasting becomes
+ever more critical for maintaining reliability. We introduce a hybrid Space-
+Then-Time spatio-temporal graph neural network that separates spatial and
+temporal learning into distinct stages. First, a multiscale graph attention
+network encoder transforms the grid topology and operational constraints
+such as line capacity, efficiency, length, and carrier type into rich spatial
+embeddings. These embeddings, combined with dynamic load and exogenous
+features, are then fed into temporal models to predict 1-, 6-, and 24-hour
+horizons. This modular design ensures that the temporal models operate on
+context-aware representations of the system state. We evaluated our method
+using three years of Brazilian state-level electricity data and benchmark it
+against state-of-the-art temporal and joint Space-And-Time baselines. Across
+all horizons, our approach achieves lower error metrics while matching or
+surpassing the baselines in runtime, memory, and parameter efficiency. The
+results show that decoupling spatial and temporal learning, combined with
+grid-aware modeling, improves accuracy and robustness—emphasizing that
+load forecasting is more than just a time series problem.
+CCS Concepts: • Applied computing → Forecasting; • Computing
+methodologies→ Neural networks; Machine learning approaches.
+Additional Key Words and Phrases: Multi-horizon Load Forecasting, Spa-
+tiotemporal Graph Neural Networks, Graph Attention Networks, Grid-aware
+Modeling, Energy Informatics
+1 Introduction
+Modern power systems are complex networks responsible for gen-
+erating, transmitting, distributing, and consuming electricity. A
+central challenge in these systems is maintaining the balance be-
+tween supply and demand, an issue exacerbated by the increasing
+integration of renewable energy sources (RES), such as solar and
+wind. The intermittent and variable nature of RES introduces oper-
+ational uncertainty, necessitating more flexible grid management
+and real-time decision-making capabilities.
+Therefore, accurate demand forecasting becomes increasingly
+critical for effective power planning and grid management. As high-
+lighted in [35, 36], forecast errors can have significant cost implica-
+tions for grid operators and utilities. Given its fundamental role in
+both operational and market decisions, improving the accuracy and
+efficiency of forecasting models is essential.
+Electricity load forecasting spans multiple time horizons, each
+serving distinct operational objectives. Very short-term forecasts
+Authors’ Contact Information: Ugochukwu Orji, Jheronimus Academy of Data
+Science (JADS), Tilburg University, ’s-Hertogenbosch, The Netherlands, u.e.orji@
+tilburguniversity.edu; Çiçek Güven, Department of Cognitive Science and Artificial In-
+telligence, Tilburg University, Tilburg, The Netherlands, c.guven@tilburguniversity.edu;
+Dan Stowell, Department of Cognitive Science and Artificial Intelligence, Tilburg
+University, Tilburg and Naturalis Biodiversity Center, Leiden, The Netherlands,
+d.stowell@tilburguniversity.edu.
+(seconds to minutes) are crucial for emergency control and dis-
+tributed energy resource (DER) optimization. Short-term forecasts
+(minutes to a day ahead) support real-time market operations, power
+plant scheduling, and grid balancing. Medium- and long-term fore-
+casts (days to years) inform unit commitment, maintenance plan-
+ning, infrastructure investment, and strategic system development [12,
+42, 54].
+Short-term load forecasting (STLF) is especially critical for daily
+operations. Within this domain, multi-horizon forecasting has gained
+prominence for its ability to predict load across several future time
+steps simultaneously. This approach is particularly valuable because
+different lead times capture distinct temporal patterns and align with
+specific operational goals, such as enhancing system reliability, opti-
+mizing dispatch strategies, and reducing reserve requirements [16].
+Historically, statistical approaches including ARIMA [11] and ex-
+ponential smoothing [34] were used for load forecasting. These were
+later complemented by machine learning techniques [38]. More re-
+cently, deep learning methods have shown strong performance, par-
+ticularly when incorporating exogenous variables such as weather,
+socioeconomic indicators, and calendar events [5, 6, 19, 43, 47]. How-
+ever, most of these models treat each location independently, failing
+to exploit the spatial correlations inherent in power systems.
+To address this limitation, there has been a growing interest in
+spatio-temporal models such as the spatio-temporal graph neu-
+ral networks (STGNNs), which jointly model temporal dynamics
+and spatial dependencies [ 15, 25, 30, 35]. STGNNs have shown
+strong gains, particularly for disaggregated loads. For example, [39]
+demonstrated that STGNNs outperformed purely temporal models
+in residential-level forecasting by leveraging spatial correlations
+across similar households. However, the same study found that for
+highly aggregated system-wide loads representing broad regional
+consumption, spatial modeling offered limited benefits, likely due
+to the dominance of global signals such as weather and calendar
+events.
+In contrast, at the state level, spatial heterogeneity remains sig-
+nificant due to differences in climate, population distribution, and
+economic activity. Moreover, states are electrically interconnected,
+meaning that changes in demand or generation in one region can
+affect others through power flows. Accurately capturing these in-
+terdependencies is essential for modeling system behavior and im-
+proving forecast reliability. Despite this, many STGNN studies infer
+node connectivity directly from data, often due to limited access to
+real-world grid topology data. Although this data-driven approach
+can be effective, it may overlook critical physical constraints, such
+as transmission capacity, efficiency, etc., reducing the realism and
+applicability of these models in operational settings [26].
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+52
+
+PAGE 2
+In this study, we embed real-world power grid topology and oper-
+ational constraints into STGNN models and systematically compare
+their performance against state-of-the-art forecasting methods for
+aggregated, state-level, multi-horizon short-term load forecasting
+(STLF). By explicitly modeling spatial dependencies and incorporat-
+ing domain-specific edge attributes, our approach seeks to answer
+the central research question: To what extent can STGNNs, enhanced
+with actual grid topology and edge attributes, improve multi-horizon
+load forecasting accuracy compared to leading baselines? This inte-
+gration is intended to produce forecasts that are not only accurate
+but also more reflective of the physical and operational realities of
+modern power systems.
+The rest of the paper is organized as follows; Section 2 presents
+an overview of recent advances in graph-based models for load fore-
+casting, Section 3 describes the data, our proposed approach, and
+experiments, Section 4 presents the experimental results and dis-
+cusses the efficacy of our approach, and finally Section 5 concludes
+with future directions.
+2 Literature Review
+Recent advances in STLF increasingly leverage spatiotemporal mod-
+els that integrate both temporal dependencies and spatial correla-
+tions. In this section, we focus on graph-based neural networks,
+particularly STGNNs, and briefly contrast them with leading tem-
+poral models.
+2.1 Graph-Based Spatio-Temporal Models
+Power grids exhibit rich spatial correlations, for example, neigh-
+boring regions show similar load dynamics due to weather or grid
+interactions [39, 46]. Spatio-temporal models, such as STGNNs, are
+explicitly designed to model these interdependencies, combining
+temporal processing with graph neural network layers that encode
+spatial/topological structures.
+Graph Neural Networks (GNNs). GNNs extend deep learning to
+graph-structured data. In the context of power systems, nodes could
+represent substations or regions, while edges encode physical re-
+lationships like grid lines. Figure 1 illustrates the neighborhood
+aggregation principle in GNNs where nodes aggregate information
+from their neighbors to update their representations.
+Fig. 1. Neighborhood Aggregation in GNNs [27].
+At layer𝑙, this is defined as:
+ℎ(𝑙+1) 𝑖 =𝜎 ( Agg ({ 𝑊(𝑙)ℎ(𝑙) 𝑗 : 𝑗∈𝑁(𝑖)∪{ 𝑖} })) (1)
+whereℎ(𝑙) 𝑖 denotes the embedding of node𝑖 at layer𝑙,N(𝑖) is the
+set of neighbors of node𝑖, and𝑊(𝑙) is a learnable weight matrix for
+layer𝑙, applied to each neighbor’s embedding before aggregation
+Agg (e.g., sum, mean, or max). Finally, the result is passed through
+a non-linear activation function 𝜎(·), such as ReLU, to introduce
+non-linearity into the model.
+Spectral- and spatial-based GNNs: GNNs can be broadly catego-
+rized into spectral or spatial-based [10, 21]. Spectral-based GNNs,
+such as Graph Convolutional Networks (GCNs), apply filters in the
+Fourier domain [ 9, 28, 51], leveraging the normalized adjacency
+matrix ˆ𝐴 to update node embeddings:
+𝐻(𝑙+1) =𝜎( ˆ𝐴𝐻(𝑙)𝑊(𝑙)) (2)
+where𝐻(𝑙) is the feature matrix at layer 𝑙,𝑊(𝑙) is the weight
+matrix, and𝜎 is the activation function. GCNs are effective for tasks
+requiring localized information aggregation [33, 36].
+Spatial-based GNNs, such as Graph Attention Networks (GATs),
+use attention mechanisms to assign importance to neighboring
+nodes during aggregation [20, 45]. The attention coefficient𝛼𝑖𝑗 is
+computed as:
+𝛼𝑖𝑗 = exp(𝜎(𝑎𝑇[𝑊ℎ𝑖||𝑊ℎ𝑗])) /√︄ummationtext.
+𝑘∈𝑁(𝑖) exp(𝜎(𝑎𝑇[𝑊ℎ𝑖||𝑊ℎ𝑘])) (3)
+where𝛼𝑖𝑗 is the normalized attention coefficient between nodes𝑖
+and𝑗,ℎ𝑖 andℎ𝑗 are the input features of nodes𝑖 and𝑗,𝑊 is a shared
+learnable weight matrix,𝑎 is a learnable attention vector,|| denotes
+concatenation,N(𝑖) is the set of neighbors of node 𝑖, and𝜎(·) is
+a non-linear activation function, typically LeakyReLU. Multi-head
+attention refines this process further, enhancing robustness [23].
+Unlike GCNs, which apply fixed spectral filters and treat all neigh-
+bors equally via the normalized adjacency matrix (Eq.(2)), GATs com-
+putes learnable, edge-specific attention coefficients (Eq. (3)). This
+enables importance-aware aggregation, where the influence of each
+neighbor is learned and can optionally be conditioned on their edge
+attributes. As a result, GATs produce richer, context-sensitive em-
+beddings that are better suited for modeling the heterogeneous and
+dynamic nature of power-grid interactions.
+Spatio-Temporal Graph Neural Networks (STGNNs) for Load Fore-
+casting. To effectively model spatial and temporal dependencies
+together, STGNNs have emerged as a powerful class of models. By
+integrating the graph-like representations of the power grid with
+temporal models, STGNNs enable accurate and consistent load fore-
+casting across both space and time [39, 58]. STGNNs adopt one of
+two architectural paradigms [18] as illustrated in Figure 2
+• Space-then-Time (STT): Apply GNNs for spatial processing
+before temporal modeling or vice versa.
+• Space-and-Time (S&T): Learn spatio-temporal patterns jointly
+in integrated blocks.
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+53
+
+PAGE 3
+Fig. 2. STGNN Architectural Paradigms
+Several influential models within the STGNN paradigm illustrate
+the evolving strategies for capturing complex spatiotemporal dy-
+namics in forecasting tasks. Here, we discuss two representative
+approaches:
+Diffusion Convolutional Recurrent Neural Network (DCRNN).DCRNN
+combines diffusion-based graph convolutions with Gated Recur-
+rent Units (GRUs) in an encoder–decoder architecture to jointly
+model spatial and temporal dependencies in graph-structured time
+series data [32, 41]. Spatial dependencies are captured using bidirec-
+tional diffusion convolutions, which simulate the flow of informa-
+tion across nodes defined by powers of the normalized adjacency
+matrix. These spatial representations are then passed to GRU cells,
+which model temporal dependencies over historical time series. The
+encoder processes past time steps by iteratively integrating spatial
+and temporal features, while the decoder generates future forecasts
+autoregressively. This tightly coupled architecture allows DCRNN
+to effectively capture complex spatiotemporal patterns, making it
+particularly suitable for traffic and energy forecasting tasks.
+Despite its strengths, DCRNN treats all edges of the same hop
+count uniformly, ignoring heterogeneity in edge attributes, which
+is critical in domains like power systems. This limits its adaptability
+to dynamic edge conditions and reduces its applicability in the real
+world. Moreover, its autoregressive decoder can suffer from error
+accumulation over longer horizons, particularly in non-stationary
+settings [31].
+Graph WaveNet. Graph WaveNet enhances spatiotemporal model-
+ing by jointly learning an adaptive adjacency matrix and employing
+dilated causal convolutions to capture long-range temporal depen-
+dencies [35, 49]. Unlike DCRNN’s reliance on predefined structure,
+the learned adjacency of Graph WaveNet allows it to uncover la-
+tent spatial relationships beyond the physical topology. Spatial and
+temporal operations are interleaved within spatiotemporal blocks,
+enabling rich, end-to-end learning of complex interactions.
+However, this added flexibility introduces greater challenges in ar-
+chitectural complexity and interpretability [49]. Like DCRNN, Graph
+WaveNet also struggles with edge heterogeneity, as the learned ad-
+jacency encodes uniform scalar weights and overlooks explicit edge
+attributes. This lack of physical grounding can limit generalizabil-
+ity in domains like energy systems, where edge properties could
+significantly influence system behavior.
+These limitations underscore broader challenges common to
+many STGNN architectures. While originally developed for traf-
+fic forecasting, STGNNs are now increasingly applied to STLF,
+particularly when high-resolution and fine-grained data are avail-
+able [17, 39, 53]. Although these models often deliver improved
+accuracy, they also introduce considerable complexity. Graph con-
+struction is a critical design choice—suboptimal structures can de-
+grade performance, and fully learnable graphs risk overfitting when
+data is limited [57]. Furthermore, STGNNs typically require com-
+plete temporally aligned graph features and are sensitive to changes
+in the underlying topology [52]. Computational costs also increase
+with graph size and sequence length, particularly in multi-graph
+settings [24, 26]. Moreover, many STGNNs are designed for specific
+network configurations, limiting their generalizability and often
+necessitating retraining when applied to new systems [56].
+Despite these challenges, STGNNs remain a promising solution
+for multi-location load forecasting, and their cross-domain adap-
+tation from traffic systems highlights the versatility and growing
+relevance of spatiotemporal learning in energy applications.
+2.2 Comparison with Temporal-only Models
+Temporal models such as Long Short-Term Memory (LSTM) [29],
+Gated Recurrent Units (GRUs), Transformers [44, 48], and Tempo-
+ral Convolutional Networks (TCNs) [7] have shown to effectively
+model temporal dependencies over varying horizons [ 22, 37, 40].
+However, they process each location independently and neglect spa-
+tial relationships, an important limitation for grid-level forecasting
+where regional interactions and load propagation are critical.
+In contrast, STGNNs incorporate both temporal dynamics and
+the underlying grid topology, enabling more accurate modeling
+of spatial dependencies across interconnected regions. This makes
+STGNNs better suited for modern smart grids, where capturing
+regional effects and network-aware patterns are essential [39].
+3 Methodology
+3.1 Data
+Data Source and Description. For this study, we used the Brazilian
+power system as a case study with actual data on various aspects of
+the power system and covariate factors.
+The data sources and their descriptions are provided in Table 1.
+With the exception of the graph structure, which remains static,
+all other components of the dataset span a three-year period from
+2017 to 2019. Furthermore, the Brazilian power grid, illustrating the
+connections among the 27 states, including the Federal District, is
+shown in Figure 3.
+Data Preprocessing. The dataset underwent several preprocessing
+steps to ensure consistency, completeness, and suitability for spa-
+tiotemporal modeling:
+(1) Weather Data Aggregation: Weather observations were col-
+lected from multiple stations across Brazilian states. To ob-
+tain consistent hourly values per state, the mean and stan-
+dard deviation (STD) of each weather variable were com-
+puted, grouped by state and timestamp.
+(2) Missing Value Imputation: Approximately 21% of the weather
+data contained missing values. A hybrid imputation strategy
+was used based on feature behavior. Linear interpolation
+was applied to gradually varying variables (e.g., temperature,
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+54
+
+PAGE 4
+Fig. 3. Brazil Grid Network [13].
+Table 1. Dataset Overview: Input Graph and Temporal Features
+Categor
+y Features Resolution Source
+Input
+Graph (G) Nodes: PV & wind (on-
+shore & offshore) poten-
+tial, longitude & latitude.
+Edges: Source, Target,
+Line Capacity, Efficiency,
+Length, Carrier type
+Static [13]
+Temporal Features (X)
+Electricity: Load, PV,
+wind generation (on-
+shore & offshore)
+Hourly [13]
+Weather: Rain, Pressure,
+Radiation, Air/Dew
+Temp., Max/Min
+Temp., Humidity, Wind
+Dir./Speed/Gust.
+Hourly [1]
+Calendar: Year, Month,
+Day, Hour, Day-of-week,
+Holiday, Season
+Yearly –
+Socio-economic: popu-
+lation, GDP, GDP per
+capita, plant capacity
+Yearly [2, 3]
+pressure, radiation). For variables with abrupt changes and
+inter-feature dependencies (e.g., rainfall, humidity, wind),
+K-Nearest Neighbors (KNN) imputation was used. Median
+imputation was applied at series boundaries where other
+methods were ineffective.
+(3) Handling Sparse Weather Stations: One state with only a
+single station lacked STD values. These were set to zero to
+maintain dimensional consistency.
+(4) Correction of Invalid Values: Negative values observed in
+the PV variable were replaced with zero.
+(5) Feature Scaling: RobustScaler was applied to mitigate the
+influence of outliers. A single scaler was fit on the training
+set for all temporal features using the interquartile range
+(25th–75th percentile), and applied consistently to validation
+and test sets. The target variable was scaled independently
+with its own scaler. Graph features (static node and edge at-
+tributes) were also scaled using dedicated scalers to preserve
+domain-specific distributions and avoid data leakage.
+(6) Data Splitting & Look-back Window: A time-based split was
+used to create the following sets:
+• Training: 01/01/2017 – 31/12/2018
+• Validation: 01/01/2019 – 30/06/2019
+• Test: 01/07/2019 – 31/12/2019
+The input sequence length (look-back window) was fixed at
+𝑝 = 24 hours.
+(7) Target Variable & Multi-horizon Labeling: To align inputs
+and outputs, the load values were shifted backward by one
+step to exclude current targets from input features. Multi-
+horizon targets at 1-hour, 6-hour, and 24-hour ahead inter-
+vals were then dynamically generated. For a window ending
+at time𝑡, the targets were defined as load values at𝑡+ 1,𝑡+ 6,
+and𝑡+ 24. These were computed on-the-fly using relative
+indexing to avoid redundant storage and support efficient
+training.
+3.2 Problem Definition and Model Architecture
+Let𝑋 ={𝑥1,𝑥 2,...,𝑥 𝑝} denote a historical sequence of multivariate
+observations over 𝑝 time steps, where each 𝑥𝑡 ∈ R𝑁 represents
+temporal features (as shown in Table 1) for 𝑁 spatial nodes (e.g.,
+regions or states) at time step𝑡. In addition, let𝐺 =(V,E) represent
+the input graph (as shown in Table 1) corresponding to the static
+topology of the power grid, where nodes 𝑣 ∈ Vcorrespond to
+geographical or operational regions, and the edges 𝑒∈E encode
+structural relationships. Each node𝑣 is also associated with static
+attributes such as RES potentials.
+The goal of this study is to accurately predict the multi-horizon
+electricity load{𝑦𝑝+1,𝑦𝑝+6, &,𝑦𝑝+24} for each node in the network,
+leveraging both the temporal dynamics in the historical temporal
+features𝑋 and the spatial dependencies encoded in𝐺.
+The model code is available on our Git repository 1, the model
+methodology is shown in Figure 4 and is described in detail below:
+Block 1: Extract Static Node Embeddings via Multi-Scale GAT.
+This block employs a multi-scale GAT to encode static graph fea-
+tures (nodes and edges). The GAT encoder is treated as a fixed,
+non-trainable module: its parameters are initialized once using Glo-
+rot (Xavier) uniform initialization and remain frozen throughout
+training and inference. Each weight is sampled independently from:
+W𝑖,𝑗 ∼U
+(
+−
+√︂
+6
+fanin+ fanout
+,
+√︂
+6
+fanin+ fanout
+)
+, (4)
+where fanin and fanout denote the number of input and output
+units in the weight tensor, respectively.
+The encoder operates through two parallel branches to capture
+spatial patterns at different resolutions. The first branch performs
+1Our model code is available under an open license: https://github.com/ugoorji12/Grid-
+Aware_STGNN_for_Multi-Horizon_Load_Forecasting
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+55
+
+PAGE 5
+a 1-hop aggregation using a single-layer GAT, capturing immedi-
+ate neighborhood interactions and preserving local structure. The
+second branch extends the receptive field by 2-hops: for each node,
+its 2-hop neighborhood is extracted using k_hop_subgraph [55],
+and two stacked GAT layers are applied. This branch models richer
+spatial relationships while limiting noise from distant nodes.
+To incorporate edge information, each attention head𝑘 integrates
+static edge attributes through a learnable projection. The edge fea-
+ture vector between nodes𝑖 and 𝑗 is defined as:
+𝑒′ 𝑖𝑗 = [ capacity𝑖𝑗, efficiency𝑖𝑗, length𝑖𝑗, carrier𝑖𝑗 ] ∈ R4,
+This vector is projected via U𝑘∈ R𝑑×4 and incorporated into the
+attention mechanism. The attention coefficient𝛼𝑘 𝑖𝑗 from node 𝑗 to𝑖
+is computed as:
+𝛼𝑘 𝑖𝑗 =
+exp
+(
+𝜎
+((
+a𝑘
+)⊤
+· LReLU
+(
+W𝑘(ℎ′ 𝑖+ℎ′ 𝑗)+ U𝑘𝑒′ 𝑖𝑗
+)))
+/√︄ummationtext.
+𝑗′∈N(𝑖)
+exp
+(
+𝜎
+((a𝑘)⊤· LReLU ( W𝑘(ℎ′ 𝑖+ℎ′ 𝑗′)+ U𝑘𝑒′ 𝑖𝑗′ ))) ,
+(5)
+whereℎ′ 𝑖 andℎ′ 𝑗 are input node features, and W𝑘 ∈ R𝑑×𝑑 is a
+learnable transformation. The projected edge features U𝑘𝑒′ 𝑖𝑗 are
+fused with the transformed node features and passed through a
+LeakyReLU nonlinearity. The result is scored via dot product with
+the attention vector a𝑘, and a softmax over neighborsN(𝑖) ensures
+normalization.
+Once attention weights are computed, each head produces an
+output via a weighted sum over neighboring features:
+ℎ′ 𝑖 = Concat/√︁a√︂enleftt√︁/√︁a√︂enleftex
+/√︁a√︂enleftbt
+𝜎 /√︁a√︂enleftt√︁/√︁a√︂enleftex
+/√︁a√︂enleftbt
+∑︁
+𝑗∈N(𝑖)
+𝛼𝑘 𝑖𝑗 W𝑘ℎ′ 𝑗 /√︁a√︂en√︂ightt√︁/√︁a√︂en√︂ightex
+/√︁a√︂en√︂ightbt
+/√︁a√︂en√︂ightt√︁/√︁a√︂en√︂ightex
+/√︁a√︂en√︂ightbt
+𝐾
+𝑘=1
+. (6)
+To consolidate the representations from both branches, the out-
+puts of the 1-hop and 2-hop encoders are concatenated, layer-normalized,
+and passed through a linear projection:
+ℎgraph 𝑖 = Linear ( LayerNorm [ ℎ1-ℎ𝑜𝑝 𝑖 ∥ℎ2-ℎ𝑜𝑝 𝑖 ]) , (7)
+yielding the final static node embeddingℎgraph 𝑖 .
+These embeddings (ℎgraph 𝑖 ) are computed once and cached be-
+fore training any temporal forecasting model. The GAT encoder is
+removed from the computational graph by detaching the output
+and storing them in memory, thereby preventing backpropagation
+through the encoder.
+This “initialize-and-freeze” strategy reduces memory overhead,
+avoids redundant gradient computations, and improves training
+stability. It also aligns with prior findings that even untrained or
+frozen graph encoders can yield strong downstream performance [4,
+14].
+Notably, despite the absence of end-to-end fine-tuning, these pre-
+computed GAT-based embeddings significantly enhance forecasting
+accuracy—a finding we further explore in Section 4.
+ Fig. 4. Model Architecture
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+56
+
+PAGE 6
+Block 2: Early Fusion of Spatial and Temporal Data. Each static
+node embeddingℎ𝑔𝑟𝑎𝑝ℎ 𝑖 ∈ R𝑑𝑔 is repeated along the temporal axis
+to match the shape of the temporal input features 𝑋𝑖 ={𝑥𝑡 𝑖}𝑇 𝑡 =1,
+where𝑥𝑡 𝑖 ∈ R𝑑𝑠 denotes the dynamic features at time 𝑡 for node
+𝑖. The fused spatiotemporal input 𝑍𝑖 ∈ R𝑇×(𝑑𝑠+𝑑𝑔) is formed by
+concatenating along the feature dimension:
+𝑍𝑖 = Concat(𝑋𝑖, Repeat(ℎ𝑔𝑟𝑎𝑝ℎ 𝑖 ,𝑇)) (8)
+This early fusion strategy allows the temporal encoder to con-
+dition its learning on both dynamic temporal patterns and node-
+specific spatial priors, enriching the context available at each time
+step.
+Block 3: Temporal Processing. The fused spatiotemporal input
+𝑍𝑖 are then passed through a temporal encoder, which can be in-
+stantiated as an LSTM, GRU, Transformer, or TCN. These models
+capture temporal dependencies in the input, now enriched with
+spatial information. Only the final hidden state (or output at the last
+time step𝑇 ) is retained for downstream forecasting:
+ℎ𝑡𝑒𝑚𝑝 𝑖 = Temporal_model(𝑍𝑖)[𝑇] (9)
+This vector summarizes both spatial context and temporal evolu-
+tion over the input window.
+Block 4: Forecast Generation. Finally, a fully connected layer
+maps the temporal representation ℎ𝑡𝑒𝑚𝑝 𝑖 ∈ R𝑑ℎ to the forecast
+output ˆ𝑌𝑖∈ R𝐻 , where𝐻 is the prediction horizon:
+ˆ𝑌𝑖 = Linear(ℎ𝑡𝑒𝑚𝑝 𝑖 ) (10)
+This yields multi-horizon forecasts for each node, e.g., ˆ𝑌𝑖 =
+{ ˆ𝑦𝑖,𝑝+1, ˆ𝑦𝑖,𝑝+6, ˆ𝑦𝑖,𝑝+24}, corresponding to predictions at 1-hour, 6-
+hour, and 24-hour horizons respectively.
+Concretely, the model design embodies the Space-Then-Time
+(STT) STGNN architectural paradigm by decoupling the spatial and
+temporal learning processes. The proposed approach differs funda-
+mentally from diffusion- and dilated-convolutional STGNN models
+in three ways. First, rather than relying on fixed diffusion steps
+or static dilation patterns, it employs separate GAT branches over
+1-hop and 2-hop neighborhoods, each computing fresh, edge-aware
+attention scores. These spatial embeddings are then cached for effi-
+cient reuse during training and inference. Second, instead of using
+uniform or scalar edge weights, the attention mechanism integrates
+the full edge attribute vector comprising transmission line capacity,
+efficiency, length, and carrier type, allowing for physically grounded
+heterogeneous weighting. Third, the modular design of the model
+facilitates extensibility; for instance, a lightweight attention mod-
+ule could be introduced over the multi-scale branches to make the
+relative influence of each neighborhood scale both learnable and
+interpretable.
+3.3 Experimental Setup
+Computational Environment and Implementation. Experiments were
+conducted in a high-performance computing environment with
+a dual-socket architecture comprising 12 physical cores (24 logi-
+cal CPUs) and 192 GB of RAM. The system was equipped with 3
+NVIDIA Tesla GPUs and ran on Linux (Debian 6.1). The experi-
+mental framework was built using widely adopted Python libraries.
+NumPy and pandas supported core scientific computing and data
+manipulation, while NetworkX handled graph structure manage-
+ment. Deep learning components were implemented in PyTorch,
+leveraging torch.nn for model construction, torch.optim for op-
+timization, and DataLoader/TensorDataset for efficient batching.
+For spatiotemporal graph learning, PyTorch Geometric was used,
+particularly GATv2Conv for attention operations and utilities such
+as k_hop_subgraph for graph sampling.
+Baseline Models. To evaluate the effectiveness of the proposed ap-
+proach, a range of forecasting algorithms were selected as baseline
+models. These include temporal-only models such as LSTM, GRU,
+Transformer, and TCN, which are designed to capture temporal de-
+pendencies without explicitly modeling spatial relationships. How-
+ever, to ensure fair comparison and allow these models to benefit
+from available spatial context, we incorporated the static topolog-
+ical information by aggregating edge attributes and also adding
+the node features (e.g., RES potentials). Specifically, for each state,
+we computed features such as the total incoming and outgoing
+line capacities, total line length, and average line efficiency and
+concatenated these with the temporal input features.
+In addition, we considered Space and Time (S&T) STGNN mod-
+els, including DCRNN and Graph WaveNet. These models are able
+to jointly model spatial and temporal dependencies. We used the
+StaticGraphTemporalSignal iterator from PyTorch Geometric
+Temporal to construct spatiotemporal snapshots of the data on a
+static graph structure. To ensure a fair comparison, we adapted both
+baselines to be explicitly edge-aware. For DCRNN, we incorporated
+the DiffusionConvWithEdgeAttr module, which integrates edge
+attributes via a learned projection and modulates message passing
+accordingly. For Graph WaveNet, we replaced the original diffusion
+convolution and learned adjacency mechanism with a GATv2Conv
+layer that leverages edge attributes, aligning the spatial encoding
+process with our proposed method.
+By comparing the proposed approach with these strong baselines,
+we aim to highlight its effectiveness in both predictive accuracy,
+spatiotemporal representation, and computational efficiency.
+Loss Function, Hyperparameter Optimization, and Evaluation Metrics.
+The models were trained using Mean Squared Error (MSE) as the
+loss function for both training and validation. MSE is well-suited
+for regression tasks, as it emphasizes larger errors and encourages
+the minimization of significant deviations in predictions.
+Optimization was performed using the Adam optimizer, selected
+for its ability to combine momentum and adaptive learning rates,
+making it effective for training deep and complex models. Further-
+more, a ReduceLROnPlateau scheduler was used to dynamically
+adapt the learning rate: if the validation loss did not improve for
+five consecutive epochs, the learning rate was reduced by a factor
+of 0.1, facilitating smoother convergence. In addition, to mitigate
+overfitting, Early Stopping was implemented, terminating training
+if the validation loss did not improve over 10 consecutive epochs.
+Hyperparameter tuning was conducted using Optuna in combi-
+nation with time series cross-validation (3 splits, 30 trials). A fixed
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+57
+
+PAGE 7
+batch size of 32 was used in all experiments. Together, these tech-
+niques helped ensure efficient training, smoother convergence, and
+improved generalization.
+Model performance was evaluated using standard regression error
+metrics, including Mean Absolute Error (MAE), Root Mean Squared
+Error (RMSE), and Mean Absolute Percentage Error (MAPE), to
+assess the accuracy and robustness of each model’s predictions.
+Furthermore, model complexity was assessed using three key in-
+dicators: the number of floating point operations (FLOPs), reported
+in millions of multiply-accumulate operations (MMACs), which cap-
+tures the computational cost of a single forward pass; the parameter
+count, expressed in thousands (K), indicating the model’s size and
+memory footprint; and the total training time, measured in seconds
+(Secs), to evaluate training efficiency across models.
+The hyperparameters selected for each model are summarized in
+Table 2.
+Table 2. Hyperparameter Search Results
+Model Type Model Hyperparameters (Name = Value)
+Temporal-only LSTM Hidden Size = 64, Number of Layers = 1,
+Dropout Rate = 0.2986, Learning Rate =
+1.42e-4, Weight Decay = 5.76e-5
+GRU Hidden Size = 64, Number of Layers = 1,
+Dropout Rate = 0.2293, Learning Rate =
+6.10e-4, Weight Decay = 2.66e-5
+Transformer Model Dimension = 64, Attn-Heads =
+2, Encoder Layers = 4, FFN Dimension
+= 256, Dropout = 0.2484, LR = 1.98e-4,
+Weight Decay = 1.11e-5
+TCN Hidden Size = 128, Layers = 2, Dropout
+= 0.2427, LR = 3.11e-4, Weight Decay =
+1.19e-6
+STT-STGNN GAT_TCN GAT-Channels = 32, GAT-Heads = 2,
+TCN Channels = 160, Dropout = 0.2266,
+LR = 3.98e-4, Weight Decay = 2.47e-5
+GAT_LSTM GAT-Channels = 64, GAT-Heads = 2,
+LSTM Hidden = 256, Layers = 1, LR =
+1.19e-4, Weight Decay = 3.21e-6
+GAT_GRU GAT-Channels = 64, GAT-Heads = 2,
+GRU Hidden = 128, Layers = 1, Dropout
+= 0.1404, LR = 2.11e-4, Weight Decay =
+3.62e-5
+GAT_Transformer GAT-Channels = 64, GAT-Heads = 4,
+Transformer Dim = 64, Trans-Heads =
+4, Layers = 2, Dropout = 0.1443, LR =
+1.38e-4, Weight Decay = 1.33e-5
+S&T-STGNN DCRNN Hidden Size = 110, Diffusion Steps = 1,
+LR = 2.19e-3, Weight Decay = 2.71e-5
+Graph WaveNet Attn-Heads = 4, Hidden size = 59, Layers
+= 1, LR = 9.62e-3, Weight Decay = 1.95e-4
+4 Results and Discussion
+The results presented in Table 3 offer a comprehensive compari-
+son between the proposed method and the baseline approaches,
+evaluated across forecast horizons of 1, 6, and 24 hours.
+4.1 Temporal-Only vs. Spatiotemporal Models
+In our experiments (Figure 5), the TCN baseline achieves the lowest
+forecast error among temporal-only models; however, most STGNNs
+in the STT class outperform it. Notably, GAT_LSTM achieves a
+significantly lower 1-hour MAE of 31.79MW and MAPE of 2.50%,
+representing a 14% improvement over TCN and a reduction of more
+than 80% compared to the vanilla Transformer (MAE = 71.03MW).
+Its RMSE of 58.53MW further highlights the benefits of combining
+graph attention with sequential memory.
+This performance advantage extends to longer horizons. At the 6-
+hour mark, GAT_LSTM achieves an MAE of 48.95MW and MAPE of
+3.56%, outperforming TCN by over 18% and the Transformer model
+by more than 65%. At the 24-hour horizon, GAT_GRU slightly out-
+performs GAT_LSTM, achieving an MAE of 63.70MW and MAPE of
+4.54%, compared to 64.44MW and 3.93%, respectively. Nevertheless,
+both models surpass the TCN (MAE = 68.43MW, MAPE = 4.70%) and
+the top-performing S&T-STGNN model, DCRNN (MAE = 72.69MW,
+MAPE = 5.64%).
+Interestingly, the lightweight TCN baseline demonstrates rela-
+tively strong generalization across horizons when compared to the
+S&T-STGNN models. These findings collectively underscore the
+advantage of incorporating spatial context into temporal encoders,
+particularly as forecast uncertainty increases over longer time hori-
+zons.
+4.2 STT-STGNN vs. S&T-STGNN
+When comparing STT (decoupled spatial-then-temporal processing)
+and S&T (joint spatiotemporal processing) architectures, the STT
+models consistently outperform across all horizons. At the 1-hour
+forecast, GAT_LSTM achieves an MAE of 31.79 MW and MAPE of 2.
+50%, showing a reduction of more than 45% in MAE compared to the
+best-performing S&T model, DCRNN (MAE = 46.97 MW, MAPE =
+7.27%), and more than a 60% advantage over Graph WaveNet (MAE
+= 58.95 MW, MAPE = 7.19%).
+At the 6-hour forecast, GAT_LSTM maintains its superiority with
+an MAE of 48.95 MW and MAPE of 3.56%, improving by approxi-
+mately 20% over DCRNN (MAE = 59.20 MW, MAPE = 4.87%) and
+more than 80% over Graph WaveNet (MAE = 92.27 MW, MAPE =
+8.83%). At the 24-hour forecast, GAT_GRU slightly surpasses the
+other baselines, including GAT_LSTM, achieving about 14% better
+MAE than DCRNN (MAE = 72.69 MW, MAPE = 5.64%) and 32% better
+MAE than Graph WaveNet (MAE = 84.12 MW, MAPE = 6.74%). This
+consistent performance underscores the effectiveness of decoupling
+spatial and temporal components in the forecasting process.
+4.3 Complexity Considerations: Performance vs. Efficiency
+Balancing accuracy with computational efficiency is crucial for
+practical deployment. GAT_LSTM, with 363.9 K parameters, 8.15
+MMACs, and 1662 secs training time, strikes an optimal balance,
+offering both rapid convergence and high accuracy (Figures 6 & 7
+highlights this clearly). GAT_GRU, with 103.78K parameters and
+1.87MMACs, further optimizes efficiency while maintaining compet-
+itive accuracy, making it particularly suitable for edge or real-time
+applications. In contrast, GAT_Transformer, despite its expressive
+capacity and substantial computational demands (615K parameters
+and 13.76M MACs), did not deliver commensurate improvements in
+forecasting performance. Meanwhile, the lightweight TCN remains
+the best choice among temporal-only baselines, especially when
+minimal computational overhead is critical.
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+58
+
+PAGE 8
+Table 3. Model Performance and Complexity Comparison (best values in bold)
+1 hr 6 hrs 24 hrs Complexities
+Model MAE (MW) RMSE (MW) MAPE (%) MAE (MW) RMSE (MW) MAPE (%) MAE (MW) RMSE (MW) MAPE (%) FLOPs (MMac) Param count (K) Train time (s)
+Temporal only
+TCN 36.71 66.47 3.49 63.92 123.92 4.94 68.43 155.74 4.70 4.74 174.08 3539
+GRU 44.63 105.04 5.51 70.06 174.10 8.67 90.44 244.37 10.17 0.55 22.47 3873
+LSTM 52.88 107.66 8.29 76.34 156.18 9.50 89.19 192.78 9.64 0.73 30.00 3925
+Transformer 71.03 122.05 5.09 83.16 162.32 4.92 88.31 190.00 6.39 5.17 205.12 4135
+STGNN (STT)
+GAT_LSTM 31.79 58.53 2.50 48.95 94.55 3.56 64.44 151.10 3.93 8.15 363.88 1662
+GAT_GRU 33.15 59.48 2.85 53.14 99.26 4.44 63.70 146.30 4.54 1.87 103.78 1871
+GAT_TCN 34.68 64.04 2.60 66.16 126.80 4.75 69.43 158.65 4.27 7.52 286.15 2687
+GAT_Transformer 64.87 104.53 4.74 69.31 118.61 4.73 80.81 162.54 5.06 13.76 614.95 3478
+STGNN (S&T)
+DCRNN 46.97 78.11 7.27 59.20 109.81 4.87 72.69 157.36 5.64 2.57 68.23 2011
+Graph WaveNet 58.95 102.36 7.19 92.27 167.96 8.83 84.12 176.32 6.74 12.96 26.83 3357
+Transformer
+GAT_TransformerGraph WaveNet
+LSTMDCRNN GRU TCN GAT_TCNGAT_GRUGAT_LSTM
+Models
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100MAE
+MAE (1hr Forecast)
+Graph WaveNet
+Transformer
+LSTM GRU
+GAT_Transformer
+GAT_TCN
+TCN
+DCRNNGAT_GRUGAT_LSTM
+Models
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100MAE
+MAE (6hrs Forecast)
+GRU LSTM
+Transformer
+Graph WaveNetGAT_Transformer
+DCRNNGAT_TCN
+TCN
+GAT_LSTMGAT_GRU
+Models
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100MAE
+MAE (24hrs Forecast)
+Transformer
+LSTM GRU
+GAT_TransformerGraph WaveNet
+DCRNN
+TCN
+GAT_TCNGAT_GRUGAT_LSTM
+Models
+0
+50
+100
+150
+200
+250RMSE
+RMSE (1hr Forecast)
+GRU
+Graph WaveNet
+Transformer
+LSTM
+GAT_TCN
+TCN
+GAT_Transformer
+DCRNNGAT_GRUGAT_LSTM
+Models
+0
+50
+100
+150
+200
+250RMSE
+RMSE (6hrs Forecast)
+GRU LSTM
+Transformer
+Graph WaveNetGAT_Transformer
+GAT_TCNDCRNN
+TCN
+GAT_LSTMGAT_GRU
+Models
+0
+50
+100
+150
+200
+250RMSE
+RMSE (24hrs Forecast)
+LSTMDCRNN
+Graph WaveNet
+GRU
+Transformer
+GAT_Transformer
+TCN
+GAT_GRUGAT_TCNGAT_LSTM
+Models
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10MAPE
+MAPE (1hr Forecast)
+LSTM
+Graph WaveNet
+GRU TCN
+Transformer
+DCRNNGAT_TCN
+GAT_Transformer
+GAT_GRUGAT_LSTM
+Models
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10MAPE
+MAPE (6hrs Forecast)
+GRU LSTM
+Graph WaveNet
+Transformer
+DCRNN
+GAT_Transformer
+TCN
+GAT_GRUGAT_TCNGAT_LSTM
+Models
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10MAPE
+MAPE (24hrs Forecast)
+Detailed Forecasting Errors (MAE, RMSE, MAPE) for Different Horizons
+T emporal-only STGNN (STT) STGNN (S&T)
+Fig. 5. Model Forecast Errors per Horizon
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+59
+
+PAGE 9
+GAT_TransformerGraph WaveNet
+GAT_LSTMGAT_TCN
+Transformer
+TCN
+DCRNNGAT_GRU LSTM GRU
+0
+2
+4
+6
+8
+10
+12
+14FLOPs (MMac)
+13.76
+12.96
+8.15
+7.52
+5.17
+4.74
+2.57
+1.87
+0.73 0.55
+FLOPs per Forward Pass
+GAT_Transformer
+GAT_LSTMGAT_TCN
+Transformer
+TCN
+GAT_GRUDCRNN LSTM
+Graph WaveNet
+GRU
+0
+100
+200
+300
+400
+500
+600Parameters (K)
+614.95
+363.88
+286.15
+205.12
+174.08
+103.78
+68.23
+30.00 26.83 22.47
+Parameter Count
+Transformer
+LSTM GRU TCN
+GAT_TransformerGraph WaveNet
+GAT_TCNDCRNNGAT_GRUGAT_LSTM
+0
+1000
+2000
+3000
+4000Training Time (s)
+4135
+3925 3873
+3539 3478
+3357
+2687
+2011
+1871
+1662
+Training Time
+Comparison of Model Complexities & Training Time
+T emporal-only STGNN (STT) STGNN (S&T)
+Fig. 6. Model Complexity Metrics
+0 2 4 6 8 10 12 14
+FLOPs (MMac)
+30
+40
+50
+60
+70
+80
+90MAE (MW)
+GRU
+LSTM
+GAT_GRU
+DCRNN
+TCN
+Transformer
+GAT_TCN
+GAT_LSTM
+Graph WaveNet
+GAT_Transformer
+1hr Forecast
+0 2 4 6 8 10 12 14
+FLOPs (MMac)
+GRU
+LSTM
+GAT_GRU
+DCRNN
+TCN
+Transformer
+GAT_TCN
+GAT_LSTM
+Graph WaveNet
+GAT_Transformer
+6hrs Forecast
+0 2 4 6 8 10 12 14
+FLOPs (MMac)
+GRULSTM
+GAT_GRU
+DCRNN
+TCN
+Transformer
+GAT_TCN
+GAT_LSTM
+Graph WaveNet
+GAT_Transformer
+24hrs Forecast
+MAE vs. FLOPs per Forward Pass for each Forecast Horizon
+T emporal-only STGNN (STT) STGNN (S&T)
+Fig. 7. Model Complexity vs Performance Trade-off
+By comparison, S&T-STGNN models like DCRNN (2.57MMACs)
+deliver moderate efficiency but consistently underperform STT ar-
+chitectures in accuracy. Thus, the decoupled STT design emerges
+as the preferred choice for applications requiring both high-fidelity
+forecasts and manageable computational demands.
+4.4 Ablation Study
+To assess the contribution of key components in the GAT_LSTM
+architecture, we conducted an ablation study across four model
+variants (Table 4). The end-to-end variant, which updates the GAT
+layers batch-wise during training, yielded slight improvements in
+short-term accuracy (1-hour MAE: 30.93MW vs. 31.79MW; RMSE:
+55.77MW vs. 58.53MW), suggesting benefits from joint spatiotem-
+poral optimization.
+However, it degraded performance at longer horizons (6-hour
+MAE: 53.62MW vs. 48.95MW; 24-hour MAE: 65.53MW vs. 64.44MW)
+and significantly increased training time (5,643secs vs. 1,662secs).
+We attribute this to instability introduced by relearning static graph
+relationships per batch, which increases gradient noise and impairs
+generalization.
+Interestingly, both the main model and end-to-end trained vari-
+ant report identical forward-pass FLOPs (8.15 MMac), as measured
+by ptflops, which aggregates all defined operations regardless of
+execution mode. In practice, the main model performs graph con-
+volutions only once before training, substantially reducing actual
+per-batch computation despite similar nominal FLOPs.
+Removing edge attributes from the attention mechanism consis-
+tently degraded performance across all horizons (e.g., +3.71 MW
+MAE at 1-hour; +2.03 MW at 24-hour), confirming the importance
+of incorporating physical transmission characteristics into spatial
+modeling.
+Restricting the graph encoder to a 1-hop GAT reduced compu-
+tational cost, cutting FLOPs by approximately 40% (to 4.93 MMac)
+and halving the number of parameters (209 K), but resulted in no-
+table accuracy loss across all horizons, highlighting the value of
+multi-hop spatial aggregation.
+In the late-fusion variant, the multi-scale GAT is used to pre-
+compute static node embeddings as described previously. However,
+unlike the main model, Block 2 is omitted (see Figure 4). The LSTM
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+60
+
+PAGE 10
+Table 4. Ablation Study: Performance and Complexity of GAT_LSTM Variants (best values in bold)
+1 hr 6 hrs 24 hrs Complexities
+Model MAE (MW) RMSE (MW) MAPE (%) MAE (MW) RMSE (MW) MAPE (%) MAE (MW) RMSE (MW) MAPE (%) FLOPs (MMac) Param count (K) Train time (s)
+GAT_LSTM (Main Model) 31.79 58.53 2.50 48.95 94.55 3.56 64.44 151.10 3.93 8.15 363.88 1662
+GAT_LSTM (Trained End-to-End) 30.93 55.77 2.46 53.62 97.57 4.20 65.53 162.77 3.85 8.15 411.62 5643
+GAT_LSTM (No Edge Attributes) 35.50 63.20 2.93 52.36 99.61 4.02 66.47 158.87 4.20 8.15 386.95 2934
+GAT_LSTM (1-Hop GAT) 36.83 67.20 2.76 52.90 98.66 3.85 66.12 156.34 4.16 4.93 208.55 1895
+GAT_LSTM (Late Fusion) 34.45 65.38 3.33 60.32 107.73 5.50 74.30 163.57 5.30 2.11 109.64 1039
+processes only temporal features, without spatial context during se-
+quence modeling. At inference, its final hidden state is concatenated
+with GAT embeddings and passed through a fully connected layer.
+While this decoupled design is computationally efficient (2.11 MMac,
+110 K parameters, 1,039 sec training), it consistently underperforms
+due to the absence of early fusion, which limits the LSTM’s ability
+to leverage spatial information.
+Overall, GAT_LSTM (main model) that features the precomputed
+edge-aware multiscale GAT encoder, early fusion of spatial embed-
+dings, and LSTM-based forecasting head achieved the best balance
+of accuracy, efficiency, and robustness across all prediction horizons.
+4.5 Forecast Performance Across High- and Low-Load
+Nodes
+Figures 8 – 10 illustrate node-level forecasts over multiple horizons
+in the 3 major load centers (São Paulo, Minas Gerais, and Rio de
+Janeiro). GAT_LSTM precisely captures peaks and transitions across
+all horizons, outperforming TCN (which smooths rapid ramps) and
+DCRNN (which exhibits phase lag due to diffusion smoothing).
+In low-consumption regions like Roraima, Acre, and Amapá,
+forecast errors increase with longer horizons. For 1-hour forecasts,
+GAT_LSTM underestimates midday peaks, TCN over-smooths early
+troughs, while DCRNN misses evening spikes, resulting in larger
+proportional errors than in high-load areas. At 6 hours, GAT_LSTM
+shows a mild under-bias, TCN overshoots nearby valleys in Acre,
+while DCRNN suppresses Amapá’s ramp-ups with heavy smoothing.
+By 24 hours, GAT_LSTM slightly overpredicts, TCN underestimates
+peaks, and DCRNN delivers the flattest outputs, missing sustained
+surges entirely.
+These discrepancies seen in low-consumption regions stem from
+lower signal-to-noise ratios, gradient biases toward high-demand
+nodes, sparser connectivity limiting graph attention efficacy, and
+more erratic consumption patterns. Future work should address
+these biases via relative-error loss functions, enhanced local covari-
+ates, and expanded graph connectivity to improve equity across the
+grid.
+4.6 Summary of Key Findings and Practical Implications
+Our results show that GAT-based STT architectures, particularly
+GAT_LSTM and GAT_GRU, significantly benefit from modeling
+spatial dependencies that align with the physical power grid. By
+explicitly incorporating edge attributes, these models better pre-
+serve domain-specific structure, leading to improved accuracy and
+operational relevance.
+Our findings also show that forecasting performance varies across
+horizons with GAT_LSTM excelling at short to mid horizons (1–6
+hours), while GAT_GRU slightly outperforms at 24 hours. This un-
+derscores the need for horizon-aware model selection, particularly
+when forecasts support both real-time operations and day-ahead
+planning.
+In terms of efficiency, both models offer a favorable balance be-
+tween accuracy and resource usage. GAT_GRU delivers strong per-
+formance with lower FLOPs and parameter counts, making it ideal
+for real-time and embedded applications. GAT_LSTM, though more
+computationally demanding, offers better long-range accuracy, suit-
+able for scheduling and market operations.
+Our use of an “initialize-and-freeze” strategy for the GAT encoder
+proves effective. Inspired by recent works on untrained GNNs [8, 50],
+this approach leverages the inductive bias of the graph structure
+without end-to-end optimization. It provides stable spatial represen-
+tations, reduces memory use, and mitigates gradient noise observed
+in the end-to-end trained variant.
+More broadly, our findings show that temporal-only models over-
+look structural dependencies, while joint S&T-STGNNs (e.g., DCRNN,
+Graph WaveNet) often suffer from oversmoothing and training com-
+plexity. In contrast, modular STT-STGNNs with fixed, grid-aware
+encoders strike a better trade-off between accuracy and scalability.
+5 Conclusion and Future Work
+This study demonstrates that hybrid spatiotemporal models, specif-
+ically, STT-STGNN architectures that decouple spatial and tem-
+poral learning–significantly improve the accuracy of state-level
+multi-horizon short-term load forecasting. By integrating multi-
+scale GAT-based spatial encoders with temporal models, our ap-
+proach consistently outperforms both temporal-only (LSTM, GRU,
+Transformer, TCN) and joint Space-And-Time STGNNs (DCRNN,
+Graph WaveNet) baselines across 1-, 6-, and 24-hour horizons. No-
+tably, initializing the GAT layers with Glorot sampling and freezing
+their parameters allows the model to encode static grid topology
+and graph features effectively, while avoiding the computational
+overhead of end-to-end training. These results highlight the value
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+61
+
+PAGE 11
+Hour of Day
+14000
+15000
+16000
+17000
+18000
+19000Consumption (MW)
+São Paulo
+Hour of Day
+6000
+6500
+7000
+7500
+8000Consumption (MW)
+Minas Gerais
+Hour of Day
+4000
+4250
+4500
+4750
+5000
+5250
+5500
+5750Consumption (MW)
+Rio de Janeiro
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+Hour of Day
+125
+150
+175
+200
+225
+250
+275
+300Consumption (MW)
+Roraima
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+Hour of Day
+110
+120
+130
+140
+150
+160
+170Consumption (MW)
+Acre
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+Hour of Day
+150
+160
+170
+180
+190Consumption (MW)
+Amapá
+Accumulated Actual vs Predicted Consumption Over 24 Hours
+(Top 3 & Bottom 3 Nodes by Consumption for 1-Hour Horizon)
+Actual GAT_LSTM TCN DCRNN
+Fig. 8. Accumulated 1-Hour Actual vs. Predicted Consumption for Top & Bottom 3 Nodes Over 30 Days
+of fixed, graph-informed spatial representations as lightweight yet
+expressive components in load forecasting pipelines.
+Although these results are promising, several limitations warrant
+attention. First, the study is confined to aggregated state-level data
+from the Brazilian grid and assumes a static graph structure, which
+may not generalize to finer spatial resolutions (e.g., substations
+or feeders) or dynamic grid topologies. The model also assumes
+fixed edge attributes, omitting evolving conditions such as conges-
+tion or outages that affect real-time power flows. Moreover, higher
+relative errors in low-demand states/nodes suggest a bias toward
+high-demand nodes, which could be addressed with adaptive loss
+functions or localized learning schemes. We also do not incorporate
+uncertainty quantification or interpretability techniques, which are
+important for operational decision-making in industry settings. Fi-
+nally, real-time aspects including online learning, data streaming,
+and robustness to missing or corrupted inputs are outside the scope
+of this study, but remain critical for practical deployment.
+Future work should focus on adaptive learning for real-time up-
+dates to node and edge representations, dynamic attention mecha-
+nisms to account for evolving grid connectivity, and validation on
+multiple interconnections and finer spatial resolutions (e.g., substa-
+tions) to assess scalability. Integrating these models into real-time
+pipelines with streaming data, hyperparameter automation, and
+uncertainty quantification will be essential to support operational
+decision making in modern power systems.
+In conclusion, this work highlights the promise of grid-aware
+STGNN architectures that integrate grid topology and operational
+constraints, offering an effective and scalable pathway for accu-
+rate, physically grounded multi-horizon load forecasting in complex
+energy systems.
+Acknowledgments
+This research is part of the project Innovation Lab for Utilities on
+Sustainable Technology and Renewable Energy (ILUSTRE),
+No. KICH3.LTP.20.006, under the LTP ROBUST research program,
+partly funded by the Dutch Research Council (NWO).
+References
+[1] 2024. Brazil Weather Information by INMET. https://www.kaggle.com/datasets/
+gregoryoliveira/brazil-weather-information-by-inmet?resource=download. Ac-
+cessed: 14/06/2024.
+[2] 2024. Estimates of Resident Population for Municipalities and Federation Units
+| IBGE. https://www.ibge.gov.br/en/statistics/social/population/18448-
+estimates-of-resident-population-for-municipalities-and-federation-
+units.html?edicao=28688. Accessed: 14/06/2024.
+[3] 2024. Regional Accounts of Brazil | IBGE. https://www.ibge.gov.br/en/statistics/
+economic/national-accounts/16855-regional-accounts-of-brazil.html. Accessed:
+14/06/2024.
+[4] Ralph Abboud, Ismail Ilkan Ceylan, Martin Grohe, and Thomas Lukasiewicz. 2020.
+The surprising power of graph neural networks with random node initialization.
+arXiv preprint arXiv:2010.01179 (2020).
+[5] R. Ahmed, V. Sreeram, Y. Mishra, and M. D. Arif. 2020. A review and evaluation of
+the state-of-the-art in PV solar power forecasting: Techniques and optimization.
+Renewable and Sustainable Energy Reviews 124 (2020), 109792.
+[6] A. Al Mamun, M. Sohel, N. Mohammad, M. S. H. Sunny, D. R. Dipta, and E.
+Hossain. 2020. A comprehensive review of the load forecasting techniques using
+single and hybrid predictive models. IEEE Access 8 (2020), 134911–134939.
+[7] Yaxin Bai, Qiuming Liu, and Yang Zhou. 2024. Power Load Forecasting based on
+TCN-BIGRU Neural Network with IGJO Optimized. In Proceedings of the 2024
+International Conference on Intelligent Perception and Pattern Recognition. 18–23.
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+62
+
+PAGE 12
+Day
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+20000Consumption (MW)
+São Paulo
+Day
+5500
+6000
+6500
+7000
+7500
+8000
+8500Consumption (MW)
+Minas Gerais
+Day
+4000
+4500
+5000
+5500
+6000Consumption (MW)
+Rio de Janeiro
+Day 1 Day 2 Day 3 Day 4 Day 5 Day 6 Day 7
+Day
+100
+120
+140
+160
+180Consumption (MW)
+Roraima
+Day 1 Day 2 Day 3 Day 4 Day 5 Day 6 Day 7
+Day
+80
+100
+120
+140
+160Consumption (MW)
+Acre
+Day 1 Day 2 Day 3 Day 4 Day 5 Day 6 Day 7
+Day
+100
+120
+140
+160
+180Consumption (MW)
+Amapá
+Accumulated Actual vs Predicted Consumption Over 1 Week
+(Top 3 & Bottom 3 Nodes by Consumption for 6-Hour Horizon)
+Actual GAT_LSTM TCN DCRNN
+Fig. 9. Accumulated 6-Hour Actual vs. Predicted Consumption for Top & Bottom 3 Nodes Over 30 Days
+[8] Thu Bui, Carola-Bibiane Schönlieb, Bruno Ribeiro, Beatrice Bevilacqua, and Moshe
+Eliasof. 2025. On the Effectiveness of Random Weights in Graph Neural Networks.
+arXiv preprint arXiv:2502.00190 (2025).
+[9] Pingping Cao, Zeqi Zhu, Ziyuan Wang, Yanping Zhu, and Qiang Niu. 2022. Appli-
+cations of graph convolutional networks in computer vision. Neural computing
+and applications 34, 16 (2022), 13387–13405.
+[10] Wei-Lin Chiang, Xuanqing Liu, Si Si, Yang Li, Samy Bengio, and Cho-Jui Hsieh.
+2019. Cluster-gcn: An efficient algorithm for training deep and large graph
+convolutional networks. In Proceedings of the 25th ACM SIGKDD international
+conference on knowledge discovery & data mining. 257–266.
+[11] E. Chodakowska, J. Nazarko, and Ł Nazarko. 2021. Arima models in electrical
+load forecasting and their robustness to noise. Energies 14, 23 (2021). doi:10.3390/
+en14237952
+[12] L. Dannecker. 2015.Energy time series forecasting: Efficient and accurate forecasting
+of evolving time series from the energy domain. Springer.
+[13] Ying Deng, Karl-Kiên Cao, Wenxuan Hu, Ronald Stegen, Kai von Krbek, Rafael
+Soria, Pedro Rua Rodriguez Rochedo, and Patrick Jochem. 2023. Harmonized and
+open energy dataset for modeling a highly renewable Brazilian power system.
+Scientific Data 10, 1 (2023), 103.
+[14] Simon S Du, Kangcheng Hou, Russ R Salakhutdinov, Barnabas Poczos, Ruosong
+Wang, and Keyulu Xu. 2019. Graph neural tangent kernel: Fusing graph neural
+networks with graph kernels. Advances in neural information processing systems
+32 (2019).
+[15] S. Eandi, A. Cini, S. Lukovic, and C. Alippi. 2022. Spatio-temporal graph neural
+networks for aggregate load forecasting. In 2022 International Joint Conference on
+Neural Networks (IJCNN). IEEE, 1–8.
+[16] Chenyou Fan, Yuze Zhang, Yi Pan, Xiaoyue Li, Chi Zhang, Rong Yuan, Di Wu,
+Wensheng Wang, Jian Pei, and Heng Huang. 2019. Multi-horizon time series
+forecasting with temporal attention learning. In Proceedings of the 25th ACM
+SIGKDD International conference on knowledge discovery & data mining. 2527–
+2535.
+[17] Ding Feng, Dengao Li, Yu Zhou, Jumin Zhao, and Kenan Zhang. 2024. STGNet:
+Short-term residential load forecasting with spatial–temporal gated fusion net-
+work. Energy Science & Engineering 12, 3 (2024), 541–560.
+[18] Jianfei Gao and Bruno Ribeiro. 2022. On the equivalence between temporal and
+static equivariant graph representations. In International Conference on Machine
+Learning. PMLR, 7052–7076.
+[19] Alberto Gasparin, Slobodan Lukovic, and Cesare Alippi. 2022. Deep learning for
+time series forecasting: The electric load case. CAAI Transactions on Intelligence
+Technology 7, 1 (2022), 1–25.
+[20] Jonas Gehring, Michael Auli, David Grangier, and Yann N Dauphin. 2016. A
+convolutional encoder model for neural machine translation. arXiv preprint
+arXiv:1611.02344 (2016).
+[21] Will Hamilton, Zhitao Ying, and Jure Leskovec. 2017. Inductive representation
+learning on large graphs. Advances in neural information processing systems 30
+(2017).
+[22] Xiao Han, Jun Wang, and Tao Wang. 2024. Ultra-Short-Term Power Load Fore-
+casting Based on TCN Feature Extraction and Multi-Source Data Fusion. In 2024
+IEEE 19th Conference on Industrial Electronics and Applications (ICIEA). IEEE, 1–6.
+[23] Chaokai Huang, Ning Du, Jiahan He, Na Li, Yifan Feng, and Weihong Cai. 2023.
+Multidimensional Feature-Based Graph Attention Networks and Dynamic Learn-
+ing for Electricity Load Forecasting. Energies 16, 18 (2023), 6443.
+[24] Xiaokai Huo, Xiaofei Yu, and Juan Wu. 2023. Research and Application of Edge
+Cloud Load Prediction Based on DR-STGNN?. In Proceedings of the 7th Interna-
+tional Conference on Computer Science and Application Engineering. 1–7.
+[25] Rasoul Jalalifar, Mahmoud Reza Delavar, and Sayed Farid Ghaderi. 2024. SAC-
+ConvLSTM: A novel spatio-temporal deep learning-based approach for a short
+term power load forecasting. Expert Systems with Applications 237 (2024), 121487.
+[26] Guangyin Jin, Yuxuan Liang, Yuchen Fang, Zezhi Shao, Jincai Huang, Junbo
+Zhang, and Yu Zheng. 2023. Spatio-temporal graph neural networks for predictive
+learning in urban computing: A survey. IEEE Transactions on Knowledge and Data
+Engineering 36, 10 (2023), 5388–5408.
+[27] Z. Jin, Y. Wang, Q. Wang, Y. Ming, T. Ma, and H. Qu. 2022. Gnnlens: A visual
+analytics approach for prediction error diagnosis of graph neural networks. IEEE
+Transactions on Visualization and Computer Graphics 29, 6 (2022), 3024–3038.
+[28] Thomas N Kipf and Max Welling. 2016. Semi-supervised classification with graph
+convolutional networks. arXiv preprint arXiv:1609.02907 (2016).
+[29] MK Pavan Kumar, A Venkata Krishna Prasad, and Devarakonda VenkataRamana.
+2023. A Novel Methodology to Predict and Detect the Consumption of Power for
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+63
+
+PAGE 13
+Day
+14000
+15000
+16000
+17000
+18000
+19000
+20000Consumption (MW)
+São Paulo
+Day
+5500
+6000
+6500
+7000
+7500
+8000
+8500Consumption (MW)
+Minas Gerais
+Day
+4000
+4500
+5000
+5500
+6000Consumption (MW)
+Rio de Janeiro
+1 2 3 4 5 6 7 8 9 101112131415161718192021222324252627282930
+Day
+100
+120
+140
+160
+180
+200Consumption (MW)
+Roraima
+1 2 3 4 5 6 7 8 9 101112131415161718192021222324252627282930
+Day
+80
+100
+120
+140
+160Consumption (MW)
+Acre
+1 2 3 4 5 6 7 8 9 101112131415161718192021222324252627282930
+Day
+120
+130
+140
+150
+160
+170
+180
+190Consumption (MW)
+Amapá
+Accumulated Actual vs Predicted Consumption Over 30 Days
+(Top 3 & Bottom 3 Nodes by Consumption for 24-Hour Horizon)
+Actual GAT_LSTM TCN DCRNN
+Fig. 10. Accumulated 24-Hour Actual vs. Predicted Consumption for Top & Bottom 3 Nodes Over 30 Days
+Smart Commercial Areas Using Stacked GRU and LSTM (Called Deep GRULS Ar-
+chitecture). In International Conference on Advances in Computational Intelligence.
+Springer, 113–124.
+[30] Rahul Kumar, Manish Bhanu, João Mendes-Moreira, and Joydeep Chandra. 2024.
+Spatio-Temporal Predictive Modeling Techniques for Different Domains: a Survey.
+Comput. Surveys 57, 2 (2024), 1–42.
+[31] Guopeng Li, Victor L Knoop, and Hans Van Lint. 2021. Multistep traffic forecasting
+by dynamic graph convolution: Interpretations of real-time spatial correlations.
+Transportation Research Part C: Emerging Technologies 128 (2021), 103185.
+[32] Yaguang Li, Rose Yu, Cyrus Shahabi, and Yan Liu. 2017. Diffusion convolu-
+tional recurrent neural network: Data-driven traffic forecasting. arXiv preprint
+arXiv:1707.01926 (2017).
+[33] W. Liao, B. Bak-Jensen, J. R. Pillai, Y. Wang, and Y. Wang. 2021. A review of graph
+neural networks and their applications in power systems. Journal of Modern
+Power Systems and Clean Energy 10, 2 (2021), 345–360.
+[34] S. Lima, A. M. Gonçalves, and M. Costa. 2019. Time series forecasting using
+Holt-Winters exponential smoothing: An application to economic data. In AIP
+Conference Proceedings, Vol. 2186. AIP Publishing. doi:10.1063/1.5137999
+[35] Weixuan Lin, Di Wu, and Benoit Boulet. 2021. Spatial-temporal residential short-
+term load forecasting via graph neural networks. IEEE Transactions on Smart
+Grid 12, 6 (2021), 5373–5384.
+[36] Haris Mansoor, Muhammad Shuzub Gull, Huzaifa Rauf, Muhammad Khalid,
+Naveed Arshad, et al. 2024. Graph Convolutional Networks based short-term
+load forecasting: Leveraging spatial information for improved accuracy. Electric
+Power Systems Research 230 (2024), 110263.
+[37] John A Miller, Mohammed Aldosari, Farah Saeed, Nasid Habib Barna, Subas
+Rana, I Budak Arpinar, and Ninghao Liu. 2024. A survey of deep learning and
+foundation models for time series forecasting. arXiv preprint arXiv:2401.13912
+(2024).
+[38] Arash Moradzadeh, Amin Mansour-Saatloo, Morteza Nazari-Heris, Behnam
+Mohammadi-Ivatloo, and Somayeh Asadi. 2021. Introduction and literature
+review of the application of machine learning/deep learning to load forecasting
+in power system. Application of Machine Learning and Deep Learning Methods to
+Power System Problems (2021), 119–135.
+[39] Quoc Viet Nguyen, Joaquin Delgado Fernandez, and Sergio Potenciano Menci.
+2025. Spatiotemporal Graph Neural Networks in short term load forecasting:
+Does adding Graph Structure in Consumption Data Improve Predictions? arXiv
+preprint arXiv:2502.12175 (2025).
+[40] Mohammed Nsaif, Gergely Kovásznai, Hasanein D Rjeib, Ali Malik, and Ruairí
+de Fréin. 2024. Evaluating RNN Models for Multi-Step Traffic Matrix Prediction.
+In 2024 IEEE 3rd Conference on Information Technology and Data Science (CITDS).
+IEEE, 1–6.
+[41] Prashanthi Peram and Kumar Narayanan. 2022. Diffusion Convolutional Re-
+current Neural Network-Based Load Forecasting During COVID-19 Pandemic
+Situation. Revue d’Intelligence Artificielle 36, 5 (2022).
+[42] P. Pinson. 2013. Wind energy: Forecasting challenges for its operational manage-
+ment. Statist. Sci. 28, 4 (2013), 564–585.
+[43] Nicolai Bo Vanting, Zheng Ma, and Bo Nørregaard Jørgensen. 2021. A scoping
+review of deep neural networks for electric load forecasting. Energy Informatics
+4, Suppl 2 (2021), 49.
+[44] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you
+need. Advances in neural information processing systems 30 (2017).
+[45] Petar Veličković, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro
+Lio, and Yoshua Bengio. 2017. Graph attention networks. arXiv preprint
+arXiv:1710.10903 (2017).
+[46] Yi Wang, Qixin Chen, Tao Hong, and Chongqing Kang. 2018. Review of smart me-
+ter data analytics: Applications, methodologies, and challenges. IEEE Transactions
+on smart Grid 10, 3 (2018), 3125–3148.
+[47] Raniyah Wazirali, Elnaz Yaghoubi, Mohammed Shadi S Abujazar, Rami Ahmad,
+and Amir Hossein Vakili. 2023. State-of-the-art review on energy and load
+forecasting in microgrids using artificial neural networks, machine learning, and
+deep learning techniques. Electric power systems research 225 (2023), 109792.
+[48] Qingsong Wen, Tian Zhou, Chaoli Zhang, Weiqi Chen, Ziqing Ma, Junchi Yan,
+and Liang Sun. 2022. Transformers in time series: A survey. arXiv preprint
+arXiv:2202.07125 (2022).
+[49] Zonghan Wu, Shirui Pan, Guodong Long, Jing Jiang, and Chengqi Zhang. 2019.
+Graph wavenet for deep spatial-temporal graph modeling. arXiv preprint
+arXiv:1906.00121 (2019).
+[50] Peng Xu, Lin Zhang, Xuanzhou Liu, Jiaqi Sun, Yue Zhao, Haiqin Yang, and Bei
+Yu. 2023. Do not train it: A linear neural architecture search of graph neural
+networks. In International Conference on Machine Learning. PMLR, 38826–38847.
+[51] Liang Yao, Chengsheng Mao, and Yuan Luo. 2019. Graph convolutional networks
+for text classification. InProceedings of the AAAI conference on artificial intelligence,
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+64
+
+PAGE 14
+Vol. 33. 7370–7377.
+[52] Jiaxuan You, Xiaobai Ma, Yi Ding, Mykel J Kochenderfer, and Jure Leskovec. 2020.
+Handling missing data with graph representation learning. Advances in Neural
+Information Processing Systems 33 (2020), 19075–19087.
+[53] Qun Yu and Zhiyi Li. 2021. Correlated load forecasting in active distribution
+networks using Spatial-Temporal Synchronous Graph Convolutional Networks.
+IET Energy Systems Integration 3, 3 (2021), 355–366.
+[54] R. Zavadil. 2013. Renewable generation forecasting: The science, applications,
+and outlook. In Proceedings of the 46th Hawaii International Conference on System
+Sciences (HICSS). 2252–2260.
+[55] Jing Zhang, Xiaokang Zhang, Jifan Yu, Jian Tang, Jie Tang, Cuiping Li, and Hong
+Chen. 2022. Subgraph retrieval enhanced model for multi-hop knowledge base
+question answering. arXiv preprint arXiv:2202.13296 (2022).
+[56] Junbo Zhang, Yu Zheng, and Dekang Qi. 2017. Deep spatio-temporal residual net-
+works for citywide crowd flows prediction. In Proceedings of the AAAI conference
+on artificial intelligence, Vol. 31.
+[57] Kuangqi Zhou, Yanfei Dong, Kaixin Wang, Wee Sun Lee, Bryan Hooi, Huan Xu,
+and Jiashi Feng. 2021. Understanding and resolving performance degradation in
+deep graph convolutional networks. In Proceedings of the 30th ACM international
+conference on information & knowledge management. 2728–2737.
+[58] Wei Zhuang, Jili Fan, Min Xia, and Kedong Zhu. 2023. A multi-scale spatial–
+temporal graph neural network-based method of multienergy load forecasting
+in integrated energy system. IEEE Transactions on Smart Grid 15, 3 (2023), 2652–
+2666.
+ACM SIGENERGY Energy Informatics Review Volume 5, Issue 3, September 2025
+65
