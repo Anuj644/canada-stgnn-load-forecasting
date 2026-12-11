@@ -30,7 +30,7 @@ RUN = ROOT / "results/coherent_daily_v1"
 # Names shown to the reader. Plain words only: no version labels, no internal code names.
 PLAIN = {
     "naive": "Repeat yesterday",
-    "lstm": "LSTM (time only)",
+    "lstm": "LSTM",
     "xgboost": "XGBoost (trees)",
     "arch_control": "The published model",
     "dyn_gcn_intertie": "Our model",
@@ -566,7 +566,7 @@ def results_page():
                                  hide_index=True, use_container_width=True)
                     st.caption(
                         "A range that stays above zero means our model reliably beats that baseline "
-                        "on the same test days. On Brazil in 2020 the time-only model wins, and we "
+                        "on the same test days. On Brazil in 2020 the LSTM wins, and we "
                         "show that rather than hiding it."
                     )
             st.markdown("**What do past weather and calendars add?**")
@@ -667,7 +667,7 @@ def conclusion_page():
             st.write(
                 "Against the simple baselines, the win is clear on Canada: our model beats "
                 + " and ".join(bits) + " on the two test periods. On Brazil the baselines are "
-                "much closer, and the time-only model wins in 2020."
+                "much closer, and the LSTM wins in 2020."
             )
     if abl is not None:
         canada = abl[abl.dataset == "canada"]
@@ -686,7 +686,7 @@ def conclusion_page():
             )
     st.subheader("What we should be honest about")
     st.write(
-        "- On Brazil, the picture is mixed. The time-only model beats our model in 2020, and the "
+        "- On Brazil, the picture is mixed. The LSTM beats our model in 2020, and the "
         "blank map beats the real map there too. The power-line map's value is Canada-specific.\n"
         "- Brazilian state demand is not measured directly. It is split from four regional curves, "
         "so Brazil is a weaker test of the map idea than Canada, where every province is metered "

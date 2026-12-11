@@ -1,0 +1,14 @@
+{"kind":"deck","id":"pr/g5o2zw","name":"Deck"}
+{"kind":"layout","id":"ly/uxgj6h4z","editable":false,"name":"Master","type":"master"}
+{"kind":"layout","id":"ly/uhs7a1gj","editable":false,"name":"Title Slide","type":"title","placeholders":[{"name":"title","type":"title"},{"name":"subtitle","type":"subtitle"}]}
+{"kind":"layout","id":"ly/cje9grux","editable":false,"name":"Section Header","type":"sectionHeader","placeholders":[{"name":"title","type":"title"}]}
+{"kind":"layout","id":"ly/ep8ritsz","editable":false,"name":"Title and Body","type":"tx","placeholders":[{"name":"title","type":"title"},{"name":"body","type":"body"}]}
+{"kind":"layout","id":"ly/mxcfm5s3","editable":false,"name":"Title and Two Column","type":"twoColTx","placeholders":[{"name":"title","type":"title"},{"name":"Left column","type":"body"},{"name":"Right column","type":"body"}]}
+{"kind":"layout","id":"ly/mt07ulof","editable":false,"name":"Title and One Column","type":"tx","placeholders":[{"name":"title","type":"title"},{"name":"body","type":"body"}]}
+{"kind":"layout","id":"ly/bqp4ne5s","editable":false,"name":"Blank","type":"blank"}
+{"kind":"slide","id":"sl/5kod4w","slideIndex":0,"layout":{"id":"ly/bqp4ne5s","name":"Blank"},"title":"Slide 1","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"chart","id":"ch/gfadcr2t","slideIndex":0,"position":{"left":134.96,"top":190.08,"width":443.37,"height":212.16},"name":"","chartType":"line","title":"PE, 2025-10-19: forecast vs actual"}
+{"kind":"notes","id":"nt/5kod4w","slideIndex":0,"text":""}
+{"kind":"slide","id":"sl/5669ox","slideIndex":1,"layout":{"id":"ly/bqp4ne5s","name":"Blank"},"title":"Slide 2","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"chart","id":"ch/hcrutwbe","slideIndex":1,"position":{"left":690.8,"top":190.08,"width":464.48,"height":212.16},"name":"","chartType":"line","title":"AB, 2025-11-23: forecast vs actual"}
+{"kind":"notes","id":"nt/5669ox","slideIndex":1,"text":""}

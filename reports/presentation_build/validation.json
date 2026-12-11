@@ -1,0 +1,421 @@
+{
+  "schemaVersion": "presentation-finalization.v1",
+  "finalSha256": "f5fcc42b6d96938520c98656c5597fec83d20ae2cb296413030c323c3afd41cc",
+  "byteCount": 525174,
+  "packageIntegrity": {
+    "chart_count": 5,
+    "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+    "finding_count": 0,
+    "findings": [],
+    "notes_parts_skipped": 13,
+    "relationship_part_count": 39,
+    "slide_count": 13,
+    "status": "pass",
+    "exitCode": 0,
+    "findingCount": 0,
+    "warnings": []
+  },
+  "presentationLayout": {
+    "finding_count": 0,
+    "findings": [],
+    "font_policy": {
+      "chart_workbook_text_uses": {
+        "ppt/charts/embeddings/package.xlsx": 6,
+        "ppt/charts/embeddings/package2.xlsx": 11,
+        "ppt/charts/embeddings/package3.xlsx": 12,
+        "ppt/charts/embeddings/package4.xlsx": 99,
+        "ppt/charts/embeddings/package5.xlsx": 6
+      },
+      "checked_text_script_count": 425,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "Fredoka SemiBold",
+        "Nunito",
+        "Nunito ExtraBold"
+      ],
+      "observed_font_use_counts": {
+        "Fredoka SemiBold": 65,
+        "Nunito": 276,
+        "Nunito ExtraBold": 84
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "Fredoka SemiBold",
+        "Nunito",
+        "Nunito ExtraBold"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 0
+      }
+    },
+    "semantic_headings_checked_by_slide": {
+      "1": 2,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 0
+    },
+    "slide_count": 13,
+    "slide_size_in": [
+      13.3333,
+      7.5
+    ],
+    "speaker_notes_slides_checked": 13,
+    "subtitle_rules": {
+      "checked_slides": 13,
+      "matched_rules": [],
+      "passed": true,
+      "performed": true,
+      "template_sha256": null
+    },
+    "warning_count": 1,
+    "warnings": [
+      {
+        "kind": "full_width_table_with_metric_row",
+        "metric_ids": [
+          "11",
+          "16"
+        ],
+        "review": "Try the table on the left at the same type size. Group related measures and stack the supporting topics on the right. Keep a full-width table when the brief, template or legibility requires it.",
+        "slide": 7,
+        "table_id": "9"
+      }
+    ],
+    "exitCode": 0,
+    "findingCount": 0,
+    "fontPolicy": {
+      "chart_workbook_text_uses": {
+        "ppt/charts/embeddings/package.xlsx": 6,
+        "ppt/charts/embeddings/package2.xlsx": 11,
+        "ppt/charts/embeddings/package3.xlsx": 12,
+        "ppt/charts/embeddings/package4.xlsx": 99,
+        "ppt/charts/embeddings/package5.xlsx": 6
+      },
+      "checked_text_script_count": 425,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "Fredoka SemiBold",
+        "Nunito",
+        "Nunito ExtraBold"
+      ],
+      "observed_font_use_counts": {
+        "Fredoka SemiBold": 65,
+        "Nunito": 276,
+        "Nunito ExtraBold": 84
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "Fredoka SemiBold",
+        "Nunito",
+        "Nunito ExtraBold"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 0
+      }
+    }
+  },
+  "fontSelection": {
+    "basis": "reference",
+    "approvedFamilies": [
+      "Nunito",
+      "Nunito ExtraBold",
+      "Fredoka SemiBold"
+    ],
+    "scriptFonts": {},
+    "userRequestQuoteSha256": null,
+    "referenceSha256": "5fe194828f10946d5d4bb0a2b50c18bae3e770b4f5f49267d77fd71b9ce07b0e",
+    "referenceFontsVerifiedInEncodedText": true,
+    "chart_workbook_text_uses": {
+      "ppt/charts/embeddings/package.xlsx": 6,
+      "ppt/charts/embeddings/package2.xlsx": 11,
+      "ppt/charts/embeddings/package3.xlsx": 12,
+      "ppt/charts/embeddings/package4.xlsx": 99,
+      "ppt/charts/embeddings/package5.xlsx": 6
+    },
+    "checked_text_script_count": 425,
+    "native_font_rendering_verified": false,
+    "observed_font_families": [
+      "Fredoka SemiBold",
+      "Nunito",
+      "Nunito ExtraBold"
+    ],
+    "observed_font_use_counts": {
+      "Fredoka SemiBold": 65,
+      "Nunito": 276,
+      "Nunito ExtraBold": 84
+    },
+    "passed": true,
+    "performed": true,
+    "primary_font_families": [
+      "Fredoka SemiBold",
+      "Nunito",
+      "Nunito ExtraBold"
+    ],
+    "size_grid": {
+      "increment_pt": 0.5,
+      "nonconforming_uses": 0,
+      "passed": true,
+      "preserved_source_uses": 0
+    }
+  },
+  "firstPartyImport": {
+    "performed": true,
+    "passed": true,
+    "slideCount": 13,
+    "sha256": "f5fcc42b6d96938520c98656c5597fec83d20ae2cb296413030c323c3afd41cc",
+    "runtimeNodeModules": "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1204-27-0_26.1204.27.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules",
+    "nodeExecutable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1204-27-0_26.1204.27.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe"
+  },
+  "nativeTableArithmetic": {
+    "performed": true,
+    "checked_column_count": 0,
+    "checks": [],
+    "claim_boundary": "Displayed-value arithmetic with rounding tolerance; not source-data verification.",
+    "eligible_table_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "native_table_count": 2,
+    "passed": true,
+    "schema_version": "presentation-native-table-arithmetic.v1",
+    "skipped_tables": [
+      {
+        "reason": "no_unambiguous_bottom_total",
+        "slide": 7,
+        "table": 1
+      },
+      {
+        "reason": "no_numeric_amounts",
+        "slide": 10,
+        "table": 1
+      }
+    ],
+    "slide_count": 13,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "nativeChartTitles": {
+    "performed": true,
+    "checks": [
+      {
+        "chart": 1,
+        "slide": 2,
+        "status": "present"
+      },
+      {
+        "chart": 1,
+        "slide": 5,
+        "status": "present"
+      },
+      {
+        "chart": 1,
+        "slide": 8,
+        "status": "present"
+      },
+      {
+        "chart": 2,
+        "slide": 8,
+        "status": "present"
+      },
+      {
+        "chart": 1,
+        "slide": 9,
+        "status": "present"
+      }
+    ],
+    "finding_count": 0,
+    "findings": [],
+    "native_chart_count": 5,
+    "native_powerpoint_verified": false,
+    "passed": true,
+    "presentation_sha256": "f5fcc42b6d96938520c98656c5597fec83d20ae2cb296413030c323c3afd41cc",
+    "review_items": [],
+    "schema_version": "presentation-native-chart-titles.v1",
+    "slide_count": 13,
+    "source_text_emitted": false,
+    "unresolved_linked_title_count": 0
+  },
+  "sourceDerivedPolicyFlags": [
+    "--expected-slide-size-emu",
+    "12192000,6858000",
+    "--cover-role",
+    "preserve",
+    "--require-native-table-slide",
+    "7",
+    "--require-native-table-slide",
+    "10",
+    "--cover-exhibit-source",
+    "C:\\Users\\ragha\\Downloads\\STGNN_Presentation pre final.pptx",
+    "--expected-slide-count",
+    "13",
+    "--require-semantic-heading-punctuation",
+    "--approved-font-family",
+    "Nunito",
+    "--approved-font-family",
+    "Nunito ExtraBold",
+    "--approved-font-family",
+    "Fredoka SemiBold",
+    "--check-subtitle-rules",
+    "--subtitle-rule-template",
+    "C:\\Users\\ragha\\Downloads\\STGNN_Presentation pre final.pptx"
+  ],
+  "nativeChartValidation": {
+    "detectedOwnerSlides": [
+      2,
+      5,
+      8,
+      9
+    ],
+    "detectedChartCount": 5,
+    "targetApplication": "portable",
+    "sourceChartOwnersExplicitlyDeclared": true,
+    "validatorRan": true,
+    "passed": true
+  },
+  "nativeQuantitativeCharts": {
+    "report": {
+      "claim_boundary": "OOXML/workbook structural validation only; source provenance and native PowerPoint opening remain separate checks.",
+      "expected_quantitative_chart_slides": [
+        2,
+        5,
+        8,
+        9
+      ],
+      "failed_slide_count": 0,
+      "failed_slides": [],
+      "formal_human_reviewed": false,
+      "native_application_open_verified": false,
+      "package_sha256": "f5fcc42b6d96938520c98656c5597fec83d20ae2cb296413030c323c3afd41cc",
+      "passed": true,
+      "results": [
+        {
+          "approved_source_figure_exception": false,
+          "charts": [
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 4,
+              "series_formula_count": 3,
+              "workbook_numeric_cell_count": 4
+            }
+          ],
+          "failure_codes": [],
+          "native_chart_count": 1,
+          "raster_picture_count": 0,
+          "required_native_chart_count": 1,
+          "slide_number": 2,
+          "status": "passed"
+        },
+        {
+          "approved_source_figure_exception": false,
+          "charts": [
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 8,
+              "series_formula_count": 6,
+              "workbook_numeric_cell_count": 8
+            }
+          ],
+          "failure_codes": [],
+          "native_chart_count": 1,
+          "raster_picture_count": 0,
+          "required_native_chart_count": 1,
+          "slide_number": 5,
+          "status": "passed"
+        },
+        {
+          "approved_source_figure_exception": false,
+          "charts": [
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 5,
+              "series_formula_count": 3,
+              "workbook_numeric_cell_count": 5
+            },
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "lineChart"
+              ],
+              "numeric_cache_point_count": 96,
+              "series_formula_count": 6,
+              "workbook_numeric_cell_count": 96
+            }
+          ],
+          "failure_codes": [],
+          "native_chart_count": 2,
+          "raster_picture_count": 0,
+          "required_native_chart_count": 1,
+          "slide_number": 8,
+          "status": "passed"
+        },
+        {
+          "approved_source_figure_exception": false,
+          "charts": [
+            {
+              "cache_reference_ranges_verified": true,
+              "embedded_workbook_count": 1,
+              "embedded_workbook_sheet_count": 1,
+              "native_chart_types": [
+                "barChart"
+              ],
+              "numeric_cache_point_count": 2,
+              "series_formula_count": 3,
+              "workbook_numeric_cell_count": 2
+            }
+          ],
+          "failure_codes": [],
+          "native_chart_count": 1,
+          "raster_picture_count": 0,
+          "required_native_chart_count": 1,
+          "slide_number": 9,
+          "status": "passed"
+        }
+      ],
+      "schema_version": "owner-private.quantitative-chart-native-gate.v1",
+      "slide_count": 13,
+      "source_attachments_accessed": false,
+      "validated_slide_count": 4
+    },
+    "exitCode": 0,
+    "validatedSlideCount": 4,
+    "requiredOwnerSlides": [
+      2,
+      5,
+      8,
+      9
+    ],
+    "approvedSourceFigureExceptionSlides": []
+  }
+}

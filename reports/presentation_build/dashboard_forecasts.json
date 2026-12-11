@@ -1,0 +1,32 @@
+[
+  {
+    "state": "PE",
+    "date": "2025-10-19",
+    "label": "Prince Edward Island",
+    "display_date": "19 October 2025",
+    "mae": 2.610661854921375,
+    "mape": 1.475849851739758,
+    "image": "dashboard-PE-forecast.png",
+    "image_width": 727,
+    "image_height": 647,
+    "csv": "dashboard-PE.csv",
+    "model": "multiscale_stgnn",
+    "level": "D",
+    "seed": 42
+  },
+  {
+    "state": "BC",
+    "date": "2025-12-04",
+    "label": "British Columbia",
+    "display_date": "4 December 2025",
+    "mae": 32.482857740217014,
+    "mape": 0.36926238157675556,
+    "image": "dashboard-BC-forecast.png",
+    "image_width": 727,
+    "image_height": 647,
+    "csv": "dashboard-BC.csv",
+    "model": "multiscale_stgnn",
+    "level": "D",
+    "seed": 42
+  }
+]

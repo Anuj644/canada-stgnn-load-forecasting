@@ -224,6 +224,8 @@ def load_embeddings():
     for dataset in ["brazil", "canada"]:
         emb_path = ROOT / "results/coherent_daily_v3/embeddings" / dataset / "trained_embedding.pt"
         if not emb_path.exists():
+            emb_path = ROOT / "reproducibility/assets" / dataset / "trained_embedding.pt"
+        if not emb_path.exists():
             raise FileNotFoundError(f"v3 trained embedding missing: {emb_path}")
         if hash_file(emb_path) != V3_EMBEDDING_SHA[dataset]:
             raise ValueError(f"v3 trained embedding hash mismatch: {dataset}")

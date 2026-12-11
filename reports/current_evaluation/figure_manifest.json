@@ -1,0 +1,57 @@
+[
+  {
+    "name": "01_architecture",
+    "title": "Implemented v7 forecasting architecture",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\01_architecture.png"
+  },
+  {
+    "name": "02_models",
+    "title": "Historical matched model comparisons",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\02_models.png"
+  },
+  {
+    "name": "03_paired",
+    "title": "Paired historical differences with uncertainty",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\03_paired.png"
+  },
+  {
+    "name": "04_ablation",
+    "title": "Graph ablation results",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\04_ablation.png"
+  },
+  {
+    "name": "05_weather",
+    "title": "Incremental historical weather effects",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\05_weather.png"
+  },
+  {
+    "name": "06_coverage",
+    "title": "Regional evaluation coverage",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\06_coverage.png"
+  },
+  {
+    "name": "07_hourly",
+    "title": "Hourly forecast errors",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\07_hourly.png"
+  },
+  {
+    "name": "08_regions",
+    "title": "Regional absolute and percentage error",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\08_regions.png"
+  },
+  {
+    "name": "09_2026",
+    "title": "Monthly 2026 accuracy and coverage",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\09_2026.png"
+  },
+  {
+    "name": "10_peaks",
+    "title": "Operational warning and peak timing tradeoffs",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\10_peaks.png"
+  },
+  {
+    "name": "11_issuance",
+    "title": "Canadian issuance times and synchronization risk",
+    "path": "C:\\Users\\ragha\\OneDrive\\ドキュメント\\Projects\\canada-stgnn-load-forecasting\\reports\\current_evaluation\\figures\\11_issuance.png"
+  }
+]

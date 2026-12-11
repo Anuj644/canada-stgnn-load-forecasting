@@ -1,0 +1,33 @@
+[
+  {
+    "donor": 1,
+    "slide": 2,
+    "shapeId": 24
+  },
+  {
+    "donor": 2,
+    "slide": 3,
+    "shapeId": 24,
+    "allShapes": true
+  },
+  {
+    "donor": 3,
+    "slide": 5,
+    "shapeId": 27
+  },
+  {
+    "donor": 4,
+    "slide": 8,
+    "shapeId": 7
+  },
+  {
+    "donor": 5,
+    "slide": 8,
+    "shapeId": 10
+  },
+  {
+    "donor": 6,
+    "slide": 9,
+    "shapeId": 30
+  }
+]

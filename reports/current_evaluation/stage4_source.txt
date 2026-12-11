@@ -1,0 +1,292 @@
+ITEC 5205 F — Data-Intensive Applications
+Stage 4: Evaluation
+Day-Ahead Electricity Demand Forecasting for Canadian Regions
+with a Spatio-Temporal Graph Neural Network
+Mohammed Imthiyas Anuj Abhyankar Raghav Gohil
+1 Introduction to the Evaluation
+This stage evaluates the system proposed in Stage 3: a spatio-temporal graph neural network
+(STGNN) that forecasts all 24 hours of the next day for eight Canadian regions (AB, BC, NB,
+NL, NS, ON, PE, QC) from Historical Federal Energy Data (HFED), issued at 23:00 local time
+using only issue-time information. The evaluation has four parts, following the structure required
+for this stage. Section 2 analyses the computational complexity of the proposed solution and of
+the baselines. Section 3 is the functional and operational analysis: it tests whether the system
+does what it was designed to do, and measures forecast accuracy and the operational high-demand
+warnings. Section 4 is the efficiency analysis, based on measured model sizes, training behaviour
+and ablation gains. Section 5 compares the proposed solution with the baselines and with related
+published approaches, including two external validations. All numbers reported here are taken
+from the result files stored in the project repository (results folder, dev branch); no number is
+estimated or reconstructed. Unless stated otherwise, the test period is the second half of 2024 (1
+July to 31 December 2024), evaluated on 26,221 region-hours for the point forecasts.
+One result shapes everything that follows, so it is stated at the start. The plain STGCN
+model of the original design, which predicts raw demand directly, performed worse than the
+seasonal naive baseline (MAE 421.5 MW against 335.5 MW). The system that is evaluated as the
+proposed solution is therefore the residual STGCN: the same architecture, trained to predict the
+residual between actual demand and the seasonal naive forecast, with observed-target masking.
+This change was made during development, is reported openly in Section 3, and is the single
+largest improvement in the project.
+2 Complexity Analysis
+2.1 Procedure of analysis
+The complexity analysis combines two procedures. First, the asymptotic time and space complex-
+ity of each model is derived from its architecture as implemented, using the following notation:
+Sis the number of training samples (sliding windows),T= 168is the lookback length in hours,
+N= 8is the number of regions (graph nodes),Fis the number of input features per region per
+hour,C= 64is the channel width of the STGCN,K= 3is the temporal kernel size,H= 128
+is the hidden size of the recurrent baselines,B= 500is the number of XGBoost trees per model
+with maximum depthd= 6, andEis the number of training epochs actually run. Second, the
+theoretical analysis is checked against measured quantities stored in the repository: trained pa-
+rameter counts implied by the checkpoint files, checkpoint and model file sizes on disk, and the
+number of epochs each run actually used before early stopping.
+1
+2.2 Results of the analysis
+Table 1 summarises the complexity of each approach. The naive baselines have no training and
+constant cost per forecast. XGBoost training is repeated for 192 separate models (8 regions×24
+forecast hours), so its total training cost and storage grow with the product of regions and horizon,
+which the single STGCN avoids because one network predicts all regions and all 24 hours in one
+forward pass. For the STGCN, the graph convolution termO(T·N2 ·C)is small atN= 8; the
+cost is dominated by the temporal convolutions,O(T·N·C2 ·K)per sample. The residual variant
+has the same complexity as the plain STGCN, plus oneO(1)seasonal lookup per sample. The
+PBC layer is a post-processing step whose cost is linear in the number of forecasts and quantile
+levels, and is negligible next to model training.
+Model T raining time complexity Space (measured)
+Seasonal naive None (no training);O(1)lookup per
+forecast hour
+No parameters
+XGBoost (192
+models)
+O(192·B·S·F)split evaluations,
+depth limited tod= 6
+202 model files, 142 MB total
+LSTMO(E·S·T·H·(H+F))890 KB checkpoint
+GRUO(E·S·T·H·(H+F)), about 3/4
+of the LSTM gate cost
+671 KB checkpoint
+STGCN (plain and
+residual)
+O(E·S·T·(N 2C+N C2K))per
+graph and seed
+676 KB per checkpoint, about 0.17
+million parameters
+PBC layerO(R·H d ·Q)to fit on validation
+forecasts (Rregions,H d hours,Q= 9
+quantiles)
+234 KB fitted model
+The measured space figures confirm the analysis. One STGCN checkpoint is 676 KB, which at
+4 bytes per parameter corresponds to roughly 169,000 parameters, consistent with the architecture
+of three 64-channel blocks derived in Stage 3. The full STGCN experiment (4 graphs×3 seeds,
+plus the residual variants) stores a few megabytes of checkpoints, while the XGBoost baseline
+alone occupies 142 MB across its 202 files. Inference complexity is one forward pass per issue
+time for the neural models, producing all8×24forecasts at once; XGBoost inference requires
+evaluating 192 models for the same output.
+2.3 Scientific discussion
+Two conclusions follow. First, at the scale of this problem (8 nodes, 168-hour lookback), the graph
+operation is not the computational bottleneck: withN= 8, theN2 term contributes 64 pairwise
+interactions per time step, far below the cost of the temporal convolutions over 168 steps. Claims
+that graph models are expensive do not apply at regional scale; they would matter at feeder
+level with thousands of nodes, where theN2 term would dominate and sparse or sampled graph
+convolutions would be needed. Second, the complexity comparison exposes a hidden cost of the
+per-hour XGBoost design: its storage and training effort scale with the product of regions and
+horizon hours, so doubling the horizon doubles the baseline’s footprint, while the STGCN’s output
+layer grows only linearly in the horizon through one linear map. The residual reformulation, which
+delivered the accuracy improvement reported in Section 3, costs nothing in complexity: it changes
+the target, not the architecture.
+2
+3 Functional or Operational Analysis
+3.1 Procedure of analysis
+The functional analysis has three procedures. (i)Functional testing: the automated test suite
+in the repository (tests folder) checks the pipeline functions, including preprocessing, feature
+correctness, graph construction, forecast dimensions and leakage tests verifying that the scaler,
+the correlation graph and the peak thresholds are fitted on training data only. (ii)Forecast
+accuracy evaluation: every model is scored on the chronological test period with MAE, RMSE
+and MAPE, reported overall, per region, per forecast hour, at peak demand (hours above the
+training-fitted 90th percentile of regional demand) and on holidays; MAPE excludes observations
+with actual demand below 10 MW. (iii)Operational analysis of the high-demand detector:
+the detector’s warnings are treated as a binary classification problem. A warning is issued when
+the forecast for a region-hour reaches that region’s 90th-percentile training threshold; warnings
+are compared with the actual outcomes on the 31,176 stored test forecasts of the best model,
+giving accuracy, precision, sensitivity (recall), specificity and the F1 score. The probabilistic layer
+is assessed with CRPS and with the empirical coverage of its 80 percent prediction interval.
+3.2 Data and features used in the analysis
+The analysis uses the HFED test period of the second half of 2024. Features are those of the
+implemented system: demand lags (1, 2, 3, 6, 12, 24, 48, 168 hours), rolling mean and standard
+deviation over 24 and 168 hours, calendar variables with sine and cosine encodings, provincial
+holiday flags, and generation-mix variables as weather-correlated inputs, all scaled with the per-
+region z-score scaler fitted on 2019 to 2023. The high-demand thresholds are the per-region 90th
+percentiles of training demand (for example 18,462.5 MW for Ontario and 233.7 MW for Prince
+Edward Island).
+3.3 Results of the analysis
+Table 2 gives the headline accuracy results. The residual STGCN is the best point forecaster on
+MAE and RMSE (202.8 MW and 428.4 MW), a 39.6 percent MAE improvement over naive day
+and 11.9 percent over the strongest baseline, the GRU. The PBC layer has the best MAPE (2.65
+percent). The plain STGCN is the worst neural model and the only one beaten by the naive
+baseline, which is why it was replaced during development.
+Model MAE (MW) RMSE (MW) MAPE (%) Peak MAE (MW)
+Residual STGCN (geographic) 202.8 428.4 2.68 434.6
+Residual STGCN (identity) 202.8 428.4 2.68 434.4
+Residual STGCN (interconnection) 205.5 432.4 2.66 460.9
+Residual STGCN (correlation) 206.5 431.5 2.71 437.5
+PBC (on residual model) 207.2 433.8 2.65 453.2
+GRU 230.1 441.9 2.90 621.3
+LSTM 255.9 475.5 3.17 598.7
+XGBoost 257.4 520.0 3.31 751.2
+Naive day 335.5 682.1 4.02 661.7
+Plain STGCN (identity) 421.5 781.5 6.62 n/a
+Naive week 547.2 1146.5 6.05 1168.6
+3
+Figure 1: Test MAE by model. The residual reformulation (green) is what makes the graph model
+competitive; the plain STGCN (red) fails against the naive baseline.
+Table 3 breaks the best model down by region. Percentage error is lowest in the large western
+systems (Alberta 1.34 percent, British Columbia 1.82 percent) and highest in the smallest system,
+Prince Edward Island (4.29 percent), while absolute error is dominated by the two largest systems,
+Quebec (512.5 MW) and Ontario (431.6 MW). Figure 2 shows that the best model beats the naive
+baseline at every hour of the day, with the largest gains in the morning ramp.
+Region MAE (MW) RMSE (MW) MAPE (%)
+Alberta 135.6 189.4 1.34
+British Columbia 140.3 194.1 1.82
+New Brunswick 50.1 72.8 3.09
+Newfoundland and Labrador 25.6 35.5 3.65
+Nova Scotia 40.2 51.8 3.57
+Ontario 431.6 632.0 2.60
+Prince Edward Island 7.8 10.8 4.29
+Quebec 512.5 822.1 2.36
+Figure 2: MAE by hour of day for the residual STGCN (geographic) against the naive day baseline.
+For the operational detector, the confusion counts on 31,176 stored forecasts are: true positives
+2,239; false positives 419; false negatives 661; true negatives 27,857. This gives accuracy 96.5
+percent, precision 84.2 percent, sensitivity (recall) 77.2 percent, specificity 98.5 percent and an
+4
+F1 score of 0.81. For the probabilistic layer, the mean CRPS of the PBC distribution is 142.04
+MW, slightly better than the empirical residual distribution at 142.57 MW, and the nominal 80
+percent interval covers 73.1 percent of actual values, so the intervals are somewhat too narrow.
+3.4 Scientific discussion
+Functionally, the system does what Stage 3 specified: it produces the full next-day curve for
+all eight regions from issue-time information, passes its leakage and dimension tests, and serves
+the results through the API and dashboard. The accuracy pattern is informative. The residual
+model wins because most of day-ahead demand is a strong seasonal pattern, and the network’s
+capacity is better spent on the correction than on relearning the pattern; this is consistent with
+the ablation in which the seasonal identity model already reaches 205.2 MW on the extension
+data. The detector’s profile (high specificity and precision, moderate recall) is the safe direction
+for an operational warning tool: it rarely cries wolf, but it misses about 23 percent of true peak
+hours, so it should support, not replace, operator judgement. The PBC under-coverage is a
+genuine calibration defect: the bias statistics are estimated on a validation period whose error
+distribution is narrower than the test period’s, and a longer or rolling calibration window is the
+natural correction.
+4 Efficiency Analysis
+4.1 Procedure of analysis
+Efficiency is analysed experimentally from the artefacts the system actually produced: checkpoint
+and model file sizes on disk (Section 2), the number of epochs each training run used before early
+stopping compared with the configured maximum, the accuracy gained per added component in
+the ablation runs (weather features; residual formulation; live retraining), and the serving design,
+in which forecasts are precomputed to Parquet files and read by the API rather than computed
+on request.
+4.2 Results of the analysis
+Four measured efficiency results stand out. (i)Training compute saved by early stopping:
+the plain STGCN runs stopped at 48 of the 150 configured epochs, a saving of about two thirds
+of the training budget at no accuracy cost, because the best-validation checkpoint is restored. (ii)
+Storage efficiency: the best model ships as a 676 KB checkpoint; the full XGBoost baseline
+occupies 142 MB, about 210 times more, for a worse MAE (257.4 against 202.8 MW). (iii)Com-
+ponent gains: in the controlled ablation on the same model and split, adding weather features
+reduced MAE from 249.1 to 234.0 MW (about 6.1 percent); the residual formulation reduced
+MAE from 421.5 to 202.8 MW (about 52 percent) at identical model size; and on the ECCC
+extension the residual model reached 188.4 MW on the 2024 test period. (iv)Live retraining:
+retraining the residual model on fresh API data improved MAE on the September to November
+2026 live window from 203.4 to 195.9 MW, 32.1 percent below the naive baseline on the same
+window (288.7 MW), showing the pipeline can refresh itself cheaply.
+4.3 Scientific discussion
+The efficiency story of this project is that the cheapest change mattered most. The residual
+reformulation altered only the training target, added no parameters and no inference cost, and
+halved the error. Conversely, the most expensive component, the 192-model XGBoost baseline, is
+both the largest artefact and a mid-ranking performer. Early stopping and the file-based serving
+design keep the recurring costs low: training is a one-off batch job per refresh, and serving is
+a file read. The main inefficiency that remains is experimental, not operational: the full graph
+5
+experiment trains 12 STGCN configurations (4 graphs×3 seeds) plus residual variants, which is
+the price of isolating the graph effect with seed replication, and is justified for a research question
+but would be reduced to a single configuration in production.
+5 Comparison with Related Approaches
+5.1 Comparison and results
+Table 4 compares the proposed solution with the baselines of this project and with the closest
+related approaches on the three analyses of this stage. Against the internal baselines, the residual
+STGCN is best on accuracy (Section 3), smallest or near-smallest on storage (Section 2), and
+the only model that also produces calibrated quantiles and peak warnings through its companion
+modules.
+Approach Complexity / size Accuracy (test MAE) Operational output
+Residual STGCN
+(proposed)
+0.17M parameters, 676
+KB
+202.8 MW, MAPE
+2.68%
+Forecasts, quantiles via
+PBC, peak flags, dashboard
+Plain STGCN Same size 421.5 MW, MAPE
+6.62%
+Forecasts only
+GRU / LSTM 671 to 890 KB 230.1 / 255.9 MW Forecasts only, no
+cross-region information
+XGBoost 142 MB, 192 models 257.4 MW Forecasts only
+Seasonal naive None 335.5 MW None
+Orji et al. 2025
+(published)
+Space-then-time
+STGNN, frozen encoder
+Best reported on
+Brazilian states at
+1/6/24 h offsets
+Point forecasts only, no
+control graph, no
+probabilistic output
+Two external validations strengthen the comparison. On the Brazilian Grid-Aware benchmark
+(test year 2019, 24-hour horizon), the residual identity model scores MAE 50.30 MW (MAPE
+1.98 percent), ahead of the seasonal Grid-Aware reference at 57.65 MW and the published-style
+Grid-Aware GRU and LSTM references at 66.30 and 73.92 MW, an improvement of 12.8 percent
+over the best Grid-Aware reference. On the unused HFED 2025 holdout, the residual model scores
+244.28 MW MAE, 18.1 percent below XGBoost on the same holdout (298.18 MW), confirming
+that the ranking is not an artefact of the 2024 test split.
+The comparison on the project’s central question is Table 2’s top rows: across the four residual
+variants, the geographic (202.82 MW), identity (202.83 MW), interconnection (205.47 MW) and
+correlation (206.48 MW) graphs differ by at most 1.8 percent, and the no-sharing identity control
+ties the best graph. Under this design, with weather and calendar effects already included, cross-
+region graph sharing adds no measurable accuracy on Canadian day-ahead data.
+5.2 Scientific discussion
+The comparison supports three conclusions. First, the proposed solution is competitive with and
+simpler than the closest published approach: Orji et al. (2025) report the strongest published
+regional STGNN results, but on selected 1, 6 and 24 hour offsets, for one country, without a no-
+graph control and without probabilistic output; this project covers the full 24-hour curve, includes
+the control, and adds the probabilistic and warning layers, and on the shared Brazilian benchmark
+its residual model outperforms the Grid-Aware references. Second, the internal ranking (residual
+STGCN, then GRU, then LSTM and XGBoost, then naive) matches the broader literature’s
+ordering of learned models over seasonal baselines, which supports the validity of the experimental
+setup. Third, the graph result should be read as a bounded negative: it holds for eight large,
+6
+weakly coupled provincial systems at day-ahead horizon with rich per-region features; it does not
+rule out graph value at finer spatial scale, shorter horizons, or with adaptive graphs, which is
+exactly the follow-up the design makes possible, because any future graph can be dropped into
+the same controlled comparison.
+References
+[1] Canada Energy Regulator and provincial system operators.Historical Federal Energy Data
+(HFED). Public data release, 2024.
+[2] Yu, B., Yin, H., and Zhu, Z. Spatio-temporal graph convolutional networks: A deep learning
+framework for traffic forecasting. InProceedings of IJCAI, 2018.
+[3] Jiang, H., Dong, Y., Dong, Y., and Wang, J. Power load forecasting based on spatial-temporal
+fusion graph convolution network.Technological Forecasting and Social Change, 204, 2024.
+[4] Lv, Y., Wang, L., Long, D., Hu, Q., and Hu, Z. Multi-area short-term load forecasting based
+on spatiotemporal graph neural network.Engineering Applications of Artificial Intelligence,
+138, 109398, 2024.
+[5] Mouatadid, S., et al. Advancing subseasonal forecasting with machine learning.Nature, 2026.
+[6] Chen, T., and Guestrin, C. XGBoost: A scalable tree boosting system. InProceedings of the
+22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining,
+2016.
+[7] Hochreiter, S., and Schmidhuber, J. Long short-term memory.Neural Computation,
+9(8):1735–1780, 1997.
+[8] Cho, K., van Merrienboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H.,
+and Bengio, Y. Learning phrase representations using RNN encoder-decoder for statistical
+machine translation. InProceedings of EMNLP, 2014.
+[9] Kingma, D. P., and Ba, J. Adam: A method for stochastic optimization. InProceedings of
+ICLR, 2015.
+[10] Paszke, A., et al. PyTorch: An imperative style, high-performance deep learning library. In
+Advances in Neural Information Processing Systems (NeurIPS), 2019.
+[11] Pedregosa, F., et al. Scikit-learn: Machine learning in Python.Journal of Machine Learning
+Research, 12:2825–2830, 2011.
+[12] Orji, U., Guven, C., and Stowell, D. Grid-aware spatio-temporal graph neural networks
+for multi-horizon load forecasting.ACM SIGEnergy Energy Informatics Review, 5(3):52–65,
+2025.
+7
