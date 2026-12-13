@@ -1,39 +1,38 @@
-"""Shared visual theme for the dashboard: "electric grid at night".
+"""Shared visual theme for the dashboard: deep violet, magenta and cyan.
 
-Deep-navy background with a faint circuit-grid texture, electric cyan as
-the primary accent, amber for peaks and actuals, off-white text. Display
-type is Space Grotesk, body Inter, numbers JetBrains Mono. One colour per
-method is reused by every chart on every page; Plotly figures are styled
-to sit on the same dark panels.
+Deep-violet background with a faint circuit-grid texture, magenta as the
+primary accent, cyan as the secondary accent, amber for peaks and
+actuals, off-white text. Display type is Space Grotesk, body Inter,
+numbers JetBrains Mono. One colour per method is reused by every chart
+on every page; Plotly figures are styled to sit on the same dark panels.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
 # Palette -----------------------------------------------------------------
-BG = "#050d1a"            # page background, deep navy
-PANEL = "#0a1828"         # card / chart panel
-PANEL_2 = "#0d2036"       # raised panel
-INK = "#e9f2f9"           # primary text, off-white
-MUTED = "#9db4c8"         # secondary text
-CYAN = "#22d3ee"          # electric cyan, primary accent
-TEAL = "#2dd4bf"
-TEAL_DARK = "#14b8a6"
+BG = "#160a2e"            # page background, deep violet
+PANEL = "#221040"         # card / chart panel
+PANEL_2 = "#2c1552"       # raised panel
+INK = "#f4efff"           # primary text, off-white
+MUTED = "#b3a1d9"         # secondary text
+MAGENTA = "#f04fd8"       # primary accent; our model
+CYAN = "#22d3ee"          # secondary accent; the published model
+CYAN_DARK = "#0891b2"
 AMBER = "#fbbf24"         # peaks / actual demand
 ORANGE = "#fb923c"
 RED = "#f87171"
 GREEN = "#4ade80"
-BLUE = "#60a5fa"
-GREY = "#94a3b8"
-LIGHT_GREY = "#b6c7d6"
-NAVY = "#0b1e3a"
+GREY = "#a79bc4"
+LIGHT_GREY = "#c4b5e8"
+VIOLET = "#2a1250"
 
 # One colour per method, reused by every chart on every page.
 MODEL_COLORS = {
-    "Our model": CYAN,
-    "Forecast (v7 STGNN)": CYAN,
-    "The published model": BLUE,
-    "Our model without sharing": "#7dd3fc",
+    "Our model": MAGENTA,
+    "Forecast (v7 STGNN)": MAGENTA,
+    "The published model": CYAN,
+    "Our model without sharing": "#67e8f9",
     "LSTM": "#a78bfa",
     "XGBoost (trees)": ORANGE,
     "Repeat yesterday": GREY,
@@ -42,11 +41,12 @@ MODEL_COLORS = {
     "Actual demand": AMBER,
 }
 
-# Sequential scale for 3D demand/error surfaces: deep navy through teal
-# and cyan to an amber peak, like load heating up on a night grid.
+# Sequential scale for 3D demand/error surfaces: deep violet through
+# purple and magenta to a cyan shoulder and a bright amber peak, like
+# load heating up on a night grid.
 SURFACE_SCALE = [
-    [0.0, "#0b1e3a"], [0.28, "#0e4d64"], [0.52, "#0d9488"],
-    [0.78, "#22d3ee"], [1.0, "#fbbf24"],
+    [0.0, "#2a1250"], [0.30, "#6d28d9"], [0.55, "#c026d3"],
+    [0.78, "#f04fd8"], [0.92, "#22d3ee"], [1.0, "#fef08a"],
 ]
 
 _FONT_CSS = (Path(__file__).with_name("fonts.css").read_text()
@@ -54,7 +54,7 @@ _FONT_CSS = (Path(__file__).with_name("fonts.css").read_text()
 
 CSS = "<style>" + _FONT_CSS + """
 
-/* ---- page ground: deep navy, circuit grid, two soft glows ----
+/* ---- page ground: deep violet, circuit grid, soft glows ----
    The animated 3D network canvas (background_script) sits fixed behind
    everything at z-index 0; the app ground is translucent so the moving
    nodes and lines show through, while panels stay near-opaque so text
@@ -62,180 +62,181 @@ CSS = "<style>" + _FONT_CSS + """
 #grid-bg {position: fixed; inset: 0; z-index: 0; pointer-events: none;}
 .stApp {
     background:
-        radial-gradient(900px 480px at 12% -6%, rgba(34,211,238,0.13), transparent 60%),
+        radial-gradient(900px 480px at 12% -6%, rgba(240,79,216,0.16), transparent 60%),
+        radial-gradient(820px 520px at 92% 30%, rgba(34,211,238,0.10), transparent 60%),
         radial-gradient(820px 460px at 96% -4%, rgba(251,191,36,0.07), transparent 60%),
-        linear-gradient(rgba(56,189,248,0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.045) 1px, transparent 1px),
-        linear-gradient(180deg, rgba(7,18,34,0.86) 0%, rgba(5,13,26,0.90) 340px,
-                        rgba(5,13,26,0.92) 100%);
-    background-size: auto, auto, 44px 44px, 44px 44px, auto;
-    color: #e9f2f9;
+        linear-gradient(rgba(217,70,239,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217,70,239,0.07) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(24,11,48,0.55) 0%, rgba(22,10,46,0.68) 340px,
+                        rgba(22,10,46,0.74) 100%);
+    background-size: auto, auto, auto, 44px 44px, 44px 44px, auto;
+    color: #f4efff;
     font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
 [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
     position: relative; z-index: 1;}
 header[data-testid="stHeader"] {background: transparent;}
 .block-container {padding-top: 2.1rem; padding-bottom: 3.2rem; max-width: 1320px;}
-::selection {background: rgba(34,211,238,0.35);}
+::selection {background: rgba(240,79,216,0.35);}
 ::-webkit-scrollbar {width: 10px; height: 10px;}
-::-webkit-scrollbar-track {background: #071222;}
-::-webkit-scrollbar-thumb {background: #16405c; border-radius: 6px;}
-::-webkit-scrollbar-thumb:hover {background: #1d5a7d;}
+::-webkit-scrollbar-track {background: #1a0b33;}
+::-webkit-scrollbar-thumb {background: #4c1d95; border-radius: 6px;}
+::-webkit-scrollbar-thumb:hover {background: #7c3aed;}
 
 /* ---- type hierarchy ---- */
-h1, h2, h3, h4 {font-family: 'Space Grotesk', 'Inter', sans-serif; color: #f2f8fc;}
+h1, h2, h3, h4 {font-family: 'Space Grotesk', 'Inter', sans-serif; color: #faf5ff;}
 h1 {font-size: 2.3rem; font-weight: 700; letter-spacing: -0.01em;}
 h2 {font-size: 1.6rem; font-weight: 650; margin-top: 1.7rem;}
 h3 {font-size: 1.24rem; font-weight: 600; margin-top: 1.9rem; padding-left: 0.85rem;
-    border-left: 4px solid #22d3ee; line-height: 1.35;}
-p, li {font-size: 1rem; line-height: 1.62; color: #d7e5f0;}
-a {color: #38e1f8;}
-a:hover {color: #7dd3fc;}
-[data-testid="stCaptionContainer"] p {color: #9db4c8; font-size: 0.87rem;}
+    border-left: 4px solid #f04fd8; line-height: 1.35;}
+p, li {font-size: 1rem; line-height: 1.62; color: #e6dcf7;}
+a {color: #67e8f9;}
+a:hover {color: #67e8f9;}
+[data-testid="stCaptionContainer"] p {color: #b3a1d9; font-size: 0.87rem;}
 hr {border: none; height: 1px; margin: 1.6rem 0;
-    background: linear-gradient(90deg, transparent, rgba(34,211,238,0.55), transparent);}
-.page-subtitle {color: #9db4c8; font-size: 1.04rem; margin: -0.4rem 0 1.4rem 0;}
+    background: linear-gradient(90deg, transparent, rgba(240,79,216,0.55), transparent);}
+.page-subtitle {color: #b3a1d9; font-size: 1.04rem; margin: -0.4rem 0 1.4rem 0;}
 
 /* ---- hero banner ---- */
 @keyframes heroLine {0% {background-position: 0% 50%;} 100% {background-position: 200% 50%;}}
 @keyframes fadeUp {from {opacity: 0; transform: translateY(16px);} to {opacity: 1; transform: none;}}
 .hero {position: relative; overflow: hidden; border-radius: 18px;
-       border: 1px solid rgba(94,234,212,0.22);
-       background: linear-gradient(135deg, rgba(13,34,58,0.96), rgba(7,18,34,0.96) 62%);
+       border: 1px solid rgba(240,171,252,0.22);
+       background: linear-gradient(135deg, rgba(40,18,78,0.88), rgba(24,11,48,0.90) 62%);
        padding: 2.05rem 2.3rem 1.8rem 2.3rem; margin-bottom: 1.6rem;
        box-shadow: 0 22px 48px rgba(0,0,0,0.45);}
 .hero::before {content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #22d3ee, #2dd4bf, #fbbf24, #22d3ee);
+    background: linear-gradient(90deg, #f04fd8, #22d3ee, #fbbf24, #f04fd8);
     background-size: 200% 100%; animation: heroLine 7s linear infinite;}
 .hero::after {content: ""; position: absolute; right: -130px; top: -170px;
     width: 400px; height: 400px; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgba(34,211,238,0.20), transparent 65%);}
-.hero-kicker {font-family: 'JetBrains Mono', monospace; color: #2dd4bf;
+    background: radial-gradient(circle, rgba(240,79,216,0.20), transparent 65%);}
+.hero-kicker {font-family: 'JetBrains Mono', monospace; color: #22d3ee;
     font-size: 0.76rem; font-weight: 700; letter-spacing: 0.22em;
     text-transform: uppercase; margin-bottom: 0.65rem;
     animation: fadeUp 0.7s ease both;}
 .hero-title {font-family: 'Space Grotesk', sans-serif; color: #ffffff;
     font-size: 2.35rem; font-weight: 700; line-height: 1.16; letter-spacing: -0.01em;
     margin-bottom: 0.65rem; max-width: 900px; animation: fadeUp 0.7s 0.08s ease both;}
-.hero-text {color: #b9cede; font-size: 1.03rem; line-height: 1.6; margin: 0;
+.hero-text {color: #cdbcf0; font-size: 1.03rem; line-height: 1.6; margin: 0;
     max-width: 880px; animation: fadeUp 0.7s 0.16s ease both;}
 .hero-stats {display: flex; flex-wrap: wrap; gap: 2.4rem; margin-top: 1.45rem;
-    padding-top: 1.15rem; border-top: 1px solid rgba(125,180,220,0.18);
+    padding-top: 1.15rem; border-top: 1px solid rgba(196,165,253,0.18);
     animation: fadeUp 0.7s 0.24s ease both;}
 .hero-stat-value {font-family: 'JetBrains Mono', monospace; font-size: 1.5rem;
-    font-weight: 700; color: #22d3ee; line-height: 1.15;}
+    font-weight: 700; color: #f04fd8; line-height: 1.15;}
 .hero-stat:nth-child(even) .hero-stat-value {color: #fbbf24;}
 .hero-stat-label {font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: #9db4c8; margin-top: 0.2rem;}
+    color: #b3a1d9; margin-top: 0.2rem;}
 
 /* ---- KPI / metric cards ---- */
 .kpi-row {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
           gap: 1rem; margin-bottom: 1.35rem;}
 .kpi, [data-testid="stMetric"] {position: relative; overflow: hidden;
-    background: linear-gradient(160deg, rgba(21,44,72,0.88), rgba(9,22,39,0.94));
-    border: 1px solid rgba(94,234,212,0.16); border-radius: 14px;
+    background: linear-gradient(160deg, rgba(52,24,96,0.88), rgba(30,14,58,0.94));
+    border: 1px solid rgba(240,171,252,0.16); border-radius: 14px;
     padding: 1.05rem 1.2rem 0.95rem 1.2rem;
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;}
 .kpi::before, [data-testid="stMetric"]::before {content: ""; position: absolute;
     top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #22d3ee, #2dd4bf);}
+    background: linear-gradient(90deg, #f04fd8, #22d3ee);}
 .kpi:hover, [data-testid="stMetric"]:hover {transform: translateY(-4px);
-    border-color: rgba(34,211,238,0.55);
-    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 22px rgba(34,211,238,0.14);}
+    border-color: rgba(240,79,216,0.55);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 22px rgba(240,79,216,0.14);}
 .kpi-label, [data-testid="stMetricLabel"] p {font-size: 0.73rem; font-weight: 600;
-    letter-spacing: 0.11em; text-transform: uppercase; color: #9db4c8;
+    letter-spacing: 0.11em; text-transform: uppercase; color: #b3a1d9;
     margin-bottom: 0.35rem;}
 .kpi-value, [data-testid="stMetricValue"] {font-family: 'JetBrains Mono', monospace;
-    font-size: 1.48rem; font-weight: 700; color: #f2f8fc; line-height: 1.25;
+    font-size: 1.48rem; font-weight: 700; color: #faf5ff; line-height: 1.25;
     overflow-wrap: anywhere;}
 [data-testid="stMetricValue"] > div {white-space: normal !important;
     overflow: visible !important; text-overflow: clip !important; line-height: 1.25;}
-.kpi-sub {font-size: 0.82rem; color: #2dd4bf; margin-top: 0.4rem;}
+.kpi-sub {font-size: 0.82rem; color: #22d3ee; margin-top: 0.4rem;}
 
 /* ---- chart / table panels ---- */
 [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
-    background: linear-gradient(165deg, rgba(16,36,60,0.92), rgba(8,20,37,0.96));
-    border: 1px solid rgba(94,234,212,0.15); border-radius: 16px; padding: 0.55rem;
+    background: linear-gradient(165deg, rgba(44,20,84,0.92), rgba(26,12,52,0.96));
+    border: 1px solid rgba(240,171,252,0.15); border-radius: 16px; padding: 0.55rem;
     box-shadow: 0 14px 34px rgba(0,0,0,0.38);
     transition: border-color 0.25s ease, box-shadow 0.25s ease;}
 [data-testid="stPlotlyChart"]:hover, [data-testid="stDataFrame"]:hover {
-    border-color: rgba(34,211,238,0.42);
-    box-shadow: 0 18px 40px rgba(0,0,0,0.48), 0 0 26px rgba(34,211,238,0.10);}
+    border-color: rgba(240,79,216,0.42);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.48), 0 0 26px rgba(240,79,216,0.10);}
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: linear-gradient(160deg, rgba(17,38,63,0.9), rgba(8,20,37,0.94));
-    border: 1px solid rgba(94,234,212,0.18) !important; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(48,22,90,0.9), rgba(26,12,52,0.94));
+    border: 1px solid rgba(240,171,252,0.18) !important; border-radius: 16px;
     padding: 0.4rem 0.6rem; box-shadow: 0 14px 34px rgba(0,0,0,0.38);}
 
 /* ---- tabs as pills ---- */
 .stTabs [data-baseweb="tab-list"] {gap: 0.55rem; border-bottom: none; margin-bottom: 0.9rem;}
-.stTabs [data-baseweb="tab"] {background: rgba(13,32,54,0.85);
-    border: 1px solid rgba(125,180,220,0.22); border-radius: 999px;
-    padding: 0.42rem 1.1rem; color: #b9cede; font-weight: 550;
+.stTabs [data-baseweb="tab"] {background: rgba(38,18,74,0.85);
+    border: 1px solid rgba(196,165,253,0.22); border-radius: 999px;
+    padding: 0.42rem 1.1rem; color: #cdbcf0; font-weight: 550;
     transition: all 0.22s ease;}
-.stTabs [data-baseweb="tab"]:hover {color: #ffffff; border-color: rgba(34,211,238,0.6);
+.stTabs [data-baseweb="tab"]:hover {color: #ffffff; border-color: rgba(240,79,216,0.6);
     transform: translateY(-1px);}
-.stTabs [aria-selected="true"] {color: #04121f !important; font-weight: 700;
-    background: linear-gradient(90deg, #22d3ee, #2dd4bf); border-color: transparent;
-    box-shadow: 0 6px 20px rgba(34,211,238,0.35);}
+.stTabs [aria-selected="true"] {color: #2b0a33 !important; font-weight: 700;
+    background: linear-gradient(90deg, #f04fd8, #22d3ee); border-color: transparent;
+    box-shadow: 0 6px 20px rgba(240,79,216,0.35);}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
 
 /* ---- controls ---- */
 [data-baseweb="select"] > div, [data-baseweb="input"],
 .stDateInput input, .stTextInput input, .stNumberInput input {
-    background: #0a1a2e !important; border-color: rgba(125,180,220,0.30) !important;
-    color: #e9f2f9 !important; border-radius: 10px !important;}
-[data-baseweb="select"] > div:hover, .stDateInput input:hover {border-color: rgba(34,211,238,0.6) !important;}
+    background: #241145 !important; border-color: rgba(196,165,253,0.30) !important;
+    color: #f4efff !important; border-radius: 10px !important;}
+[data-baseweb="select"] > div:hover, .stDateInput input:hover {border-color: rgba(240,79,216,0.6) !important;}
 label[data-testid="stWidgetLabel"] p {font-size: 0.8rem; font-weight: 600;
-    letter-spacing: 0.07em; text-transform: uppercase; color: #9db4c8;}
+    letter-spacing: 0.07em; text-transform: uppercase; color: #b3a1d9;}
 .stButton > button, .stDownloadButton > button {border-radius: 10px; font-weight: 650;
-    border: 1px solid rgba(125,180,220,0.35); background: #0d2036; color: #e9f2f9;
+    border: 1px solid rgba(196,165,253,0.35); background: #2c1552; color: #f4efff;
     transition: all 0.22s ease;}
 .stButton > button:hover, .stDownloadButton > button:hover {
-    border-color: rgba(34,211,238,0.7); color: #ffffff; transform: translateY(-1px);}
-.stButton > button[kind="primary"] {background: linear-gradient(90deg, #22d3ee, #2dd4bf);
-    color: #04121f; border: none; box-shadow: 0 8px 24px rgba(34,211,238,0.32);}
-.stButton > button[kind="primary"]:hover {box-shadow: 0 12px 30px rgba(34,211,238,0.48);
-    color: #04121f;}
-[data-testid="stExpander"] {background: rgba(10,24,40,0.85);
-    border: 1px solid rgba(125,180,220,0.20); border-radius: 14px;}
-[data-testid="stExpander"] summary:hover {color: #38e1f8;}
+    border-color: rgba(240,79,216,0.7); color: #ffffff; transform: translateY(-1px);}
+.stButton > button[kind="primary"] {background: linear-gradient(90deg, #f04fd8, #22d3ee);
+    color: #2b0a33; border: none; box-shadow: 0 8px 24px rgba(240,79,216,0.32);}
+.stButton > button[kind="primary"]:hover {box-shadow: 0 12px 30px rgba(240,79,216,0.48);
+    color: #2b0a33;}
+[data-testid="stExpander"] {background: rgba(32,15,62,0.85);
+    border: 1px solid rgba(196,165,253,0.20); border-radius: 14px;}
+[data-testid="stExpander"] summary:hover {color: #67e8f9;}
 [data-testid="stAlert"] {border-radius: 14px; border-left: 5px solid #fbbf24;}
-.control-bar {background: rgba(10,24,40,0.85); border: 1px solid rgba(94,234,212,0.18);
+.control-bar {background: rgba(32,15,62,0.85); border: 1px solid rgba(240,171,252,0.18);
     border-radius: 16px; padding: 1rem 1.2rem 0.5rem 1.2rem; margin-bottom: 1.2rem;}
 
 /* ---- sidebar ---- */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #081426 0%, #050d1a 100%);
-    border-right: 1px solid rgba(94,234,212,0.16);}
+    background: linear-gradient(180deg, rgba(29,12,58,0.84) 0%, rgba(22,10,46,0.88) 100%);
+    border-right: 1px solid rgba(240,171,252,0.16);}
 .sidebar-brand {font-family: 'Space Grotesk', sans-serif; font-weight: 700;
     font-size: 1.42rem; line-height: 1.22; color: #ffffff; margin-top: 0.4rem;}
 .sidebar-brand .bolt {color: #fbbf24;}
-.sidebar-brand .accent {color: #22d3ee;}
+.sidebar-brand .accent {color: #f04fd8;}
 .sidebar-tag {font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
-    letter-spacing: 0.2em; text-transform: uppercase; color: #2dd4bf; margin: 0.45rem 0 0.8rem 0;}
-.sidebar-note {color: #9db4c8; font-size: 0.86rem; line-height: 1.55;}
+    letter-spacing: 0.2em; text-transform: uppercase; color: #22d3ee; margin: 0.45rem 0 0.8rem 0;}
+.sidebar-note {color: #b3a1d9; font-size: 0.86rem; line-height: 1.55;}
 [data-testid="stSidebarNav"] {padding-top: 0.4rem;}
 [data-testid="stSidebarNav"] a {border-radius: 10px; margin: 0.14rem 0.3rem;
     padding: 0.5rem 0.8rem; transition: all 0.2s ease;}
-[data-testid="stSidebarNav"] a:hover {background: rgba(34,211,238,0.10);
+[data-testid="stSidebarNav"] a:hover {background: rgba(240,79,216,0.10);
     transform: translateX(4px);}
 [data-testid="stSidebarNav"] a[aria-current="page"] {
-    background: linear-gradient(90deg, rgba(34,211,238,0.28), rgba(45,212,191,0.14));
-    box-shadow: inset 3px 0 0 #22d3ee;}
+    background: linear-gradient(90deg, rgba(240,79,216,0.28), rgba(34,211,238,0.14));
+    box-shadow: inset 3px 0 0 #f04fd8;}
 .side-stats {display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem;}
-.side-stat {background: rgba(13,32,54,0.85); border: 1px solid rgba(94,234,212,0.16);
+.side-stat {background: rgba(38,18,74,0.85); border: 1px solid rgba(240,171,252,0.16);
     border-radius: 12px; padding: 0.65rem 0.8rem; transition: all 0.22s ease;}
-.side-stat:hover {border-color: rgba(34,211,238,0.55); transform: translateY(-2px);}
+.side-stat:hover {border-color: rgba(240,79,216,0.55); transform: translateY(-2px);}
 .side-stat-value {font-family: 'JetBrains Mono', monospace; font-weight: 700;
-    font-size: 1.08rem; color: #22d3ee;}
+    font-size: 1.08rem; color: #f04fd8;}
 .side-stat:nth-child(even) .side-stat-value {color: #fbbf24;}
 .side-stat-label {font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: #9db4c8; margin-top: 0.15rem;}
-.sidebar-foot {color: #6e87a0; font-size: 0.74rem; line-height: 1.5; margin-top: 1rem;}
+    color: #b3a1d9; margin-top: 0.15rem;}
+.sidebar-foot {color: #8f7cb8; font-size: 0.74rem; line-height: 1.5; margin-top: 1rem;}
 
 /* ---- footer ---- */
 .page-footer {margin-top: 3rem; padding-top: 1.2rem; text-align: center;
-    border-top: 1px solid rgba(125,180,220,0.16); color: #6e87a0; font-size: 0.82rem;}
+    border-top: 1px solid rgba(196,165,253,0.16); color: #8f7cb8; font-size: 0.82rem;}
 .page-footer .bolt {color: #fbbf24;}
 
 /* ---- plain-language helpers: concept flow, takeaway cards, notes ---- */
@@ -243,19 +244,19 @@ section[data-testid="stSidebar"] {
        margin: 0.4rem 0 1.4rem 0;}
 .flow-step {flex: 1 1 200px; text-align: center; border-radius: 16px;
     padding: 1.25rem 1.1rem 1.1rem 1.1rem;
-    background: linear-gradient(160deg, rgba(21,44,72,0.92), rgba(9,22,39,0.96));
-    border: 1px solid rgba(94,234,212,0.20);
+    background: linear-gradient(160deg, rgba(52,24,96,0.92), rgba(30,14,58,0.96));
+    border: 1px solid rgba(240,171,252,0.20);
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;}
-.flow-step:hover {transform: translateY(-4px); border-color: rgba(34,211,238,0.6);
-    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(34,211,238,0.16);}
-.flow-icon {width: 54px; height: 54px; margin: 0 auto 0.7rem auto; color: #22d3ee;}
-.flow-step:nth-child(3) .flow-icon {color: #2dd4bf;}
+.flow-step:hover {transform: translateY(-4px); border-color: rgba(240,79,216,0.6);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(240,79,216,0.16);}
+.flow-icon {width: 54px; height: 54px; margin: 0 auto 0.7rem auto; color: #f04fd8;}
+.flow-step:nth-child(3) .flow-icon {color: #22d3ee;}
 .flow-step:nth-child(5) .flow-icon {color: #fbbf24;}
 .flow-icon svg {width: 100%; height: 100%;}
 .flow-title {font-family: 'Space Grotesk', sans-serif; font-size: 1.16rem;
     font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;}
-.flow-text {font-size: 0.94rem; line-height: 1.5; color: #b9cede; margin: 0;}
-.flow-arrow {align-self: center; font-size: 1.7rem; color: #2dd4bf; font-weight: 700;}
+.flow-text {font-size: 0.94rem; line-height: 1.5; color: #cdbcf0; margin: 0;}
+.flow-arrow {align-self: center; font-size: 1.7rem; color: #22d3ee; font-weight: 700;}
 .plain-note {border-left: 5px solid #fbbf24; border-radius: 0 14px 14px 0;
     background: rgba(251,191,36,0.08); padding: 0.95rem 1.2rem;
     font-size: 1.02rem; line-height: 1.55; color: #f3e9cf; margin: 1.1rem 0 1.4rem 0;}
@@ -263,17 +264,30 @@ section[data-testid="stSidebar"] {
 .takeaway-row {display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1rem; margin-bottom: 1.35rem;}
 .takeaway {border-radius: 16px; padding: 1.2rem 1.3rem;
-    background: linear-gradient(160deg, rgba(21,44,72,0.92), rgba(9,22,39,0.96));
-    border: 1px solid rgba(94,234,212,0.20);
+    background: linear-gradient(160deg, rgba(52,24,96,0.92), rgba(30,14,58,0.96));
+    border: 1px solid rgba(240,171,252,0.20);
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;}
-.takeaway:hover {transform: translateY(-4px); border-color: rgba(34,211,238,0.6);
-    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(34,211,238,0.16);}
+.takeaway:hover {transform: translateY(-4px); border-color: rgba(240,79,216,0.6);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(240,79,216,0.16);}
 .takeaway-title {font-family: 'Space Grotesk', sans-serif; font-size: 1.14rem;
     font-weight: 700; color: #ffffff; margin-bottom: 0.4rem;}
-.takeaway-text {font-size: 0.97rem; line-height: 1.55; color: #b9cede; margin: 0;}
+.takeaway-text {font-size: 0.97rem; line-height: 1.55; color: #cdbcf0; margin: 0;}
 [data-testid="stImage"] {border-radius: 16px; overflow: hidden;
-    border: 1px solid rgba(94,234,212,0.18);
+    border: 1px solid rgba(240,171,252,0.18);
     box-shadow: 0 14px 34px rgba(0,0,0,0.38);}
+/* Architecture diagram: the source figure has a white background, so it
+   sits on a dark violet panel and is inverted/hue-rotated into the
+   theme (white ground becomes deep violet, dark text becomes light)
+   without distorting any content. */
+.st-key-arch-panel {background: linear-gradient(160deg, rgba(44,21,82,0.95),
+        rgba(26,12,52,0.97));
+    border: 1px solid rgba(240,171,252,0.30); border-radius: 18px;
+    padding: 1.1rem 1.2rem 0.6rem 1.2rem; margin-bottom: 1.2rem;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.45), 0 0 26px rgba(240,79,216,0.10);}
+.st-key-arch-panel [data-testid="stImage"] {border: none; box-shadow: none;
+    border-radius: 12px; background: #1d0c3a;}
+.st-key-arch-panel img {filter: invert(0.93) hue-rotate(192deg)
+        saturate(1.25) brightness(1.06); border-radius: 12px;}
 
 /* ---- scroll-down reveal (classes added by JS only; no JS = visible) ---- */
 .reveal-init {opacity: 0; transform: translateY(28px);}
@@ -355,12 +369,12 @@ _BACKGROUND_JS = """
     ty = (e.clientY / Math.max(H, 1) - 0.5) * 2;
   }, {passive: true});
   // Nodes in a shallow 3D volume, like provinces on a night grid.
-  var N = 64, nodes = [], edges = [], i, j;
+  var N = 120, nodes = [], edges = [], i, j;
   for (i = 0; i < N; i++) {
-    nodes.push({x: (Math.random() * 2 - 1) * 1.35,
-                y: (Math.random() * 2 - 1) * 0.85,
-                z: (Math.random() * 2 - 1) * 0.8,
-                amber: Math.random() < 0.14,
+    nodes.push({x: (Math.random() * 2 - 1) * 1.65,
+                y: (Math.random() * 2 - 1) * 1.05,
+                z: (Math.random() * 2 - 1) * 0.85,
+                kind: Math.random(),
                 pulse: Math.random() * Math.PI * 2});
   }
   for (i = 0; i < N; i++) {
@@ -368,8 +382,8 @@ _BACKGROUND_JS = """
       var dx = n.x - nodes[i].x, dy = n.y - nodes[i].y, dz = n.z - nodes[i].z;
       return {k: k, d: dx * dx + dy * dy + dz * dz};
     }).sort(function (a, b) { return a.d - b.d; });
-    for (j = 1; j <= 2; j++) {
-      if (near[j].d < 0.55) edges.push([i, near[j].k]);
+    for (j = 1; j <= 3; j++) {
+      if (near[j].d < 0.42) edges.push([i, near[j].k]);
     }
   }
   var reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,11 +394,11 @@ _BACKGROUND_JS = """
     last = now;
     var t = (now - t0) / 1000;
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
-    var ay = t * 0.045 + mx * 0.35;       // slow rotation + mouse parallax
-    var ax = Math.sin(t * 0.11) * 0.14 + my * 0.22;
+    var ay = t * 0.10 + mx * 0.35;        // clear rotation + mouse parallax
+    var ax = Math.sin(t * 0.16) * 0.18 + my * 0.22;
     var cy = Math.cos(ay), sy = Math.sin(ay);
     var cx = Math.cos(ax), sx = Math.sin(ax);
-    var scale = Math.min(W, H * 1.7) * 0.52;
+    var scale = Math.min(W, H * 1.7) * 0.60;
     var pts = nodes.map(function (n) {
       var x = n.x * cy - n.z * sy;
       var z = n.x * sy + n.z * cy;
@@ -392,25 +406,28 @@ _BACKGROUND_JS = """
       z = n.y * sx + z * cx;
       var p = 2.6 / (2.6 + z);             // perspective
       return {sx: W / 2 + x * scale * p, sy: H / 2 + y * scale * p,
-              p: p, amber: n.amber, pulse: n.pulse};
+              p: p, kind: n.kind, pulse: n.pulse};
     });
     ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.7;
     edges.forEach(function (e) {
       var a = pts[e[0]], b = pts[e[1]];
-      var alpha = 0.16 * Math.min(a.p, b.p);
-      ctx.strokeStyle = 'rgba(56,225,248,' + alpha.toFixed(3) + ')';
+      var alpha = 0.50 * Math.min(a.p, b.p);
+      ctx.strokeStyle = 'rgba(240,171,252,' + alpha.toFixed(3) + ')';
       ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
       ctx.stroke();
     });
     pts.forEach(function (pt) {
-      var glow = 0.75 + 0.25 * Math.sin(t * 1.6 + pt.pulse);
-      var r = 2.6 * pt.p * glow;
-      var colour = pt.amber ? '251,191,36' : '34,211,238';
-      ctx.fillStyle = 'rgba(' + colour + ',' + (0.55 * pt.p).toFixed(3) + ')';
+      var glow = 0.75 + 0.35 * Math.sin(t * 2.2 + pt.pulse);
+      var r = 4.4 * pt.p * glow;
+      var colour = pt.kind < 0.55 ? '240,79,216'
+                 : (pt.kind < 0.88 ? '34,211,238' : '251,191,36');
+      ctx.fillStyle = 'rgba(' + colour + ',' + Math.min(1, 0.95 * pt.p).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(' + colour + ',' + (0.10 * pt.p).toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(' + colour + ',' + (0.24 * pt.p).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * pt.p).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 0.38, 0, Math.PI * 2); ctx.fill();
     });
   }
   requestAnimationFrame(frame);
@@ -422,10 +439,10 @@ _BACKGROUND_JS = """
 def background_script(st) -> None:
     """Animated 3D network background behind every page.
 
-    A fixed, click-through canvas of glowing nodes and connecting lines
-    (provinces and interties) slowly rotating in 3D with mouse parallax,
-    in the theme colours. Low opacity under translucent page ground, so
-    content stays readable. ``prefers-reduced-motion`` draws one static
+    A fixed, click-through canvas of bright glowing nodes and connecting
+    lines (provinces and interties) rotating in 3D with mouse parallax,
+    in magenta, cyan and amber. The page ground is translucent so the
+    network is clearly visible around the near-opaque content panels. ``prefers-reduced-motion`` draws one static
     frame; without JS the CSS gradient remains.
     """
     import streamlit.components.v1 as components
@@ -516,6 +533,17 @@ def kpi_cards(st, cards) -> None:
     st.markdown(f'<div class="kpi-row">{html}</div>', unsafe_allow_html=True)
 
 
+def architecture_image(st, path, caption: str) -> None:
+    """Architecture diagram on a dark violet panel (see .st-key-arch-panel).
+
+    The published figure has a white background; the panel plus CSS
+    invert/hue-rotate puts it in the theme without touching the file.
+    """
+    with st.container(key="arch-panel"):
+        st.image(str(path), use_container_width=True)
+        st.caption(caption)
+
+
 def footer(st) -> None:
     """Shared page footer, rendered once after the active page."""
     st.markdown(
@@ -534,43 +562,43 @@ def style_fig(fig, height: int = 460, title: str | None = None):
         height=height,
         margin=dict(l=55, r=25, t=105 if title else 45, b=50),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(10,26,46,0.45)",
+        plot_bgcolor="rgba(34,16,66,0.45)",
         font=dict(family="Inter, Helvetica, Arial, sans-serif", size=13,
-                  color="#d7e5f0"),
+                  color="#e6dcf7"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left",
-                    x=0, font=dict(size=12.5, color="#d7e5f0")),
+                    x=0, font=dict(size=12.5, color="#e6dcf7")),
         hovermode="x unified",
-        hoverlabel=dict(bgcolor="#0a1c30", bordercolor="rgba(34,211,238,0.6)",
+        hoverlabel=dict(bgcolor="#26124a", bordercolor="rgba(240,79,216,0.6)",
                         font=dict(family="Inter, sans-serif", size=12.5,
-                                  color="#e9f2f9")),
+                                  color="#f4efff")),
         title=dict(text=title, y=0.98, x=0.01,
                    font=dict(family="Space Grotesk, Inter, sans-serif",
-                             size=17, color="#f2f8fc")) if title else None,
+                             size=17, color="#faf5ff")) if title else None,
     )
-    axis = dict(gridcolor="rgba(125,180,220,0.14)",
-                zerolinecolor="rgba(125,180,220,0.30)",
-                linecolor="rgba(125,180,220,0.30)",
-                tickfont=dict(color="#9db4c8"),
-                title_font=dict(color="#b9cede"))
+    axis = dict(gridcolor="rgba(196,165,253,0.14)",
+                zerolinecolor="rgba(196,165,253,0.30)",
+                linecolor="rgba(196,165,253,0.30)",
+                tickfont=dict(color="#b3a1d9"),
+                title_font=dict(color="#cdbcf0"))
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
     for trace in fig.data:
         colorbar = getattr(trace, "colorbar", None)
         if colorbar is not None and getattr(trace, "showscale", None) is not False:
-            colorbar.update(tickfont=dict(color="#9db4c8"),
-                            title_font=dict(color="#b9cede"),
-                            outlinecolor="rgba(125,180,220,0.3)")
+            colorbar.update(tickfont=dict(color="#b3a1d9"),
+                            title_font=dict(color="#cdbcf0"),
+                            outlinecolor="rgba(196,165,253,0.3)")
     return fig
 
 
 def style_scene(fig, x_title: str, y_title: str, z_title: str):
     """Shared 3D scene styling: dark panes, cyan-tinted grid, fixed camera."""
-    axis = dict(backgroundcolor="#081426",
-                gridcolor="rgba(56,189,248,0.22)",
-                zerolinecolor="rgba(56,189,248,0.4)",
+    axis = dict(backgroundcolor="#1d0c3a",
+                gridcolor="rgba(217,70,239,0.22)",
+                zerolinecolor="rgba(217,70,239,0.4)",
                 showbackground=True,
-                tickfont=dict(color="#9db4c8", size=11),
-                title_font=dict(color="#b9cede", size=13))
+                tickfont=dict(color="#b3a1d9", size=11),
+                title_font=dict(color="#cdbcf0", size=13))
     fig.update_layout(scene=dict(
         xaxis=dict(title=x_title, **axis),
         yaxis=dict(title=y_title, **axis),

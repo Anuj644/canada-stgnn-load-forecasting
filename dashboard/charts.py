@@ -12,7 +12,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 from dashboard.theme import (AMBER, GREY, MODEL_COLORS, RED,
-                             SURFACE_SCALE, TEAL, style_fig, style_scene)
+                             MAGENTA, SURFACE_SCALE, style_fig, style_scene)
 from src.models.stgnn.graph_builder import REGION_COORDS
 
 # The intertie graph the v7 model actually shares information over
@@ -35,7 +35,7 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
     lo, hi = hour_range
     part = frame[(frame.hour >= lo) & (frame.hour <= hi)]
     fig = go.Figure()
-    colour = MODEL_COLORS.get(forecast_name, TEAL)
+    colour = MODEL_COLORS.get(forecast_name, MAGENTA)
     fig.add_scatter(
         x=part.hour, y=part.predicted, name=forecast_name, mode="lines+markers",
         line=dict(color=colour, width=3.5), marker=dict(size=5),
@@ -57,7 +57,7 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
         x=[part.hour.iloc[peak]], y=[part.predicted.iloc[peak]],
         name="Busiest hour", mode="markers",
         marker=dict(size=14, color=AMBER, symbol="diamond",
-                    line=dict(color="#050d1a", width=1.5)),
+                    line=dict(color="#160a2e", width=1.5)),
         hovertemplate="Peak %{y:,.0f} MW at %{x:02d}:00<extra></extra>")
     if show_threshold and threshold is not None:
         fig.add_hline(y=threshold, line_dash="dot", line_color=RED,
@@ -114,18 +114,18 @@ def _network_traces(values, present, selected, hour_label):
             ez += [demand[a], demand[b], None]
     edges = go.Scatter3d(
         x=ex, y=ey, z=ez, mode="lines", name="Intertie (model graph)",
-        line=dict(color="rgba(56,225,248,0.75)", width=4), hoverinfo="skip")
+        line=dict(color="rgba(240,171,252,0.75)", width=4), hoverinfo="skip")
     nodes = go.Scatter3d(
         x=[lon[s] for s in states], y=[lat[s] for s in states],
         z=[demand[s] for s in states], mode="markers+text",
         name=f"Forecast demand {hour_label}",
         text=states, textposition="top center",
-        textfont=dict(size=12.5, color="#e9f2f9"),
+        textfont=dict(size=12.5, color="#f4efff"),
         marker=dict(
             size=[14 + 26 * np.sqrt(demand[s] / top) for s in states],
             color=[demand[s] for s in states], colorscale=SURFACE_SCALE,
             colorbar=dict(title="MW", thickness=14),
-            line=dict(color="#050d1a", width=1)),
+            line=dict(color="#160a2e", width=1)),
         customdata=[[PROVINCE_NAMES[s]] for s in states],
         hovertemplate="%{customdata[0]} (%{text})<br>%{z:,.0f} MW<extra></extra>")
     stems_x, stems_y, stems_z = [], [], []
@@ -134,7 +134,7 @@ def _network_traces(values, present, selected, hour_label):
         stems_y += [lat[s], lat[s], None]
         stems_z += [0, demand[s], None]
     stems = go.Scatter3d(x=stems_x, y=stems_y, z=stems_z, mode="lines",
-                         name="Demand height", line=dict(color="rgba(125,180,220,0.35)", width=2),
+                         name="Demand height", line=dict(color="rgba(196,165,253,0.35)", width=2),
                          hoverinfo="skip", showlegend=False)
     traces = [stems, edges, nodes]
     if selected in demand:
@@ -232,7 +232,7 @@ def monthly_fig(monthly, title=None):
     fig = go.Figure()
     fig.add_scatter(
         x=monthly["month"], y=monthly["winner_mae_seedmean"], name="Our model",
-        mode="lines+markers", line=dict(color=TEAL, width=3),
+        mode="lines+markers", line=dict(color=MAGENTA, width=3),
         hovertemplate="%{x}<br>Our model %{y:,.2f} MW<extra></extra>")
     fig.add_scatter(
         x=monthly["month"], y=monthly["naive_mae"], name="Repeat yesterday",
@@ -246,7 +246,7 @@ def province_map_fig(title=None):
     """Static 3D province/intertie map for the Datasets page (no values)."""
     values = {s: 0.0 for s in PROVINCES}
     fig = go.Figure(data=_network_traces(values, None, None, ""))
-    fig.data[2].marker.update(size=12, color=TEAL, showscale=False)
+    fig.data[2].marker.update(size=12, color=MAGENTA, showscale=False)
     fig.data[2].hovertemplate = "%{customdata[0]} (%{text})<extra></extra>"
     fig.data[2].name = "Province reference point"
     style_fig(fig, height=480, title=title)

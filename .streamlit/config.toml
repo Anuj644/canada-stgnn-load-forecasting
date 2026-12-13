@@ -1,15 +1,15 @@
 [theme]
 base = "dark"
-primaryColor = "#22d3ee"
-backgroundColor = "#050d1a"
-secondaryBackgroundColor = "#0a1828"
-textColor = "#e9f2f9"
+primaryColor = "#f04fd8"
+backgroundColor = "#160a2e"
+secondaryBackgroundColor = "#221040"
+textColor = "#f4efff"
 font = "sans serif"
 
 [theme.sidebar]
-backgroundColor = "#060f1e"
-secondaryBackgroundColor = "#0d2036"
-textColor = "#e9f2f9"
+backgroundColor = "#1a0b33"
+secondaryBackgroundColor = "#2c1552"
+textColor = "#f4efff"
 
 [client]
 toolbarMode = "minimal"
