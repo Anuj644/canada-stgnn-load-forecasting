@@ -407,11 +407,23 @@ def serve_v7(root, data, region, date, demand_by_state, weather_by_state,
     frame = pd.DataFrame({"hour": np.arange(24), "target_at": targets,
                           "predicted": values, "actual": actual,
                           "high_demand": values >= threshold})
+    # The day-grouped pass already forecast every province; expose those
+    # curves (and their daily naive anchors, in MW) so the dashboard can
+    # draw the all-province 3D surface/network from the same single pass.
+    all_forecasts = {
+        state: (pred[i] * float(data["scale"][i])
+                + float(data["center"][i])).tolist()
+        for i, state in enumerate(inputs["states"])}
+    all_anchors = {state: np.asarray(inputs["anchor_mw"][i],
+                                     dtype=float).tolist()
+                   for i, state in enumerate(inputs["states"])}
     context = {"issued_at": inputs["issues"][region],
                "checkpoint": str(checkpoint),
                "high_demand_threshold_mw": threshold,
                "present_regions": [s for s, p in zip(inputs["states"],
-                                   inputs["present"][0]) if p > 0]}
+                                   inputs["present"][0]) if p > 0],
+               "all_region_forecasts": all_forecasts,
+               "all_region_anchors": all_anchors}
     return frame, context
 
 

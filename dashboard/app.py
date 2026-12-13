@@ -16,8 +16,14 @@ def main():
     from dashboard.coherent_pages import forecast_page, models_page, results_page, conclusion_page
     from dashboard.study_pages import datasets_page, methods_page, eda_page
     with st.sidebar:
-        st.markdown("**Day-ahead electricity demand**")
-        st.caption("Brazilian V2 and Canadian HFED · matched daily inputs · transparent experiments")
+        st.markdown('<div class="sidebar-brand">Day-ahead electricity '
+                    'demand</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-note">Our v7 intertie STGNN '
+                    'forecasts the next local day for eight Canadian '
+                    'provinces, tested against simple baselines and the '
+                    'published model on matched days.</div>',
+                    unsafe_allow_html=True)
+        st.divider()
     st.navigation([
         st.Page(forecast_page, title="Forecast", icon=":material/bolt:", default=True),
         st.Page(datasets_page, title="Datasets", icon=":material/database:"),

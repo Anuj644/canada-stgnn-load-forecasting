@@ -15,6 +15,11 @@ import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
 
+from dashboard.charts import (demand_surface_fig, forecast_curve_fig,
+                              mae_bar_fig, monthly_fig, network_3d_fig,
+                              regional_terrain_fig)
+from dashboard.theme import hero, kpi_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 # The final results live here (Stage B + ablations + 2026 checks).
 RUN_V7 = ROOT / "results/coherent_daily_v7"
@@ -183,7 +188,10 @@ def _fit_details(dataset, model, level):
 
 
 def models_page():
-    st.title("Models")
+    hero(st, "Models", "Five steps: from simple rules to our model",
+         "Simple baselines first, then the published model, then our "
+         "intertie-sharing STGNN, the take-away proof, and the frozen "
+         "2026 check. Every number is read from the saved experiment files.")
     st.write(
         "The story of this project, in five steps. We started with the published model. "
         "We checked how far simple methods get. We built our own model. We took pieces away "
@@ -244,6 +252,35 @@ def models_page():
             f"Behind our model ({PERIOD_LABELS[periods[1]]})": behind_txt[1],
         })
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    chart_rows = []
+    for model in ["naive", "lstm", "xgboost"]:
+        for i, p in enumerate(periods):
+            if model == "naive":
+                value, std = naive[i], None
+            else:
+                value = std = None
+                if base_tbl is not None:
+                    hit = base_tbl[(base_tbl.dataset == dataset) & (base_tbl.period == p)
+                                   & (base_tbl.model == model)]
+                    if len(hit):
+                        value = float(hit.iloc[0]["baseline_mae"])
+                        std = float(hit.iloc[0]["baseline_mae_std"])
+            if value is not None:
+                chart_rows.append({"method": PLAIN[model],
+                                   "period": PERIOD_LABELS[p], "value": value,
+                                   "std": std, "note": "seed mean +/- sd" if std else "no seeds"})
+    for i, p in enumerate(periods):
+        if winner[i] is not None:
+            chart_rows.append({"method": PLAIN[WINNER], "period": PERIOD_LABELS[p],
+                               "value": winner[i],
+                               "std": _mae_std(v7, dataset, p, WINNER, "D"),
+                               "note": "seed mean +/- sd"})
+    if chart_rows:
+        st.plotly_chart(mae_bar_fig(
+            chart_rows, title="How far simple methods get, against our model"),
+            use_container_width=True)
+        st.caption("Hover any bar for the exact value. Error bars are seed "
+                   "standard deviation; 'Repeat yesterday' has no seeds.")
     st.caption(
         "Errors are seed means with seed standard deviation, except 'Repeat yesterday', which has no seeds. "
         "'Behind our model' uses paired differences on the same test days with a 95% range."
@@ -381,6 +418,18 @@ def models_page():
                     "Earns its place?": "Yes" if bool(r["component_earns_place"]) else "No, not here",
                 })
             st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            abl_rows = []
+            for _, r in sub.iterrows():
+                abl_rows.append({"method": "Our model", "period": PERIOD_LABELS[r["period"]],
+                                 "value": float(r["winner_mae"]),
+                                 "note": f"full model, {r['What we took away'].lower()} kept"})
+                abl_rows.append({"method": f"Without: {r['What we took away']}",
+                                 "period": PERIOD_LABELS[r["period"]],
+                                 "value": float(r["variant_mae"]),
+                                 "note": f"{float(r['variant_minus_winner_mw']):+.2f} MW vs our model"})
+            st.plotly_chart(mae_bar_fig(
+                abl_rows, title="Take a piece away: the error must get worse"),
+                use_container_width=True)
             st.caption(
                 "'How much worse' is the paired difference on the same test days. A range that stays "
                 "above zero means taking the piece away reliably hurts."
@@ -450,12 +499,9 @@ def _show_2026_check():
         if folder == Y2026FULL:
             monthly = _read_csv(folder / "monthly.csv")
             if monthly is not None:
-                fig = px.line(monthly, x="month", y="winner_mae_seedmean",
-                              title="Our model, average error by month (MW)")
-                fig.add_scatter(x=monthly["month"], y=monthly["naive_mae"],
-                                mode="lines", name="Repeat yesterday")
-                fig.update_layout(xaxis_title="Month", yaxis_title="MAE (MW)")
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(monthly_fig(
+                    monthly, title="Our model, average error by month (MW)"),
+                    use_container_width=True)
                 st.caption(
                     "March is the worst month and August the best. September is thin, only 133 "
                     "samples, because the published data itself is missing mid-September for most regions."
@@ -480,7 +526,10 @@ def _combined_grid():
 
 
 def results_page():
-    st.title("Results")
+    hero(st, "Results", "Matched next-day forecasts, measured honestly",
+         "Same test days, same inputs, every method. Pick the dataset, "
+         "period and metric; the chart and tables follow. A dash means "
+         "not measured, never zero.")
     st.write(
         "Matched next-day 24-hour forecasts. Input levels are rows, models are columns. "
         "A dash means not applicable or not yet evaluated; it is never a zero error. "
@@ -508,6 +557,22 @@ def results_page():
     order = ["naive", BASE, WINNER, "lstm", "xgboost"]
     grid = grid.rename(columns=PLAIN).reindex(columns=[PLAIN[m] for m in order])
     st.dataframe(grid.map(lambda x: "-" if pd.isna(x) else f"{x:,.2f}"), use_container_width=True)
+    chart_rows = []
+    for model in order:
+        level = "-" if model == "naive" else "D"
+        hit = selected[(selected.model == model) & (selected.level == level)]
+        if len(hit) and pd.notna(hit.iloc[0][f"{metric}_mean"]):
+            std = hit.iloc[0][f"{metric}_std"]
+            chart_rows.append({"method": PLAIN[model],
+                               "period": PERIOD_LABELS.get(period, period),
+                               "value": float(hit.iloc[0][f"{metric}_mean"]),
+                               "std": float(std) if pd.notna(std) else None,
+                               "note": "full inputs (level D)" if model != "naive" else "no input levels"})
+    if chart_rows:
+        st.plotly_chart(mae_bar_fig(
+            chart_rows, title=f"{metric.upper()} by method, {PERIOD_LABELS.get(period, period)}",
+            y_title=f"{metric.upper()} ({'%' if metric == 'mape' else 'MW'}), lower is better"),
+            use_container_width=True)
     st.caption(
         "Row '-' is the repeat-yesterday rule, which has no input levels. The baselines were only "
         "run with the full inputs, so they appear on the D row only. RMSE and MAPE were not measured "
@@ -528,6 +593,15 @@ def results_page():
                 frame = frame.assign(model=frame["model"].map(lambda m: PLAIN.get(m, m)))
             st.dataframe(frame, use_container_width=True, hide_index=True)
             st.download_button("Download table", frame.to_csv(index=False), filename, key=filename)
+            if filename == "regional_metrics.csv" and dataset == "canada" and len(frame):
+                seed_mean = (frame.groupby(["model", "state"], as_index=False)["mae"].mean())
+                st.plotly_chart(regional_terrain_fig(
+                    seed_mean,
+                    title="Regional error terrain: province x method (seed-mean MAE)"),
+                    use_container_width=True)
+                st.caption("Drag to rotate. Large provinces (QC, ON) carry "
+                           "larger MW errors; small provinces (PE) sit near "
+                           "the floor. Gaps mean not measured.")
     with details[3]:
         frame = _read_csv(result_folder / "paired_comparisons.csv")
         if frame is None:
@@ -621,12 +695,9 @@ def _results_2026():
                            f"summary_{label.split()[0].lower()}.csv", key=f"dl_{label}")
         monthly = _read_csv(folder / "monthly.csv")
         if monthly is not None:
-            fig = px.line(monthly, x="month", y="winner_mae_seedmean",
-                          title="Our model, average error by month (MW)")
-            fig.add_scatter(x=monthly["month"], y=monthly["naive_mae"],
-                            mode="lines", name="Repeat yesterday")
-            fig.update_layout(xaxis_title="Month", yaxis_title="MAE (MW)")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(monthly_fig(
+                monthly, title="Our model, average error by month (MW)"),
+                use_container_width=True)
         cov = _read_csv(folder / "coverage.csv")
         if cov is not None:
             st.markdown("**Coverage by province (eligible days of requested days)**")
@@ -639,8 +710,9 @@ def _results_2026():
 
 
 def conclusion_page():
-    st.title("Conclusion")
-    st.write("What we found, what we should be honest about, and what comes next.")
+    hero(st, "Conclusion", "What we found, and what to be honest about",
+         "The graph earns its place on Canada. On Brazil the picture is "
+         "mixed, and we say so plainly.")
     v7 = v7_metrics()
     base_tbl = baseline_table()
     abl = ablation_table()
@@ -648,6 +720,37 @@ def conclusion_page():
         st.warning("The final results folder is not available yet, so no conclusions can be shown.")
         return
     st.subheader("What we found")
+    cards = []
+    for p in PERIODS["canada"]:
+        ours = _mae(v7, "canada", p, WINNER, "D")
+        naive_m = _mae(v7, "canada", p, "naive", "-")
+        if ours is not None and naive_m:
+            cards.append((f"Canada {PERIOD_LABELS[p]}: our model MAE",
+                          f"{ours:,.2f} MW",
+                          f"{100 * (1 - ours / naive_m):.1f}% below repeat-yesterday"))
+    for p in PERIODS["brazil"]:
+        ours = _mae(v7, "brazil", p, WINNER, "D")
+        if ours is not None:
+            cards.append((f"Brazil {PERIOD_LABELS[p]}: our model MAE",
+                          f"{ours:,.2f} MW", "mixed graph result, see below"))
+    if cards:
+        kpi_cards(st, cards)
+    concl_rows = []
+    for dataset in ["canada", "brazil"]:
+        for p in PERIODS[dataset]:
+            for model, level in [("naive", "-"), (BASE, "D"), (WINNER, "D")]:
+                value = _mae(v7, dataset, p, model, level)
+                if value is not None:
+                    concl_rows.append({
+                        "method": PLAIN[model],
+                        "period": f"{DATASET_LABELS[dataset]} {PERIOD_LABELS[p]}",
+                        "value": value,
+                        "std": _mae_std(v7, dataset, p, model, level),
+                        "note": "seed mean +/- sd" if model != "naive" else "no seeds"})
+    if concl_rows:
+        st.plotly_chart(mae_bar_fig(
+            concl_rows, title="Our model against the published model and repeat-yesterday"),
+            use_container_width=True)
     lines = []
     for dataset in ["canada", "brazil"]:
         for p in PERIODS[dataset]:
@@ -738,20 +841,74 @@ def cached_observations(state, day_iso, api):
     return demand, weather, holidays, origin, notices
 
 
-def _render_forecast(frame, context, forecast_name, threshold_label):
-    fig = go.Figure()
-    fig.add_scatter(x=frame.hour, y=frame.predicted, name=forecast_name)
-    fig.add_scatter(x=frame.hour, y=frame.actual, name="Actual demand", connectgaps=False)
-    fig.add_hline(y=context["high_demand_threshold_mw"], line_dash="dash",
-                  annotation_text=threshold_label)
-    fig.update_layout(xaxis_title="Local hour", yaxis_title="Demand (MW)")
-    st.plotly_chart(fig, use_container_width=True)
+def _render_forecast(frame, context, forecast_name, threshold_label,
+                     region=None, naive=None):
+    """Interactive forecast view: curve, 3D surface, 3D network, table.
+
+    The 3D views appear when the serving pass forecast every province
+    (v7 day-grouped serving); single-region paths keep the curve and
+    table and say why the 3D views are absent.
+    """
     peak = int(frame.predicted.to_numpy().argmax())
-    cols = st.columns(3)
+    cols = st.columns(4)
     cols[0].metric("Predicted peak", f"{frame.predicted.max():,.1f} MW")
     cols[1].metric("Predicted peak hour", f"{int(frame.hour.iloc[peak]):02d}:00")
-    cols[2].metric("High-demand hours", int(frame.high_demand.sum()))
-    st.dataframe(frame, use_container_width=True, hide_index=True)
+    cols[2].metric("Predicted daily mean", f"{frame.predicted.mean():,.1f} MW")
+    cols[3].metric("High-demand hours", int(frame.high_demand.sum()))
+    opt = st.columns(4)
+    show_actual = opt[0].toggle("Actual demand overlay", value=True)
+    show_naive = opt[1].toggle("Daily naive anchor", value=naive is not None,
+                               disabled=naive is None)
+    show_threshold = opt[2].toggle("90th-percentile line", value=True)
+    hour_range = opt[3].slider("Hours shown", 0, 23, (0, 23))
+    all_forecasts = context.get("all_region_forecasts")
+    present = context.get("present_regions")
+    tabs = st.tabs(["Forecast curve", "3D demand surface",
+                    "3D intertie network", "Data table"])
+    with tabs[0]:
+        st.plotly_chart(forecast_curve_fig(
+            frame, forecast_name,
+            threshold=context["high_demand_threshold_mw"],
+            show_actual=show_actual, show_naive=show_naive, naive=naive,
+            show_threshold=show_threshold, hour_range=hour_range,
+            title=f"{region or ''} next-day demand forecast".strip()),
+            use_container_width=True)
+        st.caption("Hover for exact hourly values. The diamond marks the "
+                   "predicted peak; " + threshold_label.lower() + " is the "
+                   "dotted line.")
+    with tabs[1]:
+        if all_forecasts:
+            st.plotly_chart(demand_surface_fig(
+                all_forecasts, present=present, selected=region,
+                title="Forecast demand terrain: hour x province"),
+                use_container_width=True)
+            absent = [r for r in all_forecasts if present and r not in present]
+            st.caption("One day-grouped STGNN pass forecast every province "
+                       "together. Drag to rotate, scroll to zoom, hover "
+                       "for exact MW. The red line traces the selected "
+                       "province."
+                       + (f" Absent this day (not filled in): "
+                          f"{', '.join(absent)}." if absent else ""))
+        else:
+            st.info("The 3D surface needs the all-province v7 serving pass. "
+                    "Select 'Our model (v7 intertie, all provinces)' to "
+                    "see every province's curve as one terrain.")
+    with tabs[2]:
+        if all_forecasts:
+            st.plotly_chart(network_3d_fig(
+                all_forecasts, present=present, selected=region,
+                title="Intertie network: forecast demand over the day"),
+                use_container_width=True)
+            st.caption("Provinces sit at their real reference coordinates; "
+                       "height, size and colour are forecast demand. Lines "
+                       "are the interties the model shares information "
+                       "over. Press play or drag the hour slider.")
+        else:
+            st.info("The 3D network needs the all-province v7 serving pass. "
+                    "Select 'Our model (v7 intertie, all provinces)' to "
+                    "animate demand across the intertie graph.")
+    with tabs[3]:
+        st.dataframe(frame, use_container_width=True, hide_index=True)
 
 
 def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
@@ -770,7 +927,7 @@ def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
                f"{context['issued_at']} UTC · {context['anchor_basis']} · "
                f"{context['fallback_hours']} fallback hour(s)")
     _render_forecast(frame, context, "Forecast (daily naive anchor)",
-                     "90th percentile of observed history")
+                     "90th percentile of observed history", region=region)
     st.caption("The anchor copies yesterday's matching hours; unavailable "
                "hours, including 23:00, use the latest observed input value "
                "(Stage 4 definition). The v7 STGNN adds a learned correction "
@@ -821,7 +978,8 @@ def forecast_page_v7(region, day, level, seed, source):
                    f"level {level} · seed {seed} · provinces present: "
                    f"{', '.join(context['present_regions'])}")
         _render_forecast(frame, context, "Forecast (v7 STGNN)",
-                         "Training-demand 90th percentile")
+                         "Training-demand 90th percentile", region=region,
+                         naive=context.get("all_region_anchors", {}).get(region))
         st.caption("Day-grouped forecast: every province's last 24 completed "
                    "hours inform this curve through the intertie graph; the "
                    "network predicts a correction to the daily naive anchor.")
@@ -831,22 +989,30 @@ def forecast_page_v7(region, day, level, seed, source):
 
 
 def forecast_page():
-    st.title("Forecast")
-    st.write("Forecasting is the core of this project. The default model is our v7 intertie STGNN: at 23:00 local time it reads the latest 24 completed hours for every province, shares information across the transmission interties, and predicts the next local day's full 24-hour demand curve as a correction to the daily naive anchor. Baselines remain selectable for comparison.")
+    hero(st, "Forecast · the core of this project",
+         "Next-day demand, forecast province by province",
+         "At 23:00 local time our v7 intertie STGNN reads the latest 24 "
+         "completed hours for every province, shares information across "
+         "the transmission interties, and predicts the next local day's "
+         "full 24-hour curve as a correction to the daily naive anchor. "
+         "It is the default below; baselines remain selectable.")
     # Province list must not depend on a feature cache existing: on a fresh
     # clone neither cache is present, and the page must still forecast.
     from src.data.regional_timezones import TIMEZONES
     states = list(TIMEZONES)
-    region = st.selectbox("Province", states, index=states.index("ON"))
-    day = st.date_input("Forecast day", value=pd.Timestamp.today().date())
-    model = st.selectbox("Model", list(LABELS), format_func=LABELS.get,
-                         index=default_model_index())
-    level = "-" if model == "naive" else st.selectbox(
+    row1 = st.columns([1, 1, 2])
+    region = row1[0].selectbox("Province", states, index=states.index("ON"))
+    day = row1[1].date_input("Forecast day", value=pd.Timestamp.today().date())
+    model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
+                              index=default_model_index())
+    row2 = st.columns([2, 1, 2, 1])
+    level = "-" if model == "naive" else row2[0].selectbox(
         "Input configuration", list("ABCD"), index=3,
         format_func=lambda v: f"{v} · {LEVELS[v]}")
-    seed = 0 if model == "naive" else st.selectbox("Seed", [42, 123, 456], index=0)
-    source = st.selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
-    st.button("Generate forecast", type="primary")
+    seed = 0 if model == "naive" else row2[1].selectbox("Seed", [42, 123, 456], index=0)
+    source = row2[2].selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
+    row2[3].markdown("&nbsp;")
+    row2[3].button("Generate forecast", type="primary")
     if region is None or day is None or model is None:
         st.warning("Select a province, forecast day and model.")
         return
@@ -884,7 +1050,7 @@ def forecast_page():
         for notice in notices:
             st.warning(notice.replace("The demand-only CNN can still forecast.", "Unavailable weather remains masked."))
         _render_forecast(frame, context, "Forecast",
-                         "Training-demand 90th percentile")
+                         "Training-demand 90th percentile", region=region)
         st.caption(f"The daily anchor used {context['fallback_hours']} available-history fallback hour(s). High-demand flags describe predicted threshold exceedance, not a weather-causation or outage claim.")
         with st.expander("Historical weather supplied to the model"):
             st.dataframe(context["past_weather"], use_container_width=True)

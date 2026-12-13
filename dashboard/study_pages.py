@@ -7,6 +7,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from dashboard.charts import mae_bar_fig, province_map_fig
+from dashboard.theme import hero, kpi_cards
+
 from src.data.dataset_study import source_table, feature_meaning
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,8 +41,20 @@ def comparison_table():
 
 
 def datasets_page():
-    st.title("Datasets")
-    st.write("A reference for the data we have, where it comes from, and how it differs between the Brazilian benchmark and Canadian extension. Detailed empirical analysis belongs in EDA and Variable Study.")
+    hero(st, "Datasets", "Brazilian benchmark, Canadian extension",
+         "Where the data comes from and how the two datasets differ. "
+         "Detailed empirical analysis belongs in EDA and Variable Study.")
+    kpi_cards(st, [
+        ("Canadian provinces", "8", "AB BC NB NL NS ON PE QC"),
+        ("Brazilian states", "27", "allocated from 4 regional curves"),
+        ("Forecast task", "24 hours", "next local day, issued 23:00"),
+        ("History read", "24 hours", "latest completed hours only"),
+    ])
+    st.plotly_chart(province_map_fig(
+        title="The eight provinces and the interties between them"),
+        use_container_width=True)
+    st.caption("Real reference coordinates; lines are the intertie graph "
+               "the model shares information over. Drag to rotate.")
     overview, fields, coverage, provenance = st.tabs(["Comparison", "Sources and fields", "Coverage", "Limitations and provenance"])
     with overview:
         st.dataframe(comparison_table(), hide_index=True, use_container_width=True)
@@ -138,8 +153,15 @@ def datasets_page():
 
 
 def methods_page():
-    st.title("Methods and Evaluation")
-    st.write("The research protocol, now complete. Limitations are included here and alongside the datasets.")
+    hero(st, "Methods and Evaluation", "The research protocol, complete",
+         "Matched task, matched inputs, frozen splits, paired comparisons. "
+         "Limitations are included here and alongside the datasets.")
+    kpi_cards(st, [
+        ("Canada MAE, our model", "175.45 / 227.70 MW", "Jul-Dec 2024 / 2025"),
+        ("Canada identity-graph cost", "+9.67 / +9.92 MW", "blank map instead of interties"),
+        ("Brazil MAE, our model", "40.86 / 58.79 MW", "Jul-Dec 2019 / 2020, mixed graph"),
+        ("Seeds per configuration", "42, 123, 456", "means reported, never ensembles"),
+    ])
     st.write("The work is complete. Our model beats the matched base-paper model on both datasets and both test periods (Canada 175.45 / 227.70 MW vs 189.12 / 249.62 MW; Brazil 40.86 / 58.79 MW vs 43.32 / 71.75 MW). Two controls confirm the graph earns its place on Canada: removing message passing makes Canada worse by 9.35 / 8.91 MW, and replacing the real intertie graph with an identity graph makes it worse by 9.67 / 9.92 MW. The graph's value is Canada-specific \u2014 on Brazil 2020 the identity graph beats the intertie graph by 2.53 MW.")
     st.subheader("Research questions")
     st.dataframe(pd.DataFrame([
@@ -208,8 +230,10 @@ def methods_page():
 
 
 def eda_page():
-    st.title("EDA and Variable Study")
-    st.write("Executable notebooks study each variable, followed by a separate Brazil–Canada comparison. Analysis defaults to training-period data; full-archive coverage is descriptive.")
+    hero(st, "EDA and Variable Study", "What the data looks like",
+         "Executable notebooks study each variable, followed by a "
+         "separate Brazil-Canada comparison. Analysis defaults to "
+         "training-period data; full-archive coverage is descriptive.")
     for title, name in NOTEBOOKS:
         path = ROOT / "notebooks" / name
         with st.expander(title, expanded=True):
@@ -221,7 +245,19 @@ def eda_page():
     summary = STUDY / f"{dataset}_training_demand_summary.csv"
     if summary.exists():
         st.subheader("Training-period demand and daily extrema")
-        st.dataframe(pd.read_csv(summary).round(2), hide_index=True, use_container_width=True)
+        summary_frame = pd.read_csv(summary)
+        st.dataframe(summary_frame.round(2), hide_index=True, use_container_width=True)
+        chart_rows = []
+        for _, r in summary_frame.iterrows():
+            for column, label in [("average_daily_trough", "Average daily trough"),
+                                  ("average_hourly", "Average hourly"),
+                                  ("average_daily_peak", "Average daily peak")]:
+                chart_rows.append({"method": str(r["entity"]), "period": label,
+                                   "value": float(r[column]),
+                                   "note": "training period, complete days"})
+        st.plotly_chart(mae_bar_fig(
+            chart_rows, title="Training-period demand by region",
+            y_title="Demand (MW)"), use_container_width=True)
         st.caption("Daily peaks and troughs use complete 24-hour days, not incomplete-day maxima. All summaries are per region; no national total is implied.")
     path = STUDY / f"{dataset}_training_variable_profiles.csv"
     if path.exists():

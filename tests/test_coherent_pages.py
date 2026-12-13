@@ -7,7 +7,8 @@ def test_new_pages_render_without_old_model_results(page):
     app=AppTest.from_string(f"from dashboard.coherent_pages import {page}; {page}()").run(timeout=60)
     assert not app.exception
     assert not app.error
-    assert app.title[0].value in ["Forecast","Models","Results"]
+    # Pages open with the shared hero banner instead of st.title.
+    assert any('class="hero"' in md.value for md in app.markdown)
     assert all("CNN" not in heading.value for heading in app.subheader)
 
 
