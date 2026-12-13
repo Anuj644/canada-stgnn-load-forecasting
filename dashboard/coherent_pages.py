@@ -58,11 +58,15 @@ PERIOD_LABELS = {
 }
 DATASET_LABELS = {"canada": "Canada (HFED)", "brazil": "Brazil"}
 
-# The model list the Forecast page can actually serve. The serving code only knows
-# these five; our model is not wired for live forecasting yet, so it is not listed here.
+# The model list the Forecast page can actually serve. The first five are the
+# earlier (v1) models; "dyn_gcn_intertie" is our final v7 model, served
+# day-grouped over all provinces via src/data/v7_forecast.py. If no v7
+# checkpoint exists (checkpoints are gitignored), the page says so honestly
+# instead of silently substituting an earlier model.
 LABELS = {"naive": "Daily naive", "xgboost": "XGBoost", "lstm": "LSTM",
           "base_stgnn": "Base-paper STGNN (GAT-GRU)",
-          "multiscale_stgnn": "Multi-Scale Temporal STGNN"}
+          "multiscale_stgnn": "Multi-Scale Temporal STGNN",
+          "dyn_gcn_intertie": "Our model (v7 intertie, all provinces)"}
 
 
 def read_json(path):
@@ -712,6 +716,62 @@ def forecast_data():
     return load(ROOT/"data/processed/coherent_daily_v1/canada")
 
 
+@st.cache_resource(show_spinner=False)
+def forecast_data_v5():
+    from src.data.coherent_benchmark_v5 import load
+    return load(ROOT/"data/processed/coherent_daily_v5/canada")
+
+
+def forecast_page_v7(region, day, level, seed, source):
+    """Serve the final v7 intertie model, day-grouped over all provinces.
+
+    Honest fallback: if no checkpoint or no v5 cache exists, say exactly
+    that. Never substitute an earlier model under the v7 name.
+    """
+    from src.data.v7_forecast import find_v7_checkpoint, missing_checkpoint_message, serve_v7
+    if find_v7_checkpoint(ROOT, level=level, seed=seed) is None:
+        st.warning(missing_checkpoint_message(ROOT, level=level, seed=seed))
+        return
+    cache = ROOT / "data/processed/coherent_daily_v5/canada/metadata.json"
+    if not cache.exists():
+        st.warning("The v5 feature cache the v7 model was trained on is not "
+                   "present (data/processed/coherent_daily_v5/canada). Build "
+                   "it with the reproduce workflow before serving v7.")
+        return
+    try:
+        from src.data.benchmark_forecast import request_observations
+        import torch
+        data = forecast_data_v5()
+        api = source == "Fresh HFED/ECCC observations" or (source == "Automatic" and day.year > 2025)
+        demand_by_state, weather_by_state, holidays_by_state = {}, {}, {}
+        with st.spinner("Collecting all provinces and running the v7 checkpoint"):
+            for state in data["states"]:
+                demand, weather, holidays, origin, notices = request_observations(
+                    ROOT, state, day, api)
+                demand_by_state[state] = demand
+                weather_by_state[state] = weather
+                holidays_by_state[state] = holidays
+            frame, context = serve_v7(
+                ROOT, data, region, day, demand_by_state, weather_by_state,
+                holidays_by_state, level=level, seed=seed,
+                device="cuda" if torch.cuda.is_available() else "cpu")
+        st.caption(f"v7 intertie model · issued {context['issued_at']} UTC · "
+                   f"level {level} · seed {seed} · provinces present: "
+                   f"{', '.join(context['present_regions'])}")
+        fig = go.Figure()
+        fig.add_scatter(x=frame.hour, y=frame.predicted, name="Forecast (v7)")
+        fig.add_scatter(x=frame.hour, y=frame.actual, name="Actual demand", connectgaps=False)
+        fig.add_hline(y=context["high_demand_threshold_mw"], line_dash="dash",
+                      annotation_text="Training-demand 90th percentile")
+        fig.update_layout(xaxis_title="Local hour", yaxis_title="Demand (MW)")
+        st.plotly_chart(fig, use_container_width=True)
+        st.dataframe(frame, use_container_width=True, hide_index=True)
+        st.caption("Day-grouped forecast: every province's last 24 completed "
+                   "hours inform this curve through the intertie graph.")
+    except (ValueError, FileNotFoundError, KeyError) as error:
+        st.warning(str(error))
+
+
 def forecast_page():
     st.title("Forecast")
     st.write("Predict the next local day's 24 hours using only the latest 24 completed input hours at 23:00. Forecasts are available only for trained configurations; missing actuals remain pending.")
@@ -733,6 +793,9 @@ def forecast_page():
         return
     if region is None or day is None or model is None or level is None or seed is None:
         st.warning("Select a province, forecast day, model, configuration and seed.")
+        return
+    if model == "dyn_gcn_intertie":
+        forecast_page_v7(region, day, level, seed, source)
         return
     try:
         from src.data.coherent_benchmark import day_grid
