@@ -60,9 +60,12 @@ LEVEL_D_COLS = list(range(0, 8)) + list(range(8, 23)) + [27]
 
 def checkpoint_candidates(root, model=V7_MODEL, level="D", seed=42):
     root = Path(root)
+    # Published-protocol checkpoint first (a CPU-trained serving copy is
+    # committed there so a fresh clone can forecast); the experimental
+    # availability-safe checkpoint is the second choice.
     return [
-        root / "results/improvements_v8/canada" / f"{model}_avail" / level / f"seed_{seed}" / "best.pt",
         root / "results/coherent_daily_v7/canada" / model / level / f"seed_{seed}" / "best.pt",
+        root / "results/improvements_v8/canada" / f"{model}_avail" / level / f"seed_{seed}" / "best.pt",
     ]
 
 

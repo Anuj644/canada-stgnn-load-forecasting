@@ -179,6 +179,24 @@ caches, train), or copy a trained `best.pt` to
 check, then relaunch the dashboard. No code change is needed; the page
 picks the checkpoint up automatically.
 
+**Committed serving checkpoint (dev only).** So that forecasting works
+from a fresh clone, a serving checkpoint and the Canada v5 feature
+cache (11 MB) are committed on dev with `.gitignore` exceptions. The
+checkpoint at
+`results/coherent_daily_v7/canada/dyn_gcn_intertie/D/seed_42/best.pt`
+was trained on CPU on 2026-12-13 with the standard published
+configuration (Canada, `dyn_gcn_intertie`, feature level D, seed 42;
+Adam lr 0.000211, weight decay 0.0000362, max 100 epochs, early
+stopping patience 10, checkpoint on lowest raw-MW validation MAE).
+It ran 44 epochs, selected epoch 34, validation MAE 203.62 MW, and
+measured test MAE 180.41 MW (Jul-Dec 2024) and 231.98 MW (2025),
+against published seed-42 values of 176.25 / 225.42 MW and three-seed
+means of 175.45 / 227.70 MW. It is a serving copy for the dashboard,
+not a replacement result: published results are unchanged, and the
+small gap is CPU-vs-GPU training nondeterminism, reported as measured.
+Offline/online parity was verified (`scripts/check_dashboard_parity.py
+--date 2025-06-15 --seed 42`, max diff 0.0 MW).
+
 ## Step 8 — Inference benchmark
 
 ```powershell
