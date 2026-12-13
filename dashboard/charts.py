@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import plotly.graph_objects as go
 
-from dashboard.theme import (AMBER, GREY, MODEL_COLORS, NAVY, RED,
+from dashboard.theme import (AMBER, GREY, MODEL_COLORS, RED,
                              SURFACE_SCALE, TEAL, style_fig, style_scene)
 from src.models.stgnn.graph_builder import REGION_COORDS
 
@@ -38,7 +38,7 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
     colour = MODEL_COLORS.get(forecast_name, TEAL)
     fig.add_scatter(
         x=part.hour, y=part.predicted, name=forecast_name, mode="lines+markers",
-        line=dict(color=colour, width=3), marker=dict(size=5),
+        line=dict(color=colour, width=3.5), marker=dict(size=5),
         hovertemplate="%{x:02d}:00<br>Forecast %{y:,.0f} MW<extra></extra>")
     if show_naive and naive is not None:
         naive = np.asarray(naive, dtype=float)[lo:hi + 1]
@@ -56,13 +56,14 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
     fig.add_scatter(
         x=[part.hour.iloc[peak]], y=[part.predicted.iloc[peak]],
         name="Predicted peak", mode="markers",
-        marker=dict(size=13, color=NAVY, symbol="diamond",
-                    line=dict(color="white", width=1.5)),
+        marker=dict(size=14, color=AMBER, symbol="diamond",
+                    line=dict(color="#050d1a", width=1.5)),
         hovertemplate="Peak %{y:,.0f} MW at %{x:02d}:00<extra></extra>")
     if show_threshold and threshold is not None:
         fig.add_hline(y=threshold, line_dash="dot", line_color=RED,
                       annotation_text=f"90th percentile {threshold:,.0f} MW",
-                      annotation_position="top left")
+                      annotation_position="top left",
+                      annotation_font=dict(color=RED, size=12))
     fig.update_layout(xaxis_title="Local hour", yaxis_title="Demand (MW)",
                       xaxis=dict(dtick=2, range=[lo - 0.4, hi + 0.4]))
     return style_fig(fig, height=470, title=title)
@@ -113,18 +114,18 @@ def _network_traces(values, present, selected, hour_label):
             ez += [demand[a], demand[b], None]
     edges = go.Scatter3d(
         x=ex, y=ey, z=ez, mode="lines", name="Intertie (model graph)",
-        line=dict(color="#8fb4c7", width=4), hoverinfo="skip")
+        line=dict(color="rgba(56,225,248,0.75)", width=4), hoverinfo="skip")
     nodes = go.Scatter3d(
         x=[lon[s] for s in states], y=[lat[s] for s in states],
         z=[demand[s] for s in states], mode="markers+text",
         name=f"Forecast demand {hour_label}",
         text=states, textposition="top center",
-        textfont=dict(size=12, color=NAVY),
+        textfont=dict(size=12.5, color="#e9f2f9"),
         marker=dict(
             size=[14 + 26 * np.sqrt(demand[s] / top) for s in states],
             color=[demand[s] for s in states], colorscale=SURFACE_SCALE,
             colorbar=dict(title="MW", thickness=14),
-            line=dict(color="white", width=1)),
+            line=dict(color="#050d1a", width=1)),
         customdata=[[PROVINCE_NAMES[s]] for s in states],
         hovertemplate="%{customdata[0]} (%{text})<br>%{z:,.0f} MW<extra></extra>")
     stems_x, stems_y, stems_z = [], [], []
@@ -133,14 +134,14 @@ def _network_traces(values, present, selected, hour_label):
         stems_y += [lat[s], lat[s], None]
         stems_z += [0, demand[s], None]
     stems = go.Scatter3d(x=stems_x, y=stems_y, z=stems_z, mode="lines",
-                         name="Demand height", line=dict(color="#c3d4df", width=2),
+                         name="Demand height", line=dict(color="rgba(125,180,220,0.35)", width=2),
                          hoverinfo="skip", showlegend=False)
     traces = [stems, edges, nodes]
     if selected in demand:
         traces.append(go.Scatter3d(
             x=[lon[selected]], y=[lat[selected]], z=[demand[selected]],
             mode="markers", name=f"Selected: {selected}",
-            marker=dict(size=30, color="rgba(0,0,0,0)",
+            marker=dict(size=32, color="rgba(0,0,0,0)",
                         line=dict(color=RED, width=3)),
             hoverinfo="skip"))
     return traces
