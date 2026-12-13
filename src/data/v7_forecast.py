@@ -6,9 +6,12 @@ page therefore did not validate v7 serving. This module is the v7 loading
 path:
 
 - ``find_v7_checkpoint`` locates a trained checkpoint. Checkpoints are
-  gitignored (*.pt), so a fresh clone has none: callers must show the honest
-  fallback message from ``missing_checkpoint_message`` instead of silently
-  serving an earlier model under the v7 name.
+  gitignored (*.pt), so a fresh clone has none: callers must then show the
+  daily naive anchor fallback (``anchor_fallback_forecast``), clearly
+  labelled with the reason and the steps to enable full serving
+  (``fallback_reason_message``), instead of a blank page or an earlier
+  model silently served under the v7 name. Forecasting is the core of the
+  project; the page always produces a curve.
 - ``build_v7_inputs`` constructs the exact level-D + evening-interaction
   feature rows the v7 winner was trained on, for ALL regions at once (the
   dynamic model message-passes over neighbours; serving one region alone
@@ -31,6 +34,25 @@ import pandas as pd
 from src.data.regional_timezones import TIMEZONES
 
 V7_MODEL = "dyn_gcn_intertie"
+
+# Forecast page model selection. The v7 intertie STGNN is the project's core
+# forecasting model (Stage 4 report) and the page default; the baselines and
+# earlier STGNNs remain selectable for comparison.
+DEFAULT_FORECAST_MODEL = V7_MODEL
+FORECAST_MODEL_LABELS = {
+    "dyn_gcn_intertie": "Our model (v7 intertie STGNN, all provinces)",
+    "naive": "Daily naive",
+    "xgboost": "XGBoost",
+    "lstm": "LSTM",
+    "base_stgnn": "Base-paper STGNN (GAT-GRU)",
+    "multiscale_stgnn": "Multi-Scale Temporal STGNN",
+}
+FORECAST_MODEL_ORDER = list(FORECAST_MODEL_LABELS)
+
+
+def default_model_index(models=None):
+    """Index of the default model in the Forecast page selector."""
+    return list(models or FORECAST_MODEL_ORDER).index(DEFAULT_FORECAST_MODEL)
 # Dynamic-array column layout of the v5/v7 cache (28 columns); level D plus
 # the evening-interaction column 27 is the fixed v7 feature set.
 LEVEL_D_COLS = list(range(0, 8)) + list(range(8, 23)) + [27]
@@ -109,6 +131,109 @@ def _daily_naive(values, history, targets, timezone):
     return values[positions].astype("float32"), ~present
 
 
+def anchor_grid(date, timezone):
+    """(issue, history, targets) like day_grid_v7 but DST days are kept.
+
+    The anchor fallback must always produce a curve, including on 23/25-hour
+    daylight-saving days, so targets keep their true local length.
+    """
+    date = pd.Timestamp(date).normalize()
+    start = date.tz_localize(timezone)
+    stop = (date + pd.Timedelta(days=1)).tz_localize(timezone)
+    targets = pd.date_range(start, stop, freq="h", inclusive="left") \
+        .tz_convert("UTC").tz_localize(None)
+    issue = targets[0] - pd.Timedelta(hours=1)
+    history = pd.date_range(end=issue - pd.Timedelta(hours=1), periods=24, freq="h")
+    return issue, history, targets
+
+
+def anchor_fallback_forecast(region, date, demand):
+    """Daily naive anchor forecast, exactly as defined in the Stage 4 report.
+
+    Copies the previous calendar day's matching hour when available in the
+    24 completed input hours; unavailable hours (including 23:00, which is
+    not completed at the 23:00 issuance) use the latest observed input
+    value. Only intervals starting before issuance are read, so actuals
+    recorded later can never leak into the curve. If the whole input window
+    is unobserved, the last value observed before issuance is held constant
+    and the context says so. This is the fallback shown when the v7 STGNN
+    cannot be served; it is never labelled as the STGNN.
+
+    ``demand``: Series of hourly demand MW indexed by UTC-naive interval
+    start. Returns (frame, context) in the same shape as serve_v7.
+    """
+    timezone = TIMEZONES[region]
+    issue, history, targets = anchor_grid(date, timezone)
+    full_demand = demand.where(lambda s: s.ge(0)).sort_index()
+    demand = full_demand[full_demand.index < issue]
+    window = demand.reindex(history).to_numpy(dtype="float32")
+    if np.isfinite(window).any():
+        values, fallback = _daily_naive(window, history, targets, timezone)
+        basis = "previous-day matching hours from the 24 completed input hours"
+    else:
+        observed = demand.dropna()
+        if observed.empty:
+            raise ValueError(
+                f"No observed demand history for {region} before {issue} UTC; "
+                "even the daily naive anchor cannot be built for this day.")
+        values = np.full(len(targets), float(observed.iloc[-1]), dtype="float32")
+        fallback = np.ones(len(targets), dtype=bool)
+        basis = (f"input window unobserved; last value before issuance "
+                 f"({observed.index[-1]} UTC) held constant")
+    # Actuals are comparison labels only; the curve above never reads them.
+    actual = full_demand.reindex(targets).to_numpy(dtype="float32")
+    history_values = demand.dropna().to_numpy(dtype=float)
+    threshold = float(np.percentile(history_values, 90)) if len(history_values) else float("nan")
+    local_hours = targets.tz_localize("UTC").tz_convert(timezone).hour
+    frame = pd.DataFrame({"hour": np.asarray(local_hours), "target_at": targets,
+                          "predicted": values, "actual": actual,
+                          "high_demand": values >= threshold})
+    context = {"issued_at": issue, "is_anchor_fallback": True,
+               "fallback_hours": int(fallback.sum()), "anchor_basis": basis,
+               "high_demand_threshold_mw": threshold,
+               "threshold_basis": "90th percentile of observed history before issuance"}
+    return frame, context
+
+
+def load_region_demand(root, region):
+    """Best available archived demand series for one region (torch-free).
+
+    Tries the dashboard archive loader first, then the processed HFED
+    parquet shipped in the repo, so the anchor fallback works on a fresh
+    clone with no feature caches. Raises FileNotFoundError if neither
+    source exists.
+    """
+    root = Path(root)
+    try:
+        from src.data.benchmark_forecast import archive_demand
+        return archive_demand(str(root), region)
+    except Exception:
+        pass
+    parquet = root / "data/processed/hfed_processed.parquet"
+    if parquet.exists():
+        frame = pd.read_parquet(parquet, columns=["region", "time_utc", "demand_mw"])
+        series = frame.loc[frame.region.eq(region)].set_index("time_utc").demand_mw
+        if len(series):
+            return series.sort_index()
+    raise FileNotFoundError(
+        f"No archived demand for {region}: neither the HFED archive nor "
+        f"{parquet} is available.")
+
+
+def fallback_reason_message(reason, root, level="D", seed=42):
+    """Why the anchor fallback is shown, and how to enable full v7 serving."""
+    searched = "\n".join(f"  - {p}" for p in checkpoint_candidates(root, level=level, seed=seed))
+    return (
+        f"Showing the daily naive anchor forecast instead of the v7 intertie "
+        f"STGNN. Reason: {reason}\n\n"
+        "To enable full STGNN serving, either train the model "
+        "(docs/improvements_runbook.md, Steps 3-5: build the protocol-v8 "
+        "cache, then run scripts/run_improvements_v8.py fit) or copy a "
+        f"trained checkpoint to one of:\n{searched}\n"
+        "The v5 feature cache (data/processed/coherent_daily_v5/canada) "
+        "must also exist; the runbook's prepare step builds the caches.")
+
+
 def build_v7_inputs(data, date, demand_by_state, weather_by_state,
                     holidays_by_state):
     """Day-grouped v7 inputs for every region.
@@ -177,6 +302,55 @@ def build_v7_inputs(data, date, demand_by_state, weather_by_state,
             "issues": issues, "states": states}
 
 
+# Loaded-network cache. Building the network and reading the checkpoint from
+# disk on every dashboard rerun dominated serving latency; the network is
+# stateless at inference (eval mode, inference_mode), so one loaded instance
+# per (checkpoint, device, feature widths) is reused. The checkpoint mtime
+# is part of the key so a retrained checkpoint is picked up automatically.
+_NETWORK_CACHE = {}
+
+
+def _network_cache_key(checkpoint, device, in_features, future_features):
+    checkpoint = Path(checkpoint)
+    return (str(checkpoint), checkpoint.stat().st_mtime_ns, str(device),
+            int(in_features), int(future_features))
+
+
+def load_v7_network(root, data, checkpoint, in_features, future_features,
+                    device="cpu"):
+    """Load (once) and return the eval-mode v7 network for a checkpoint."""
+    key = _network_cache_key(checkpoint, device, in_features, future_features)
+    if key not in _NETWORK_CACHE:
+        import torch
+        from scripts.run_coherent_benchmark_v7 import build_model, load_graphs
+        from src.models.stgnn_v7 import DEFAULT_CONFIG
+        saved = torch.load(checkpoint, map_location=device, weights_only=False)
+        config = dict(DEFAULT_CONFIG)
+        config.update(saved.get("config", {}))
+        config["name"] = V7_MODEL
+        load_graphs(Path(root) / "results/coherent_daily_v7")
+        network = build_model(config, data, in_features, future_features, device)
+        network.load_state_dict(saved["state_dict"])
+        network.eval()
+        _NETWORK_CACHE.clear()  # one serving network at a time; bound memory
+        _NETWORK_CACHE[key] = network
+    return _NETWORK_CACHE[key]
+
+
+def _high_demand_threshold(data, node):
+    """Training-demand 90th percentile per region, computed once per cache.
+
+    The percentile scan over all training actuals ran on every forecast;
+    the result depends only on the loaded cache, so it is memoized on it.
+    """
+    cache = data.setdefault("_threshold_cache", {})
+    if node not in cache:
+        train = data["splits"]["train"]
+        cache[node] = float(np.nanpercentile(
+            data["actual"][train[data["nodes"][train] == node]], 90))
+    return cache[node]
+
+
 def serve_v7(root, data, region, date, demand_by_state, weather_by_state,
              holidays_by_state, level="D", seed=42, device="cpu",
              availability_safe=False):
@@ -189,20 +363,11 @@ def serve_v7(root, data, region, date, demand_by_state, weather_by_state,
     if checkpoint is None:
         raise FileNotFoundError(missing_checkpoint_message(root, level=level, seed=seed))
     import torch
-    from scripts.run_coherent_benchmark_v7 import build_model, load_graphs
-    from src.models.stgnn_v7 import DEFAULT_CONFIG
 
     inputs = build_v7_inputs(data, date, demand_by_state, weather_by_state,
                              holidays_by_state)
-    saved = torch.load(checkpoint, map_location=device, weights_only=False)
-    config = dict(DEFAULT_CONFIG)
-    config.update(saved.get("config", {}))
-    config["name"] = V7_MODEL
-    load_graphs(Path(root) / "results/coherent_daily_v7")
-    network = build_model(config, data, inputs["x"].shape[-1],
-                          inputs["future"].shape[-1], device)
-    network.load_state_dict(saved["state_dict"])
-    network.eval()
+    network = load_v7_network(root, data, checkpoint, inputs["x"].shape[-1],
+                              inputs["future"].shape[-1], device)
     x = torch.as_tensor(inputs["x"], device=device)
     future = torch.as_tensor(inputs["future"], device=device)
     anchor = torch.as_tensor(inputs["anchor"], device=device)
@@ -225,9 +390,7 @@ def serve_v7(root, data, region, date, demand_by_state, weather_by_state,
     values = pred[node] * float(data["scale"][node]) + float(data["center"][node])
     _, _, targets = day_grid_v7(date, TIMEZONES[region])
     actual = demand_by_state[region].reindex(targets).to_numpy(dtype="float32")
-    train = data["splits"]["train"]
-    threshold = float(np.nanpercentile(
-        data["actual"][train[data["nodes"][train] == node]], 90))
+    threshold = _high_demand_threshold(data, node)
     frame = pd.DataFrame({"hour": np.arange(24), "target_at": targets,
                           "predicted": values, "actual": actual,
                           "high_demand": values >= threshold})

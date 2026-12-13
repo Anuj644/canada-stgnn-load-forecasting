@@ -67,3 +67,88 @@ def test_build_v7_inputs_marks_sparse_region_absent():
     ns = list(TIMEZONES).index("NS")
     assert inputs["present"][0, ns] == 0
     assert inputs["present"].sum() == 7
+
+
+def test_default_forecast_model_is_v7_stgnn():
+    from src.data.v7_forecast import (
+        DEFAULT_FORECAST_MODEL, FORECAST_MODEL_ORDER, default_model_index)
+    assert DEFAULT_FORECAST_MODEL == "dyn_gcn_intertie"
+    assert FORECAST_MODEL_ORDER[default_model_index()] == "dyn_gcn_intertie"
+    # Baselines and earlier STGNNs remain selectable.
+    for model in ("naive", "xgboost", "lstm", "base_stgnn", "multiscale_stgnn"):
+        assert model in FORECAST_MODEL_ORDER
+
+
+def _anchor_demand():
+    # ON (UTC-4 in June): forecast day 2025-06-15 local, issued 2025-06-14
+    # 23:00 local = 2025-06-15 03:00 UTC. History intervals start
+    # 2025-06-14 03:00..2025-06-15 02:00 UTC (00:00..22:00 local on the
+    # 14th, plus 23:00 local on the 13th). Demand encodes local hour.
+    index = pd.date_range("2025-06-13", periods=96, freq="h")
+    local_hour = index.tz_localize("UTC").tz_convert("America/Toronto").hour
+    return pd.Series(1000.0 + local_hour, index=index)
+
+
+def test_anchor_fallback_copies_yesterday_and_fills_2300():
+    from src.data.v7_forecast import anchor_fallback_forecast
+    frame, context = anchor_fallback_forecast("ON", "2025-06-15", _anchor_demand())
+    assert len(frame) == 24
+    # Hours 0..22 copy yesterday's matching hour; 23:00 was not completed at
+    # issuance, so it takes the latest observed input value (22:00's).
+    np.testing.assert_allclose(frame.predicted.to_numpy()[:23],
+                               1000.0 + np.arange(23))
+    assert frame.predicted.iloc[23] == 1022.0
+    assert context["fallback_hours"] == 1
+    assert context["is_anchor_fallback"] is True
+
+
+def test_anchor_fallback_never_reads_post_issuance_actuals():
+    from src.data.v7_forecast import anchor_fallback_forecast
+    demand = _anchor_demand()
+    poisoned = demand.copy()
+    poisoned.loc[poisoned.index >= "2025-06-15 03:00"] = 99999.0
+    clean, _ = anchor_fallback_forecast("ON", "2025-06-15", demand)
+    dirty, _ = anchor_fallback_forecast("ON", "2025-06-15", poisoned)
+    np.testing.assert_allclose(clean.predicted, dirty.predicted)
+
+
+def test_anchor_fallback_missing_matching_hour_uses_latest_observed():
+    from src.data.v7_forecast import anchor_fallback_forecast
+    demand = _anchor_demand()
+    # Remove yesterday 10:00 local (= 2025-06-14 14:00 UTC) from history.
+    demand.loc["2025-06-14 14:00"] = np.nan
+    frame, context = anchor_fallback_forecast("ON", "2025-06-15", demand)
+    assert frame.predicted.iloc[10] == 1022.0  # latest observed input value
+    assert context["fallback_hours"] == 2      # 10:00 and 23:00
+
+
+def test_anchor_fallback_empty_window_holds_last_observed():
+    from src.data.v7_forecast import anchor_fallback_forecast
+    demand = _anchor_demand()
+    demand.loc[demand.index >= "2025-06-10"] = np.nan
+    demand.loc["2025-06-09 12:00"] = 777.0
+    frame, context = anchor_fallback_forecast("ON", "2025-06-15", demand)
+    assert (frame.predicted == 777.0).all()
+    assert "held constant" in context["anchor_basis"]
+
+
+def test_anchor_fallback_handles_dst_days():
+    from src.data.v7_forecast import anchor_fallback_forecast
+    demand = _anchor_demand()
+    # 2025-03-09 is the 23-hour spring-forward day in Ontario; extend the
+    # synthetic series backwards so history exists.
+    index = pd.date_range("2025-03-06", periods=24 * 10, freq="h")
+    series = pd.Series(900.0, index=index)
+    frame, _ = anchor_fallback_forecast("ON", "2025-03-09", series)
+    assert len(frame) == 23
+    assert (frame.predicted == 900.0).all()
+
+
+def test_fallback_reason_message_gives_enabling_steps():
+    from src.data.v7_forecast import fallback_reason_message
+    with tempfile.TemporaryDirectory() as tmp:
+        message = fallback_reason_message("no checkpoint", Path(tmp))
+    assert "daily naive anchor" in message
+    assert "run_improvements_v8.py" in message
+    assert "best.pt" in message
+    assert "coherent_daily_v5" in message
