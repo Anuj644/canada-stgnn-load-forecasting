@@ -557,7 +557,8 @@ def results_page():
     if table is None:
         st.info("The final results folder is not available yet.")
         return
-    dataset = st.selectbox("Country", sorted(table.dataset.unique()),
+    countries = [d for d in ["canada", "brazil"] if d in set(table.dataset)]
+    dataset = st.selectbox("Country", countries,
                            format_func=lambda d: DATASET_LABELS.get(d, d))
     period = st.selectbox("Test period",
                           sorted(table.loc[table.dataset.eq(dataset), "period"].unique()),
@@ -586,7 +587,7 @@ def results_page():
     if chart_rows:
         st.plotly_chart(mae_bar_fig(
             chart_rows, title=f"How wrong is each method? {PERIOD_LABELS.get(period, period)}",
-            y_title=f"{metric.upper()} ({'%' if metric == 'mape' else 'MW'}), lower is better"),
+            y_title=f"Miss ({'%' if metric == 'mape' else 'MW'}), lower is better"),
             use_container_width=True)
         st.caption("Shorter bar wins. Hover for exact numbers.")
     if dataset == "canada":
