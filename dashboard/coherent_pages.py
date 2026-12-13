@@ -368,8 +368,9 @@ def models_page():
         ("Our model, average miss",
          f"{_fmt(win_d[0])} / {_fmt(win_d[1])} MW",
          f"{PERIOD_LABELS[periods[0]]} / {PERIOD_LABELS[periods[1]]}"),
-        ("Better than published model", imp[0].split(" (")[0],
-         f"and {imp[1].split(' (')[0]} in {PERIOD_LABELS[periods[1]]}"),
+        ("Better than published model",
+         imp[0].split(" (")[0].lstrip("-"),
+         f"and {imp[1].split(' (')[0].lstrip('-')} in {PERIOD_LABELS[periods[1]]}"),
     ])
     with st.expander("Show details: our model numbers"):
         st.dataframe(pd.DataFrame([
@@ -432,10 +433,13 @@ def models_page():
                     "Earns its place?": "Yes" if bool(r["component_earns_place"]) else "No, not here",
                 })
             abl_rows = []
+            seen_winner = set()
             for _, r in sub.iterrows():
-                abl_rows.append({"method": "Our model", "period": PERIOD_LABELS[r["period"]],
-                                 "value": float(r["winner_mae"]),
-                                 "note": f"full model, {r['What we took away'].lower()} kept"})
+                if r["period"] not in seen_winner:
+                    seen_winner.add(r["period"])
+                    abl_rows.append({"method": "Our model", "period": PERIOD_LABELS[r["period"]],
+                                     "value": float(r["winner_mae"]),
+                                     "note": "full model, nothing removed"})
                 abl_rows.append({"method": f"Without: {r['What we took away']}",
                                  "period": PERIOD_LABELS[r["period"]],
                                  "value": float(r["variant_mae"]),
