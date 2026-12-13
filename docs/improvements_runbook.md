@@ -144,9 +144,40 @@ It must print `"parity_ok": true`. Only then launch the dashboard:
 .venv/Scripts/python.exe -m streamlit run dashboard/app.py
 ```
 
-On the Forecast page choose "Our model (v7 intertie, all provinces)". If no
-checkpoint exists the page explains that instead of serving an earlier
-model.
+On the Forecast page, "Our model (v7 intertie STGNN, all provinces)" is
+selected by default. See the Forecast page section below for what you
+should see with and without a checkpoint.
+
+## Forecast page
+
+Forecasting is the core of the project, and the Forecast page is the
+dashboard's default page. The v7 intertie STGNN is the default selected
+model (Ontario, today, level D, seed 42); daily naive, XGBoost, LSTM and
+the earlier STGNNs remain selectable for comparison. The page always
+produces a forecast curve:
+
+- **With a trained checkpoint and the v5 feature cache present**, the
+  curve is the v7 STGNN forecast: one day-grouped forward pass over all
+  provinces (24 completed input hours, multi-scale convolutions, GRU,
+  one GCN layer over the interties, shared correction head on the daily
+  naive anchor, per the Stage 4 report). The loaded network, the feature
+  cache and the per-province observations are cached across page reruns,
+  so changing the province or day does not reload the checkpoint or
+  re-fetch observations.
+- **Without a checkpoint or cache** (for example on a fresh clone, since
+  checkpoints are gitignored), the page shows the daily naive anchor
+  forecast instead: yesterday's matching hours, with the latest observed
+  input value for unavailable hours including 23:00. It is labelled as
+  the anchor fallback, with the reason and the enabling steps. It is
+  never labelled as the STGNN, and the page is never blank.
+
+To enable full STGNN serving: complete Steps 3-5 above (build the
+caches, train), or copy a trained `best.pt` to
+`results/coherent_daily_v7/canada/dyn_gcn_intertie/D/seed_42/best.pt`
+(or the improvements_v8 equivalent), make sure
+`data/processed/coherent_daily_v5/canada` exists, run the Step 7 parity
+check, then relaunch the dashboard. No code change is needed; the page
+picks the checkpoint up automatically.
 
 ## Step 8 — Inference benchmark
 
