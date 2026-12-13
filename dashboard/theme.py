@@ -256,7 +256,7 @@ _REVEAL_JS = """
   }, {threshold: 0.06, rootMargin: '0px 0px -30px 0px'});
   function scan() {
     doc.querySelectorAll(sel).forEach(function (el) {
-      if (!el.__rv) {
+      if (!el.__rv && el.offsetParent !== null) {
         el.__rv = true;
         el.classList.add('reveal-init');
         io.observe(el);

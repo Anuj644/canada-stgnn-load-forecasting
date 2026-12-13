@@ -12,7 +12,7 @@ from dashboard.theme import footer, reveal_script
 
 
 def main():
-    st.set_page_config(page_title="Electricity demand forecasting", page_icon=":material/bolt:", layout="wide")
+    st.set_page_config(page_title="Electricity demand forecasting", page_icon=":material/bolt:", layout="wide", initial_sidebar_state="expanded")
     st.markdown(CSS, unsafe_allow_html=True)
     reveal_script(st)
     from dashboard.coherent_pages import forecast_page, models_page, results_page, conclusion_page
