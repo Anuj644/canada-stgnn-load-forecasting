@@ -72,11 +72,24 @@ guarantee of identical CPU/GPU scores.
   retained for provenance.
 
 After installing dependencies, launch the dashboard with
-`python -m streamlit run dashboard/app.py`. Its Results pages read saved tables;
-the Forecast page uses earlier v1 models and needs their checkpoints/caches,
-which are not all included in a clone. The v7 winner is not wired into that
-interactive Forecast page. The dashboard displays published runs, not new
-`reproduced_*` experiments.
+`python -m streamlit run dashboard/app.py`. Its Results pages read saved tables.
+The Forecast page serves the earlier v1 models and, when a trained checkpoint
+is present, the final v7 intertie model day-grouped over all provinces
+(checkpoints are gitignored, so a fresh clone shows an honest fallback
+message instead of substituting an earlier model). The dashboard displays
+published runs, not new `reproduced_*` experiments.
+
+## Improvement round (dev branch only)
+
+The `dev` branch carries an improvement round on top of the published v7
+study: availability-safe issue-time protocol, graded data-quality channel,
+candidate-specific calibration, DST-day handling, 168-hour/geographic/
+correlation ablations, dashboard v7 serving with parity checks, and an
+inference benchmark. Archived weather-forecast inputs are plumbed but
+blocked on data acquisition. Nothing in this round targets `main`, and
+published v7 results/paths are unchanged. See
+[docs/improvements_runbook.md](docs/improvements_runbook.md) for the exact
+training/evaluation commands.
 
 The shared forecasting rule issues at 23:00 local time, uses 24 completed input
 intervals, and predicts the next local day's 24-hour curve. Target-day weather
