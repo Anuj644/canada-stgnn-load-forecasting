@@ -54,18 +54,26 @@ _FONT_CSS = (Path(__file__).with_name("fonts.css").read_text()
 
 CSS = "<style>" + _FONT_CSS + """
 
-/* ---- page ground: deep navy, circuit grid, two soft glows ---- */
+/* ---- page ground: deep navy, circuit grid, two soft glows ----
+   The animated 3D network canvas (background_script) sits fixed behind
+   everything at z-index 0; the app ground is translucent so the moving
+   nodes and lines show through, while panels stay near-opaque so text
+   remains easy to read. Without JS the gradient alone is the fallback. */
+#grid-bg {position: fixed; inset: 0; z-index: 0; pointer-events: none;}
 .stApp {
     background:
         radial-gradient(900px 480px at 12% -6%, rgba(34,211,238,0.13), transparent 60%),
         radial-gradient(820px 460px at 96% -4%, rgba(251,191,36,0.07), transparent 60%),
         linear-gradient(rgba(56,189,248,0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(56,189,248,0.045) 1px, transparent 1px),
-        linear-gradient(180deg, #071222 0%, #050d1a 340px, #050d1a 100%);
+        linear-gradient(180deg, rgba(7,18,34,0.86) 0%, rgba(5,13,26,0.90) 340px,
+                        rgba(5,13,26,0.92) 100%);
     background-size: auto, auto, 44px 44px, 44px 44px, auto;
     color: #e9f2f9;
     font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
+[data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
+    position: relative; z-index: 1;}
 header[data-testid="stHeader"] {background: transparent;}
 .block-container {padding-top: 2.1rem; padding-bottom: 3.2rem; max-width: 1320px;}
 ::selection {background: rgba(34,211,238,0.35);}
@@ -230,6 +238,43 @@ section[data-testid="stSidebar"] {
     border-top: 1px solid rgba(125,180,220,0.16); color: #6e87a0; font-size: 0.82rem;}
 .page-footer .bolt {color: #fbbf24;}
 
+/* ---- plain-language helpers: concept flow, takeaway cards, notes ---- */
+.flow {display: flex; align-items: stretch; gap: 0.7rem; flex-wrap: wrap;
+       margin: 0.4rem 0 1.4rem 0;}
+.flow-step {flex: 1 1 200px; text-align: center; border-radius: 16px;
+    padding: 1.25rem 1.1rem 1.1rem 1.1rem;
+    background: linear-gradient(160deg, rgba(21,44,72,0.92), rgba(9,22,39,0.96));
+    border: 1px solid rgba(94,234,212,0.20);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;}
+.flow-step:hover {transform: translateY(-4px); border-color: rgba(34,211,238,0.6);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(34,211,238,0.16);}
+.flow-icon {width: 54px; height: 54px; margin: 0 auto 0.7rem auto; color: #22d3ee;}
+.flow-step:nth-child(3) .flow-icon {color: #2dd4bf;}
+.flow-step:nth-child(5) .flow-icon {color: #fbbf24;}
+.flow-icon svg {width: 100%; height: 100%;}
+.flow-title {font-family: 'Space Grotesk', sans-serif; font-size: 1.16rem;
+    font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;}
+.flow-text {font-size: 0.94rem; line-height: 1.5; color: #b9cede; margin: 0;}
+.flow-arrow {align-self: center; font-size: 1.7rem; color: #2dd4bf; font-weight: 700;}
+.plain-note {border-left: 5px solid #fbbf24; border-radius: 0 14px 14px 0;
+    background: rgba(251,191,36,0.08); padding: 0.95rem 1.2rem;
+    font-size: 1.02rem; line-height: 1.55; color: #f3e9cf; margin: 1.1rem 0 1.4rem 0;}
+.plain-note strong {color: #fbbf24;}
+.takeaway-row {display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem; margin-bottom: 1.35rem;}
+.takeaway {border-radius: 16px; padding: 1.2rem 1.3rem;
+    background: linear-gradient(160deg, rgba(21,44,72,0.92), rgba(9,22,39,0.96));
+    border: 1px solid rgba(94,234,212,0.20);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;}
+.takeaway:hover {transform: translateY(-4px); border-color: rgba(34,211,238,0.6);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 24px rgba(34,211,238,0.16);}
+.takeaway-title {font-family: 'Space Grotesk', sans-serif; font-size: 1.14rem;
+    font-weight: 700; color: #ffffff; margin-bottom: 0.4rem;}
+.takeaway-text {font-size: 0.97rem; line-height: 1.55; color: #b9cede; margin: 0;}
+[data-testid="stImage"] {border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(94,234,212,0.18);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.38);}
+
 /* ---- scroll-down reveal (classes added by JS only; no JS = visible) ---- */
 .reveal-init {opacity: 0; transform: translateY(28px);}
 .reveal-in {opacity: 1; transform: none;
@@ -282,6 +327,164 @@ def reveal_script(st) -> None:
     """
     import streamlit.components.v1 as components
     components.html(_REVEAL_JS, height=0)
+
+
+_BACKGROUND_JS = """
+<script>
+(function () {
+  var doc = window.parent.document;
+  var win = window.parent;
+  if (doc.__gridBg) return;
+  doc.__gridBg = true;
+  var canvas = doc.createElement('canvas');
+  canvas.id = 'grid-bg';
+  doc.body.insertBefore(canvas, doc.body.firstChild);
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, mx = 0, my = 0, tx = 0, ty = 0;
+  function resize() {
+    var dpr = Math.min(win.devicePixelRatio || 1, 1.5);
+    W = win.innerWidth; H = win.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  win.addEventListener('resize', resize);
+  win.addEventListener('mousemove', function (e) {
+    tx = (e.clientX / Math.max(W, 1) - 0.5) * 2;
+    ty = (e.clientY / Math.max(H, 1) - 0.5) * 2;
+  }, {passive: true});
+  // Nodes in a shallow 3D volume, like provinces on a night grid.
+  var N = 64, nodes = [], edges = [], i, j;
+  for (i = 0; i < N; i++) {
+    nodes.push({x: (Math.random() * 2 - 1) * 1.35,
+                y: (Math.random() * 2 - 1) * 0.85,
+                z: (Math.random() * 2 - 1) * 0.8,
+                amber: Math.random() < 0.14,
+                pulse: Math.random() * Math.PI * 2});
+  }
+  for (i = 0; i < N; i++) {
+    var near = nodes.map(function (n, k) {
+      var dx = n.x - nodes[i].x, dy = n.y - nodes[i].y, dz = n.z - nodes[i].z;
+      return {k: k, d: dx * dx + dy * dy + dz * dz};
+    }).sort(function (a, b) { return a.d - b.d; });
+    for (j = 1; j <= 2; j++) {
+      if (near[j].d < 0.55) edges.push([i, near[j].k]);
+    }
+  }
+  var reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), last = 0;
+  function frame(now) {
+    if (!reduced) requestAnimationFrame(frame);
+    if (now - last < 33) return;           // ~30 fps is plenty here
+    last = now;
+    var t = (now - t0) / 1000;
+    mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+    var ay = t * 0.045 + mx * 0.35;       // slow rotation + mouse parallax
+    var ax = Math.sin(t * 0.11) * 0.14 + my * 0.22;
+    var cy = Math.cos(ay), sy = Math.sin(ay);
+    var cx = Math.cos(ax), sx = Math.sin(ax);
+    var scale = Math.min(W, H * 1.7) * 0.52;
+    var pts = nodes.map(function (n) {
+      var x = n.x * cy - n.z * sy;
+      var z = n.x * sy + n.z * cy;
+      var y = n.y * cx - z * sx;
+      z = n.y * sx + z * cx;
+      var p = 2.6 / (2.6 + z);             // perspective
+      return {sx: W / 2 + x * scale * p, sy: H / 2 + y * scale * p,
+              p: p, amber: n.amber, pulse: n.pulse};
+    });
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    edges.forEach(function (e) {
+      var a = pts[e[0]], b = pts[e[1]];
+      var alpha = 0.16 * Math.min(a.p, b.p);
+      ctx.strokeStyle = 'rgba(56,225,248,' + alpha.toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+    });
+    pts.forEach(function (pt) {
+      var glow = 0.75 + 0.25 * Math.sin(t * 1.6 + pt.pulse);
+      var r = 2.6 * pt.p * glow;
+      var colour = pt.amber ? '251,191,36' : '34,211,238';
+      ctx.fillStyle = 'rgba(' + colour + ',' + (0.55 * pt.p).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(' + colour + ',' + (0.10 * pt.p).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r * 3.2, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+"""
+
+
+def background_script(st) -> None:
+    """Animated 3D network background behind every page.
+
+    A fixed, click-through canvas of glowing nodes and connecting lines
+    (provinces and interties) slowly rotating in 3D with mouse parallax,
+    in the theme colours. Low opacity under translucent page ground, so
+    content stays readable. ``prefers-reduced-motion`` draws one static
+    frame; without JS the CSS gradient remains.
+    """
+    import streamlit.components.v1 as components
+    components.html(_BACKGROUND_JS, height=0)
+
+
+# Inline SVG concept icons (stroke style, currentColor, no emoji).
+_ICONS = {
+    "clock": '<circle cx="24" cy="24" r="19"/><path d="M24 13v11l8 5"/>',
+    "share": ('<circle cx="10" cy="24" r="5"/><circle cx="38" cy="10" r="5"/>'
+              '<circle cx="38" cy="38" r="5"/><path d="M14 21l19-9M14 27l19 9"/>'),
+    "curve": ('<path d="M5 40h38"/><path d="M7 36c6 0 7-16 13-16s7 10 12 8 7-14 11-14"/>'
+              '<circle cx="43" cy="14" r="3"/>'),
+    "map": ('<path d="M8 10l11-4 11 4 10-4v30l-10 4-11-4-11 4z"/>'
+            '<path d="M19 6v30M30 10v30"/>'),
+    "weather": ('<circle cx="17" cy="16" r="7"/><path d="M17 3v4M4 16h4M8 7l3 3'
+                'M26 7l-3 3"/><path d="M14 40h22a7 7 0 0 0 0-14 10 10 0 0 0-19 2'
+                ' 6 6 0 0 0-3 12z"/>'),
+    "check": '<circle cx="24" cy="24" r="19"/><path d="M15 24l6 6 12-13"/>',
+    "bolt": '<path d="M27 4L11 27h10l-3 17 17-24H24z"/>',
+    "calendar": ('<rect x="7" y="10" width="34" height="31" rx="4"/>'
+                 '<path d="M7 19h34M16 5v9M32 5v9"/>'),
+}
+
+
+def flow_steps(st, steps) -> None:
+    """Concept flow: icon cards joined by arrows.
+
+    ``steps`` is a list of (icon, title, one-sentence text).
+    """
+    parts = []
+    for i, (icon, title, text) in enumerate(steps):
+        if i:
+            parts.append('<div class="flow-arrow">&#8594;</div>')
+        svg = (f'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" '
+               f'stroke-width="2.6" stroke-linecap="round" '
+               f'stroke-linejoin="round">{_ICONS.get(icon, _ICONS["bolt"])}</svg>')
+        parts.append(
+            f'<div class="flow-step"><div class="flow-icon">{svg}</div>'
+            f'<div class="flow-title">{title}</div>'
+            f'<p class="flow-text">{text}</p></div>')
+    st.markdown(f'<div class="flow">{"".join(parts)}</div>',
+                unsafe_allow_html=True)
+
+
+def takeaway_cards(st, cards) -> None:
+    """Plain-language takeaway cards: (title, one-or-two-sentence text)."""
+    html = "".join(
+        f'<div class="takeaway"><div class="takeaway-title">{title}</div>'
+        f'<p class="takeaway-text">{text}</p></div>'
+        for title, text in cards)
+    st.markdown(f'<div class="takeaway-row">{html}</div>',
+                unsafe_allow_html=True)
+
+
+def plain_note(st, html_text: str) -> None:
+    """One highlighted plain-language note (honest caveat, key idea)."""
+    st.markdown(f'<div class="plain-note">{html_text}</div>',
+                unsafe_allow_html=True)
 
 
 def hero(st, kicker: str, title: str, text: str, stats=None) -> None:
