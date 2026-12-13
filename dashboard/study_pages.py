@@ -43,7 +43,9 @@ def comparison_table():
 def datasets_page():
     hero(st, "Datasets", "Brazilian benchmark, Canadian extension",
          "Where the data comes from and how the two datasets differ. "
-         "Detailed empirical analysis belongs in EDA and Variable Study.")
+         "Detailed empirical analysis belongs in EDA and Variable Study.",
+         stats=[("8", "Canadian provinces"), ("27", "Brazilian states"),
+                ("24 h", "Next-day task"), ("23:00", "Issue time")])
     kpi_cards(st, [
         ("Canadian provinces", "8", "AB BC NB NL NS ON PE QC"),
         ("Brazilian states", "27", "allocated from 4 regional curves"),
@@ -155,7 +157,9 @@ def datasets_page():
 def methods_page():
     hero(st, "Methods and Evaluation", "The research protocol, complete",
          "Matched task, matched inputs, frozen splits, paired comparisons. "
-         "Limitations are included here and alongside the datasets.")
+         "Limitations are included here and alongside the datasets.",
+         stats=[("4", "Research questions"), ("3", "Seeds"),
+                ("2", "Controls"), ("0", "Target-day leakage")])
     kpi_cards(st, [
         ("Canada MAE, our model", "175.45 / 227.70 MW", "Jul-Dec 2024 / 2025"),
         ("Canada identity-graph cost", "+9.67 / +9.92 MW", "blank map instead of interties"),
@@ -233,7 +237,9 @@ def eda_page():
     hero(st, "EDA and Variable Study", "What the data looks like",
          "Executable notebooks study each variable, followed by a "
          "separate Brazil-Canada comparison. Analysis defaults to "
-         "training-period data; full-archive coverage is descriptive.")
+         "training-period data; full-archive coverage is descriptive.",
+         stats=[("3", "Study notebooks"), ("2", "Datasets"),
+                ("24 h", "Daily curves")])
     for title, name in NOTEBOOKS:
         path = ROOT / "notebooks" / name
         with st.expander(title, expanded=True):

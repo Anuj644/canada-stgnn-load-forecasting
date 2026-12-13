@@ -191,7 +191,9 @@ def models_page():
     hero(st, "Models", "Five steps: from simple rules to our model",
          "Simple baselines first, then the published model, then our "
          "intertie-sharing STGNN, the take-away proof, and the frozen "
-         "2026 check. Every number is read from the saved experiment files.")
+         "2026 check. Every number is read from the saved experiment files.",
+         stats=[("5", "Steps"), ("3", "Seeds per model"),
+                ("2", "Datasets"), ("2026", "Frozen check")])
     st.write(
         "The story of this project, in five steps. We started with the published model. "
         "We checked how far simple methods get. We built our own model. We took pieces away "
@@ -529,7 +531,11 @@ def results_page():
     hero(st, "Results", "Matched next-day forecasts, measured honestly",
          "Same test days, same inputs, every method. Pick the dataset, "
          "period and metric; the chart and tables follow. A dash means "
-         "not measured, never zero.")
+         "not measured, never zero.",
+         stats=[("175.45", "Canada MAE 2024 (MW)"),
+                ("227.70", "Canada MAE 2025 (MW)"),
+                ("+9.67", "Blank-map cost (MW)"),
+                ("38.95%", "Below naive, 2026")])
     st.write(
         "Matched next-day 24-hour forecasts. Input levels are rows, models are columns. "
         "A dash means not applicable or not yet evaluated; it is never a zero error. "
@@ -712,7 +718,10 @@ def _results_2026():
 def conclusion_page():
     hero(st, "Conclusion", "What we found, and what to be honest about",
          "The graph earns its place on Canada. On Brazil the picture is "
-         "mixed, and we say so plainly.")
+         "mixed, and we say so plainly.",
+         stats=[("Canada", "Graph earns its place"),
+                ("Brazil", "Mixed, stated plainly"),
+                ("2", "Datasets"), ("3", "Seeds, no ensembles")])
     v7 = v7_metrics()
     base_tbl = baseline_table()
     abl = ablation_table()
@@ -995,24 +1004,27 @@ def forecast_page():
          "completed hours for every province, shares information across "
          "the transmission interties, and predicts the next local day's "
          "full 24-hour curve as a correction to the daily naive anchor. "
-         "It is the default below; baselines remain selectable.")
+         "It is the default below; baselines remain selectable.",
+         stats=[("8", "Provinces"), ("24 h", "Forecast horizon"),
+                ("23:00", "Local issue time"), ("v7", "Intertie STGNN")])
     # Province list must not depend on a feature cache existing: on a fresh
     # clone neither cache is present, and the page must still forecast.
     from src.data.regional_timezones import TIMEZONES
     states = list(TIMEZONES)
-    row1 = st.columns([1, 1, 2])
-    region = row1[0].selectbox("Province", states, index=states.index("ON"))
-    day = row1[1].date_input("Forecast day", value=pd.Timestamp.today().date())
-    model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
-                              index=default_model_index())
-    row2 = st.columns([2, 1, 2, 1])
-    level = "-" if model == "naive" else row2[0].selectbox(
-        "Input configuration", list("ABCD"), index=3,
-        format_func=lambda v: f"{v} · {LEVELS[v]}")
-    seed = 0 if model == "naive" else row2[1].selectbox("Seed", [42, 123, 456], index=0)
-    source = row2[2].selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
-    row2[3].markdown("&nbsp;")
-    row2[3].button("Generate forecast", type="primary")
+    with st.container(border=True):
+        row1 = st.columns([1, 1, 2])
+        region = row1[0].selectbox("Province", states, index=states.index("ON"))
+        day = row1[1].date_input("Forecast day", value=pd.Timestamp.today().date())
+        model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
+                                  index=default_model_index())
+        row2 = st.columns([2, 1, 2, 1])
+        level = "-" if model == "naive" else row2[0].selectbox(
+            "Input configuration", list("ABCD"), index=3,
+            format_func=lambda v: f"{v} · {LEVELS[v]}")
+        seed = 0 if model == "naive" else row2[1].selectbox("Seed", [42, 123, 456], index=0)
+        source = row2[2].selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
+        row2[3].markdown("&nbsp;")
+        row2[3].button("Generate forecast", type="primary")
     if region is None or day is None or model is None:
         st.warning("Select a province, forecast day and model.")
         return
