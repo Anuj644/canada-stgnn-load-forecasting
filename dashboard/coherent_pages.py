@@ -960,14 +960,16 @@ def _render_forecast(frame, context, forecast_name, threshold_label,
         st.dataframe(frame, use_container_width=True, hide_index=True)
 
 
-def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
+def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True,
+                     demand=None):
     """Always-on forecast: the daily naive anchor, honestly labelled."""
     from src.data.v7_forecast import (
         anchor_fallback_forecast, fallback_reason_message, load_region_demand)
     if warn:
         st.warning(fallback_reason_message(reason, ROOT, level=level, seed=seed))
     try:
-        demand = load_region_demand(ROOT, region)
+        if demand is None or not len(demand):
+            demand = load_region_demand(ROOT, region)
         frame, context = anchor_fallback_forecast(region, day, demand)
     except (ValueError, FileNotFoundError, KeyError) as error:
         st.error(f"Even the daily naive anchor cannot be built: {error}")
@@ -1009,19 +1011,52 @@ def forecast_page_v7(region, day, level, seed, source):
     try:
         import torch
         data = forecast_data_v5()
-        api = source == "Fresh HFED/ECCC observations" or (source == "Automatic" and day.year > 2025)
+        api = use_fresh_observations(source, day)
         demand_by_state, weather_by_state, holidays_by_state = {}, {}, {}
+        unavailable = {}
         with st.spinner("Collecting all provinces and running the v7 STGNN"):
             for state in data["states"]:
-                demand, weather, holidays, _, _ = cached_observations(
-                    state, day.isoformat(), api)
+                # One province with no published observations (BC has
+                # none for recent HFED ranges) must not kill the whole
+                # forecast: mark it absent, as in training-time presence
+                # masking, and name it below.
+                try:
+                    demand, weather, holidays, _, _ = cached_observations(
+                        state, day.isoformat(), api)
+                except Exception as error:
+                    unavailable[state] = str(error)
+                    demand = pd.Series(dtype=float)
+                    weather = pd.DataFrame(columns=[
+                        "temperature_c", "relative_humidity", "wind_speed"])
+                    holidays = set()
                 demand_by_state[state] = demand
                 weather_by_state[state] = weather
                 holidays_by_state[state] = holidays
+            if region in unavailable:
+                return _anchor_fallback(
+                    region, day,
+                    f"no observations could be loaded for {region} on "
+                    f"{day}: {unavailable[region]}",
+                    level=level, seed=seed)
             frame, context = serve_v7(
                 ROOT, data, region, day, demand_by_state, weather_by_state,
                 holidays_by_state, level=level, seed=seed,
                 device="cuda" if torch.cuda.is_available() else "cpu")
+        if region not in context["present_regions"]:
+            return _anchor_fallback(
+                region, day,
+                f"fewer than 12 of the 24 input hours have demand "
+                f"readings for {region} on {day}, so the STGNN cannot "
+                "forecast this province for this day",
+                level=level, seed=seed,
+                demand=demand_by_state.get(region))
+        if unavailable:
+            st.warning(
+                "No observations for "
+                + ", ".join(sorted(unavailable))
+                + f" on {day}, so those provinces are left out of this "
+                "forecast (named, never filled in). The other provinces "
+                "still forecast together.")
         st.caption(f"v7 intertie STGNN · issued {context['issued_at']} UTC · "
                    f"level {level} · seed {seed} · provinces present: "
                    f"{', '.join(context['present_regions'])}")
@@ -1037,16 +1072,38 @@ def forecast_page_v7(region, day, level, seed, source):
 
 
 @st.cache_data(show_spinner=False)
-def default_forecast_day():
-    """Latest day the frozen archive covers, so the real v7 STGNN can
-    serve on first load. Falls back to a verified covered day."""
+def forecast_day_range():
+    """(Earliest, latest) forecast day the frozen archive covers.
+
+    The picker is constrained to this range: outside it there are no
+    observations, so only the labelled fallback could show. Falls back
+    to a verified covered window if the archive cannot be read."""
     try:
         records = pd.read_parquet(
             ROOT / "data/processed/coherent_daily_v5/canada/records.parquet",
             columns=["forecast_date"])
-        return pd.Timestamp(records["forecast_date"].max()).date()
+        return (pd.Timestamp(records["forecast_date"].min()).date(),
+                pd.Timestamp(records["forecast_date"].max()).date())
     except Exception:
-        return pd.Timestamp("2025-06-15").date()
+        return (pd.Timestamp("2019-01-03").date(),
+                pd.Timestamp("2025-06-15").date())
+
+
+def default_forecast_day():
+    """Latest day the frozen archive covers, so the real v7 STGNN can
+    serve on first load."""
+    return forecast_day_range()[1]
+
+
+def use_fresh_observations(source, day):
+    """Fresh HFED/ECCC fetch: always when asked, and under Automatic
+    for days beyond the frozen archive coverage (HFED publishes
+    recent observations the archive does not contain)."""
+    if source == "Fresh HFED/ECCC observations":
+        return True
+    if source == "Automatic":
+        return day > forecast_day_range()[1]
+    return False
 
 
 def forecast_page():
@@ -1073,8 +1130,10 @@ def forecast_page():
     with st.container(border=True):
         row1 = st.columns([1, 1, 2])
         region = row1[0].selectbox("Province", states, index=states.index("ON"))
-        default_day = default_forecast_day()
-        day = row1[1].date_input("Forecast day", value=default_day)
+        first_day, default_day = forecast_day_range()
+        tomorrow = pd.Timestamp.today().date() + pd.Timedelta(days=1)
+        day = row1[1].date_input("Forecast day", value=default_day,
+                                 min_value=first_day, max_value=tomorrow)
         model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
                                   index=default_model_index())
         row2 = st.columns([2, 1, 2, 1])
@@ -1086,11 +1145,12 @@ def forecast_page():
         row2[3].markdown("&nbsp;")
         generate = row2[3].button("Generate forecast", type="primary",
                                    use_container_width=True)
-    st.caption(f"The day is preselected to {default_day}, the latest day in "
-               "our frozen data archive, so our model can forecast it right "
-               "away. Pick another province, day or model, then click "
-               "Generate forecast. Days outside the archive show the "
-               "labelled simple guess instead, with the reason.")
+    st.caption(f"Days from {first_day} to {default_day} use our frozen "
+               "data archive. More recent days, up to tomorrow, fetch "
+               "fresh HFED demand and ECCC weather observations when you "
+               "click Generate forecast, so the model can forecast them "
+               "too. The day starts on the latest archived day for an "
+               "instant first forecast.")
     if region is None or day is None or model is None:
         st.warning("Select a province, forecast day and model.")
         return
@@ -1146,7 +1206,7 @@ def _generate_forecast(region, day, model, level, seed, source):
             raise ValueError("The selected forecast's 23:00 issue time has not arrived")
         if not (RUN / "canada" / model / level / f"seed_{seed}" / "fit.json").exists():
             raise ValueError("This model/input configuration has not finished training")
-        api = source == "Fresh HFED/ECCC observations" or (source == "Automatic" and day.year > 2025)
+        api = use_fresh_observations(source, day)
         with st.spinner("Building causal features and running the saved checkpoint"):
             demand, weather, holidays, origin, notices = cached_observations(
                 region, day.isoformat(), api)

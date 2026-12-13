@@ -269,7 +269,7 @@ def request_observations(root, region, day, use_api=False, uploaded=None):
     weather_path = root / "data/weather/eccc/historical_weather.parquet"
     weather = _weather_archive(str(weather_path), weather_path.stat().st_mtime_ns)
     weather = weather.loc[weather.region.eq(region)].set_index("time_utc")[WEATHER]
-    if use_api and pd.Timestamp(day).year > 2025:
+    if use_api:
         provenance = json.loads((root / "data/weather/eccc/provenance.json").read_text())
         station = next(item["station"] for item in provenance["selections"] if item["region"] == region)
         try:
