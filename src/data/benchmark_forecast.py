@@ -209,6 +209,12 @@ class BenchmarkForecaster:
         return sample
 
 
+DEMAND_VARIABLE = {
+    "AB": "INTERNAL_LOAD", "BC": "LOAD", "NB": "DEMAND", "NL": "DEMAND",
+    "NS": "LOAD", "ON": "ONTARIO_DEMAND", "PE": "ON_ISL_LOAD", "QC": "DEMAND",
+}
+
+
 @lru_cache(maxsize=8)
 def archive_demand(root, region):
     root = Path(root)
@@ -219,7 +225,17 @@ def archive_demand(root, region):
         frame = pd.read_parquet(root / "data/processed/hfed_processed.parquet", columns=["region", "time_utc", "demand_mw"])
         old = frame.loc[frame.region.eq(region)].set_index("time_utc").demand_mw
     fresh = _read_hfed_csv(root / f"data/external/hfed_holdout_2025/{region}.csv").rename(columns={"TIME_PERIOD": "time_utc", "OBS_VALUE": "demand_mw"})
-    return pd.concat([old, hourly_native(fresh, region)]).groupby(level=0).first().sort_index()
+    combined = pd.concat([old, hourly_native(fresh, region)]).groupby(level=0).first().sort_index()
+    # Add 2026 data if available, filtering to the correct demand variable
+    path_2026 = root / f"data/external/hfed_2026/2026-01-01_to_2026-12-31/{region}/all.csv"
+    if path_2026.exists():
+        raw_2026 = _read_hfed_csv(path_2026)
+        demand_var = DEMAND_VARIABLE.get(region)
+        if demand_var and "ENERGY_FLOWS" in raw_2026.columns:
+            raw_2026 = raw_2026[raw_2026["ENERGY_FLOWS"] == demand_var]
+        raw_2026 = raw_2026.rename(columns={"TIME_PERIOD": "time_utc", "OBS_VALUE": "demand_mw"})
+        combined = pd.concat([combined, hourly_native(raw_2026, region)]).groupby(level=0).first().sort_index()
+    return combined
 
 
 @lru_cache(maxsize=4)
