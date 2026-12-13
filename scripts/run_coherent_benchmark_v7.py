@@ -68,6 +68,8 @@ from src.models.multiscale_stgnn import DailyGridAware
 from src.models.stgnn.cuda_training import CapturedSequenceStep, TensorPreservingPlateau
 from src.models.checkpoint_io import save_checkpoint, save_json, atomic_bytes
 from src.evaluation.experiment_plan import validate_frozen_plan
+from src.data.availability import issue_times_utc, presence_from_history, source_cutoffs
+from src.data.regional_timezones import TIMEZONES
 
 SEEDS = [42, 123, 456]
 V7_LEVELS = ["B", "D"]
@@ -188,6 +190,14 @@ def config_columns(data, level, config):
     if config.get("eve_interact"):
         cols += [27]
         extra_names += ["evening_x_demand"]
+    if config.get("quality_channel"):
+        # Improvement 2: graded quality column exists only in v8 caches
+        # built with quality_channel=True; fail loudly on v5 caches.
+        if data["dynamic"].shape[-1] <= 28:
+            raise ValueError("quality_channel=True needs a v8 cache built "
+                             "with quality_channel=True (column 28 missing)")
+        cols += [28]
+        extra_names += ["demand_quality"]
     if cols:
         x = np.concatenate([x, data["dynamic"][:, :, cols]], axis=-1).astype("float32")
         names = names + extra_names
@@ -211,13 +221,60 @@ def tensor_inputs(data, level, config, device):
     return tensors, names
 
 
-def loss_value(prediction, target, mask):
+def loss_value(prediction, target, mask, outcome=None):
     """MAE on per-region standardized demand. mask: (B,) sample weights for
-    the static path, or (B, N) presence for the dynamic path."""
+    the static path, or (B, N) presence for the dynamic path. ``outcome``
+    (improvement 1) optionally masks missing target hours (B, N, 24) or
+    (B, 24); NaN targets contribute nothing. Default None = published path."""
     diff = prediction - target
+    if outcome is not None:
+        diff = torch.where(outcome > 0, diff, torch.zeros_like(diff))
+        if mask.dim() == 2:
+            weight = mask[:, :, None] * outcome
+        else:
+            weight = mask[:, None] * outcome
+        return (diff.abs() * weight).sum() / weight.sum().clamp(min=1)
     if mask.dim() == 2:  # dynamic: (B, N) presence over (B, N, 24) predictions
         return (diff.abs() * mask[:, :, None]).sum() / (mask.sum() * 24)
     return (diff.abs() * mask[:, None]).sum() / (mask.sum() * 24)
+
+
+def availability_batch(data, dates, day_rows, xb, names, device):
+    """Cutoffs + per-recipient presence for one day batch (improvement 1).
+
+    dates: forecast dates for all day rows (from make_day_index); day_rows:
+    batch indices into them; xb: (B, N, T, F) gathered inputs on device;
+    names: input feature names (to locate the demand-observed channel).
+    Returns (cutoffs, present_by_recipient) torch tensors (B, N, N).
+    Presence is history-only: >= half the available history demand observed.
+    """
+    states = data["states"]
+    timezones = TIMEZONES if data["dataset"] == "canada" else {s: "Etc/GMT+3" for s in states}
+    history_hours = xb.shape[2]
+    obs_col = names.index("demand_mw_observed")
+    observed = xb[:, :, :, obs_col].detach().cpu().numpy() > 0  # (B, N, T)
+    cutoffs, present = [], []
+    for bi, row in enumerate(day_rows):
+        issues = issue_times_utc(dates[row], states, timezones)
+        cut = source_cutoffs(issues, history_hours=history_hours)
+        cutoffs.append(cut)
+        present.append(presence_from_history(
+            observed[bi], cut, min_observed=history_hours // 2))
+    return (torch.as_tensor(np.stack(cutoffs), device=device, dtype=torch.long),
+            torch.as_tensor(np.stack(present), device=device, dtype=torch.float32))
+
+
+def outcome_batch(data, ids, day_pos, day_rows, present, device):
+    """(B, N, 24) outcome mask for a day batch, or None if all targets exist
+    (published path). ids: split sample ids; day_pos from make_day_index."""
+    mask = data.get("outcome_mask")
+    if mask is None or bool(np.asarray(mask).all()):
+        return None
+    local = np.asarray(mask)[np.asarray(ids)]            # split-local rows
+    idx = day_pos[day_rows]                              # (B, N) local rows/-1
+    gathered = local[np.clip(idx, 0, None)]              # (B, N, 24)
+    gathered = gathered * (idx >= 0)[:, :, None]
+    return torch.as_tensor(gathered, device=device, dtype=torch.float32)
 
 
 def load_embeddings():
@@ -443,8 +500,8 @@ def train_dynamic(data, config, level, seed, path, args):
                 future[torch.as_tensor(va_ids, device=device)],
                 y[torch.as_tensor(va_ids, device=device)],
                 anchor[torch.as_tensor(va_ids, device=device)])
-    tr_days, _ = make_day_index(data, tr_ids)
-    va_days, _ = make_day_index(data, va_ids)
+    tr_days, tr_dates = make_day_index(data, tr_ids)
+    va_days, va_dates = make_day_index(data, va_ids)
     scale = torch.as_tensor(data["scale"], device=device, dtype=torch.float32)
     va_nodes = torch.as_tensor(np.asarray(data["nodes"])[va_ids], device=device)
     days_per_step = DAY_BATCH[data["dataset"]]
@@ -470,8 +527,15 @@ def train_dynamic(data, config, level, seed, path, args):
             rows = order[offset:offset + days_per_step].cpu().numpy()
             xb, fb, yb, ab, present = gather_day_batch(tr_local, tr_days, rows)
             optimizer.zero_grad(set_to_none=False)
-            pred = model(xb, fb, ab, present)
-            loss = loss_value(pred, yb, present)
+            if config.get("availability_safe"):
+                cutoffs, present_by_recipient = availability_batch(
+                    data, tr_dates, rows, xb, names, device)
+                pred = model(xb, fb, ab, present, cutoffs=cutoffs,
+                             present_by_recipient=present_by_recipient)
+            else:
+                pred = model(xb, fb, ab, present)
+            loss = loss_value(pred, yb, present,
+                              outcome=outcome_batch(data, tr_ids, tr_days, rows, present, device))
             loss.backward(); optimizer.step()
             train_sum += loss.detach() * float(present.sum().item())
             n_train_present += int(present.sum().item())
@@ -482,11 +546,24 @@ def train_dynamic(data, config, level, seed, path, args):
             for offset in range(0, len(va_days), days_per_step):
                 rows = np.arange(offset, min(offset + days_per_step, len(va_days)))
                 xb, fb, yb, ab, present = gather_day_batch(va_local, va_days, rows)
-                pred = model(xb, fb, ab, present)
+                if config.get("availability_safe"):
+                    cutoffs, present_by_recipient = availability_batch(
+                        data, va_dates, rows, xb, names, device)
+                    pred = model(xb, fb, ab, present, cutoffs=cutoffs,
+                                 present_by_recipient=present_by_recipient)
+                else:
+                    pred = model(xb, fb, ab, present)
                 nodes_b = va_nodes[torch.as_tensor(va_days[rows], device=device).clamp(min=0)]
-                absolute += ((pred - yb).abs() * scale[nodes_b, None] * present[:, :, None]).sum()
-                n_val_present += int(present.sum().item())
-        validation = float(absolute.item() / (n_val_present * 24))
+                outcome = outcome_batch(data, va_ids, va_days, rows, present, device)
+                if outcome is None:
+                    absolute += ((pred - yb).abs() * scale[nodes_b, None] * present[:, :, None]).sum()
+                    n_val_present += int(present.sum().item())
+                else:
+                    diff = torch.where(outcome > 0, pred - yb, torch.zeros_like(pred))
+                    absolute += (diff.abs() * scale[nodes_b, None] * present[:, :, None] * outcome).sum()
+                    n_val_present += int((present[:, :, None] * outcome).sum().item())
+        denom = n_val_present if data.get("outcome_mask") is not None and not bool(np.asarray(data["outcome_mask"]).all()) else n_val_present * 24
+        validation = float(absolute.item() / denom)
         scheduler.step(validation)
         row = {"epoch": epoch + 1, "train_loss": float(train_sum.item() / max(n_train_present, 1)),
                "validation_mae": validation, "lr": float(optimizer.param_groups[0]["lr"])}
@@ -559,7 +636,7 @@ def predict_dynamic(data, config, level, seed, path, ids, device):
     """Day-grouped inference: group the requested samples by forecast date,
     run the dynamic model per day, scatter predictions back to input order."""
     ids = np.asarray(ids)
-    tensors, _ = tensor_inputs(data, level, config, device)
+    tensors, names = tensor_inputs(data, level, config, device)
     x, future, _, anchor, _, _ = tensors
     network = build_model(config, data, x.shape[-1], future.shape[-1], device)
     saved = torch.load(path / "best.pt", map_location=device, weights_only=False)
@@ -568,14 +645,20 @@ def predict_dynamic(data, config, level, seed, path, ids, device):
              future[torch.as_tensor(ids, device=device)],
              None,
              anchor[torch.as_tensor(ids, device=device)])
-    day_pos, _ = make_day_index(data, ids)
+    day_pos, dates = make_day_index(data, ids)
     out = np.zeros((len(ids), 24), dtype=np.float64)
     nodes_np = data["nodes"][ids]
     with torch.inference_mode():
         for offset in range(0, len(day_pos), DAY_BATCH[data["dataset"]]):
             rows = np.arange(offset, min(offset + DAY_BATCH[data["dataset"]], len(day_pos)))
             xb, fb, _, ab, present = gather_day_batch(local, day_pos, rows)
-            pred = network(xb, fb, ab, present)
+            if config.get("availability_safe"):
+                cutoffs, present_by_recipient = availability_batch(
+                    data, dates, rows, xb, names, device)
+                pred = network(xb, fb, ab, present, cutoffs=cutoffs,
+                               present_by_recipient=present_by_recipient)
+            else:
+                pred = network(xb, fb, ab, present)
             pred_np = pred.cpu().numpy()
             for bi, day_row in enumerate(rows):
                 for region in range(len(data["states"])):

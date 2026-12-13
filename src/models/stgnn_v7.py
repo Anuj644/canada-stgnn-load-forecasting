@@ -87,6 +87,11 @@ DEFAULT_CONFIG = {
     "mp_layer": "gcn",        # "gcn" | "gat" | "gine"
     "mp_adj": "geo",          # "geo" | "intertie" | "resid" | "learned" | "identity"
     "mp_layers": 1,
+    # --- dev-branch improvement round (all default OFF; published v7
+    # behaviour is unchanged unless a flag is explicitly enabled) ---
+    "availability_safe": False,  # per-recipient issue-time cutoffs in dynamic MP
+    "quality_channel": False,    # append graded quality column 28 (v8 cache)
+    "history_hours": 24,         # input window length (168 = window ablation)
 }
 
 
@@ -204,7 +209,7 @@ class ConfigurableSTGNNv7(nn.Module):
             projected = self.project(x)
         elif self.fusion == "gated":
             gate = torch.sigmoid(self.fuse_gate(emb))
-            graph = (emb * gate)[:, None].expand(-1, 24, -1)
+            graph = (emb * gate)[:, None].expand(-1, x.shape[1], -1)
             projected = self.project(torch.cat([x, graph], -1))
         elif self.fusion == "film":
             gamma = self.film_gamma(emb)[:, None, :]
@@ -216,7 +221,7 @@ class ConfigurableSTGNNv7(nn.Module):
             projected = self.project(x)
             h0 = torch.tanh(self.h0_proj(emb)).unsqueeze(0)
         else:  # early: embedding concatenated into the input features (v2/v4/v5)
-            graph = emb[:, None].expand(-1, 24, -1)
+            graph = emb[:, None].expand(-1, x.shape[1], -1)
             projected = self.project(torch.cat([x, graph], -1))
         if self.dropout > 0:
             projected = F.dropout(projected, p=self.dropout, training=self.training)
@@ -396,7 +401,8 @@ class DynamicSTGNN(nn.Module):
             return _sym_norm_adjacency(raw, present), raw
         return _sym_norm_adjacency(self.adj_raw, present), self.adj_raw
 
-    def forward(self, x, future, anchor, present):
+    def _temporal_states(self, x):
+        """Per-region temporal encoding: x (B, N, T, F) -> h (B, T, N, H)."""
         b, n, t, _ = x.shape
         emb = self.embedding[None, :, :].expand(b, -1, -1)          # (B, N, 32)
         graph = emb[:, :, None, :].expand(-1, -1, t, -1)
@@ -407,7 +413,11 @@ class DynamicSTGNN(nn.Module):
         weights = self.gate(flat).softmax(-1)
         mixed = (branches * weights[:, :, :, None]).sum(2)
         encoded, _ = self.temporal(mixed)                           # (B*N, T, H)
-        h = encoded.reshape(b, n, t, -1).permute(0, 2, 1, 3)        # (B, T, N, H)
+        return encoded.reshape(b, n, t, -1).permute(0, 2, 1, 3)     # (B, T, N, H)
+
+    def _finish(self, h, future, anchor, present):
+        """Message passing + head: h (B, T, N, H) -> forecast (B, N, 24)."""
+        b, n = anchor.shape[0], anchor.shape[1]
         adj_norm, adj_raw = self._adjacency(present)
         for layer in self.mp_layers:
             # Message passing is time-shared and vectorised over timesteps.
@@ -422,6 +432,37 @@ class DynamicSTGNN(nn.Module):
         head_in = torch.cat([context, future.reshape(b, n, -1), anchor], -1)
         correction = self.head(head_in)
         return anchor + correction
+
+    def forward(self, x, future, anchor, present, cutoffs=None,
+                present_by_recipient=None):
+        """Day-grouped forecast.
+
+        Default (cutoffs=None) is the published v7 path, unchanged.
+        Availability-safe path (improvement 1): ``cutoffs`` is a (B, N, N)
+        long tensor where cutoffs[b, i, j] = number of source j's history
+        steps whose interval completed by recipient i's issue time (see
+        src/data/availability.py). For each recipient, source inputs beyond
+        the cutoff are zeroed BEFORE temporal encoding -- masking states
+        after encoding would not suffice, because the multi-scale
+        convolutions are non-causal and would already have mixed future
+        steps into earlier states. ``present_by_recipient`` (B, N, N) gives
+        issue-time presence per recipient; defaults to ``present`` for all.
+        Cost is N encodings per batch instead of one.
+        """
+        if cutoffs is None:
+            return self._finish(self._temporal_states(x), future, anchor, present)
+        b, n, t, _ = x.shape
+        steps = torch.arange(t, device=x.device)[None, None, :]
+        outputs = []
+        for i in range(n):
+            usable = steps < cutoffs[:, i, :, None]                 # (B, N, T)
+            x_i = x * usable[:, :, :, None].to(x.dtype)
+            present_i = (present if present_by_recipient is None
+                         else present_by_recipient[:, i, :].to(present.dtype))
+            out_i = self._finish(self._temporal_states(x_i), future, anchor,
+                                 present_i)
+            outputs.append(out_i[:, i, :])
+        return torch.stack(outputs, dim=1)
 
 
 def build_adjacency(data, kind, graphs=None):
