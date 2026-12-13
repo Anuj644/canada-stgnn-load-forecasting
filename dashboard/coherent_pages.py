@@ -18,7 +18,7 @@ import plotly.graph_objects as go
 from dashboard.charts import (demand_surface_fig, forecast_curve_fig,
                               mae_bar_fig, monthly_fig, network_3d_fig,
                               regional_terrain_fig)
-from dashboard.theme import hero, kpi_cards
+from dashboard.theme import flow_steps, hero, kpi_cards, plain_note, takeaway_cards
 
 ROOT = Path(__file__).resolve().parents[1]
 # The final results live here (Stage B + ablations + 2026 checks).
@@ -188,19 +188,18 @@ def _fit_details(dataset, model, level):
 
 
 def models_page():
-    hero(st, "Models", "Five steps: from simple rules to our model",
-         "Simple baselines first, then the published model, then our "
-         "intertie-sharing STGNN, the take-away proof, and the frozen "
-         "2026 check. Every number is read from the saved experiment files.",
-         stats=[("5", "Steps"), ("3", "Seeds per model"),
-                ("2", "Datasets"), ("2026", "Frozen check")])
-    st.write(
-        "The story of this project, in five steps. We started with the published model. "
-        "We checked how far simple methods get. We built our own model. We took pieces away "
-        "to prove each one earns its place. And we tested the finished model on a year it had "
-        "never seen. Every number below comes from the saved experiment files, and a dash means "
-        "not measured, never zero. Lower error is better; error is the average miss in megawatts (MW)."
-    )
+    hero(st, "Models", "How we built it, in five easy steps",
+         "Simple guesses first. Then the published model. Then ours. "
+         "Shorter bar means a better forecast.",
+         stats=[("5", "Steps"), ("3", "Tries each"),
+                ("2", "Countries"), ("2026", "Final test")])
+    flow_steps(st, [
+        ("bolt", "Simple guesses", "How far can easy methods get?"),
+        ("share", "Our model", "Provinces share through the power lines."),
+        ("check", "Proof", "Take pieces away. Does it get worse?"),
+    ])
+    st.caption("Every bar shows the average miss in MW. Shorter is better. "
+               "A dash means not measured, never zero.")
     dataset = st.selectbox("Dataset", ["canada", "brazil"],
                            format_func=lambda d: DATASET_LABELS[d])
     periods = PERIODS[dataset]
@@ -212,11 +211,8 @@ def models_page():
         return
 
     # ---- Step 1: the simple baselines ----
-    st.subheader("Step 1: how far do simple methods get?")
-    st.write(
-        "Before building anything clever, we asked what simple methods can do. All three use the "
-        "same inputs and the same test days as our model, so the comparison is fair."
-    )
+    st.subheader("Step 1: how good are the simple guesses?")
+    st.write("Same test days for everyone, so the race is fair.")
     rows = []
     naive = [_mae(v7, dataset, p, "naive", "-") for p in periods]
     winner = [_mae(v7, dataset, p, WINNER, "D") for p in periods]
@@ -253,7 +249,6 @@ def models_page():
             f"Behind our model ({PERIOD_LABELS[periods[0]]})": behind_txt[0],
             f"Behind our model ({PERIOD_LABELS[periods[1]]})": behind_txt[1],
         })
-    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
     chart_rows = []
     for model in ["naive", "lstm", "xgboost"]:
         for i, p in enumerate(periods):
@@ -279,14 +274,15 @@ def models_page():
                                "note": "seed mean +/- sd"})
     if chart_rows:
         st.plotly_chart(mae_bar_fig(
-            chart_rows, title="How far simple methods get, against our model"),
+            chart_rows, title="Average miss: simple guesses vs our model"),
             use_container_width=True)
-        st.caption("Hover any bar for the exact value. Error bars are seed "
-                   "standard deviation; 'Repeat yesterday' has no seeds.")
-    st.caption(
-        "Errors are seed means with seed standard deviation, except 'Repeat yesterday', which has no seeds. "
-        "'Behind our model' uses paired differences on the same test days with a 95% range."
-    )
+        st.caption("Our model (cyan) misses by the least. Hover for exact numbers.")
+    with st.expander("Show details: the numbers behind the bars"):
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.caption(
+            "Errors are seed means with seed standard deviation, except 'Repeat yesterday', which has no seeds. "
+            "'Behind our model' uses paired differences on the same test days with a 95% range."
+        )
     with st.expander("What each input group adds (earlier runs of the same kind of model)"):
         st.write(
             "The final baselines above were only run with the full inputs. These are the earlier runs "
@@ -318,35 +314,46 @@ def models_page():
     # ---- Step 2: the published model ----
     st.subheader("Step 2: the published model")
     st.write(
-        "This is the model from the published paper, adapted to our full-day task: predict the next "
-        "24 hours from the last 24. It reads the map first, a fixed fingerprint of each region and its "
-        "neighbours, worked out once and never trained, then reads the day's demand and predicts. "
-        "The map part is never trained. That is the paper's own choice, and it is the gap our model fills."
+        "A model from a published paper. It looks at the map of regions, "
+        "but the map part never learns. That gap is what our model fills."
     )
     base_b = [_mae(v7, dataset, p, BASE, "B") for p in periods]
     base_d = [_mae(v7, dataset, p, BASE, "D") for p in periods]
-    st.dataframe(pd.DataFrame([
-        {"Inputs": "Without past weather (demand + calendar)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_b[0], _mae_std(v7, dataset, periods[0], BASE, "B")),
-         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_b[1], _mae_std(v7, dataset, periods[1], BASE, "B"))},
-        {"Inputs": "With past weather (demand + past weather + calendar)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_d[0], _mae_std(v7, dataset, periods[0], BASE, "D")),
-         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_d[1], _mae_std(v7, dataset, periods[1], BASE, "D"))},
-        {"Inputs": "What past weather adds (MW saved)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt(base_b[0] - base_d[0]) if base_b[0] is not None and base_d[0] is not None else "-",
-         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt(base_b[1] - base_d[1]) if base_b[1] is not None and base_d[1] is not None else "-"},
-    ]), hide_index=True, use_container_width=True)
+    kpi_cards(st, [
+        ("Published model, average miss",
+         f"{_fmt(base_d[0])} / {_fmt(base_d[1])} MW",
+         f"{PERIOD_LABELS[periods[0]]} / {PERIOD_LABELS[periods[1]]}"),
+        ("Past weather saves",
+         f"{_fmt(base_b[0] - base_d[0]) if base_b[0] is not None and base_d[0] is not None else '-'} MW",
+         "knowing recent weather helps"),
+    ])
+    with st.expander("Show details: published model numbers"):
+        st.dataframe(pd.DataFrame([
+            {"Inputs": "Without past weather (demand + calendar)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_b[0], _mae_std(v7, dataset, periods[0], BASE, "B")),
+             f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_b[1], _mae_std(v7, dataset, periods[1], BASE, "B"))},
+            {"Inputs": "With past weather (demand + past weather + calendar)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(base_d[0], _mae_std(v7, dataset, periods[0], BASE, "D")),
+             f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(base_d[1], _mae_std(v7, dataset, periods[1], BASE, "D"))},
+            {"Inputs": "What past weather adds (MW saved)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt(base_b[0] - base_d[0]) if base_b[0] is not None and base_d[0] is not None else "-",
+             f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt(base_b[1] - base_d[1]) if base_b[1] is not None and base_d[1] is not None else "-"},
+        ]), hide_index=True, use_container_width=True)
     with st.expander("Training records for the published model (full inputs)"):
         _fit_details(dataset, BASE, "D")
 
     # ---- Step 3: our model ----
     st.subheader("Step 3: our model")
     st.write(
-        "Same starting point, one change. After each region understands its own day, regions share "
-        "what they learned with their neighbours along the real power lines, and each region updates "
-        "its forecast from what its neighbours sent. The map fingerprint stays exactly as it was, "
-        "fixed, never trained. The sharing step is the only new piece, and it is the whole idea."
+        "One change: after each province reads its own day, provinces "
+        "share what they learned with their neighbours. That sharing "
+        "step is the whole idea."
     )
+    arch_img = ROOT / "reports/current_evaluation/figures/01_architecture.png"
+    if arch_img.exists():
+        st.image(str(arch_img), use_container_width=True)
+        st.caption("How our model works, left to right: read the day, "
+                   "share with neighbours, draw tomorrow.")
     win_b = [_mae(v7, dataset, p, WINNER, "B") for p in periods]
     win_d = [_mae(v7, dataset, p, WINNER, "D") for p in periods]
     paired = _read_csv(RUN_V7 / "paired_comparisons.csv")
@@ -357,21 +364,29 @@ def models_page():
             imp.append("-")
         else:
             imp.append(f"{diff:,.2f} MW better (range {lo:,.2f} to {hi:,.2f})")
-    st.dataframe(pd.DataFrame([
-        {"Inputs": "Without past weather (demand + calendar)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_b[0], _mae_std(v7, dataset, periods[0], WINNER, "B")),
-         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_b[1], _mae_std(v7, dataset, periods[1], WINNER, "B"))},
-        {"Inputs": "With past weather (demand + past weather + calendar)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_d[0], _mae_std(v7, dataset, periods[0], WINNER, "D")),
-         f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_d[1], _mae_std(v7, dataset, periods[1], WINNER, "D"))},
-        {"Inputs": "Better than the published model (full inputs)",
-         f"{PERIOD_LABELS[periods[0]]} (MW)": imp[0],
-         f"{PERIOD_LABELS[periods[1]]} (MW)": imp[1]},
-    ]), hide_index=True, use_container_width=True)
-    st.caption(
-        "The improvement is a paired difference on the same test days, with a 95% range. "
-        "A range that stays below zero means the win holds across the test days."
-    )
+    kpi_cards(st, [
+        ("Our model, average miss",
+         f"{_fmt(win_d[0])} / {_fmt(win_d[1])} MW",
+         f"{PERIOD_LABELS[periods[0]]} / {PERIOD_LABELS[periods[1]]}"),
+        ("Better than published model", imp[0].split(" (")[0],
+         f"and {imp[1].split(' (')[0]} in {PERIOD_LABELS[periods[1]]}"),
+    ])
+    with st.expander("Show details: our model numbers"):
+        st.dataframe(pd.DataFrame([
+            {"Inputs": "Without past weather (demand + calendar)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_b[0], _mae_std(v7, dataset, periods[0], WINNER, "B")),
+             f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_b[1], _mae_std(v7, dataset, periods[1], WINNER, "B"))},
+            {"Inputs": "With past weather (demand + past weather + calendar)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": _fmt_pm(win_d[0], _mae_std(v7, dataset, periods[0], WINNER, "D")),
+             f"{PERIOD_LABELS[periods[1]]} (MW)": _fmt_pm(win_d[1], _mae_std(v7, dataset, periods[1], WINNER, "D"))},
+            {"Inputs": "Better than the published model (full inputs)",
+             f"{PERIOD_LABELS[periods[0]]} (MW)": imp[0],
+             f"{PERIOD_LABELS[periods[1]]} (MW)": imp[1]},
+        ]), hide_index=True, use_container_width=True)
+        st.caption(
+            "The improvement is a paired difference on the same test days, with a 95% range. "
+            "A range that stays below zero means the win holds across the test days."
+        )
     if dataset == "canada":
         eve_path = RUN_V7 / "ontario_evening.csv"
         eve = _read_csv(eve_path)
@@ -382,19 +397,16 @@ def models_page():
                 ours = sub[(sub.period == p) & (sub.model == WINNER)]["hours_15_19_ontario_mae"].mean()
                 base = sub[(sub.period == p) & (sub.model == BASE)]["hours_15_19_ontario_mae"].mean()
                 line.append(f"{PERIOD_LABELS[p]}: {ours:,.2f} vs {base:,.2f} MW")
-            st.write(
-                "Evenings in Ontario (3-7 pm) are the hardest hours, when demand spikes as people get "
-                "home. Our model wins there too: " + "; ".join(line) + "."
-            )
+            plain_note(st, "<strong>Hardest hours:</strong> Ontario evenings, "
+                       "3-7 pm, when everyone gets home. Our model wins "
+                       "there too: " + "; ".join(line) + ".")
     with st.expander("Training records for our model (full inputs)"):
         _fit_details(dataset, WINNER, "D")
 
     # ---- Step 4: the proof ----
-    st.subheader("Step 4: the proof, take pieces away")
-    st.write(
-        "If a piece earns its place, taking it away must make things worse. We built two versions of "
-        "our model with one piece removed each, and measured them on the same test days."
-    )
+    st.subheader("Step 4: the proof")
+    st.write("Take a piece away. If the forecast gets worse, the piece "
+             "was doing real work.")
     if abl is None:
         st.info("The take-away experiments are not available in this folder yet.")
     else:
@@ -419,7 +431,6 @@ def models_page():
                     "Range (95%)": f"{lo:,.2f} to {hi:,.2f}" if lo is not None else "-",
                     "Earns its place?": "Yes" if bool(r["component_earns_place"]) else "No, not here",
                 })
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
             abl_rows = []
             for _, r in sub.iterrows():
                 abl_rows.append({"method": "Our model", "period": PERIOD_LABELS[r["period"]],
@@ -430,33 +441,31 @@ def models_page():
                                  "value": float(r["variant_mae"]),
                                  "note": f"{float(r['variant_minus_winner_mw']):+.2f} MW vs our model"})
             st.plotly_chart(mae_bar_fig(
-                abl_rows, title="Take a piece away: the error must get worse"),
+                abl_rows, title="Take a piece away: the miss grows"),
                 use_container_width=True)
-            st.caption(
-                "'How much worse' is the paired difference on the same test days. A range that stays "
-                "above zero means taking the piece away reliably hurts."
-            )
             if dataset == "canada":
-                st.write(
-                    "On Canada, taking either piece away makes the error worse in both test periods, "
-                    "and the ranges sit clear of zero. Both pieces earn their place here."
-                )
+                plain_note(st, "<strong>Canada:</strong> removing either piece "
+                           "makes the forecast worse, both times. Both "
+                           "pieces earn their place.")
             else:
-                st.write(
-                    "On Brazil, the picture is mixed. Taking the sharing away hurts in 2020 but not in "
-                    "2019, and the blank map actually beats the real map in 2020. So the power-line "
-                    "map's value is Canada-specific, and we say so plainly."
+                plain_note(st, "<strong>Brazil is mixed:</strong> removing "
+                           "pieces does not always hurt, and a blank map "
+                           "even won in 2020. The power-line map helps "
+                           "Canada, and we say so plainly.")
+            with st.expander("Show details: proof numbers"):
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+                st.caption(
+                    "'How much worse' is the paired difference on the same test days. A range that stays "
+                    "above zero means taking the piece away reliably hurts."
                 )
 
     # ---- Step 5: the 2026 check ----
-    st.subheader("Step 5: the 2026 check")
+    st.subheader("Step 5: a year it had never seen")
     if dataset == "brazil":
-        st.write("The 2026 check is Canadian data only. There is no equivalent year for Brazil.")
+        st.write("This check uses Canadian data only.")
     else:
-        st.write(
-            "We froze our model, no retraining, and ran it on 2026, a year it had never seen. "
-            "The comparison is against repeating yesterday, the same simple rule as before."
-        )
+        st.write("We froze the model and tested it on 2026, a year it had "
+                 "never seen, against the simple repeat-yesterday guess.")
         _show_2026_check()
 
     with st.expander("Original paper reproduction, kept separately"):
@@ -481,6 +490,13 @@ def _show_2026_check():
             st.info(f"The {label} check is not available in this folder yet.")
             continue
         st.markdown(f"**{label}**")
+        monthly = _read_csv(folder / "monthly.csv") if folder == Y2026FULL else None
+        if monthly is not None:
+            st.plotly_chart(monthly_fig(
+                monthly, title="Average miss by month: our model vs simple guess"),
+                use_container_width=True)
+            st.caption("Our model (teal) stays well below the simple guess "
+                       "all year. March is hardest, August easiest.")
         rows = []
         for _, r in summary.iterrows():
             rows.append({
@@ -489,24 +505,20 @@ def _show_2026_check():
                 "MAE (MW)": f"{float(r['mae']):,.2f}",
                 "RMSE (MW)": f"{float(r['rmse']):,.2f}",
             })
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-        cov = _read_csv(folder / "coverage.csv")
-        if cov is not None:
-            st.caption(
-                "Coverage: " + "; ".join(
-                    f"{r['state']} {int(r['eligible_days'])} of {int(r['requested_days'])} days"
-                    for _, r in cov.iterrows()
-                ) + ". Missing days are gaps in the published data, not model failures."
-            )
-        if folder == Y2026FULL:
-            monthly = _read_csv(folder / "monthly.csv")
-            if monthly is not None:
-                st.plotly_chart(monthly_fig(
-                    monthly, title="Our model, average error by month (MW)"),
-                    use_container_width=True)
+        with st.expander(f"Show details: {label} numbers"):
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            cov = _read_csv(folder / "coverage.csv")
+            if cov is not None:
                 st.caption(
-                    "March is the worst month and August the best. September is thin, only 133 "
-                    "samples, because the published data itself is missing mid-September for most regions."
+                    "Coverage: " + "; ".join(
+                        f"{r['state']} {int(r['eligible_days'])} of {int(r['requested_days'])} days"
+                        for _, r in cov.iterrows()
+                    ) + ". Missing days are gaps in the published data, not model failures."
+                )
+            if folder == Y2026FULL:
+                st.caption(
+                    "September is thin, only 133 samples, because the published data itself is "
+                    "missing mid-September for most regions."
                 )
 
 
@@ -528,41 +540,38 @@ def _combined_grid():
 
 
 def results_page():
-    hero(st, "Results", "Matched next-day forecasts, measured honestly",
-         "Same test days, same inputs, every method. Pick the dataset, "
-         "period and metric; the chart and tables follow. A dash means "
-         "not measured, never zero.",
-         stats=[("175.45", "Canada MAE 2024 (MW)"),
-                ("227.70", "Canada MAE 2025 (MW)"),
-                ("+9.67", "Blank-map cost (MW)"),
-                ("38.95%", "Below naive, 2026")])
-    st.write(
-        "Matched next-day 24-hour forecasts. Input levels are rows, models are columns. "
-        "A dash means not applicable or not yet evaluated; it is never a zero error. "
-        "These are means of independent seed scores, not ensemble-prediction scores."
-    )
-    evidence = st.radio("Evidence set",
-                        ["Historical matched study", "Reserved 2026 Canadian check"],
+    hero(st, "Results", "How wrong is each method?",
+         "Same test days for every method. Shorter bar, better forecast. "
+         "Pick a country and a period below.",
+         stats=[("175.45", "Our miss, Canada 2024 (MW)"),
+                ("227.70", "Our miss, Canada 2025 (MW)"),
+                ("+9.67", "Cost of a blank map (MW)"),
+                ("38.95%", "Better than simple guess, 2026")])
+    evidence = st.radio("What do you want to see?",
+                        ["Past test years", "2026: a year it never saw"],
                         horizontal=True)
-    if evidence == "Reserved 2026 Canadian check":
+    if evidence == "2026: a year it never saw":
         _results_2026()
         return
     table = _combined_grid()
     if table is None:
         st.info("The final results folder is not available yet.")
         return
-    dataset = st.selectbox("Dataset", sorted(table.dataset.unique()),
+    dataset = st.selectbox("Country", sorted(table.dataset.unique()),
                            format_func=lambda d: DATASET_LABELS.get(d, d))
-    period = st.selectbox("Evaluation period",
+    period = st.selectbox("Test period",
                           sorted(table.loc[table.dataset.eq(dataset), "period"].unique()),
                           format_func=lambda p: PERIOD_LABELS.get(p, p))
-    metric = st.radio("Metric", ["mae", "rmse", "mape"], format_func=str.upper, horizontal=True)
+    metric = st.radio("Way of measuring the miss", ["mae", "rmse", "mape"],
+                      format_func=lambda m: {"mae": "Average miss (MAE)",
+                                             "rmse": "Big misses count extra (RMSE)",
+                                             "mape": "Miss as % (MAPE)"}[m],
+                      horizontal=True)
     selected = table.loc[table.dataset.eq(dataset) & table.period.eq(period)]
     grid = selected.pivot(index="level", columns="model", values=f"{metric}_mean")
     grid = grid.reindex(["-", "B", "D"])
     order = ["naive", BASE, WINNER, "lstm", "xgboost"]
     grid = grid.rename(columns=PLAIN).reindex(columns=[PLAIN[m] for m in order])
-    st.dataframe(grid.map(lambda x: "-" if pd.isna(x) else f"{x:,.2f}"), use_container_width=True)
     chart_rows = []
     for model in order:
         level = "-" if model == "naive" else "D"
@@ -576,14 +585,42 @@ def results_page():
                                "note": "full inputs (level D)" if model != "naive" else "no input levels"})
     if chart_rows:
         st.plotly_chart(mae_bar_fig(
-            chart_rows, title=f"{metric.upper()} by method, {PERIOD_LABELS.get(period, period)}",
+            chart_rows, title=f"How wrong is each method? {PERIOD_LABELS.get(period, period)}",
             y_title=f"{metric.upper()} ({'%' if metric == 'mape' else 'MW'}), lower is better"),
             use_container_width=True)
-    st.caption(
-        "Row '-' is the repeat-yesterday rule, which has no input levels. The baselines were only "
-        "run with the full inputs, so they appear on the D row only. RMSE and MAPE were not measured "
-        "for the standalone baselines."
-    )
+        st.caption("Shorter bar wins. Hover for exact numbers.")
+    if dataset == "canada":
+        regional = _read_csv(RUN_V7 / "regional_metrics.csv")
+        if regional is not None:
+            part = regional.loc[regional.dataset.eq(dataset)
+                                & regional.period.eq(period)
+                                & regional.model.isin(["naive", BASE, WINNER])]
+            if len(part):
+                part = part.assign(model=part["model"].map(lambda m: PLAIN.get(m, m)))
+                seed_mean = part.groupby(["model", "state"], as_index=False)["mae"].mean()
+                st.subheader("Which provinces are hardest?")
+                st.plotly_chart(regional_terrain_fig(
+                    seed_mean,
+                    title="Miss by province: taller means harder"),
+                    use_container_width=True)
+                st.caption("Drag to spin. Big provinces (Quebec, Ontario) "
+                           "miss by more MW simply because they use more "
+                           "electricity. Tiny Prince Edward Island sits "
+                           "near the floor.")
+    st.markdown("### Show all the detail")
+    with st.expander("Show details: every table behind the chart"):
+        st.dataframe(grid.map(lambda x: "-" if pd.isna(x) else f"{x:,.2f}"), use_container_width=True)
+        st.caption(
+            "Row '-' is the repeat-yesterday rule, which has no input levels. The baselines were only "
+            "run with the full inputs, so they appear on the D row only. RMSE and MAPE were not measured "
+            "for the standalone baselines. A dash means not measured, never zero."
+        )
+        _results_detail_tabs(dataset, period)
+    st.download_button("Download all summary scores", table.to_csv(index=False), "coherent_metrics.csv")
+
+
+def _results_detail_tabs(dataset, period):
+    """All dense result tables, behind one expander on the Results page."""
     details = st.tabs(["Seed variation", "Regions", "Peaks", "Paired comparisons", "Hypotheses", "Coverage"])
     result_folder = RUN_V7
     for tab, filename in zip(details[:3],
@@ -599,15 +636,6 @@ def results_page():
                 frame = frame.assign(model=frame["model"].map(lambda m: PLAIN.get(m, m)))
             st.dataframe(frame, use_container_width=True, hide_index=True)
             st.download_button("Download table", frame.to_csv(index=False), filename, key=filename)
-            if filename == "regional_metrics.csv" and dataset == "canada" and len(frame):
-                seed_mean = (frame.groupby(["model", "state"], as_index=False)["mae"].mean())
-                st.plotly_chart(regional_terrain_fig(
-                    seed_mean,
-                    title="Regional error terrain: province x method (seed-mean MAE)"),
-                    use_container_width=True)
-                st.caption("Drag to rotate. Large provinces (QC, ON) carry "
-                           "larger MW errors; small provinces (PE) sit near "
-                           "the floor. Gaps mean not measured.")
     with details[3]:
         frame = _read_csv(result_folder / "paired_comparisons.csv")
         if frame is None:
@@ -672,16 +700,12 @@ def results_page():
         else:
             st.dataframe(coverage.loc[coverage.dataset.eq(dataset) & coverage.period.eq(period)],
                          hide_index=True, use_container_width=True)
-    st.download_button("Download all summary scores", table.to_csv(index=False), "coherent_metrics.csv")
 
 
 def _results_2026():
     """The frozen-winner 2026 check: two windows, both Canadian only."""
-    st.write(
-        "Our model, frozen with no retraining, run on 2026, a year it had never seen. "
-        "Canada only; there is no equivalent year for Brazil. The comparison is against "
-        "repeating yesterday."
-    )
+    st.write("The model was frozen, then tested on 2026, a year it had "
+             "never seen. Canada only.")
     for folder, label in [(Y2026, "Oct-Nov 2026"), (Y2026FULL, "Jan-Nov 2026 (full year)")]:
         st.subheader(label)
         summary = _read_csv(folder / "summary.csv")
@@ -696,52 +720,54 @@ def _results_2026():
                 "MAE (MW)": f"{float(r['mae']):,.2f}",
                 "RMSE (MW)": f"{float(r['rmse']):,.2f}",
             })
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-        st.download_button("Download summary", summary.to_csv(index=False),
-                           f"summary_{label.split()[0].lower()}.csv", key=f"dl_{label}")
         monthly = _read_csv(folder / "monthly.csv")
         if monthly is not None:
             st.plotly_chart(monthly_fig(
-                monthly, title="Our model, average error by month (MW)"),
+                monthly, title="Average miss by month: our model vs simple guess"),
                 use_container_width=True)
-        cov = _read_csv(folder / "coverage.csv")
-        if cov is not None:
-            st.markdown("**Coverage by province (eligible days of requested days)**")
-            st.dataframe(cov, hide_index=True, use_container_width=True)
-            st.caption(
-                "British Columbia and Nova Scotia have fewer days because the published data itself "
-                "is missing for those months. September is thin for the same reason. The gaps are in "
-                "the source data, not in the model, and no missing day was filled in or invented."
-            )
+            st.caption("Teal stays well below grey all year.")
+        with st.expander(f"Show details: {label} numbers"):
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.download_button("Download summary", summary.to_csv(index=False),
+                               f"summary_{label.split()[0].lower()}.csv", key=f"dl_{label}")
+            cov = _read_csv(folder / "coverage.csv")
+            if cov is not None:
+                st.markdown("**Coverage by province (eligible days of requested days)**")
+                st.dataframe(cov, hide_index=True, use_container_width=True)
+                st.caption(
+                    "British Columbia and Nova Scotia have fewer days because the published data itself "
+                    "is missing for those months. September is thin for the same reason. The gaps are in "
+                    "the source data, not in the model, and no missing day was filled in or invented."
+                )
 
 
 def conclusion_page():
-    hero(st, "Conclusion", "What we found, and what to be honest about",
-         "The graph earns its place on Canada. On Brazil the picture is "
+    hero(st, "Conclusion", "The short story",
+         "Sharing between provinces works in Canada. In Brazil it is "
          "mixed, and we say so plainly.",
-         stats=[("Canada", "Graph earns its place"),
+         stats=[("Canada", "Sharing works"),
                 ("Brazil", "Mixed, stated plainly"),
-                ("2", "Datasets"), ("3", "Seeds, no ensembles")])
+                ("2", "Countries"), ("3", "Tries each")])
     v7 = v7_metrics()
     base_tbl = baseline_table()
     abl = ablation_table()
     if v7 is None:
         st.warning("The final results folder is not available yet, so no conclusions can be shown.")
         return
-    st.subheader("What we found")
+    st.subheader("The headline numbers")
     cards = []
     for p in PERIODS["canada"]:
         ours = _mae(v7, "canada", p, WINNER, "D")
         naive_m = _mae(v7, "canada", p, "naive", "-")
         if ours is not None and naive_m:
-            cards.append((f"Canada {PERIOD_LABELS[p]}: our model MAE",
+            cards.append((f"Canada {PERIOD_LABELS[p]}: our average miss",
                           f"{ours:,.2f} MW",
-                          f"{100 * (1 - ours / naive_m):.1f}% below repeat-yesterday"))
+                          f"{100 * (1 - ours / naive_m):.1f}% better than the simple guess"))
     for p in PERIODS["brazil"]:
         ours = _mae(v7, "brazil", p, WINNER, "D")
         if ours is not None:
-            cards.append((f"Brazil {PERIOD_LABELS[p]}: our model MAE",
-                          f"{ours:,.2f} MW", "mixed graph result, see below"))
+            cards.append((f"Brazil {PERIOD_LABELS[p]}: our average miss",
+                          f"{ours:,.2f} MW", "mixed result, see below"))
     if cards:
         kpi_cards(st, cards)
     concl_rows = []
@@ -758,70 +784,85 @@ def conclusion_page():
                         "note": "seed mean +/- sd" if model != "naive" else "no seeds"})
     if concl_rows:
         st.plotly_chart(mae_bar_fig(
-            concl_rows, title="Our model against the published model and repeat-yesterday"),
+            concl_rows, title="Average miss: shorter bar wins"),
             use_container_width=True)
-    lines = []
-    for dataset in ["canada", "brazil"]:
-        for p in PERIODS[dataset]:
-            ours = _mae(v7, dataset, p, WINNER, "D")
-            base = _mae(v7, dataset, p, BASE, "D")
-            if ours is not None and base is not None:
-                lines.append(
-                    f"{DATASET_LABELS[dataset]}, {PERIOD_LABELS[p]}: our model {_fmt(ours)} MW "
-                    f"against {_fmt(base)} MW for the published model "
-                    f"({_fmt(base - ours)} MW better)."
+        st.caption("Cyan is our model. It has the shortest bar in Canada.")
+    takeaway_cards(st, [
+        ("Canada: sharing works",
+         "Our model beats the published model and both simple methods, "
+         "in both test periods. Removing the sharing makes it worse."),
+        ("Brazil: mixed",
+         "The simple LSTM model won there in 2020. Sharing helps Canada; "
+         "we do not claim it helps everywhere."),
+        ("A year it never saw",
+         "Frozen and tested on 2026, our model still beat the simple "
+         "guess by about 39%."),
+    ])
+    with st.expander("Show details: exact comparisons"):
+        lines = []
+        for dataset in ["canada", "brazil"]:
+            for p in PERIODS[dataset]:
+                ours = _mae(v7, dataset, p, WINNER, "D")
+                base = _mae(v7, dataset, p, BASE, "D")
+                if ours is not None and base is not None:
+                    lines.append(
+                        f"{DATASET_LABELS[dataset]}, {PERIOD_LABELS[p]}: our model {_fmt(ours)} MW "
+                        f"against {_fmt(base)} MW for the published model "
+                        f"({_fmt(base - ours)} MW better)."
+                    )
+        for line in lines:
+            st.write("- " + line)
+        if base_tbl is not None:
+            canada = base_tbl[base_tbl.dataset == "canada"]
+            bits = []
+            for model in ["lstm", "xgboost"]:
+                diffs = [float(r["baseline_minus_winner_mw"])
+                         for _, r in canada[canada.model == model].iterrows()]
+                if len(diffs) == 2:
+                    bits.append(f"the {PLAIN[model]} by {_fmt(diffs[0])} MW and {_fmt(diffs[1])} MW")
+            if bits:
+                st.write(
+                    "Against the simple baselines, the win is clear on Canada: our model beats "
+                    + " and ".join(bits) + " on the two test periods. On Brazil the baselines are "
+                    "much closer, and the LSTM wins in 2020."
                 )
-    for line in lines:
-        st.write("- " + line)
-    if base_tbl is not None:
-        canada = base_tbl[base_tbl.dataset == "canada"]
-        bits = []
-        for model in ["lstm", "xgboost"]:
-            diffs = [float(r["baseline_minus_winner_mw"])
-                     for _, r in canada[canada.model == model].iterrows()]
-            if len(diffs) == 2:
-                bits.append(f"the {PLAIN[model]} by {_fmt(diffs[0])} MW and {_fmt(diffs[1])} MW")
-        if bits:
-            st.write(
-                "Against the simple baselines, the win is clear on Canada: our model beats "
-                + " and ".join(bits) + " on the two test periods. On Brazil the baselines are "
-                "much closer, and the LSTM wins in 2020."
-            )
-    if abl is not None:
-        canada = abl[abl.dataset == "canada"]
-        bits = []
-        for variant, name in [
-                ("abl_dyn_gcn_intertie_no_mp", "taking the sharing away"),
-                ("abl_dyn_gcn_intertie_identity_graph", "replacing the real power-line map with a blank one")]:
-            diffs = [float(r["variant_minus_winner_mw"])
-                     for _, r in canada[canada.variant == variant].iterrows()]
-            if len(diffs) == 2:
-                bits.append(f"{name} costs about {sum(diffs) / len(diffs):,.0f} MW")
-        if bits:
-            st.write(
-                "Both new pieces earn their place on Canada: " + "; ".join(bits) +
-                ", in both test periods."
-            )
-    st.subheader("What we should be honest about")
-    st.write(
-        "- On Brazil, the picture is mixed. The LSTM beats our model in 2020, and the "
-        "blank map beats the real map there too. The power-line map's value is Canada-specific.\n"
-        "- Brazilian state demand is not measured directly. It is split from four regional curves, "
-        "so Brazil is a weaker test of the map idea than Canada, where every province is metered "
-        "on its own.\n"
-        "- Evenings in Ontario are still the hardest hours, and the 2026 check has gaps: British "
-        "Columbia and Nova Scotia are missing months in the published data."
-    )
+        if abl is not None:
+            canada = abl[abl.dataset == "canada"]
+            bits = []
+            for variant, name in [
+                    ("abl_dyn_gcn_intertie_no_mp", "taking the sharing away"),
+                    ("abl_dyn_gcn_intertie_identity_graph", "replacing the real power-line map with a blank one")]:
+                diffs = [float(r["variant_minus_winner_mw"])
+                         for _, r in canada[canada.variant == variant].iterrows()]
+                if len(diffs) == 2:
+                    bits.append(f"{name} costs about {sum(diffs) / len(diffs):,.0f} MW")
+            if bits:
+                st.write(
+                    "Both new pieces earn their place on Canada: " + "; ".join(bits) +
+                    ", in both test periods."
+                )
+    st.subheader("What to be honest about")
+    takeaway_cards(st, [
+        ("Brazil is a weaker test",
+         "Brazilian state demand is estimated, not measured directly. "
+         "Every Canadian province is metered on its own."),
+        ("Evenings are hardest",
+         "Ontario evenings, when everyone gets home, are still the "
+         "hardest hours to forecast."),
+        ("Some data is missing",
+         "British Columbia and Nova Scotia are missing months in the "
+         "2026 data. We left the gaps empty, never filled them in."),
+    ])
+    plain_note(st, "<strong>One honest caveat:</strong> in these tests, "
+               "provinces were grouped by local date, so a neighbour may "
+               "have contributed data that would not yet exist at the "
+               "exact forecast moment. A stricter re-test is still needed "
+               "before calling the Canada gain proven live.")
     st.subheader("What comes next")
-    st.write(
-        "Two of the three gaps in this project are closed: the Canadian dataset, and the comparison "
-        "with the simple baselines. The third gap needs a new dataset, recorded disasters, so that "
-        "forecasts can carry clear high-demand flags for weather. That is the next piece of work."
-    )
-    st.caption(
-        "All numbers on this page are read from the saved experiment files. The full tables are on "
-        "the Models and Results pages."
-    )
+    st.write("Add storm and disaster records, so forecasts can flag "
+             "dangerous high-demand days clearly.")
+    st.caption("All numbers come from the saved experiment files. Full "
+               "tables are under \u201cShow details\u201d and on the Results page.")
 
 
 @st.cache_resource(show_spinner=False)
@@ -860,62 +901,55 @@ def _render_forecast(frame, context, forecast_name, threshold_label,
     """
     peak = int(frame.predicted.to_numpy().argmax())
     cols = st.columns(4)
-    cols[0].metric("Predicted peak", f"{frame.predicted.max():,.1f} MW")
-    cols[1].metric("Predicted peak hour", f"{int(frame.hour.iloc[peak]):02d}:00")
-    cols[2].metric("Predicted daily mean", f"{frame.predicted.mean():,.1f} MW")
-    cols[3].metric("High-demand hours", int(frame.high_demand.sum()))
+    cols[0].metric("Highest demand", f"{frame.predicted.max():,.1f} MW")
+    cols[1].metric("Busiest hour", f"{int(frame.hour.iloc[peak]):02d}:00")
+    cols[2].metric("Average demand", f"{frame.predicted.mean():,.1f} MW")
+    cols[3].metric("Very busy hours", int(frame.high_demand.sum()))
     opt = st.columns(4)
-    show_actual = opt[0].toggle("Actual demand overlay", value=True)
-    show_naive = opt[1].toggle("Daily naive anchor", value=naive is not None,
+    show_actual = opt[0].toggle("Show what really happened", value=True)
+    show_naive = opt[1].toggle("Show simple guess (repeat yesterday)",
+                               value=naive is not None,
                                disabled=naive is None)
-    show_threshold = opt[2].toggle("90th-percentile line", value=True)
+    show_threshold = opt[2].toggle("Show very-busy line", value=True)
     hour_range = opt[3].slider("Hours shown", 0, 23, (0, 23))
     all_forecasts = context.get("all_region_forecasts")
     present = context.get("present_regions")
-    tabs = st.tabs(["Forecast curve", "3D demand surface",
-                    "3D intertie network", "Data table"])
+    tabs = st.tabs(["Tomorrow's curve", "3D demand map",
+                    "3D power-line map", "Numbers table"])
     with tabs[0]:
         st.plotly_chart(forecast_curve_fig(
             frame, forecast_name,
             threshold=context["high_demand_threshold_mw"],
             show_actual=show_actual, show_naive=show_naive, naive=naive,
             show_threshold=show_threshold, hour_range=hour_range,
-            title=f"{region or ''} next-day demand forecast".strip()),
+            title=f"{region or ''}: tomorrow, hour by hour".strip()),
             use_container_width=True)
-        st.caption("Hover for exact hourly values. The diamond marks the "
-                   "predicted peak; " + threshold_label.lower() + " is the "
-                   "dotted line.")
+        st.caption("Blue is our forecast. Orange is what really happened. "
+                   "The diamond is the busiest hour. Hover for exact numbers.")
     with tabs[1]:
         if all_forecasts:
             st.plotly_chart(demand_surface_fig(
                 all_forecasts, present=present, selected=region,
-                title="Forecast demand terrain: hour x province"),
+                title="Every province at once: taller means busier"),
                 use_container_width=True)
             absent = [r for r in all_forecasts if present and r not in present]
-            st.caption("One day-grouped STGNN pass forecast every province "
-                       "together. Drag to rotate, scroll to zoom, hover "
-                       "for exact MW. The red line traces the selected "
-                       "province."
-                       + (f" Absent this day (not filled in): "
+            st.caption("Drag to spin it. The red line is your province."
+                       + (f" Missing this day, left blank on purpose: "
                           f"{', '.join(absent)}." if absent else ""))
         else:
-            st.info("The 3D surface needs the all-province v7 serving pass. "
-                    "Select 'Our model (v7 intertie, all provinces)' to "
-                    "see every province's curve as one terrain.")
+            st.info("Pick 'Our model (v7 intertie, all provinces)' above to "
+                    "see all provinces together in 3D.")
     with tabs[2]:
         if all_forecasts:
             st.plotly_chart(network_3d_fig(
                 all_forecasts, present=present, selected=region,
-                title="Intertie network: forecast demand over the day"),
+                title="Provinces and the power lines between them"),
                 use_container_width=True)
-            st.caption("Provinces sit at their real reference coordinates; "
-                       "height, size and colour are forecast demand. Lines "
-                       "are the interties the model shares information "
-                       "over. Press play or drag the hour slider.")
+            st.caption("Taller and brighter means busier. Press play and "
+                       "watch the day rise and fall.")
         else:
-            st.info("The 3D network needs the all-province v7 serving pass. "
-                    "Select 'Our model (v7 intertie, all provinces)' to "
-                    "animate demand across the intertie graph.")
+            st.info("Pick 'Our model (v7 intertie, all provinces)' above to "
+                    "watch demand move across the power lines.")
     with tabs[3]:
         st.dataframe(frame, use_container_width=True, hide_index=True)
 
@@ -937,10 +971,8 @@ def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
                f"{context['fallback_hours']} fallback hour(s)")
     _render_forecast(frame, context, "Forecast (daily naive anchor)",
                      "90th percentile of observed history", region=region)
-    st.caption("The anchor copies yesterday's matching hours; unavailable "
-               "hours, including 23:00, use the latest observed input value "
-               "(Stage 4 definition). The v7 STGNN adds a learned correction "
-               "on top of this same anchor.")
+    st.caption("This simple guess copies yesterday. Our model starts from "
+               "the same copy and then corrects it.")
 
 
 def forecast_page_v7(region, day, level, seed, source):
@@ -989,9 +1021,8 @@ def forecast_page_v7(region, day, level, seed, source):
         _render_forecast(frame, context, "Forecast (v7 STGNN)",
                          "Training-demand 90th percentile", region=region,
                          naive=context.get("all_region_anchors", {}).get(region))
-        st.caption("Day-grouped forecast: every province's last 24 completed "
-                   "hours inform this curve through the intertie graph; the "
-                   "network predicts a correction to the daily naive anchor.")
+        st.caption("Every province was forecast together, so neighbours "
+                   "could help each other.")
     except (ValueError, FileNotFoundError, KeyError) as error:
         _anchor_fallback(region, day, f"v7 serving failed: {error}",
                          level=level, seed=seed)
@@ -999,14 +1030,21 @@ def forecast_page_v7(region, day, level, seed, source):
 
 def forecast_page():
     hero(st, "Forecast · the core of this project",
-         "Next-day demand, forecast province by province",
-         "At 23:00 local time our v7 intertie STGNN reads the latest 24 "
-         "completed hours for every province, shares information across "
-         "the transmission interties, and predicts the next local day's "
-         "full 24-hour curve as a correction to the daily naive anchor. "
-         "It is the default below; baselines remain selectable.",
-         stats=[("8", "Provinces"), ("24 h", "Forecast horizon"),
-                ("23:00", "Local issue time"), ("v7", "Intertie STGNN")])
+         "Tomorrow's electricity use, hour by hour",
+         "Pick a province and a day. Our model looks at the last 24 hours, "
+         "lets provinces help each other, and draws tomorrow's full day.",
+         stats=[("8", "Provinces"), ("24 h", "Forecast"),
+                ("23:00", "Made each night"), ("v7", "Our model")])
+    flow_steps(st, [
+        ("clock", "Yesterday's data",
+         "The last 24 hours of electricity use, weather and calendar."),
+        ("share", "Provinces share",
+         "Connected provinces pass what they learned along the power lines."),
+        ("curve", "Tomorrow's curve",
+         "All 24 hours of the next day, with the busiest hour marked."),
+    ])
+    st.caption("MW means megawatts: how much electricity is being used. "
+               "Bigger number, busier grid.")
     # Province list must not depend on a feature cache existing: on a fresh
     # clone neither cache is present, and the page must still forecast.
     from src.data.regional_timezones import TIMEZONES

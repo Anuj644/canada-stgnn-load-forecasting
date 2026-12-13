@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from dashboard.charts import mae_bar_fig, province_map_fig
-from dashboard.theme import hero, kpi_cards
+from dashboard.theme import flow_steps, hero, kpi_cards, plain_note, takeaway_cards
 
 from src.data.dataset_study import source_table, feature_meaning
 
@@ -41,22 +41,29 @@ def comparison_table():
 
 
 def datasets_page():
-    hero(st, "Datasets", "Brazilian benchmark, Canadian extension",
-         "Where the data comes from and how the two datasets differ. "
-         "Detailed empirical analysis belongs in EDA and Variable Study.",
+    hero(st, "Datasets", "Where the data comes from",
+         "Two countries, one question: can neighbours help forecast "
+         "tomorrow's electricity use?",
          stats=[("8", "Canadian provinces"), ("27", "Brazilian states"),
-                ("24 h", "Next-day task"), ("23:00", "Issue time")])
-    kpi_cards(st, [
-        ("Canadian provinces", "8", "AB BC NB NL NS ON PE QC"),
-        ("Brazilian states", "27", "allocated from 4 regional curves"),
-        ("Forecast task", "24 hours", "next local day, issued 23:00"),
-        ("History read", "24 hours", "latest completed hours only"),
-    ])
+                ("24 h", "Next-day task"), ("23:00", "Made each night")])
     st.plotly_chart(province_map_fig(
-        title="The eight provinces and the interties between them"),
+        title="The eight provinces and the power lines between them"),
         use_container_width=True)
-    st.caption("Real reference coordinates; lines are the intertie graph "
-               "the model shares information over. Drag to rotate.")
+    st.caption("Drag to spin the map. Lines show which provinces can "
+               "help each other.")
+    takeaway_cards(st, [
+        ("Canada: 8 provinces",
+         "Real measured electricity use, plus weather and holidays."),
+        ("Brazil: 27 states",
+         "Estimated from 4 big regional curves, so it is a weaker test."),
+        ("The task",
+         "Every night at 23:00, forecast all 24 hours of tomorrow."),
+    ])
+    if st.toggle("Show details: sources, fields, coverage, limits"):
+        _datasets_tabs()
+
+
+def _datasets_tabs():
     overview, fields, coverage, provenance = st.tabs(["Comparison", "Sources and fields", "Coverage", "Limitations and provenance"])
     with overview:
         st.dataframe(comparison_table(), hide_index=True, use_container_width=True)
@@ -155,17 +162,49 @@ def datasets_page():
 
 
 def methods_page():
-    hero(st, "Methods and Evaluation", "The research protocol, complete",
-         "Matched task, matched inputs, frozen splits, paired comparisons. "
-         "Limitations are included here and alongside the datasets.",
-         stats=[("4", "Research questions"), ("3", "Seeds"),
-                ("2", "Controls"), ("0", "Target-day leakage")])
-    kpi_cards(st, [
-        ("Canada MAE, our model", "175.45 / 227.70 MW", "Jul-Dec 2024 / 2025"),
-        ("Canada identity-graph cost", "+9.67 / +9.92 MW", "blank map instead of interties"),
-        ("Brazil MAE, our model", "40.86 / 58.79 MW", "Jul-Dec 2019 / 2020, mixed graph"),
-        ("Seeds per configuration", "42, 123, 456", "means reported, never ensembles"),
+    hero(st, "Methods", "How the forecast is made",
+         "Three simple steps, tested fairly: same days, same inputs, "
+         "no peeking at tomorrow.",
+         stats=[("24 h", "History read"), ("24 h", "Forecast"),
+                ("3", "Tries each"), ("0", "Peeking at tomorrow")])
+    flow_steps(st, [
+        ("clock", "1. Read yesterday",
+         "Last 24 hours of use, weather and calendar for each province."),
+        ("share", "2. Share with neighbours",
+         "Connected provinces exchange what they learned."),
+        ("curve", "3. Draw tomorrow",
+         "All 24 hours, as a correction to simply repeating yesterday."),
     ])
+    arch_img = ROOT / "reports/current_evaluation/figures/01_architecture.png"
+    if arch_img.exists():
+        st.image(str(arch_img), use_container_width=True)
+        st.caption("Inside the model, left to right.")
+    kpi_cards(st, [
+        ("Canada: our average miss", "175.45 / 227.70 MW",
+         "Jul-Dec 2024 / 2025, shorter is better"),
+        ("Blank map costs", "+9.67 / +9.92 MW",
+         "proof the power lines help in Canada"),
+        ("Brazil: our average miss", "40.86 / 58.79 MW",
+         "Jul-Dec 2019 / 2020, mixed result"),
+    ])
+    takeaway_cards(st, [
+        ("Fair race",
+         "Every method gets the same test days and the same inputs."),
+        ("No peeking",
+         "Only past weather is used. Tomorrow's weather is never an input."),
+        ("Honest checks",
+         "We remove pieces to prove they help, and test on a year the "
+         "model never saw."),
+    ])
+    plain_note(st, "<strong>One honest caveat:</strong> provinces were "
+               "grouped by local date in these tests, so a neighbour may "
+               "have shared data that would not exist yet at the exact "
+               "forecast moment. A stricter re-test is still needed.")
+    if st.toggle("Show details: full research protocol"):
+        _methods_detail()
+
+
+def _methods_detail():
     st.write("The work is complete. Our model beats the matched base-paper model on both datasets and both test periods (Canada 175.45 / 227.70 MW vs 189.12 / 249.62 MW; Brazil 40.86 / 58.79 MW vs 43.32 / 71.75 MW). Two controls confirm the graph earns its place on Canada: removing message passing makes Canada worse by 9.35 / 8.91 MW, and replacing the real intertie graph with an identity graph makes it worse by 9.67 / 9.92 MW. The graph's value is Canada-specific \u2014 on Brazil 2020 the identity graph beats the intertie graph by 2.53 MW.")
     st.subheader("Research questions")
     st.dataframe(pd.DataFrame([
@@ -234,25 +273,17 @@ def methods_page():
 
 
 def eda_page():
-    hero(st, "EDA and Variable Study", "What the data looks like",
-         "Executable notebooks study each variable, followed by a "
-         "separate Brazil-Canada comparison. Analysis defaults to "
-         "training-period data; full-archive coverage is descriptive.",
-         stats=[("3", "Study notebooks"), ("2", "Datasets"),
-                ("24 h", "Daily curves")])
-    for title, name in NOTEBOOKS:
-        path = ROOT / "notebooks" / name
-        with st.expander(title, expanded=True):
-            if path.exists():
-                st.download_button("Download notebook", path.read_bytes(), name, mime="application/x-ipynb+json", key=name)
-            else:
-                st.info("Notebook not yet available.")
-    dataset = st.selectbox("Study dataset", ["brazil", "canada"], format_func=lambda x: "Brazilian V2" if x == "brazil" else "Canadian HFED and supplementary data")
+    hero(st, "Explore the data", "What the data looks like",
+         "Big provinces use far more electricity than small ones. "
+         "Every day rises in the morning and peaks in the evening.",
+         stats=[("2", "Countries"), ("24 h", "Daily curves"),
+                ("3", "Study notebooks")])
+    dataset = st.selectbox("Country", ["canada", "brazil"],
+                           format_func=lambda x: "Canada" if x == "canada" else "Brazil")
     summary = STUDY / f"{dataset}_training_demand_summary.csv"
     if summary.exists():
-        st.subheader("Training-period demand and daily extrema")
+        st.subheader("How much electricity does each region use?")
         summary_frame = pd.read_csv(summary)
-        st.dataframe(summary_frame.round(2), hide_index=True, use_container_width=True)
         chart_rows = []
         for _, r in summary_frame.iterrows():
             for column, label in [("average_daily_trough", "Average daily trough"),
@@ -262,15 +293,25 @@ def eda_page():
                                    "value": float(r[column]),
                                    "note": "training period, complete days"})
         st.plotly_chart(mae_bar_fig(
-            chart_rows, title="Training-period demand by region",
+            chart_rows, title="Quietest hour, average, and busiest hour",
             y_title="Demand (MW)"), use_container_width=True)
-        st.caption("Daily peaks and troughs use complete 24-hour days, not incomplete-day maxima. All summaries are per region; no national total is implied.")
-    path = STUDY / f"{dataset}_training_variable_profiles.csv"
-    if path.exists():
-        data = pd.read_csv(path)
-        field = st.selectbox("Variable", data.field.unique())
-        rows = data.loc[data.field.eq(field)]
-        st.dataframe(rows.round(4), hide_index=True, use_container_width=True)
-        st.caption("Spearman values describe contemporaneous, within-region association with demand. They are not out-of-sample feature importance or causal effects. Consult each notebook for plots, source interpretation, calendar checks and data-quality findings.")
-    else:
-        st.info("Measured profiles will appear when the notebook execution completes.")
+        st.caption("Taller bar means a busier region. Hover for exact numbers.")
+        with st.expander("Show details: demand numbers"):
+            st.dataframe(summary_frame.round(2), hide_index=True, use_container_width=True)
+            st.caption("Daily peaks and troughs use complete 24-hour days, not incomplete-day maxima. All summaries are per region; no national total is implied.")
+    with st.expander("Show details: variable study and notebooks"):
+        path = STUDY / f"{dataset}_training_variable_profiles.csv"
+        if path.exists():
+            data = pd.read_csv(path)
+            field = st.selectbox("Variable", data.field.unique())
+            rows = data.loc[data.field.eq(field)]
+            st.dataframe(rows.round(4), hide_index=True, use_container_width=True)
+            st.caption("Spearman values describe contemporaneous, within-region association with demand. They are not out-of-sample feature importance or causal effects. Consult each notebook for plots, source interpretation, calendar checks and data-quality findings.")
+        else:
+            st.info("Measured profiles will appear when the notebook execution completes.")
+        for title, name in NOTEBOOKS:
+            nb_path = ROOT / "notebooks" / name
+            if nb_path.exists():
+                st.download_button(f"Download notebook: {title}",
+                                   nb_path.read_bytes(), name,
+                                   mime="application/x-ipynb+json", key=name)

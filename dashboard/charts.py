@@ -43,7 +43,7 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
     if show_naive and naive is not None:
         naive = np.asarray(naive, dtype=float)[lo:hi + 1]
         fig.add_scatter(
-            x=part.hour, y=naive, name="Daily naive anchor", mode="lines",
+            x=part.hour, y=naive, name="Simple guess (repeat yesterday)", mode="lines",
             line=dict(color=GREY, width=2, dash="dash"),
             hovertemplate="%{x:02d}:00<br>Anchor %{y:,.0f} MW<extra></extra>")
     if show_actual and "actual" in part:
@@ -55,7 +55,7 @@ def forecast_curve_fig(frame, forecast_name, threshold=None,
     peak = int(np.nanargmax(part.predicted.to_numpy()))
     fig.add_scatter(
         x=[part.hour.iloc[peak]], y=[part.predicted.iloc[peak]],
-        name="Predicted peak", mode="markers",
+        name="Busiest hour", mode="markers",
         marker=dict(size=14, color=AMBER, symbol="diamond",
                     line=dict(color="#050d1a", width=1.5)),
         hovertemplate="Peak %{y:,.0f} MW at %{x:02d}:00<extra></extra>")
@@ -186,7 +186,7 @@ def network_3d_fig(forecasts, present=None, selected=None, title=None):
     return fig
 
 
-def mae_bar_fig(rows, title=None, y_title="MAE (MW), lower is better"):
+def mae_bar_fig(rows, title=None, y_title="Average miss (MW), lower is better"):
     """Grouped interactive bars. rows: dicts with method, period, value,
     optional std (error bar) and hover note."""
     periods = list(dict.fromkeys(r["period"] for r in rows))
@@ -238,7 +238,7 @@ def monthly_fig(monthly, title=None):
         x=monthly["month"], y=monthly["naive_mae"], name="Repeat yesterday",
         mode="lines+markers", line=dict(color=GREY, width=2, dash="dash"),
         hovertemplate="%{x}<br>Repeat yesterday %{y:,.2f} MW<extra></extra>")
-    fig.update_layout(xaxis_title="Month", yaxis_title="MAE (MW)")
+    fig.update_layout(xaxis_title="Month", yaxis_title="Average miss (MW)")
     return style_fig(fig, height=440, title=title)
 
 

@@ -38,7 +38,7 @@ def test_curve_toggles_control_traces():
     full = forecast_curve_fig(frame, "Forecast (v7 STGNN)", threshold=20,
                               show_naive=True, naive=np.arange(24.0))
     names = [t.name for t in full.data]
-    assert "Daily naive anchor" in names and "Actual demand" in names
+    assert "Simple guess (repeat yesterday)" in names and "Actual demand" in names
     bare = forecast_curve_fig(frame, "Forecast (v7 STGNN)", threshold=20,
                               show_actual=False, show_threshold=False,
                               hour_range=(6, 12))
