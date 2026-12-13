@@ -165,6 +165,7 @@ def anchor_fallback_forecast(region, date, demand):
     timezone = TIMEZONES[region]
     issue, history, targets = anchor_grid(date, timezone)
     full_demand = demand.where(lambda s: s.ge(0)).sort_index()
+    full_demand = full_demand.groupby(level=0).first()  # archives can repeat stamps
     demand = full_demand[full_demand.index < issue]
     window = demand.reindex(history).to_numpy(dtype="float32")
     if np.isfinite(window).any():
@@ -211,13 +212,22 @@ def load_region_demand(root, region):
         pass
     parquet = root / "data/processed/hfed_processed.parquet"
     if parquet.exists():
-        frame = pd.read_parquet(parquet, columns=["region", "time_utc", "demand_mw"])
-        series = frame.loc[frame.region.eq(region)].set_index("time_utc").demand_mw
+        try:
+            frame = pd.read_parquet(parquet, columns=["region", "time_utc", "demand_mw"])
+            series = frame.loc[frame.region.eq(region)].set_index("time_utc").demand_mw
+            if len(series):
+                return series.sort_index()
+        except ImportError:
+            pass  # no parquet engine; fall through to the CSV archive
+    holdout = root / f"data/external/hfed_holdout_2025/{region}.csv"
+    if holdout.exists():
+        frame = pd.read_csv(holdout, usecols=["TIME_PERIOD", "OBS_VALUE"])
+        series = frame.set_index(pd.to_datetime(frame.TIME_PERIOD)).OBS_VALUE
         if len(series):
             return series.sort_index()
     raise FileNotFoundError(
-        f"No archived demand for {region}: neither the HFED archive nor "
-        f"{parquet} is available.")
+        f"No archived demand for {region}: neither the HFED archive, "
+        f"{parquet} nor {holdout} is available.")
 
 
 def fallback_reason_message(reason, root, level="D", seed=42):
