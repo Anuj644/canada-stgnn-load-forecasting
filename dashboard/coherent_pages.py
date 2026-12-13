@@ -18,7 +18,8 @@ import plotly.graph_objects as go
 from dashboard.charts import (demand_surface_fig, forecast_curve_fig,
                               mae_bar_fig, monthly_fig, network_3d_fig,
                               regional_terrain_fig)
-from dashboard.theme import flow_steps, hero, kpi_cards, plain_note, takeaway_cards
+from dashboard.theme import (architecture_image, flow_steps, hero,
+                             kpi_cards, plain_note, takeaway_cards)
 
 ROOT = Path(__file__).resolve().parents[1]
 # The final results live here (Stage B + ablations + 2026 checks).
@@ -276,7 +277,7 @@ def models_page():
         st.plotly_chart(mae_bar_fig(
             chart_rows, title="Average miss: simple guesses vs our model"),
             use_container_width=True)
-        st.caption("Our model (cyan) misses by the least. Hover for exact numbers.")
+        st.caption("Our model (magenta) misses by the least. Hover for exact numbers.")
     with st.expander("Show details: the numbers behind the bars"):
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
         st.caption(
@@ -351,9 +352,9 @@ def models_page():
     )
     arch_img = ROOT / "reports/current_evaluation/figures/01_architecture.png"
     if arch_img.exists():
-        st.image(str(arch_img), use_container_width=True)
-        st.caption("How our model works, left to right: read the day, "
-                   "share with neighbours, draw tomorrow.")
+        architecture_image(st, arch_img,
+                           "How our model works, left to right: read the "
+                           "day, share with neighbours, draw tomorrow.")
     win_b = [_mae(v7, dataset, p, WINNER, "B") for p in periods]
     win_d = [_mae(v7, dataset, p, WINNER, "D") for p in periods]
     paired = _read_csv(RUN_V7 / "paired_comparisons.csv")
@@ -499,7 +500,7 @@ def _show_2026_check():
             st.plotly_chart(monthly_fig(
                 monthly, title="Average miss by month: our model vs simple guess"),
                 use_container_width=True)
-            st.caption("Our model (teal) stays well below the simple guess "
+            st.caption("Our model (magenta) stays well below the simple guess "
                        "all year. March is hardest, August easiest.")
         rows = []
         for _, r in summary.iterrows():
@@ -791,7 +792,7 @@ def conclusion_page():
         st.plotly_chart(mae_bar_fig(
             concl_rows, title="Average miss: shorter bar wins"),
             use_container_width=True)
-        st.caption("Cyan is our model. It has the shortest bar in Canada.")
+        st.caption("Magenta is our model. It has the shortest bar in Canada.")
     takeaway_cards(st, [
         ("Canada: sharing works",
          "Our model beats the published model and both simple methods, "
@@ -929,7 +930,7 @@ def _render_forecast(frame, context, forecast_name, threshold_label,
             show_threshold=show_threshold, hour_range=hour_range,
             title=f"{region or ''}: tomorrow, hour by hour".strip()),
             use_container_width=True)
-        st.caption("Blue is our forecast. Orange is what really happened. "
+        st.caption("Pink is our forecast. Yellow is what really happened. "
                    "The diamond is the busiest hour. Hover for exact numbers.")
     with tabs[1]:
         if all_forecasts:

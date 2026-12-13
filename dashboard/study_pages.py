@@ -8,7 +8,8 @@ import pandas as pd
 import streamlit as st
 
 from dashboard.charts import mae_bar_fig, province_map_fig
-from dashboard.theme import flow_steps, hero, kpi_cards, plain_note, takeaway_cards
+from dashboard.theme import (architecture_image, flow_steps, hero,
+                             kpi_cards, plain_note, takeaway_cards)
 
 from src.data.dataset_study import source_table, feature_meaning
 
@@ -177,8 +178,7 @@ def methods_page():
     ])
     arch_img = ROOT / "reports/current_evaluation/figures/01_architecture.png"
     if arch_img.exists():
-        st.image(str(arch_img), use_container_width=True)
-        st.caption("Inside the model, left to right.")
+        architecture_image(st, arch_img, "Inside the model, left to right.")
     kpi_cards(st, [
         ("Canada: our average miss", "175.45 / 227.70 MW",
          "Jul-Dec 2024 / 2025, shorter is better"),
