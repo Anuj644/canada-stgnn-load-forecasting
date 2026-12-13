@@ -971,7 +971,7 @@ def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
         frame, context = anchor_fallback_forecast(region, day, demand)
     except (ValueError, FileNotFoundError, KeyError) as error:
         st.error(f"Even the daily naive anchor cannot be built: {error}")
-        return
+        return None
     st.caption(f"Daily naive anchor fallback (not the STGNN) · issued "
                f"{context['issued_at']} UTC · {context['anchor_basis']} · "
                f"{context['fallback_hours']} fallback hour(s)")
@@ -979,6 +979,7 @@ def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
                      "90th percentile of observed history", region=region)
     st.caption("This simple guess copies yesterday. Our model starts from "
                "the same copy and then corrects it.")
+    return "the labelled daily naive anchor fallback (not the STGNN)"
 
 
 def forecast_page_v7(region, day, level, seed, source):
@@ -992,19 +993,19 @@ def forecast_page_v7(region, day, level, seed, source):
     """
     from src.data.v7_forecast import find_v7_checkpoint, serve_v7
     if find_v7_checkpoint(ROOT, level=level, seed=seed) is None:
-        _anchor_fallback(region, day,
-                         "no trained v7 checkpoint was found (checkpoints "
-                         "are gitignored, so a fresh clone has none)",
-                         level=level, seed=seed)
-        return
+        return _anchor_fallback(
+            region, day,
+            "no trained v7 checkpoint was found (checkpoints "
+            "are gitignored, so a fresh clone has none)",
+            level=level, seed=seed)
     cache = ROOT / "data/processed/coherent_daily_v5/canada/metadata.json"
     if not cache.exists():
-        _anchor_fallback(region, day,
-                         "the v5 feature cache the v7 model was trained on "
-                         "is not present "
-                         "(data/processed/coherent_daily_v5/canada)",
-                         level=level, seed=seed)
-        return
+        return _anchor_fallback(
+            region, day,
+            "the v5 feature cache the v7 model was trained on "
+            "is not present "
+            "(data/processed/coherent_daily_v5/canada)",
+            level=level, seed=seed)
     try:
         import torch
         data = forecast_data_v5()
@@ -1029,9 +1030,23 @@ def forecast_page_v7(region, day, level, seed, source):
                          naive=context.get("all_region_anchors", {}).get(region))
         st.caption("Every province was forecast together, so neighbours "
                    "could help each other.")
+        return "the real v7 STGNN"
     except (ValueError, FileNotFoundError, KeyError) as error:
-        _anchor_fallback(region, day, f"v7 serving failed: {error}",
-                         level=level, seed=seed)
+        return _anchor_fallback(region, day, f"v7 serving failed: {error}",
+                                level=level, seed=seed)
+
+
+@st.cache_data(show_spinner=False)
+def default_forecast_day():
+    """Latest day the frozen archive covers, so the real v7 STGNN can
+    serve on first load. Falls back to a verified covered day."""
+    try:
+        records = pd.read_parquet(
+            ROOT / "data/processed/coherent_daily_v5/canada/records.parquet",
+            columns=["forecast_date"])
+        return pd.Timestamp(records["forecast_date"].max()).date()
+    except Exception:
+        return pd.Timestamp("2025-06-15").date()
 
 
 def forecast_page():
@@ -1058,7 +1073,8 @@ def forecast_page():
     with st.container(border=True):
         row1 = st.columns([1, 1, 2])
         region = row1[0].selectbox("Province", states, index=states.index("ON"))
-        day = row1[1].date_input("Forecast day", value=pd.Timestamp.today().date())
+        default_day = default_forecast_day()
+        day = row1[1].date_input("Forecast day", value=default_day)
         model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
                                   index=default_model_index())
         row2 = st.columns([2, 1, 2, 1])
@@ -1068,16 +1084,50 @@ def forecast_page():
         seed = 0 if model == "naive" else row2[1].selectbox("Seed", [42, 123, 456], index=0)
         source = row2[2].selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
         row2[3].markdown("&nbsp;")
-        row2[3].button("Generate forecast", type="primary")
+        generate = row2[3].button("Generate forecast", type="primary",
+                                   use_container_width=True)
+    st.caption(f"The day is preselected to {default_day}, the latest day in "
+               "our frozen data archive, so our model can forecast it right "
+               "away. Pick another province, day or model, then click "
+               "Generate forecast. Days outside the archive show the "
+               "labelled simple guess instead, with the reason.")
     if region is None or day is None or model is None:
         st.warning("Select a province, forecast day and model.")
         return
+    # The shown forecast is the last generated request, kept in session
+    # state: the page always shows a forecast (auto-generated on first
+    # load), and clicking Generate forecast re-runs generation for the
+    # current selection with visible feedback.
+    selection = {"region": region, "day": day, "model": model,
+                 "level": level, "seed": seed, "source": source}
+    first_load = "forecast_request" not in st.session_state
+    if first_load or generate:
+        st.session_state["forecast_request"] = selection
+        st.session_state["forecast_count"] = (
+            st.session_state.get("forecast_count", 0) + 1)
+    request = st.session_state["forecast_request"]
+    if request != selection:
+        st.info("Selection changed. Click Generate forecast to update "
+                "the forecast below.")
+    region, day, model = request["region"], request["day"], request["model"]
+    level, seed, source = request["level"], request["seed"], request["source"]
+    status = st.empty()
+    with st.spinner("Generating forecast..."):
+        producer = _generate_forecast(region, day, model, level, seed, source)
+    if producer:
+        status.success(
+            f"Forecast generated (#{st.session_state['forecast_count']}) "
+            f"for {region} on {day} using {LABELS.get(model, model)}: "
+            f"produced by {producer}.")
+
+
+def _generate_forecast(region, day, model, level, seed, source):
+    """Run one forecast generation; returns who produced the curve."""
     if model == "dyn_gcn_intertie":
-        forecast_page_v7(region, day, level, seed, source)
-        return
+        return forecast_page_v7(region, day, level, seed, source)
     if model == "naive":
-        _anchor_fallback(region, day, "daily naive was selected", seed=seed, warn=False)
-        return
+        return _anchor_fallback(region, day, "daily naive was selected",
+                                seed=seed, warn=False)
     try:
         from src.data.coherent_benchmark import day_grid
         from src.data.regional_timezones import TIMEZONES as TZ
@@ -1108,8 +1158,10 @@ def forecast_page():
         _render_forecast(frame, context, "Forecast",
                          "Training-demand 90th percentile", region=region)
         st.caption(f"The daily anchor used {context['fallback_hours']} available-history fallback hour(s). High-demand flags describe predicted threshold exceedance, not a weather-causation or outage claim.")
+        producer = LABELS.get(model, model)
         with st.expander("Historical weather supplied to the model"):
             st.dataframe(context["past_weather"], use_container_width=True)
         st.download_button("Download forecast", frame.assign(state=region, forecast_date=day, issued_at=issue, model=model, level=level, seed=seed).to_csv(index=False), "daily_forecast.csv")
+        return producer
     except (ValueError, FileNotFoundError, KeyError) as error:
-        _anchor_fallback(region, day, str(error), level=level, seed=seed)
+        return _anchor_fallback(region, day, str(error), level=level, seed=seed)
