@@ -1127,44 +1127,96 @@ def forecast_page():
     # clone neither cache is present, and the page must still forecast.
     from src.data.regional_timezones import TIMEZONES
     states = list(TIMEZONES)
+    # Every field starts blank: the user chooses each option, and no
+    # forecast is generated until they click Generate forecast.
     with st.container(border=True):
         row1 = st.columns([1, 1, 2])
-        region = row1[0].selectbox("Province", states, index=states.index("ON"))
-        first_day, default_day = forecast_day_range()
+        region = row1[0].selectbox("Province", states, index=None,
+                                   placeholder="Choose a province",
+                                   key="forecast_region")
+        first_day, archive_last_day = forecast_day_range()
         tomorrow = pd.Timestamp.today().date() + pd.Timedelta(days=1)
-        day = row1[1].date_input("Forecast day", value=default_day,
-                                 min_value=first_day, max_value=tomorrow)
-        model = row1[2].selectbox("Model", list(LABELS), format_func=LABELS.get,
-                                  index=default_model_index())
+        day = row1[1].date_input("Forecast day", value=None,
+                                 min_value=first_day, max_value=tomorrow,
+                                 key="forecast_day")
+        model = row1[2].selectbox("Model", list(LABELS),
+                                  format_func=LABELS.get, index=None,
+                                  placeholder="Choose a model",
+                                  key="forecast_model")
         row2 = st.columns([2, 1, 2, 1])
-        level = "-" if model == "naive" else row2[0].selectbox(
-            "Input configuration", list("ABCD"), index=3,
-            format_func=lambda v: f"{v} · {LEVELS[v]}")
-        seed = 0 if model == "naive" else row2[1].selectbox("Seed", [42, 123, 456], index=0)
-        source = row2[2].selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
+        if model is None:
+            level = row2[0].selectbox(
+                "Input configuration", list("ABCD"), index=None,
+                placeholder="Choose a model first", disabled=True,
+                format_func=lambda v: f"{v} · {LEVELS[v]}",
+                key="forecast_level")
+            seed = row2[1].selectbox("Seed", [42, 123, 456], index=None,
+                                     placeholder="Choose a model first",
+                                     disabled=True, key="forecast_seed")
+        elif model == "naive":
+            level = row2[0].selectbox(
+                "Input configuration", list("ABCD"), index=None,
+                placeholder="Not needed for this model", disabled=True,
+                format_func=lambda v: f"{v} · {LEVELS[v]}",
+                key="forecast_level")
+            seed = row2[1].selectbox("Seed", [42, 123, 456], index=None,
+                                     placeholder="Not needed",
+                                     disabled=True, key="forecast_seed")
+            level, seed = "-", 0
+        else:
+            level = row2[0].selectbox(
+                "Input configuration", list("ABCD"), index=None,
+                placeholder="Choose the inputs",
+                format_func=lambda v: f"{v} · {LEVELS[v]}",
+                key="forecast_level")
+            seed = row2[1].selectbox("Seed", [42, 123, 456], index=None,
+                                     placeholder="Choose a seed",
+                                     key="forecast_seed")
+        source = row2[2].selectbox(
+            "Observation source",
+            ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"],
+            index=None, placeholder="Choose where observations come from",
+            key="forecast_source")
         row2[3].markdown("&nbsp;")
         generate = row2[3].button("Generate forecast", type="primary",
                                    use_container_width=True)
-    st.caption(f"Days from {first_day} to {default_day} use our frozen "
-               "data archive. More recent days, up to tomorrow, fetch "
-               "fresh HFED demand and ECCC weather observations when you "
-               "click Generate forecast, so the model can forecast them "
-               "too. The day starts on the latest archived day for an "
-               "instant first forecast.")
-    if region is None or day is None or model is None:
-        st.warning("Select a province, forecast day and model.")
-        return
+    st.caption(f"Days from {first_day} to {archive_last_day} use our "
+               "frozen data archive. More recent days, up to tomorrow, "
+               "fetch fresh HFED demand and ECCC weather observations "
+               "when you click Generate forecast, so the model can "
+               "forecast them too.")
+    missing = []
+    if region is None:
+        missing.append("Province")
+    if day is None:
+        missing.append("Forecast day")
+    if model is None:
+        missing.append("Model")
+    elif model != "naive":
+        if level is None:
+            missing.append("Input configuration")
+        if seed is None:
+            missing.append("Seed")
+    if source is None:
+        missing.append("Observation source")
+    if generate and missing:
+        st.warning("Please choose the missing option(s) first: "
+                   + ", ".join(missing) + ".")
     # The shown forecast is the last generated request, kept in session
-    # state: the page always shows a forecast (auto-generated on first
-    # load), and clicking Generate forecast re-runs generation for the
-    # current selection with visible feedback.
+    # state. Nothing is generated until the user has chosen every
+    # option and clicked Generate forecast.
     selection = {"region": region, "day": day, "model": model,
                  "level": level, "seed": seed, "source": source}
-    first_load = "forecast_request" not in st.session_state
-    if first_load or generate:
+    if generate and not missing:
         st.session_state["forecast_request"] = selection
         st.session_state["forecast_count"] = (
             st.session_state.get("forecast_count", 0) + 1)
+    if "forecast_request" not in st.session_state:
+        plain_note(st, "<strong>Choose your options above, then click "
+                       "Generate forecast.</strong> Pick a province, a "
+                       "day and a model, and the full 24-hour curve "
+                       "will appear here.")
+        return
     request = st.session_state["forecast_request"]
     if request != selection:
         st.info("Selection changed. Click Generate forecast to update "
