@@ -8,6 +8,8 @@ to sit on the same dark panels.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 # Palette -----------------------------------------------------------------
 BG = "#050d1a"            # page background, deep navy
 PANEL = "#0a1828"         # card / chart panel
@@ -47,9 +49,10 @@ SURFACE_SCALE = [
     [0.78, "#22d3ee"], [1.0, "#fbbf24"],
 ]
 
-CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap');
+_FONT_CSS = (Path(__file__).with_name("fonts.css").read_text()
+             if Path(__file__).with_name("fonts.css").exists() else "")
+
+CSS = "<style>" + _FONT_CSS + """
 
 /* ---- page ground: deep navy, circuit grid, two soft glows ---- */
 .stApp {
