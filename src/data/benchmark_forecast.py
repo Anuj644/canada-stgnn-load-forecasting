@@ -222,6 +222,27 @@ def archive_demand(root, region):
     return pd.concat([old, hourly_native(fresh, region)]).groupby(level=0).first().sort_index()
 
 
+@lru_cache(maxsize=4)
+def _weather_archive(path, mtime_ns):
+    """Historical weather parquet, read once per file version.
+
+    request_observations is called per province; re-reading the full
+    parquet each time made observation loading, not the STGNN forward
+    pass, the slow part of serving.
+    """
+    return pd.read_parquet(path)
+
+
+@lru_cache(maxsize=8)
+def _holidays_json(path, mtime_ns):
+    return json.loads(Path(path).read_text())
+
+
+def _cached_json(path):
+    path = Path(path)
+    return _holidays_json(str(path), path.stat().st_mtime_ns)
+
+
 def request_observations(root, region, day, use_api=False, uploaded=None):
     """Return native-hour demand and past weather, keeping targets separate."""
     root = Path(root)
@@ -245,7 +266,8 @@ def request_observations(root, region, day, use_api=False, uploaded=None):
         demand = archive_demand(str(root), region)
         source = "Frozen HFED archive"
     demand = demand.loc[demand.index.to_series().between(start, stop)].copy()
-    weather = pd.read_parquet(root / "data/weather/eccc/historical_weather.parquet")
+    weather_path = root / "data/weather/eccc/historical_weather.parquet"
+    weather = _weather_archive(str(weather_path), weather_path.stat().st_mtime_ns)
     weather = weather.loc[weather.region.eq(region)].set_index("time_utc")[WEATHER]
     if use_api and pd.Timestamp(day).year > 2025:
         provenance = json.loads((root / "data/weather/eccc/provenance.json").read_text())
@@ -261,11 +283,11 @@ def request_observations(root, region, day, use_api=False, uploaded=None):
         except (requests.RequestException, ValueError, KeyError):
             warnings.append("Recent station weather is unavailable; weather inputs are masked. The demand-only CNN can still forecast.")
     holidays_path = root / "data/holidays/canada_holidays.json"
-    holidays = json.loads(holidays_path.read_text())
+    holidays = dict(_cached_json(holidays_path))
     year = pd.Timestamp(day).year
     serving_path = root / "data/holidays/dashboard_holidays.json"
     if serving_path.exists():
-        holidays.update(json.loads(serving_path.read_text()))
+        holidays.update(_cached_json(serving_path))
     missing = [y for y in range(start.year, year+1) if not holidays.get(str(y))]
     if missing:
         fetched = fetch_holidays(missing, cache_path=serving_path,
