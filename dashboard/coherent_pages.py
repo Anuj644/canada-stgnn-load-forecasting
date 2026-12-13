@@ -58,15 +58,17 @@ PERIOD_LABELS = {
 }
 DATASET_LABELS = {"canada": "Canada (HFED)", "brazil": "Brazil"}
 
-# The model list the Forecast page can actually serve. The first five are the
-# earlier (v1) models; "dyn_gcn_intertie" is our final v7 model, served
-# day-grouped over all provinces via src/data/v7_forecast.py. If no v7
-# checkpoint exists (checkpoints are gitignored), the page says so honestly
-# instead of silently substituting an earlier model.
-LABELS = {"naive": "Daily naive", "xgboost": "XGBoost", "lstm": "LSTM",
-          "base_stgnn": "Base-paper STGNN (GAT-GRU)",
-          "multiscale_stgnn": "Multi-Scale Temporal STGNN",
-          "dyn_gcn_intertie": "Our model (v7 intertie, all provinces)"}
+# The model list the Forecast page can serve. Forecasting is the core of
+# the project, so the final v7 intertie STGNN ("dyn_gcn_intertie", served
+# day-grouped over all provinces via src/data/v7_forecast.py) is first and
+# selected by default; daily naive, XGBoost, LSTM and the earlier STGNNs
+# remain selectable. If the v7 checkpoint or feature cache is missing
+# (checkpoints are gitignored), the page still produces a forecast: the
+# daily naive anchor curve, clearly labelled with the reason and the steps
+# to enable full STGNN serving. It never shows a blank page and never
+# labels the fallback as the STGNN.
+from src.data.v7_forecast import (
+    FORECAST_MODEL_LABELS as LABELS, default_model_index)
 
 
 def read_json(path):
@@ -722,32 +724,92 @@ def forecast_data_v5():
     return load(ROOT/"data/processed/coherent_daily_v5/canada")
 
 
-def forecast_page_v7(region, day, level, seed, source):
-    """Serve the final v7 intertie model, day-grouped over all provinces.
+@st.cache_data(show_spinner=False)
+def cached_observations(state, day_iso, api):
+    """Observations for one province/day, fetched once per selection.
 
-    Honest fallback: if no checkpoint or no v5 cache exists, say exactly
-    that. Never substitute an earlier model under the v7 name.
+    Streamlit reruns the page on every widget change; without this cache
+    each rerun re-read the archive (or re-called the APIs) for all eight
+    provinces before the single day-grouped STGNN forward pass.
     """
-    from src.data.v7_forecast import find_v7_checkpoint, missing_checkpoint_message, serve_v7
+    from src.data.benchmark_forecast import request_observations
+    demand, weather, holidays, origin, notices = request_observations(
+        ROOT, state, pd.Timestamp(day_iso).date(), api)
+    return demand, weather, holidays, origin, notices
+
+
+def _render_forecast(frame, context, forecast_name, threshold_label):
+    fig = go.Figure()
+    fig.add_scatter(x=frame.hour, y=frame.predicted, name=forecast_name)
+    fig.add_scatter(x=frame.hour, y=frame.actual, name="Actual demand", connectgaps=False)
+    fig.add_hline(y=context["high_demand_threshold_mw"], line_dash="dash",
+                  annotation_text=threshold_label)
+    fig.update_layout(xaxis_title="Local hour", yaxis_title="Demand (MW)")
+    st.plotly_chart(fig, use_container_width=True)
+    peak = int(frame.predicted.to_numpy().argmax())
+    cols = st.columns(3)
+    cols[0].metric("Predicted peak", f"{frame.predicted.max():,.1f} MW")
+    cols[1].metric("Predicted peak hour", f"{int(frame.hour.iloc[peak]):02d}:00")
+    cols[2].metric("High-demand hours", int(frame.high_demand.sum()))
+    st.dataframe(frame, use_container_width=True, hide_index=True)
+
+
+def _anchor_fallback(region, day, reason, level="D", seed=42, warn=True):
+    """Always-on forecast: the daily naive anchor, honestly labelled."""
+    from src.data.v7_forecast import (
+        anchor_fallback_forecast, fallback_reason_message, load_region_demand)
+    if warn:
+        st.warning(fallback_reason_message(reason, ROOT, level=level, seed=seed))
+    try:
+        demand = load_region_demand(ROOT, region)
+        frame, context = anchor_fallback_forecast(region, day, demand)
+    except (ValueError, FileNotFoundError, KeyError) as error:
+        st.error(f"Even the daily naive anchor cannot be built: {error}")
+        return
+    st.caption(f"Daily naive anchor fallback (not the STGNN) · issued "
+               f"{context['issued_at']} UTC · {context['anchor_basis']} · "
+               f"{context['fallback_hours']} fallback hour(s)")
+    _render_forecast(frame, context, "Forecast (daily naive anchor)",
+                     "90th percentile of observed history")
+    st.caption("The anchor copies yesterday's matching hours; unavailable "
+               "hours, including 23:00, use the latest observed input value "
+               "(Stage 4 definition). The v7 STGNN adds a learned correction "
+               "on top of this same anchor.")
+
+
+def forecast_page_v7(region, day, level, seed, source):
+    """Serve the final v7 intertie STGNN, day-grouped over all provinces.
+
+    One forward pass forecasts every province together (the graph shares
+    information across interties); the loaded network and the observations
+    are cached across reruns. If the checkpoint or v5 cache is missing, or
+    serving fails, the daily naive anchor fallback is shown instead of a
+    blank page.
+    """
+    from src.data.v7_forecast import find_v7_checkpoint, serve_v7
     if find_v7_checkpoint(ROOT, level=level, seed=seed) is None:
-        st.warning(missing_checkpoint_message(ROOT, level=level, seed=seed))
+        _anchor_fallback(region, day,
+                         "no trained v7 checkpoint was found (checkpoints "
+                         "are gitignored, so a fresh clone has none)",
+                         level=level, seed=seed)
         return
     cache = ROOT / "data/processed/coherent_daily_v5/canada/metadata.json"
     if not cache.exists():
-        st.warning("The v5 feature cache the v7 model was trained on is not "
-                   "present (data/processed/coherent_daily_v5/canada). Build "
-                   "it with the reproduce workflow before serving v7.")
+        _anchor_fallback(region, day,
+                         "the v5 feature cache the v7 model was trained on "
+                         "is not present "
+                         "(data/processed/coherent_daily_v5/canada)",
+                         level=level, seed=seed)
         return
     try:
-        from src.data.benchmark_forecast import request_observations
         import torch
         data = forecast_data_v5()
         api = source == "Fresh HFED/ECCC observations" or (source == "Automatic" and day.year > 2025)
         demand_by_state, weather_by_state, holidays_by_state = {}, {}, {}
-        with st.spinner("Collecting all provinces and running the v7 checkpoint"):
+        with st.spinner("Collecting all provinces and running the v7 STGNN"):
             for state in data["states"]:
-                demand, weather, holidays, origin, notices = request_observations(
-                    ROOT, state, day, api)
+                demand, weather, holidays, _, _ = cached_observations(
+                    state, day.isoformat(), api)
                 demand_by_state[state] = demand
                 weather_by_state[state] = weather
                 holidays_by_state[state] = holidays
@@ -755,90 +817,77 @@ def forecast_page_v7(region, day, level, seed, source):
                 ROOT, data, region, day, demand_by_state, weather_by_state,
                 holidays_by_state, level=level, seed=seed,
                 device="cuda" if torch.cuda.is_available() else "cpu")
-        st.caption(f"v7 intertie model · issued {context['issued_at']} UTC · "
+        st.caption(f"v7 intertie STGNN · issued {context['issued_at']} UTC · "
                    f"level {level} · seed {seed} · provinces present: "
                    f"{', '.join(context['present_regions'])}")
-        fig = go.Figure()
-        fig.add_scatter(x=frame.hour, y=frame.predicted, name="Forecast (v7)")
-        fig.add_scatter(x=frame.hour, y=frame.actual, name="Actual demand", connectgaps=False)
-        fig.add_hline(y=context["high_demand_threshold_mw"], line_dash="dash",
-                      annotation_text="Training-demand 90th percentile")
-        fig.update_layout(xaxis_title="Local hour", yaxis_title="Demand (MW)")
-        st.plotly_chart(fig, use_container_width=True)
-        st.dataframe(frame, use_container_width=True, hide_index=True)
+        _render_forecast(frame, context, "Forecast (v7 STGNN)",
+                         "Training-demand 90th percentile")
         st.caption("Day-grouped forecast: every province's last 24 completed "
-                   "hours inform this curve through the intertie graph.")
+                   "hours inform this curve through the intertie graph; the "
+                   "network predicts a correction to the daily naive anchor.")
     except (ValueError, FileNotFoundError, KeyError) as error:
-        st.warning(str(error))
+        _anchor_fallback(region, day, f"v7 serving failed: {error}",
+                         level=level, seed=seed)
 
 
 def forecast_page():
     st.title("Forecast")
-    st.write("Predict the next local day's 24 hours using only the latest 24 completed input hours at 23:00. Forecasts are available only for trained configurations; missing actuals remain pending.")
-    cache=ROOT/"data/processed/coherent_daily_v1/canada/metadata.json"
-    if not cache.exists():
-        st.info("The shared daily dataset is being prepared. Forecasts will appear as the new checkpoints become available.")
-        return
-    metadata=read_json(cache)
-    region=st.selectbox("Province",metadata["states"],index=None)
-    day=st.date_input("Forecast day",value=None)
-    model=st.selectbox("Model",list(LABELS),format_func=LABELS.get,index=None)
-    level="-" if model=="naive" else st.selectbox("Input configuration",list("ABCD"),index=None,format_func=lambda v:f"{v} · {LEVELS[v]}")
-    seed=0 if model=="naive" else st.selectbox("Seed",[42,123,456],index=None)
-    source=st.selectbox("Observation source",["Automatic","Frozen archive","Fresh HFED/ECCC observations"])
-    key=(region,day,model,level,seed,source)
-    requested=st.button("Generate forecast",type="primary")
-    saved=st.session_state.get("coherent_forecast_result")
-    if not requested and (saved is None or saved["key"]!=key):
-        return
-    if region is None or day is None or model is None or level is None or seed is None:
-        st.warning("Select a province, forecast day, model, configuration and seed.")
+    st.write("Forecasting is the core of this project. The default model is our v7 intertie STGNN: at 23:00 local time it reads the latest 24 completed hours for every province, shares information across the transmission interties, and predicts the next local day's full 24-hour demand curve as a correction to the daily naive anchor. Baselines remain selectable for comparison.")
+    # Province list must not depend on a feature cache existing: on a fresh
+    # clone neither cache is present, and the page must still forecast.
+    from src.data.regional_timezones import TIMEZONES
+    states = list(TIMEZONES)
+    region = st.selectbox("Province", states, index=states.index("ON"))
+    day = st.date_input("Forecast day", value=pd.Timestamp.today().date())
+    model = st.selectbox("Model", list(LABELS), format_func=LABELS.get,
+                         index=default_model_index())
+    level = "-" if model == "naive" else st.selectbox(
+        "Input configuration", list("ABCD"), index=3,
+        format_func=lambda v: f"{v} · {LEVELS[v]}")
+    seed = 0 if model == "naive" else st.selectbox("Seed", [42, 123, 456], index=0)
+    source = st.selectbox("Observation source", ["Automatic", "Frozen archive", "Fresh HFED/ECCC observations"])
+    st.button("Generate forecast", type="primary")
+    if region is None or day is None or model is None:
+        st.warning("Select a province, forecast day and model.")
         return
     if model == "dyn_gcn_intertie":
         forecast_page_v7(region, day, level, seed, source)
         return
+    if model == "naive":
+        _anchor_fallback(region, day, "daily naive was selected", seed=seed, warn=False)
+        return
     try:
         from src.data.coherent_benchmark import day_grid
-        from src.data.regional_timezones import TIMEZONES
-        from src.data.benchmark_forecast import request_observations
+        from src.data.regional_timezones import TIMEZONES as TZ
         from src.data.coherent_forecast import serve
-        issue,_,_=day_grid(day,TIMEZONES[region])
-        reservation=RUN/"confirmation_protocol.json"
-        if reservation.exists() and not (RUN/"confirmation_2026/verification.json").exists():
-            protocol=read_json(reservation)
-            if pd.Timestamp(protocol["start"])<=pd.Timestamp(day)<=pd.Timestamp(protocol["end"]):
+        cache = ROOT / "data/processed/coherent_daily_v1/canada/metadata.json"
+        if not cache.exists():
+            raise ValueError("the v1 feature cache for this earlier model is "
+                             "not present (data/processed/coherent_daily_v1/canada)")
+        issue, _, _ = day_grid(day, TZ[region])
+        reservation = RUN / "confirmation_protocol.json"
+        if reservation.exists() and not (RUN / "confirmation_2026/verification.json").exists():
+            protocol = read_json(reservation)
+            if pd.Timestamp(protocol["start"]) <= pd.Timestamp(day) <= pd.Timestamp(protocol["end"]):
                 raise ValueError("This date is reserved for frozen out-of-period evaluation. Interactive forecasts for it unlock after that evaluation completes.")
-        if issue>pd.Timestamp.now(tz="UTC").tz_localize(None):
+        if issue > pd.Timestamp.now(tz="UTC").tz_localize(None):
             raise ValueError("The selected forecast's 23:00 issue time has not arrived")
-        if model!="naive" and not (RUN/"canada"/model/level/f"seed_{seed}"/"fit.json").exists():
+        if not (RUN / "canada" / model / level / f"seed_{seed}" / "fit.json").exists():
             raise ValueError("This model/input configuration has not finished training")
-        api=source=="Fresh HFED/ECCC observations" or (source=="Automatic" and day.year>2025)
-        if requested:
-            with st.spinner("Building causal features and running the saved checkpoint"):
-                demand,weather,holidays,origin,notices=request_observations(ROOT,region,day,api)
-                import torch
-                frame,context=serve(forecast_data(),region,day,demand,weather,holidays,model,level,seed,RUN,"cuda" if torch.cuda.is_available() else "cpu")
-            st.session_state["coherent_forecast_result"]={"key":key,"frame":frame,"context":context,"origin":origin,"notices":notices}
-        else:
-            frame,context,origin,notices=[saved[name] for name in ["frame","context","origin","notices"]]
+        api = source == "Fresh HFED/ECCC observations" or (source == "Automatic" and day.year > 2025)
+        with st.spinner("Building causal features and running the saved checkpoint"):
+            demand, weather, holidays, origin, notices = cached_observations(
+                region, day.isoformat(), api)
+            import torch
+            frame, context = serve(forecast_data(), region, day, demand, weather, holidays, model, level, seed, RUN, "cuda" if torch.cuda.is_available() else "cpu")
         st.caption(f"{origin} · issued {issue} UTC · level {level} · seed {seed}")
         for notice in notices:
-            st.warning(notice.replace("The demand-only CNN can still forecast.","Unavailable weather remains masked."))
-        fig=go.Figure()
-        fig.add_scatter(x=frame.hour,y=frame.predicted,name="Forecast")
-        fig.add_scatter(x=frame.hour,y=frame.actual,name="Actual demand",connectgaps=False)
-        fig.add_hline(y=context["high_demand_threshold_mw"],line_dash="dash",annotation_text="Training-demand 90th percentile")
-        fig.update_layout(xaxis_title="Local hour",yaxis_title="Demand (MW)")
-        st.plotly_chart(fig,use_container_width=True)
-        peak=int(frame.predicted.argmax())
-        cols=st.columns(3)
-        cols[0].metric("Predicted peak",f"{frame.predicted.max():,.1f} MW")
-        cols[1].metric("Predicted peak hour",f"{peak:02d}:00")
-        cols[2].metric("High-demand hours",int(frame.high_demand.sum()))
-        st.dataframe(frame,use_container_width=True,hide_index=True)
+            st.warning(notice.replace("The demand-only CNN can still forecast.", "Unavailable weather remains masked."))
+        _render_forecast(frame, context, "Forecast",
+                         "Training-demand 90th percentile")
         st.caption(f"The daily anchor used {context['fallback_hours']} available-history fallback hour(s). High-demand flags describe predicted threshold exceedance, not a weather-causation or outage claim.")
         with st.expander("Historical weather supplied to the model"):
-            st.dataframe(context["past_weather"],use_container_width=True)
-        st.download_button("Download forecast",frame.assign(state=region,forecast_date=day,issued_at=issue,model=model,level=level,seed=seed).to_csv(index=False),"daily_forecast.csv")
-    except (ValueError,FileNotFoundError,KeyError) as error:
-        st.warning(str(error))
+            st.dataframe(context["past_weather"], use_container_width=True)
+        st.download_button("Download forecast", frame.assign(state=region, forecast_date=day, issued_at=issue, model=model, level=level, seed=seed).to_csv(index=False), "daily_forecast.csv")
+    except (ValueError, FileNotFoundError, KeyError) as error:
+        _anchor_fallback(region, day, str(error), level=level, seed=seed)
