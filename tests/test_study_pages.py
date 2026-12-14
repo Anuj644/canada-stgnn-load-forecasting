@@ -8,6 +8,12 @@ def test_study_page_renders(name):
     app = AppTest.from_string(f"from dashboard.study_pages import {name}; {name}()").run(timeout=60)
     assert not app.exception
     assert not app.error
+    # Pages open visual-first; dense tables sit behind "Show details".
+    for toggle in app.toggle:
+        if toggle.label.startswith("Show details"):
+            toggle.set_value(True)
+    app.run(timeout=60)
+    assert not app.exception
     assert len(app.dataframe) >= 2
 
 

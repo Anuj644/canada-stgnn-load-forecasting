@@ -244,6 +244,19 @@ itec_commit_msg.txt
 # Tiny pinned inputs required to rerun the v7 screening matrix from a clone.
 !reproducibility/assets/brazil/trained_embedding.pt
 !reproducibility/assets/canada/trained_embedding.pt
+
+# Committed serving checkpoint + feature cache so the dashboard Forecast
+# page serves the real v7 STGNN from a fresh clone (dev branch only).
+# CPU-trained 2026-12-13; see docs/improvements_runbook.md Forecast section.
+!results/coherent_daily_v7/canada/dyn_gcn_intertie/D/seed_42/best.pt
+!/data/
+/data/*
+!/data/processed
+/data/processed/*
+!/data/processed/coherent_daily_v5
+/data/processed/coherent_daily_v5/*
+!/data/processed/coherent_daily_v5/canada
+!/data/processed/coherent_daily_v5/canada/*
 /results/reproduced_*/
 
 # Local report dependencies, editor recovery files, and chat notes.

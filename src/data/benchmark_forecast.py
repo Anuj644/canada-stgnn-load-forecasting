@@ -209,6 +209,12 @@ class BenchmarkForecaster:
         return sample
 
 
+DEMAND_VARIABLE = {
+    "AB": "INTERNAL_LOAD", "BC": "LOAD", "NB": "DEMAND", "NL": "DEMAND",
+    "NS": "LOAD", "ON": "ONTARIO_DEMAND", "PE": "ON_ISL_LOAD", "QC": "DEMAND",
+}
+
+
 @lru_cache(maxsize=8)
 def archive_demand(root, region):
     root = Path(root)
@@ -219,7 +225,38 @@ def archive_demand(root, region):
         frame = pd.read_parquet(root / "data/processed/hfed_processed.parquet", columns=["region", "time_utc", "demand_mw"])
         old = frame.loc[frame.region.eq(region)].set_index("time_utc").demand_mw
     fresh = _read_hfed_csv(root / f"data/external/hfed_holdout_2025/{region}.csv").rename(columns={"TIME_PERIOD": "time_utc", "OBS_VALUE": "demand_mw"})
-    return pd.concat([old, hourly_native(fresh, region)]).groupby(level=0).first().sort_index()
+    combined = pd.concat([old, hourly_native(fresh, region)]).groupby(level=0).first().sort_index()
+    # Add 2026 data if available, filtering to the correct demand variable
+    path_2026 = root / f"data/external/hfed_2026/2026-01-01_to_2026-12-31/{region}/all.csv"
+    if path_2026.exists():
+        raw_2026 = _read_hfed_csv(path_2026)
+        demand_var = DEMAND_VARIABLE.get(region)
+        if demand_var and "ENERGY_FLOWS" in raw_2026.columns:
+            raw_2026 = raw_2026[raw_2026["ENERGY_FLOWS"] == demand_var]
+        raw_2026 = raw_2026.rename(columns={"TIME_PERIOD": "time_utc", "OBS_VALUE": "demand_mw"})
+        combined = pd.concat([combined, hourly_native(raw_2026, region)]).groupby(level=0).first().sort_index()
+    return combined
+
+
+@lru_cache(maxsize=4)
+def _weather_archive(path, mtime_ns):
+    """Historical weather parquet, read once per file version.
+
+    request_observations is called per province; re-reading the full
+    parquet each time made observation loading, not the STGNN forward
+    pass, the slow part of serving.
+    """
+    return pd.read_parquet(path)
+
+
+@lru_cache(maxsize=8)
+def _holidays_json(path, mtime_ns):
+    return json.loads(Path(path).read_text())
+
+
+def _cached_json(path):
+    path = Path(path)
+    return _holidays_json(str(path), path.stat().st_mtime_ns)
 
 
 def request_observations(root, region, day, use_api=False, uploaded=None):
@@ -245,9 +282,10 @@ def request_observations(root, region, day, use_api=False, uploaded=None):
         demand = archive_demand(str(root), region)
         source = "Frozen HFED archive"
     demand = demand.loc[demand.index.to_series().between(start, stop)].copy()
-    weather = pd.read_parquet(root / "data/weather/eccc/historical_weather.parquet")
+    weather_path = root / "data/weather/eccc/historical_weather.parquet"
+    weather = _weather_archive(str(weather_path), weather_path.stat().st_mtime_ns)
     weather = weather.loc[weather.region.eq(region)].set_index("time_utc")[WEATHER]
-    if use_api and pd.Timestamp(day).year > 2025:
+    if use_api:
         provenance = json.loads((root / "data/weather/eccc/provenance.json").read_text())
         station = next(item["station"] for item in provenance["selections"] if item["region"] == region)
         try:
@@ -261,11 +299,11 @@ def request_observations(root, region, day, use_api=False, uploaded=None):
         except (requests.RequestException, ValueError, KeyError):
             warnings.append("Recent station weather is unavailable; weather inputs are masked. The demand-only CNN can still forecast.")
     holidays_path = root / "data/holidays/canada_holidays.json"
-    holidays = json.loads(holidays_path.read_text())
+    holidays = dict(_cached_json(holidays_path))
     year = pd.Timestamp(day).year
     serving_path = root / "data/holidays/dashboard_holidays.json"
     if serving_path.exists():
-        holidays.update(json.loads(serving_path.read_text()))
+        holidays.update(_cached_json(serving_path))
     missing = [y for y in range(start.year, year+1) if not holidays.get(str(y))]
     if missing:
         fetched = fetch_holidays(missing, cache_path=serving_path,
