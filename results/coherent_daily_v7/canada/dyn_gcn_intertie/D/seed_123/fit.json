@@ -2,9 +2,9 @@
   "model": "dyn_gcn_intertie",
   "level": "D",
   "seed": 123,
-  "best_epoch": 39,
-  "epochs": 49,
-  "validation_mae": 203.88182367149759,
+  "best_epoch": 44,
+  "epochs": 54,
+  "validation_mae": 203.67622282608696,
   "input_features": [
     "demand_mw",
     "temperature_c",
@@ -99,5 +99,5 @@
     "mp_layers": 1
   },
   "trainable_parameters": 203611,
-  "seconds": 1396.1410000000033
+  "seconds": 172.37111740000546
 }

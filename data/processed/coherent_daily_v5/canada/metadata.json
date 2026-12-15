@@ -111,7 +111,7 @@
     "validation": 8,
     "test2024": 6
   },
-  "builder_sha256": "fe1b3c0a7840c79ad1879926feba36f9f99b87d7647ebb55c5ffc735cac7f1a0",
+  "builder_sha256": "0c5a07fd83acbc97c9c1d6cdfe0d5cb26536903d5212449d387ab5ddf250b3d3",
   "weather_center": [
     -0.1471373438835144,
     8.5,
@@ -119,12 +119,12 @@
     3.055555582046509
   ],
   "weather_scale": [
-    1.4049291610717773,
+    1.4049289226531982,
     15.200000405311584,
     27.0,
     3.6111111640930176
   ],
   "extra_center": null,
   "extra_scale": null,
-  "arrays_sha256": "c16b4d215a0df4526b84306b5c4b2f43551d9d7a6654bdcbca7315fb5216a2ea"
+  "arrays_sha256": "708677176f2fcb89764d843cfe7517ec4e0058a3614c67aa05881af0b2a977ed"
 }
