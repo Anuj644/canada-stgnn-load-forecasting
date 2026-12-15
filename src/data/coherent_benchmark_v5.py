@@ -104,7 +104,7 @@ def assign_splits(records, dataset):
         # Every target used to fit/select must finish before first later issuance.
         mature = pd.to_datetime(records.target_end) <= pd.to_datetime(records.loc[later,"issued_at"]).min()
         purged[name] = int((masks[name] & ~mature.to_numpy()).sum())
-        masks[name] &= mature.to_numpy()
+        masks[name] = masks[name] & mature.to_numpy()
     return {name: np.flatnonzero(mask) for name,mask in masks.items()}, purged
 
 
